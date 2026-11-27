@@ -8,6 +8,7 @@ interface TimelineOverviewProps {
   project: VideoProject;
   t: TranslationBundle;
   busyAction: string | null;
+  renderProgress: number;
   onSelectSegment: (segId: SegmentId) => void;
   onRenderFullVideo: () => Promise<void>;
   onRenderAllSegments: () => Promise<void>;
@@ -23,6 +24,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   project,
   t,
   busyAction,
+  renderProgress,
   onSelectSegment,
   onRenderFullVideo,
   onRenderAllSegments,
@@ -223,6 +225,21 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
             </button>
           </div>
         </div>
+
+        {busyAction === 'render:all' && (
+          <div className="space-y-1.5" aria-live="polite">
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span>Progres antrean render</span>
+              <span className="font-mono-num">{renderProgress}%</span>
+            </div>
+            <div className="h-2 rounded-full overflow-hidden bg-sky-100 dark:bg-[#142642]">
+              <div
+                className="h-full rounded-full bg-sky-600 transition-all duration-300"
+                style={{ width: `${renderProgress}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {project.fullRender.encodingError && (
           <p className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2 flex items-center gap-2">
