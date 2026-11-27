@@ -427,12 +427,20 @@ export default function App() {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
-    await persistProjectPatch(activeProject);
     setBusyAction('render:all');
     setRenderProgress(0);
 
     const failures: string[] = [];
     try {
+      const saveResp = await fetch(`/api/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activeProject),
+      });
+      const saveData = await saveResp.json();
+      if (!saveResp.ok) throw new Error(saveData.error || 'Failed to save project before rendering.');
+      if (saveData.project) replaceProjectInList(saveData.project);
+
       for (const [index, segmentId] of segmentOrder.entries()) {
         try {
           let frameBatch: { batchId: string; fps: number } | null = null;
@@ -470,6 +478,11 @@ export default function App() {
           message: 'Opening, Materi Utama, dan Closing berhasil dirender. Kamu dapat melanjutkan ke Render Full Video.',
         });
       }
+    } catch (error) {
+      setBanner({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Render queue failed.',
+      });
     } finally {
       setBusyAction(null);
       window.setTimeout(() => setRenderProgress(0), 900);
