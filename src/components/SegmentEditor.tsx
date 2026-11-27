@@ -789,9 +789,11 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <Film className="w-4 h-4" />
-            {busyAction === `render:${segment.id}`
-              ? `${t.renderingProgressLabel} ${renderProgress}%`
-              : t.renderSegmentBtn}
+            {busyAction === 'render:all'
+              ? `Antrean render ${renderProgress}%`
+              : busyAction === `render:${segment.id}`
+                ? `${t.renderingProgressLabel} ${renderProgress}%`
+                : t.renderSegmentBtn}
           </button>
         </div>
 
@@ -815,7 +817,7 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
           </p>
         )}
 
-        {busyAction === `render:${segment.id}` && (
+        {(busyAction === 'render:all' || busyAction === `render:${segment.id}`) && (
           <div className="w-full h-2 rounded-full bg-[#eaf3fc] dark:bg-[#142642] overflow-hidden">
             <div
               className="h-full bg-sky-600 dark:bg-sky-400 transition-all duration-200"
