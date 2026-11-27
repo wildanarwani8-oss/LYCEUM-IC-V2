@@ -10,6 +10,7 @@ interface TimelineOverviewProps {
   busyAction: string | null;
   onSelectSegment: (segId: SegmentId) => void;
   onRenderFullVideo: () => Promise<void>;
+  onRenderAllSegments: () => Promise<void>;
 }
 
 function formatTs(sec: number): string {
@@ -24,6 +25,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   busyAction,
   onSelectSegment,
   onRenderFullVideo,
+  onRenderAllSegments,
 }) => {
   const order: SegmentId[] = ['opening', 'main', 'closing'];
 
@@ -200,15 +202,26 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={!allSegmentsRendered || busyAction !== null}
-            onClick={onRenderFullVideo}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors disabled:opacity-50 whitespace-nowrap"
-          >
-            <Film className="w-4 h-4" />
-            {busyAction === 'render:full' ? t.renderingProgressLabel : t.renderFullVideoBtn}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={onRenderAllSegments}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Film className="w-4 h-4" />
+              {busyAction === 'render:all' ? 'Merender antrean segmen…' : 'Render Semua Segmen'}
+            </button>
+            <button
+              type="button"
+              disabled={!allSegmentsRendered || busyAction !== null}
+              onClick={onRenderFullVideo}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Film className="w-4 h-4" />
+              {busyAction === 'render:full' ? t.renderingProgressLabel : t.renderFullVideoBtn}
+            </button>
+          </div>
         </div>
 
         {project.fullRender.encodingError && (
