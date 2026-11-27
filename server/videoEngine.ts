@@ -539,7 +539,12 @@ export async function renderSegmentVideos(params: {
       threeGpProbe.videoFrameCount < 8 ||
       !mp4Probe.audioCodec ||
       !threeGpProbe.audioCodec ||
-      (mp4Probe.audioMaxVolumeDb !== null && mp4Probe.audioMaxVolumeDb <= -65)
+      mp4Probe.audioDurationSec === null ||
+      threeGpProbe.audioDurationSec === null ||
+      mp4Probe.audioDurationSec < audioDuration - 0.25 ||
+      threeGpProbe.audioDurationSec < audioDuration - 0.4 ||
+      (mp4Probe.audioMaxVolumeDb !== null && mp4Probe.audioMaxVolumeDb <= -65) ||
+      (threeGpProbe.audioMaxVolumeDb !== null && threeGpProbe.audioMaxVolumeDb <= -65)
     ) {
       throw new Error(
         `Rendered output for "${segmentId}" failed integrity verification (MP4 ${mp4Probe.durationSec}s/${mp4Probe.videoFrameCount}f, 3GP ${threeGpProbe.durationSec}s/${threeGpProbe.videoFrameCount}f, audioMax ${mp4Probe.audioMaxVolumeDb ?? 'n/a'} dB).`,
@@ -732,7 +737,13 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
       Math.abs(mp4Probe.durationSec - expectedTotal) > 0.75 ||
       mp4Probe.videoFrameCount < Math.floor(expectedTotal * 20) ||
       !mp4Probe.audioCodec ||
-      !threeGpProbe.audioCodec
+      !threeGpProbe.audioCodec ||
+      mp4Probe.audioDurationSec === null ||
+      threeGpProbe.audioDurationSec === null ||
+      Math.abs(mp4Probe.audioDurationSec - expectedTotal) > 0.75 ||
+      Math.abs(threeGpProbe.audioDurationSec - expectedTotal) > 0.9 ||
+      (mp4Probe.audioMaxVolumeDb !== null && mp4Probe.audioMaxVolumeDb <= -65) ||
+      (threeGpProbe.audioMaxVolumeDb !== null && threeGpProbe.audioMaxVolumeDb <= -65)
     ) {
       throw new Error(
         `Full video export failed integrity verification (got ${mp4Probe.durationSec}s vs expected ${expectedTotal.toFixed(2)}s).`,
@@ -825,7 +836,9 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     const wavExists = fs.existsSync(wavPath) && fs.statSync(wavPath).size > 44;
     let wavDuration = 0;
     let speechValid = false;
-    let scriptAligned = true;
+    // A script hash proves TTS request provenance, not the spoken words themselves.
+    // Uploaded/recorded audio and missing hashes must remain unverified until ASR is available.
+    let scriptAligned = seg.audioSource === 'gemini_tts' && Boolean(seg.audioScriptHash);
 
     if (!wavExists) {
       missingAudioSegs.push(segId);
@@ -920,6 +933,11 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
       }
       if (!threeGpProbe.audioCodec) {
         silentOutputFiles.push(`${segId}.3gp (no audio stream)`);
+      } else if (threeGpProbe.audioMaxVolumeDb !== null && threeGpProbe.audioMaxVolumeDb <= -65) {
+        silentOutputFiles.push(`${segId}.3gp (silent ${threeGpProbe.audioMaxVolumeDb} dB)`);
+      }
+      if (threeGpProbe.audioDurationSec === null || (wavExists && threeGpProbe.audioDurationSec < wavDuration - 0.4)) {
+        truncatedRenderSegs.push(`${segId}.3gp audio stream shorter than source narration`);
       }
     }
 
@@ -1011,10 +1029,10 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     dlgDetail = `Missing narration audio for: ${missingAudioSegs.join(', ')}.`;
   } else {
     const totalSpeechSec = segResults.reduce((acc, s) => acc + s.wavDuration, 0);
-    dlgStatus = 'PASS';
-    dlgMeasured = `3/3 speech verified (${totalSpeechSec.toFixed(1)}s)`;
+    dlgStatus = 'NOT_VERIFIED';
+    dlgMeasured = `3/3 audio signals checked (${totalSpeechSec.toFixed(1)}s); words not transcribed`;
     dlgDetail =
-      'Opening, Materi Utama, and Closing all have verified spoken dialogue matching current scripts without truncation.';
+      'All three WAV files passed signal-level checks and TTS script provenance checks where available. This does not prove the spoken words match the scripts; independent speech-to-text comparison is required before Dialogue Completeness can PASS.';
   }
   checks.push({
     id: 'qc-dlg',
@@ -1140,21 +1158,21 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     id: 'qc-frm',
     category: 'frame_completeness',
     scope: 'full',
-    status: !anyRenderedExists
+    status: !anyRenderedExists || missingRenderSegs.length > 0 || !fullMp4Probe.exists
       ? 'NOT_VERIFIED'
-      : lowFrameFiles.length > 0
+      : lowFrameFiles.length > 0 || decodeFailedFiles.length > 0
         ? 'FAIL'
         : 'PASS',
     measuredValue: !anyRenderedExists
       ? '-'
       : lowFrameFiles.length > 0
         ? `${lowFrameFiles.length} incomplete`
-        : `${segResults.reduce((a, b) => a + b.mp4Probe.videoFrameCount, 0)} seg frames`,
-    detail: !anyRenderedExists
-      ? 'Awaiting rendered video files.'
-      : lowFrameFiles.length > 0
-        ? `Incomplete/0 frames detected: ${lowFrameFiles.join(', ')}.`
-        : 'All rendered videos contain complete decoded frame counts at target framerate.',
+        : `${segResults.reduce((a, b) => a + b.mp4Probe.videoFrameCount, 0)} segment frames + ${fullMp4Probe.videoFrameCount} full frames`,
+    detail: !anyRenderedExists || missingRenderSegs.length > 0 || !fullMp4Probe.exists
+      ? `Awaiting complete segment and Full Video renders. Missing segments: ${missingRenderSegs.join(', ') || 'none'}; Full Video: ${fullMp4Probe.exists ? 'present' : 'missing'}.`
+      : lowFrameFiles.length > 0 || decodeFailedFiles.length > 0
+        ? `Incomplete/undecodable media detected: ${[...lowFrameFiles, ...decodeFailedFiles].join(', ')}.`
+        : 'All three segment videos and Full Video contain decoded frames at the required frame rate.',
   });
 
   // 8. Video Resolution & Codecs
@@ -1215,7 +1233,13 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   const audStatus: QcStatus =
     invalidSpeechSegs.length > 0 || silentOutputFiles.length > 0
       ? 'FAIL'
-      : missingAudioSegs.length > 0 || !anyRenderedExists
+      : missingAudioSegs.length > 0 ||
+          missingRenderSegs.length > 0 ||
+          !anyRenderedExists ||
+          !fullMp4Probe.exists ||
+          !fullThreeGpProbe.exists ||
+          !fullMp4Probe.audioCodec ||
+          !fullThreeGpProbe.audioCodec
         ? 'NOT_VERIFIED'
         : 'PASS';
   checks.push({
@@ -1270,11 +1294,17 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   });
 
   // 12. Playback Decode Verification
-  const playStatus: QcStatus = !anyRenderedExists
-    ? 'NOT_VERIFIED'
-    : decodeFailedFiles.length > 0 || brokenFiles.length > 0
+  const playStatus: QcStatus =
+    decodeFailedFiles.length > 0 || brokenFiles.length > 0 || silentOutputFiles.length > 0
       ? 'FAIL'
-      : 'PASS';
+      : !anyRenderedExists ||
+          missingRenderSegs.length > 0 ||
+          missingFullPieces.length > 0 ||
+          missingAudioSegs.length > 0 ||
+          !fullMp4Probe.audioCodec ||
+          !fullThreeGpProbe.audioCodec
+        ? 'NOT_VERIFIED'
+        : 'PASS';
   const totalCheckedFiles =
     segResults.filter((s) => s.mp4Probe.exists).length +
     segResults.filter((s) => s.threeGpProbe.exists).length +
@@ -1308,6 +1338,12 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
           !fullSrtExists ||
           !fullMp4Probe.decodeClean ||
           !fullThreeGpProbe.decodeClean ||
+          !fullMp4Probe.audioCodec ||
+          !fullThreeGpProbe.audioCodec ||
+          fullMp4Probe.audioDurationSec === null ||
+          fullThreeGpProbe.audioDurationSec === null ||
+          (fullMp4Probe.audioMaxVolumeDb !== null && fullMp4Probe.audioMaxVolumeDb <= -65) ||
+          (fullThreeGpProbe.audioMaxVolumeDb !== null && fullThreeGpProbe.audioMaxVolumeDb <= -65) ||
           !fullDurationSynced
         ? 'FAIL'
         : !allThreeSegmentsRenderedClean || !project.fullRender.verified

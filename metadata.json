@@ -1,6 +1,0 @@
-{
-  "name": "LIYCEUM | IX V2 — Pak Guru Aidan Video Studio",
-  "description": "Educational video production studio for LIYCEUM | IX featuring Pak Guru Aidan, multilingual interface and narration, segment timelines, MP4/3GP rendering, and quality verification.",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
