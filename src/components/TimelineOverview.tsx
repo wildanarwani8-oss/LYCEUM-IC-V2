@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Download, Film } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { SegmentId, VideoProject } from '../types/studio';
+import { downloadMedia } from './..//utils/downloadMedia';
 
 interface TimelineOverviewProps {
   project: VideoProject;
@@ -54,7 +55,6 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
             ? t.encodingStatuses.verified
             : t.encodingStatuses.not_rendered;
 
-  const appendDownload = (url: string) => `${url}${url.includes('?') ? '&' : '?'}download=1`;
 
   return (
     <div className="space-y-6">
@@ -229,31 +229,31 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={appendDownload(project.fullRender.mp4Url)}
-                  download={`${project.id}_full.mp4`}
+                <button
+                  type="button"
+                  onClick={() => void downloadMedia(project.fullRender.mp4Url!, `${project.id}_full.mp4`).catch((error) => window.alert(error instanceof Error ? error.message : 'MP4 download failed.'))}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t.downloadMp4Btn}
-                </a>
-                <a
-                  href={appendDownload(project.fullRender.threeGpUrl)}
-                  download={`${project.id}_full.3gp`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadMedia(project.fullRender.threeGpUrl!, `${project.id}_full.3gp`).catch((error) => window.alert(error instanceof Error ? error.message : '3GP download failed.'))}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t.download3gpBtn}
-                </a>
+                </button>
                 {project.fullRender.srtUrl && (
-                  <a
-                    href={appendDownload(project.fullRender.srtUrl)}
-                    download={`${project.id}_full.srt`}
+                  <button
+                    type="button"
+                    onClick={() => void downloadMedia(project.fullRender.srtUrl!, `${project.id}_full.srt`).catch((error) => window.alert(error instanceof Error ? error.message : 'Subtitle download failed.'))}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
                   >
                     <Download className="w-3.5 h-3.5" />
                     {t.downloadFullSrtBtn}
-                  </a>
+                  </button>
                 )}
               </div>
             </div>
