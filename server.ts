@@ -1,0 +1,790 @@
+import 'dotenv/config';
+import { execFile } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import express from 'express';
+import { createServer as createViteServer } from 'vite';
+import {
+  LanguageCode,
+  MASTER_BLUEPRINTS,
+  OFFICIAL_ASSETS,
+  SegmentId,
+  VideoProject,
+} from './src/types/studio.ts';
+import {
+  assistScriptWithGemini,
+  computeScriptAudioHash,
+  extractWavAnalysis,
+  generateGeminiTtsNarration,
+  normalizeAudioToWav,
+} from './server/audioEngine.ts';
+import {
+  ASSETS_DIR,
+  buildAutoSubtitles,
+  buildInitialProject,
+  computeFileHash,
+  deleteProject,
+  ensureStorageDirs,
+  getProject,
+  listProjects,
+  resolvePublicAssetFile,
+  resolveSafeProjectDir,
+  resolveSafeSubpath,
+  saveProject,
+} from './server/storage.ts';
+import {
+  renderFullProjectVideo,
+  renderSegmentVideos,
+  runQualityControl,
+} from './server/videoEngine.ts';
+
+const execFileAsync = promisify(execFile);
+const PORT = 3000;
+const VALID_SEGMENTS = new Set<SegmentId>(['opening', 'main', 'closing']);
+const VALID_LANGUAGES = new Set<LanguageCode>(['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru']);
+
+function assertSegmentId(segId: string): SegmentId {
+  if (!VALID_SEGMENTS.has(segId as SegmentId)) {
+    throw new Error(`Invalid segment identifier: ${segId}`);
+  }
+  return segId as SegmentId;
+}
+
+async function startServer() {
+  ensureStorageDirs();
+  const app = express();
+  app.use(express.json({ limit: '60mb' }));
+
+  // System health endpoint (never exposes secrets)
+  app.get('/api/health', async (_req, res) => {
+    let ffmpegAvailable = false;
+    let ffprobeAvailable = false;
+    try {
+      await execFileAsync('ffmpeg', ['-version']);
+      ffmpegAvailable = true;
+    } catch {
+      ffmpegAvailable = false;
+    }
+    try {
+      await execFileAsync('ffprobe', ['-version']);
+      ffprobeAvailable = true;
+    } catch {
+      ffprobeAvailable = false;
+    }
+    const apiKey = process.env.GEMINI_API_KEY;
+    const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
+    res.json({
+      ffmpegAvailable,
+      ffprobeAvailable,
+      geminiConfigured,
+      storageWritable: true,
+    });
+  });
+
+  // Serve custom uploaded assets safely
+  app.get('/api/assets/:filename', (req, res) => {
+    try {
+      const safeName = path.basename(req.params.filename);
+      const filePath = resolveSafeSubpath(ASSETS_DIR, safeName);
+      if (!fs.existsSync(filePath)) {
+        res.status(404).json({ error: 'Asset not found.' });
+        return;
+      }
+      res.sendFile(filePath);
+    } catch {
+      res.status(400).json({ error: 'Invalid asset path.' });
+    }
+  });
+
+  // Projects CRUD
+  app.get('/api/projects', (_req, res) => {
+    try {
+      res.json({ projects: listProjects() });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to list projects.' });
+    }
+  });
+
+  app.post('/api/projects', (req, res) => {
+    try {
+      const title = String(req.body?.title ?? '').trim() || 'LIYCEUM | IX Educational Session';
+      const subject = String(req.body?.subject ?? '').trim() || title;
+      const gradeLevel = String(req.body?.gradeLevel ?? '').trim() || 'Secondary / Academy';
+      const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
+      const pilotPreset = Boolean(req.body?.pilotPreset);
+      const videoLanguage = VALID_LANGUAGES.has(req.body?.videoLanguage)
+        ? (req.body.videoLanguage as LanguageCode)
+        : 'id';
+      const subtitleLanguage = VALID_LANGUAGES.has(req.body?.subtitleLanguage)
+        ? (req.body.subtitleLanguage as LanguageCode)
+        : videoLanguage;
+
+      const id = `proj-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+      const project = buildInitialProject({
+        id,
+        title,
+        subject,
+        gradeLevel,
+        aspectRatio,
+        videoLanguage,
+        subtitleLanguage,
+        pilotPreset,
+      });
+      saveProject(project);
+      res.status(201).json({ project });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to create project.' });
+    }
+  });
+
+  app.get('/api/projects/:id', (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      res.json({ project });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid project request.' });
+    }
+  });
+
+  app.patch('/api/projects/:id', (req, res) => {
+    try {
+      const existing = getProject(req.params.id);
+      if (!existing) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const incoming = req.body as Partial<VideoProject>;
+      const prevSubtitleLang = existing.subtitleLanguage;
+      const nextSubtitleLang =
+        incoming.subtitleLanguage && VALID_LANGUAGES.has(incoming.subtitleLanguage)
+          ? incoming.subtitleLanguage
+          : existing.subtitleLanguage;
+
+      const updated: VideoProject = {
+        ...existing,
+        title: typeof incoming.title === 'string' && incoming.title.trim() ? incoming.title.trim() : existing.title,
+        subject: typeof incoming.subject === 'string' && incoming.subject.trim() ? incoming.subject.trim() : existing.subject,
+        gradeLevel:
+          typeof incoming.gradeLevel === 'string' && incoming.gradeLevel.trim()
+            ? incoming.gradeLevel.trim()
+            : existing.gradeLevel,
+        aspectRatio:
+          incoming.aspectRatio === '9:16' || incoming.aspectRatio === '16:9'
+            ? incoming.aspectRatio
+            : existing.aspectRatio ?? '16:9',
+        videoLanguage:
+          incoming.videoLanguage && VALID_LANGUAGES.has(incoming.videoLanguage)
+            ? incoming.videoLanguage
+            : existing.videoLanguage,
+        subtitleLanguage: nextSubtitleLang,
+        landmarkCalibration: incoming.landmarkCalibration
+          ? {
+              eyeYRatio: Math.min(0.5, Math.max(0.1, Number(incoming.landmarkCalibration.eyeYRatio ?? 0.248))),
+              eyeSpreadRatio: Math.min(0.2, Math.max(0.02, Number(incoming.landmarkCalibration.eyeSpreadRatio ?? 0.068))),
+              mouthYRatio: Math.min(0.65, Math.max(0.2, Number(incoming.landmarkCalibration.mouthYRatio ?? 0.356))),
+            }
+          : existing.landmarkCalibration,
+        segments: incoming.segments ?? existing.segments,
+      };
+
+      // Guard locked master blueprints against silent overwrite unless explicitly unlocked
+      (['opening', 'closing'] as SegmentId[]).forEach((segId) => {
+        const prevSeg = existing.segments[segId];
+        const nextSeg = updated.segments[segId];
+        if (prevSeg.masterBlueprintLocked && nextSeg.masterBlueprintLocked) {
+          if (updated.videoLanguage !== existing.videoLanguage || updated.subject !== existing.subject) {
+            const bp = MASTER_BLUEPRINTS[updated.videoLanguage];
+            nextSeg.script = segId === 'opening' ? bp.opening(updated.subject) : bp.closing();
+            nextSeg.title = segId === 'opening' ? bp.openingTitle : bp.closingTitle;
+            const baseDur = nextSeg.actualAudioDurationSec ?? nextSeg.targetDurationSec;
+            nextSeg.subtitles = buildAutoSubtitles(
+              nextSeg.script,
+              baseDur,
+              updated.subtitleLanguage,
+              nextSeg.energyEnvelope,
+            );
+          } else {
+            nextSeg.script = prevSeg.script;
+          }
+        }
+      });
+
+      // Mark previously verified segment renders as stale if visual/script/subtitle/duration properties changed
+      (['opening', 'main', 'closing'] as SegmentId[]).forEach((segId) => {
+        const prevSeg = existing.segments[segId];
+        const nextSeg = updated.segments[segId];
+        if (updated.subtitleLanguage !== prevSubtitleLang) {
+          const baseDur = nextSeg.actualAudioDurationSec ?? nextSeg.targetDurationSec;
+          nextSeg.subtitles = buildAutoSubtitles(
+            nextSeg.script,
+            baseDur,
+            updated.subtitleLanguage,
+            nextSeg.energyEnvelope,
+          );
+        }
+        const changed =
+          prevSeg.script !== nextSeg.script ||
+          prevSeg.slideTitle !== nextSeg.slideTitle ||
+          prevSeg.targetDurationSec !== nextSeg.targetDurationSec ||
+          JSON.stringify(prevSeg.slideBullets) !== JSON.stringify(nextSeg.slideBullets) ||
+          JSON.stringify(prevSeg.subtitles) !== JSON.stringify(nextSeg.subtitles) ||
+          JSON.stringify(prevSeg.animation) !== JSON.stringify(nextSeg.animation) ||
+          existing.subtitleLanguage !== updated.subtitleLanguage ||
+          (existing.aspectRatio ?? '16:9') !== updated.aspectRatio ||
+          existing.title !== updated.title ||
+          JSON.stringify(existing.landmarkCalibration) !== JSON.stringify(updated.landmarkCalibration);
+
+        if (changed && (prevSeg.render.verified || prevSeg.render.mp4Url)) {
+          nextSeg.render = {
+            ...nextSeg.render,
+            verified: false,
+            stale: true,
+            encodingStatus: 'stale',
+          };
+          updated.fullRender = {
+            ...updated.fullRender,
+            verified: false,
+            encodingStatus: updated.fullRender.mp4Url ? 'stale' : 'not_rendered',
+          };
+        }
+      });
+
+      saveProject(updated);
+      res.json({ project: updated });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to update project.' });
+    }
+  });
+
+  app.delete('/api/projects/:id', (req, res) => {
+    try {
+      const deleted = deleteProject(req.params.id);
+      if (!deleted) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      res.json({ deleted: true });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to delete project.' });
+    }
+  });
+
+  // Update or reset Pak Guru Aidan official reference portrait
+  app.post('/api/projects/:id/reference-image', (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      if (req.body?.resetToOfficial) {
+        const officialPath = resolvePublicAssetFile(OFFICIAL_ASSETS.portrait);
+        project.referencePortraitUrl = OFFICIAL_ASSETS.portrait;
+        project.referencePortraitHash = computeFileHash(officialPath);
+        saveProject(project);
+        res.json({ project });
+        return;
+      }
+
+      const dataUrl = String(req.body?.dataUrl ?? '');
+      const match = /^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i.exec(dataUrl);
+      if (!match) {
+        res.status(400).json({ error: 'Invalid image upload payload. Expected PNG/JPEG/WebP data URL.' });
+        return;
+      }
+      const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+      const fileName = `pak_guru_aidan_${project.id}.${ext}`;
+      const targetPath = resolveSafeSubpath(ASSETS_DIR, fileName);
+      fs.writeFileSync(targetPath, Buffer.from(match[2], 'base64'));
+
+      project.referencePortraitUrl = `/api/assets/${fileName}?v=${Date.now()}`;
+      project.referencePortraitHash = computeFileHash(targetPath);
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to update reference image.' });
+    }
+  });
+
+  // Optional AI script assistance (does not modify locked master blueprints)
+  app.post('/api/projects/:id/segments/:segId/script-assist', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+      if (segment.masterBlueprintLocked) {
+        res.status(400).json({
+          error: 'This segment uses a locked official LIYCEUM | IX Master Blueprint. Unlock it explicitly before editing.',
+        });
+        return;
+      }
+      const instruction = String(req.body?.instruction ?? 'Improve clarity and structured pedagogical flow.');
+      const script = await assistScriptWithGemini({
+        subject: project.subject,
+        gradeLevel: project.gradeLevel,
+        language: project.videoLanguage,
+        currentScript: segment.script,
+        instruction,
+      });
+      segment.script = script;
+      const baseDur = segment.actualAudioDurationSec ?? segment.targetDurationSec;
+      segment.subtitles = buildAutoSubtitles(
+        script,
+        baseDur,
+        project.subtitleLanguage,
+        segment.energyEnvelope,
+      );
+      if (segment.render.mp4Url) {
+        segment.render.verified = false;
+        segment.render.stale = true;
+        project.fullRender.verified = false;
+      }
+      saveProject(project);
+      res.json({ project, script });
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : 'Script assist failed.' });
+    }
+  });
+
+  // Generate Gemini TTS narration for a segment
+  app.post('/api/projects/:id/segments/:segId/tts', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+      if (!segment.script.trim()) {
+        res.status(400).json({ error: 'Segment script is empty. Enter dialogue before generating narration.' });
+        return;
+      }
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const audioDir = resolveSafeSubpath(projectDir, 'audio');
+      fs.mkdirSync(audioDir, { recursive: true });
+      const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
+      const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
+
+      const { durationSec, energyEnvelope, analysis } = await generateGeminiTtsNarration({
+        text: segment.script,
+        language: project.videoLanguage,
+        voiceName: segment.voiceName,
+        expressionStyle: segment.animation.expression,
+        paceRate: segment.paceRate,
+        outputWavPath: wavPath,
+        masterWavPath,
+      });
+
+      segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
+      segment.audioSource = 'gemini_tts';
+      segment.audioScriptHash = computeScriptAudioHash(
+        segment.script,
+        project.videoLanguage,
+        segment.voiceName,
+      );
+      segment.audioAnalysis = analysis;
+      segment.actualAudioDurationSec = durationSec;
+      segment.energyEnvelope = energyEnvelope;
+      segment.lipSyncMethod = 'audio_energy_rms';
+      segment.subtitles = buildAutoSubtitles(
+        segment.script,
+        durationSec,
+        project.subtitleLanguage,
+        energyEnvelope,
+      );
+      segment.render.verified = false;
+      segment.render.stale = Boolean(segment.render.mp4Url);
+      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
+      project.fullRender.verified = false;
+      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Failed to generate TTS narration.',
+      });
+    }
+  });
+
+  // Upload or record custom audio narration for a segment
+  app.post('/api/projects/:id/segments/:segId/audio', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+
+      const dataUrl = String(req.body?.dataUrl ?? '');
+      const sourceType = req.body?.source === 'recorded' ? 'recorded' : 'uploaded';
+      const match = /^data:audio\/([a-zA-Z0-9.+-]+)(?:;[^;]+)*;base64,(.+)$/i.exec(dataUrl);
+      if (!match) {
+        res.status(400).json({ error: 'Invalid audio payload. Expected base64 audio data URL.' });
+        return;
+      }
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const audioDir = resolveSafeSubpath(projectDir, 'audio');
+      fs.mkdirSync(audioDir, { recursive: true });
+
+      const ext = match[1].includes('wav')
+        ? 'wav'
+        : match[1].includes('mpeg') || match[1].includes('mp3')
+          ? 'mp3'
+          : match[1].includes('ogg')
+            ? 'ogg'
+            : 'webm';
+      const rawPath = resolveSafeSubpath(audioDir, `${segId}_upload.${ext}`);
+      const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
+      const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
+      const stagedWav = resolveSafeSubpath(audioDir, `${segId}.staged_upload.wav`);
+      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_master.wav`);
+
+      fs.writeFileSync(rawPath, Buffer.from(match[2], 'base64'));
+      let parsedAnalysis;
+      try {
+        await normalizeAudioToWav(rawPath, stagedMaster, 1.0);
+        await normalizeAudioToWav(stagedMaster, stagedWav, segment.paceRate);
+        parsedAnalysis = extractWavAnalysis(stagedWav, 24);
+        if (!parsedAnalysis.analysis.isSpeechLike) {
+          throw new Error(
+            parsedAnalysis.analysis.rejectionReason ||
+              'Uploaded audio appears to be silence or monotone buzz rather than spoken dialogue.',
+          );
+        }
+        fs.renameSync(stagedMaster, masterWavPath);
+        fs.renameSync(stagedWav, wavPath);
+      } finally {
+        if (fs.existsSync(rawPath)) fs.unlinkSync(rawPath);
+        if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
+        if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
+      }
+
+      const { durationSec, energyEnvelope, analysis } = parsedAnalysis;
+      segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
+      segment.audioSource = sourceType;
+      segment.audioScriptHash = null;
+      segment.audioAnalysis = analysis;
+      segment.actualAudioDurationSec = durationSec;
+      segment.energyEnvelope = energyEnvelope;
+      segment.lipSyncMethod = 'audio_energy_rms';
+      segment.subtitles = buildAutoSubtitles(
+        segment.script,
+        durationSec,
+        project.subtitleLanguage,
+        energyEnvelope,
+      );
+      segment.render.verified = false;
+      segment.render.stale = Boolean(segment.render.mp4Url);
+      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
+      project.fullRender.verified = false;
+      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Audio upload processing failed.' });
+    }
+  });
+
+  // Adjust audio pacing non-destructively from unstretched _master.wav
+  app.post('/api/projects/:id/segments/:segId/pace', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+      const newPace = Math.min(1.35, Math.max(0.85, Number(req.body?.paceRate ?? 1.0)));
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const audioDir = resolveSafeSubpath(projectDir, 'audio');
+      const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
+      const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
+
+      if (!fs.existsSync(wavPath) && !fs.existsSync(masterWavPath)) {
+        segment.paceRate = Number(newPace.toFixed(2));
+        saveProject(project);
+        res.json({ project });
+        return;
+      }
+
+      if (!fs.existsSync(masterWavPath) && fs.existsSync(wavPath)) {
+        // Bootstrap _master.wav cleanly if project predates _master.wav
+        const inverse = 1 / Math.max(0.75, segment.paceRate);
+        await normalizeAudioToWav(wavPath, masterWavPath, inverse);
+      }
+
+      await normalizeAudioToWav(masterWavPath, wavPath, newPace);
+
+      const { durationSec, energyEnvelope, analysis } = extractWavAnalysis(wavPath, 24);
+      segment.paceRate = Number(newPace.toFixed(2));
+      segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
+      segment.audioAnalysis = analysis;
+      segment.actualAudioDurationSec = durationSec;
+      segment.energyEnvelope = energyEnvelope;
+      segment.subtitles = buildAutoSubtitles(
+        segment.script,
+        durationSec,
+        project.subtitleLanguage,
+        energyEnvelope,
+      );
+      segment.render.verified = false;
+      segment.render.stale = Boolean(segment.render.mp4Url);
+      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
+      project.fullRender.verified = false;
+      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to adjust audio pacing.' });
+    }
+  });
+
+  // Receive deterministic browser-rendered frame batch for a segment
+  app.post('/api/projects/:id/segments/:segId/frames', (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const batchId = String(req.body?.batchId ?? 'default').replace(/[^a-zA-Z0-9_-]/g, '');
+      const reset = Boolean(req.body?.reset);
+      const frames = Array.isArray(req.body?.frames) ? req.body.frames : [];
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const framesDir = resolveSafeSubpath(projectDir, 'render', `frames_${segId}_${batchId}`);
+      if (reset && fs.existsSync(framesDir)) {
+        fs.rmSync(framesDir, { recursive: true, force: true });
+      }
+      fs.mkdirSync(framesDir, { recursive: true });
+
+      for (const item of frames) {
+        const index = Number(item?.index);
+        const dataUrl = String(item?.dataUrl ?? '');
+        const b64 = dataUrl.replace(/^data:image\/jpeg;base64,/i, '');
+        if (!Number.isInteger(index) || index < 0 || !b64) continue;
+        const fileName = `frame_${String(index).padStart(5, '0')}.jpg`;
+        fs.writeFileSync(resolveSafeSubpath(framesDir, fileName), Buffer.from(b64, 'base64'));
+      }
+
+      res.json({ ok: true, count: frames.length });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to store frames.' });
+    }
+  });
+
+  // Render an individual segment to MP4 + 3GP and run ffprobe QC
+  app.post('/api/projects/:id/segments/:segId/render', async (req, res) => {
+    let project: VideoProject | null = null;
+    let segId: SegmentId | null = null;
+    try {
+      project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      segId = assertSegmentId(req.params.segId);
+      const batchId = req.body?.batchId ? String(req.body.batchId).replace(/[^a-zA-Z0-9_-]/g, '') : null;
+      const fps = Number(req.body?.fps ?? 24);
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const framesDir = batchId
+        ? resolveSafeSubpath(projectDir, 'render', `frames_${segId}_${batchId}`)
+        : null;
+
+      try {
+        const result = await renderSegmentVideos({
+          project,
+          segmentId: segId,
+          framesDir,
+          fps,
+        });
+
+        const vStamp = Date.now();
+        project.segments[segId].render = {
+          mp4Url: `/api/projects/${project.id}/media/render/${segId}.mp4?v=${vStamp}`,
+          threeGpUrl: `/api/projects/${project.id}/media/render/${segId}.3gp?v=${vStamp}`,
+          srtUrl: `/api/projects/${project.id}/media/subtitles/${segId}.srt?v=${vStamp}`,
+          mp4FileSizeBytes: result.mp4Probe.fileSizeBytes,
+          threeGpFileSizeBytes: result.threeGpProbe.fileSizeBytes,
+          actualRenderedDurationSec: result.mp4Probe.durationSec,
+          audioDurationSec: result.mp4Probe.audioDurationSec,
+          videoFrameCount: result.mp4Probe.videoFrameCount,
+          mp4Resolution:
+            result.mp4Probe.width && result.mp4Probe.height
+              ? `${result.mp4Probe.width}x${result.mp4Probe.height}`
+              : null,
+          threeGpResolution:
+            result.threeGpProbe.width && result.threeGpProbe.height
+              ? `${result.threeGpProbe.width}x${result.threeGpProbe.height}`
+              : null,
+          mp4Codec: result.mp4Probe.videoCodec,
+          threeGpCodec: result.threeGpProbe.videoCodec,
+          audioCodec: result.mp4Probe.audioCodec,
+          renderedAt: new Date().toISOString(),
+          renderMethod: result.renderMethod,
+          encodingStatus: 'verified',
+          encodingError: null,
+          verified: true,
+          stale: false,
+        };
+        project.fullRender.verified = false;
+        if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+        project.qualityReport = await runQualityControl(project);
+        saveProject(project);
+        res.json({ project });
+      } finally {
+        if (framesDir && fs.existsSync(framesDir)) {
+          fs.rmSync(framesDir, { recursive: true, force: true });
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Segment render failed.';
+      if (project && segId) {
+        project.segments[segId].render.verified = false;
+        project.segments[segId].render.encodingStatus = 'failed';
+        project.segments[segId].render.encodingError = msg;
+        project.qualityReport = await runQualityControl(project).catch(() => project!.qualityReport);
+        saveProject(project);
+      }
+      res.status(500).json({ error: msg, project });
+    }
+  });
+
+  // Render complete project (Opening + Materi Utama + Closing -> MP4 & 3GP) + QC
+  app.post('/api/projects/:id/render-full', async (req, res) => {
+    let project: VideoProject | null = null;
+    try {
+      project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const result = await renderFullProjectVideo(project);
+      const vStamp = Date.now();
+      project.fullRender = {
+        mp4Url: `/api/projects/${project.id}/media/render/full.mp4?v=${vStamp}`,
+        threeGpUrl: `/api/projects/${project.id}/media/render/full.3gp?v=${vStamp}`,
+        srtUrl: `/api/projects/${project.id}/media/subtitles/full.srt?v=${vStamp}`,
+        mp4FileSizeBytes: result.mp4Probe.fileSizeBytes,
+        threeGpFileSizeBytes: result.threeGpProbe.fileSizeBytes,
+        actualRenderedDurationSec: result.mp4Probe.durationSec,
+        audioDurationSec: result.mp4Probe.audioDurationSec,
+        videoFrameCount: result.mp4Probe.videoFrameCount,
+        mp4Resolution:
+          result.mp4Probe.width && result.mp4Probe.height
+            ? `${result.mp4Probe.width}x${result.mp4Probe.height}`
+            : null,
+        threeGpResolution:
+          result.threeGpProbe.width && result.threeGpProbe.height
+            ? `${result.threeGpProbe.width}x${result.threeGpProbe.height}`
+            : null,
+        mp4Codec: result.mp4Probe.videoCodec,
+        threeGpCodec: result.threeGpProbe.videoCodec,
+        audioCodec: result.mp4Probe.audioCodec,
+        encodingStatus: 'verified',
+        encodingError: null,
+        renderedAt: new Date().toISOString(),
+        verified: true,
+      };
+      project.qualityReport = await runQualityControl(project);
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Full video render failed.';
+      if (project) {
+        project.fullRender.verified = false;
+        project.fullRender.encodingStatus = 'failed';
+        project.fullRender.encodingError = msg;
+        project.qualityReport = await runQualityControl(project).catch(() => project!.qualityReport);
+        saveProject(project);
+      }
+      res.status(500).json({ error: msg, project });
+    }
+  });
+
+  // Explicit QC verification pass on demand
+  app.post('/api/projects/:id/qc/verify', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      project.qualityReport = await runQualityControl(project);
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'QC verification failed.' });
+    }
+  });
+
+  // Safe media preview & download endpoint
+  app.get('/api/projects/:id/media/:folder/:filename', (req, res) => {
+    try {
+      const folder = req.params.folder;
+      if (!['audio', 'render', 'subtitles'].includes(folder)) {
+        res.status(400).json({ error: 'Invalid media folder.' });
+        return;
+      }
+      const projectDir = resolveSafeProjectDir(req.params.id);
+      const safeName = path.basename(req.params.filename);
+      const filePath = resolveSafeSubpath(projectDir, folder, safeName);
+      if (!fs.existsSync(filePath)) {
+        res.status(404).json({ error: 'Media file not found.' });
+        return;
+      }
+      if (req.query.download === '1') {
+        res.download(filePath, safeName);
+        return;
+      }
+      res.sendFile(filePath);
+    } catch {
+      res.status(400).json({ error: 'Invalid media path.' });
+    }
+  });
+
+  if (process.env.NODE_ENV === 'production') {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
+  } else {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`LIYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start LIYCEUM | IX V2 server:', err);
+  process.exit(1);
+});
