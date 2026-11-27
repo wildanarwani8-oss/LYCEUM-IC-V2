@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Download, Film } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { SegmentId, VideoProject } from '../types/studio';
-import { downloadMedia } from './..//utils/downloadMedia';
+import { downloadMedia } from '../utils/downloadMedia';
 
 interface TimelineOverviewProps {
   project: VideoProject;
