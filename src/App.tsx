@@ -432,6 +432,16 @@ export default function App() {
 
     const failures: string[] = [];
     try {
+      if (!stageRef.current) {
+        setActiveTab('studio');
+        for (let attempt = 0; attempt < 20 && !stageRef.current; attempt += 1) {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+        }
+      }
+      if (!stageRef.current) {
+        throw new Error('Studio canvas belum siap. Buka tab Studio Video lalu coba lagi.');
+      }
+
       const saveResp = await fetch(`/api/projects/${projectId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
