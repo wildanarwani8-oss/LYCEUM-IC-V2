@@ -418,6 +418,64 @@ export default function App() {
     }
   };
 
+  const handleRenderAllSegments = async () => {
+    if (!activeProject) return;
+    const projectId = activeProject.id;
+    const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
+    setBanner(null);
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    await persistProjectPatch(activeProject);
+    setBusyAction('render:all');
+    setRenderProgress(0);
+
+    const failures: string[] = [];
+    try {
+      for (const [index, segmentId] of segmentOrder.entries()) {
+        try {
+          let frameBatch: { batchId: string; fps: number } | null = null;
+          if (stageRef.current) {
+            frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) => {
+              setRenderProgress(Math.round(((index + pct / 100) / segmentOrder.length) * 75));
+            });
+          }
+
+          const resp = await fetch(`/api/projects/${projectId}/segments/${segmentId}/render`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(frameBatch ? { batchId: frameBatch.batchId, fps: frameBatch.fps } : {}),
+          });
+          const data = await resp.json();
+          if (data.project) replaceProjectInList(data.project);
+          if (!resp.ok) throw new Error(data.error || 'Segment rendering failed.');
+        } catch (error) {
+          failures.push(
+            `${segmentId}: ${error instanceof Error ? error.message : 'Unknown render error.'}`,
+          );
+        } finally {
+          setRenderProgress(Math.round(((index + 1) / segmentOrder.length) * 100));
+        }
+      }
+
+      if (failures.length > 0) {
+        setBanner({
+          type: 'error',
+          message: `Render antrean selesai, tetapi ${failures.length} segmen gagal: ${failures.join(' | ')}`,
+        });
+      } else {
+        setBanner({
+          type: 'info',
+          message: 'Opening, Materi Utama, dan Closing berhasil dirender. Kamu dapat melanjutkan ke Render Full Video.',
+        });
+      }
+    } finally {
+      setBusyAction(null);
+      window.setTimeout(() => setRenderProgress(0), 900);
+    }
+  };
+
   const handleRenderFullVideo = async () => {
     if (!activeProject) return;
     setBanner(null);
@@ -946,6 +1004,7 @@ export default function App() {
                     setActiveTab('studio');
                   }}
                   onRenderFullVideo={handleRenderFullVideo}
+                  onRenderAllSegments={handleRenderAllSegments}
                 />
               )}
 
