@@ -1012,6 +1012,7 @@ export default function App() {
                   project={activeProject}
                   t={t}
                   busyAction={busyAction}
+                  renderProgress={renderProgress}
                   onSelectSegment={(segId) => {
                     setActiveSegmentId(segId);
                     setActiveTab('studio');
