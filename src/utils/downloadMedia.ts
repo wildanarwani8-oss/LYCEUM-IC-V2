@@ -12,6 +12,11 @@ export async function downloadMedia(url: string, filename: string): Promise<void
     throw new Error(detail || `Download failed (HTTP ${response.status}).`);
   }
 
+  const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+  if (contentType.includes('text/html') || contentType.includes('application/json')) {
+    throw new Error('The server returned a web page or API response instead of a media file.');
+  }
+
   const blob = await response.blob();
   if (blob.size === 0) {
     throw new Error('The server returned an empty media file.');
