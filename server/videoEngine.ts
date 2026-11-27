@@ -1137,7 +1137,11 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     if (fullThreeGpProbe.width !== 352 || fullThreeGpProbe.height !== 288 || fullThreeGpProbe.videoCodec !== 'mpeg4') {
       badResolutionFiles.push(`full.3gp (${fullThreeGpProbe.width ?? 0}x${fullThreeGpProbe.height ?? 0})`);
     }
-    if (!fullThreeGpProbe.audioCodec) silentOutputFiles.push('full.3gp (no audio stream)');
+    if (!fullThreeGpProbe.audioCodec) {
+      silentOutputFiles.push('full.3gp (no audio stream)');
+    } else if (fullThreeGpProbe.audioMaxVolumeDb !== null && fullThreeGpProbe.audioMaxVolumeDb <= -65) {
+      silentOutputFiles.push(`full.3gp (silent ${fullThreeGpProbe.audioMaxVolumeDb} dB)`);
+    }
   }
 
   const anyRenderedExists = segResults.some((s) => s.mp4Probe.exists) || fullMp4Probe.exists;
