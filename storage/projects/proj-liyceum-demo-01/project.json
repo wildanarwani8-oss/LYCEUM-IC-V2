@@ -1,0 +1,369 @@
+{
+  "id": "proj-liyceum-demo-01",
+  "title": "Prinsip Dasar Termodinamika & Energi",
+  "subject": "Hukum Kekekalan Energi dalam Termodinamika",
+  "gradeLevel": "SMA / Tingkat Lanjut",
+  "videoLanguage": "id",
+  "subtitleLanguage": "id",
+  "referencePortraitUrl": "/api/assets/pak_guru_aidan_proj-liyceum-demo-01.jpg?v=1795772157832",
+  "referencePortraitHash": "97d4fcfd4a0925a6",
+  "createdAt": "2026-11-27T09:30:29.544Z",
+  "updatedAt": "2026-11-27T10:12:21.778Z",
+  "segments": {
+    "opening": {
+      "id": "opening",
+      "title": "LIYCEUM | IX — Pembukaan Resmi",
+      "script": "assalmualaikum warrahatullahi abar",
+      "slideTitle": "Prinsip Dasar Termodinamika & Energi",
+      "slideBullets": [
+        "LIYCEUM | IX Digital Academy",
+        "Presenter: Pak Guru Aidan",
+        "SMA / Tingkat Lanjut"
+      ],
+      "masterBlueprintLocked": false,
+      "targetDurationSec": 15,
+      "paceRate": 1,
+      "voiceName": "Charon",
+      "audioUrl": null,
+      "audioSource": "none",
+      "actualAudioDurationSec": null,
+      "energyEnvelope": [],
+      "lipSyncMethod": "none",
+      "subtitles": [
+        {
+          "id": "cue-1",
+          "startSec": 0,
+          "endSec": 3.03,
+          "text": "Assalamu'alaikum warahmatullahi\nwabarakatuh, salam sejahtera untuk"
+        },
+        {
+          "id": "cue-2",
+          "startSec": 3.03,
+          "endSec": 3.83,
+          "text": "kita semua."
+        },
+        {
+          "id": "cue-3",
+          "startSec": 3.83,
+          "endSec": 6.9,
+          "text": "Selamat datang di LIYCEUM IX,\nakademi pendidikan digital berstandar"
+        },
+        {
+          "id": "cue-4",
+          "startSec": 6.9,
+          "endSec": 7.7,
+          "text": "unggul."
+        },
+        {
+          "id": "cue-5",
+          "startSec": 7.7,
+          "endSec": 10.73,
+          "text": "Bersama saya, Pak Guru Aidan, hari\nini kita akan mempelajari Hukum"
+        },
+        {
+          "id": "cue-6",
+          "startSec": 10.73,
+          "endSec": 13.8,
+          "text": "Kekekalan Energi dalam Termodinamika\nsecara terstruktur, jelas, dan"
+        },
+        {
+          "id": "cue-7",
+          "startSec": 13.8,
+          "endSec": 14.6,
+          "text": "bermakna."
+        },
+        {
+          "id": "cue-8",
+          "startSec": 14.6,
+          "endSec": 15,
+          "text": "Mari kita mulai pembelajaran kita."
+        }
+      ],
+      "animation": {
+        "backdrop": "sky_studio",
+        "expression": "welcoming",
+        "gestureIntensity": 0.55,
+        "blinkRatePerMin": 16,
+        "transitionIn": "crossfade",
+        "showSlideCard": true,
+        "presenterPosition": "left"
+      },
+      "render": {
+        "mp4Url": null,
+        "threeGpUrl": null,
+        "mp4FileSizeBytes": 0,
+        "threeGpFileSizeBytes": 0,
+        "actualRenderedDurationSec": null,
+        "mp4Resolution": null,
+        "threeGpResolution": null,
+        "mp4Codec": null,
+        "threeGpCodec": null,
+        "audioCodec": null,
+        "renderedAt": null,
+        "renderMethod": null,
+        "verified": false
+      }
+    },
+    "main": {
+      "id": "main",
+      "title": "Materi Utama",
+      "script": "Pada sesi ini, kita membedah konsep inti dari Hukum Kekekalan Energi dalam Termodinamika. Pertama, pahami prinsip dasar dan hubungan sebab-akibat di balik fenomena ini. Kedua, perhatikan bagaimana konsep tersebut diterapkan dalam studi kasus nyata secara sistematis. Ketiga, mari evaluasi pola pemecahan masalah agar pemahaman kita kokoh dan siap diujikan.",
+      "slideTitle": "Hukum Kekekalan Energi dalam Termodinamika",
+      "slideBullets": [
+        "01. Foundational Principle & Core Definitions",
+        "02. Guided Real-World Case Walkthrough",
+        "03. Problem-Solving Verification & Takeaways"
+      ],
+      "masterBlueprintLocked": false,
+      "targetDurationSec": 30,
+      "paceRate": 1,
+      "voiceName": "Charon",
+      "audioUrl": null,
+      "audioSource": "none",
+      "actualAudioDurationSec": null,
+      "energyEnvelope": [],
+      "lipSyncMethod": "none",
+      "subtitles": [
+        {
+          "id": "cue-1",
+          "startSec": 0,
+          "endSec": 5.85,
+          "text": "Pada sesi ini, kita membedah konsep\ninti dari Hukum Kekekalan Energi"
+        },
+        {
+          "id": "cue-2",
+          "startSec": 5.85,
+          "endSec": 7.57,
+          "text": "dalam Termodinamika."
+        },
+        {
+          "id": "cue-3",
+          "startSec": 7.57,
+          "endSec": 13.07,
+          "text": "Pertama, pahami prinsip dasar dan di\nhubungan sebab-akibat balik"
+        },
+        {
+          "id": "cue-4",
+          "startSec": 13.07,
+          "endSec": 14.19,
+          "text": "fenomena ini."
+        },
+        {
+          "id": "cue-5",
+          "startSec": 14.19,
+          "endSec": 19.86,
+          "text": "Kedua, perhatikan bagaimana konsep\ntersebut diterapkan dalam studi"
+        },
+        {
+          "id": "cue-6",
+          "startSec": 19.86,
+          "endSec": 22.44,
+          "text": "kasus nyata secara sistematis."
+        },
+        {
+          "id": "cue-7",
+          "startSec": 22.44,
+          "endSec": 27.94,
+          "text": "Ketiga, mari evaluasi pola pemecahan\nmasalah agar pemahaman kita"
+        },
+        {
+          "id": "cue-8",
+          "startSec": 27.94,
+          "endSec": 30,
+          "text": "kokoh dan siap diujikan."
+        }
+      ],
+      "animation": {
+        "backdrop": "frost_classroom",
+        "expression": "teaching",
+        "gestureIntensity": 0.75,
+        "blinkRatePerMin": 16,
+        "transitionIn": "slide",
+        "showSlideCard": true,
+        "presenterPosition": "left"
+      },
+      "render": {
+        "mp4Url": null,
+        "threeGpUrl": null,
+        "mp4FileSizeBytes": 0,
+        "threeGpFileSizeBytes": 0,
+        "actualRenderedDurationSec": null,
+        "mp4Resolution": null,
+        "threeGpResolution": null,
+        "mp4Codec": null,
+        "threeGpCodec": null,
+        "audioCodec": null,
+        "renderedAt": null,
+        "renderMethod": null,
+        "verified": false
+      }
+    },
+    "closing": {
+      "id": "closing",
+      "title": "LIYCEUM | IX — Penutupan Resmi",
+      "script": "sekian dan terima gaji, \n\nsenin sampai minggu sibuk syuting dan pemotretan\ntidak upa sholat setelah azan\nsaya pak guru A Idan\npamit undur diri kawan-kawan\n\nsekelekton akan kembali dengan fakta edukasi lainya",
+      "slideTitle": "LIYCEUM | IX",
+      "slideBullets": [
+        "Key Concept Mastery",
+        "Structured Practice & Reflection",
+        "Pak Guru Aidan — Official Sign-Off"
+      ],
+      "masterBlueprintLocked": true,
+      "targetDurationSec": 14,
+      "paceRate": 1,
+      "voiceName": "Charon",
+      "audioUrl": null,
+      "audioSource": "none",
+      "actualAudioDurationSec": null,
+      "energyEnvelope": [],
+      "lipSyncMethod": "none",
+      "subtitles": [
+        {
+          "id": "cue-1",
+          "startSec": 0,
+          "endSec": 4.25,
+          "text": "sekian dan terima gaji, senin sampai\nminggu sibuk syuting dan"
+        },
+        {
+          "id": "cue-2",
+          "startSec": 4.25,
+          "endSec": 8.92,
+          "text": "pemotretan tidak upa sholat setelah\nazan saya pak guru A Idan pamit"
+        },
+        {
+          "id": "cue-3",
+          "startSec": 8.92,
+          "endSec": 13.59,
+          "text": "undur diri kawan-kawan sekelekton\nakan kembali dengan fakta edukasi"
+        },
+        {
+          "id": "cue-4",
+          "startSec": 13.59,
+          "endSec": 14,
+          "text": "lainya"
+        }
+      ],
+      "animation": {
+        "backdrop": "navy_academic",
+        "expression": "encouraging",
+        "gestureIntensity": 0.55,
+        "blinkRatePerMin": 21,
+        "transitionIn": "slide",
+        "showSlideCard": true,
+        "presenterPosition": "left"
+      },
+      "render": {
+        "mp4Url": null,
+        "threeGpUrl": null,
+        "mp4FileSizeBytes": 0,
+        "threeGpFileSizeBytes": 0,
+        "actualRenderedDurationSec": null,
+        "mp4Resolution": null,
+        "threeGpResolution": null,
+        "mp4Codec": null,
+        "threeGpCodec": null,
+        "audioCodec": null,
+        "renderedAt": null,
+        "renderMethod": null,
+        "verified": false
+      }
+    }
+  },
+  "fullRender": {
+    "mp4Url": null,
+    "threeGpUrl": null,
+    "mp4FileSizeBytes": 0,
+    "threeGpFileSizeBytes": 0,
+    "actualRenderedDurationSec": null,
+    "mp4Resolution": null,
+    "threeGpResolution": null,
+    "renderedAt": null,
+    "verified": false
+  },
+  "qualityReport": {
+    "overallStatus": "NOT_VERIFIED",
+    "checkedAt": "2026-11-27T09:55:07.610Z",
+    "checks": [
+      {
+        "id": "qc-char",
+        "category": "character_consistency",
+        "scope": "full",
+        "status": "WARNING",
+        "measuredValue": "SHA256:9413b93b9711366a",
+        "detail": "Reference portrait changed or missing; verify Pak Guru Aidan identity lock."
+      },
+      {
+        "id": "qc-dlg",
+        "category": "dialogue_completeness",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "Missing narration",
+        "detail": "Generate, upload, or record narration audio for all 3 segments."
+      },
+      {
+        "id": "qc-dur",
+        "category": "segment_duration",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "Within target",
+        "detail": "All segment durations align with targets."
+      },
+      {
+        "id": "qc-sub-t",
+        "category": "subtitle_timing",
+        "scope": "full",
+        "status": "PASS",
+        "measuredValue": "0 overlaps",
+        "detail": "All subtitle cues are sequential and non-overlapping."
+      },
+      {
+        "id": "qc-sub-s",
+        "category": "subtitle_safe_area",
+        "scope": "full",
+        "status": "PASS",
+        "measuredValue": "90% Title Safe",
+        "detail": "All cues fit within max 2 lines and 80px/48px broadcast safe margins."
+      },
+      {
+        "id": "qc-res",
+        "category": "video_resolution",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "-",
+        "detail": "No rendered MP4 file found yet."
+      },
+      {
+        "id": "qc-int",
+        "category": "file_integrity",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "-",
+        "detail": "Render a segment or full video to verify file integrity."
+      },
+      {
+        "id": "qc-aud",
+        "category": "audio_presence",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "-",
+        "detail": "Awaiting rendered video audio stream probe."
+      },
+      {
+        "id": "qc-exp",
+        "category": "export_validity",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "-",
+        "detail": "Awaiting MP4 and 3GP export verification."
+      },
+      {
+        "id": "qc-play",
+        "category": "playback_verification",
+        "scope": "full",
+        "status": "NOT_VERIFIED",
+        "measuredValue": "-",
+        "detail": "Awaiting ffmpeg stream decode verification."
+      }
+    ]
+  }
+}
