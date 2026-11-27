@@ -16,6 +16,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
+import { downloadMedia } from '../utils/downloadMedia';
 import {
   BackdropPreset,
   LanguageCode,
@@ -839,33 +840,33 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {segment.render.mp4Url && (
-                <a
-                  href={`${segment.render.mp4Url}&download=1`}
-                  download={`${project.id}_${segment.id}.mp4`}
+                <button
+                  type="button"
+                  onClick={() => void downloadMedia(segment.render.mp4Url!, `${project.id}_${segment.id}.mp4`).catch((error) => window.alert(error instanceof Error ? error.message : 'MP4 download failed.'))}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t.downloadMp4Btn}
-                </a>
+                </button>
               )}
               {segment.render.threeGpUrl && (
-                <a
-                  href={`${segment.render.threeGpUrl}&download=1`}
-                  download={`${project.id}_${segment.id}.3gp`}
+                <button
+                  type="button"
+                  onClick={() => void downloadMedia(segment.render.threeGpUrl!, `${project.id}_${segment.id}.3gp`).catch((error) => window.alert(error instanceof Error ? error.message : '3GP download failed.'))}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t.download3gpBtn}
-                </a>
+                </button>
               )}
-              <a
-                href={`/api/projects/${project.id}/media/subtitles/${segment.id}.srt?download=1`}
-                download={`${project.id}_${segment.id}.srt`}
+              <button
+                type="button"
+                onClick={() => void downloadMedia(`/api/projects/${project.id}/media/subtitles/${segment.id}.srt`, `${project.id}_${segment.id}.srt`).catch((error) => window.alert(error instanceof Error ? error.message : 'Subtitle download failed.'))}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
                 {t.downloadSrtBtn}
-              </a>
+              </button>
             </div>
           </div>
 
