@@ -813,6 +813,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
             backdropImg: loadedImages.backdrops[seg.animation.backdrop] ?? null,
             portraitImg: loadedImages.portrait,
             rigLayers: loadedImages.rig,
+            propSpriteImg: loadedImages.props,
             aquilaImg: loadedImages.aquila,
             showSafeArea: false,
           });
