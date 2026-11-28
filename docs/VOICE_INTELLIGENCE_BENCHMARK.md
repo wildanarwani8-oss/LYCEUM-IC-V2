@@ -126,3 +126,10 @@ Only WAV is accepted by the coordinator. WAV samples are validated (RIFF/WAVE he
 
 ### Important operational note
 This repository now includes the worker agent and a generic inference-service contract, not a bundled Kokoro/Piper model server. The model runtime and weights are separate deployment components. Do not advertise a capability until the matching local model and voice are installed, licensed and tested for Indonesian. The worker agent has not been deployed from this repository automatically.
+
+
+### Queueing benchmark jobs
+An authorized operator can enqueue a benchmark job without exposing the worker token to the browser:
+`AINUN_VOICE_NODE_URL=https://your-lyceum-host AINUN_VOICE_NODE_TOKEN=<server-secret> npm run voice:queue -- kokoro "Teks benchmark yang telah disetujui"`
+
+The CLI sends the job to the protected server endpoint. The status endpoint redacts benchmark text; it returns job IDs, provider/status metadata and result metadata only. Treat audio sample URLs as internal project data and use HTTPS.
