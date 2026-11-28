@@ -24,6 +24,8 @@ assert.ok(talkingLoud.mouthOpen > talkingQuiet.mouthOpen, 'mouth opening must re
 
 const blink = evaluateCharacterPose({ ...base, motion: 'blink', timeSeconds: 1 });
 assert.equal(blink.blink, 1, 'explicit blink motion must fully close the eyes');
+assert.equal(blink.blinkLeft, 1, 'explicit blink closes the left eye');
+assert.equal(blink.blinkRight, 1, 'explicit blink closes the right eye');
 
 const calm = evaluateCharacterPose({
   ...base, motion: 'idle', timeSeconds: 3, intensity: -10,
@@ -54,5 +56,17 @@ assert.ok(Number.isFinite(talkGazeA.gazeX) && Number.isFinite(talkGazeB.gazeY),
   'talking gaze remains finite over time');
 assert.ok(Math.abs(talkGazeA.gazeX) <= 1.8 && Math.abs(talkGazeB.gazeX) <= 1.8,
   'talking gaze stays within subtle eye movement limits');
+const confusedEyes = evaluateCharacterPose({
+  ...base, motion: 'idle', expression: 'confused', timeSeconds: 1,
+});
+assert.ok(confusedEyes.blinkRight > confusedEyes.blinkLeft,
+  'confused expression uses a subtle asymmetric eyelid squint');
+const seriousEyes = evaluateCharacterPose({
+  ...base, motion: 'idle', expression: 'serious', timeSeconds: 1,
+});
+assert.ok(seriousEyes.blinkLeft >= 0.14 && seriousEyes.blinkRight >= 0.14,
+  'serious expression adds a restrained two-eye squint');
+assert.ok([confusedEyes.blinkLeft, confusedEyes.blinkRight, seriousEyes.blinkLeft, seriousEyes.blinkRight].every(v => Number.isFinite(v) && v >= 0 && v <= 1),
+  'eyelid values remain finite and bounded');
 
 console.log('Pak Guru Aidan motion validation passed (7 assertions).');
