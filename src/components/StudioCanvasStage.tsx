@@ -269,14 +269,14 @@ export function renderStudioFrame(params: {
     drawRigLayer('hand-right', 670, 935, armGesture * 0.08);
     drawRigLayer('neck', 450, 455, 0);
     const headAngle = headSwayAngle + characterPose.rotationRadians * 0.35;
-    drawRigLayer('head-base', 450, 300, headAngle);
-    drawRigLayer('hair', 450, 300, headAngle);
-    drawRigLayer('eyebrows', 450, 300, headAngle);
-    drawRigLayer('eyes', 450, 300, headAngle);
-    drawRigLayer('glasses', 450, 300, headAngle);
-    drawRigLayer('nose', 450, 300, headAngle);
-    drawRigLayer('facial-hair', 450, 300, headAngle);
-    drawRigLayer('mouth', 450, 300, headAngle);
+    drawRigLayer('head-base', 450, 405, headAngle);
+    drawRigLayer('hair', 450, 405, headAngle);
+    drawRigLayer('eyebrows', 450, 405, headAngle);
+    drawRigLayer('eyes', 450, 405, headAngle);
+    drawRigLayer('glasses', 450, 405, headAngle);
+    drawRigLayer('nose', 450, 405, headAngle);
+    drawRigLayer('facial-hair', 450, 405, headAngle);
+    drawRigLayer('mouth', 450, 405, headAngle);
     if (characterPose.blink > 0.35) {
       ctx.fillStyle = 'rgba(218, 174, 146, 0.92)';
       ctx.fillRect(pX + pWidth * 0.39, pY + pHeight * 0.242, pWidth * 0.22, pHeight * 0.012);
