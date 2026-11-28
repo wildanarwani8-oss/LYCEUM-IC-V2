@@ -97,8 +97,8 @@ const projectWithMixedRenderMethods = {
 
 assert.deepEqual(getStaticFallbackSegments(projectWithMixedRenderMethods), ['opening'],
   'QC identifies server-rendered still-portrait segments separately from animated canvas renders');
-assert.deepEqual(getUnanimatedRenderSegments(projectWithMixedRenderMethods), ['opening', 'closing'],
-  'full-video merge rejects static fallback and unknown render methods, while accepting animated canvas segments');
+assert.deepEqual(getUnanimatedRenderSegments(projectWithMixedRenderMethods), ['opening'],
+  'full-video merge rejects existing static fallback artifacts while accepting animated canvas renders and ignoring unrendered segments');
 
 const projectWithLegacyRenderMethod = {
   segments: {
