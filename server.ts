@@ -83,7 +83,7 @@ async function startServer() {
     });
   });
 
-  // Serve custom uploaded assets safely
+  // Public metadata only: never expose provider credentials or call external APIs here.\n  app.get('/api/voice/providers', (_req, res) => {\n    res.json({\n      providers: VOICE_PROVIDERS,\n      benchmark: { status: 'not_run', externalCallsEnabled: false },\n    });\n  });\n\n  // Serve custom uploaded assets safely
   app.get('/api/assets/:filename', (req, res) => {
     try {
       const safeName = path.basename(req.params.filename);
