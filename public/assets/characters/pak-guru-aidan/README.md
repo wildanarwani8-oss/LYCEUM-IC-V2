@@ -43,3 +43,10 @@ Named top-level groups are the stable source IDs. The current master is a groupe
 
 ## Important
 Do not silently replace the approved portrait in the Studio. Do not merge this branch into `main` without explicit CEO approval.
+
+
+## Runtime integration status
+
+The Studio canvas now attempts to load `pak-guru-aidan-rig-ready.svg` as independently rasterized named layers through `src/animation/pakGuruAidanSvgRig.ts`. The same `renderStudioFrame` path is used by live preview and frame export, so both use the same deterministic layer transforms when the rig loads. Current motion mapping includes head sway/tilt, subtle alternating arm and forearm movement, hand follow-through, leg sway, blink overlay and audio-energy mouth opening.
+
+If the rig asset cannot be fetched, parsed or rasterized, Studio falls back to the existing reference-portrait renderer. This integration is an initial runtime pass, not a claim of production validation: visual comparison at 16:9 and 9:16, browser testing, export-frame inspection, arm/leg pivot refinement and build/typecheck remain required. The split-leg seam and provisional joint pivots remain known review points. The V1 master SVG and its manifest remain untouched.
