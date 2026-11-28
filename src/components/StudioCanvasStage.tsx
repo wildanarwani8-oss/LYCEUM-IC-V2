@@ -3,6 +3,7 @@ import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose } from '../animation/characterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
+import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
 import {
   BackdropPreset,
   OFFICIAL_ASSETS,
@@ -80,8 +81,8 @@ export function renderStudioFrame(params: {
   showSafeArea?: boolean;
   rigLayers?: PakGuruRigImages | null;
   propSpriteImg?: HTMLImageElement | null;
-  kristoperImg?: HTMLImageElement | null;
-  asepImg?: HTMLImageElement | null;
+  kristoperRig?: CharacterLayerImages | null;
+  asepRig?: CharacterLayerImages | null;
 }) {
   const {
     ctx,
@@ -98,8 +99,8 @@ export function renderStudioFrame(params: {
     showSafeArea,
     rigLayers,
     propSpriteImg,
-    kristoperImg,
-    asepImg,
+    kristoperRig,
+    asepRig,
   } = params;
 
   const isVertical = height > width;
@@ -334,16 +335,34 @@ export function renderStudioFrame(params: {
     ctx.fillRect(pX, pY, pWidth, pHeight);
   }
 
-  // Kristoper Asnawi: shoulder companion, with restrained deterministic idle bob.
-  if (kristoperImg) {
+  // Kristoper Asnawi: independent vector layers with tail follow-through and head tilt.
+  if (kristoperRig) {
     const bob = Math.sin(timeSec * 3.1) * (isVertical ? 4 : 3);
     const companionW = pWidth * 0.36;
-    const companionH = companionW * (kristoperImg.height / kristoperImg.width);
-    ctx.save();
-    ctx.translate(pX + pWidth * 0.70, pY + pHeight * 0.43 + bob);
-    ctx.rotate(Math.sin(timeSec * 1.8) * 0.035);
-    ctx.drawImage(kristoperImg, -companionW * 0.5, -companionH * 0.62, companionW, companionH);
-    ctx.restore();
+    const companionH = companionW * (700 / 600);
+    const cx = pX + pWidth * 0.70 - companionW * 0.5;
+    const cy = pY + pHeight * 0.43 - companionH * 0.62 + bob;
+    const headAngle = Math.sin(timeSec * 1.8) * 0.045;
+    const drawLayer = (id: string, pivotX: number, pivotY: number, angle = 0) => {
+      const layer = kristoperRig[id];
+      if (!layer) return;
+      const px = cx + (pivotX / 600) * companionW;
+      const py = cy + (pivotY / 700) * companionH;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.translate(-px, -py);
+      ctx.drawImage(layer, cx, cy, companionW, companionH);
+      ctx.restore();
+    };
+    drawLayer('tail', 405, 470, Math.sin(timeSec * 2.4) * 0.12);
+    drawLayer('body', 300, 470);
+    drawLayer('hind-paws', 300, 600);
+    drawLayer('head', 300, 365, headAngle);
+    drawLayer('stripes', 300, 365, headAngle);
+    drawLayer('face', 300, 365, headAngle);
+    drawLayer('headband', 300, 365, headAngle);
+    drawLayer('beads', 300, 450);
   }
 
   // Expression subtle studio lighting overlay
@@ -543,18 +562,34 @@ export function renderStudioFrame(params: {
     ctx.direction = 'ltr';
   }
 
-  // Asep Sekelekton: compact comic partner in the lower-right safe corner.
-  if (asepImg) {
+  // Asep Sekelekton: independent tuxedo, skull, jaw, limbs and deterministic comic motion.
+  if (asepRig) {
     const bob = Math.sin(timeSec * 2.4 + 0.7) * (isVertical ? 5 : 3);
     const asepW = isVertical ? 164 : 132;
-    const asepH = asepW * (asepImg.height / asepImg.width);
-    const x = width - asepW - (isVertical ? 46 : 34);
-    const y = height - asepH - (isVertical ? 58 : 28) + bob;
-    ctx.save();
-    ctx.translate(x + asepW / 2, y + asepH / 2);
-    ctx.rotate(Math.sin(timeSec * 1.6) * 0.018);
-    ctx.drawImage(asepImg, -asepW / 2, -asepH / 2, asepW, asepH);
-    ctx.restore();
+    const asepH = asepW * (900 / 600);
+    const ax = width - asepW - (isVertical ? 46 : 34);
+    const ay = height - asepH - (isVertical ? 58 : 28) + bob;
+    const headAngle = Math.sin(timeSec * 1.6) * 0.04;
+    const armSwing = Math.sin(timeSec * 2.2) * 0.07;
+    const drawLayer = (id: string, pivotX: number, pivotY: number, angle = 0) => {
+      const layer = asepRig[id];
+      if (!layer) return;
+      const px = ax + (pivotX / 600) * asepW;
+      const py = ay + (pivotY / 900) * asepH;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.translate(-px, -py);
+      ctx.drawImage(layer, ax, ay, asepW, asepH);
+      ctx.restore();
+    };
+    drawLayer('legs', 300, 650, Math.sin(timeSec * 2.2) * 0.025);
+    drawLayer('arms', 300, 360, armSwing);
+    drawLayer('ribcage', 300, 500);
+    drawLayer('tuxedo', 300, 500);
+    drawLayer('skull', 300, 190, headAngle);
+    drawLayer('jaw', 300, 300, Math.max(0, mouthEnergy) * 0.08);
+    drawLayer('bowtie', 300, 370, headAngle * 0.25);
   }
 
   // 6. Optional Broadcast Safe Area Overlay (90% Action / Title Safe)
@@ -586,11 +621,11 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       portrait: HTMLImageElement | null;
       rig: PakGuruRigImages | null;
       props: HTMLImageElement | null;
-      kristoper: HTMLImageElement | null;
-      asep: HTMLImageElement | null;
+      kristoperRig: CharacterLayerImages | null;
+      asepRig: CharacterLayerImages | null;
       aquila: HTMLImageElement | null;
       backdrops: Record<string, HTMLImageElement>;
-    }>({ portrait: null, rig: null, props: null, kristoper: null, asep: null, aquila: null, backdrops: {} });
+    }>({ portrait: null, rig: null, props: null, kristoperRig: null, asepRig: null, aquila: null, backdrops: {} });
 
     const isVertical = (project.aspectRatio ?? '16:9') === '9:16';
     const canvasW = isVertical ? 1080 : 1280;
@@ -604,12 +639,12 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       let cancelled = false;
       (async () => {
         try {
-          const [portrait, rig, props, kristoper, asep, aquila, sky, navy, frost, science, history, library] = await Promise.all([
+          const [portrait, rig, props, kristoperRig, asepRig, aquila, sky, navy, frost, science, history, library] = await Promise.all([
             loadImage(project.referencePortraitUrl).catch(() => null),
             loadPakGuruAidanRig().catch(() => null),
             loadImage('/assets/presentation/props/education-props-sprite.svg').catch(() => null),
-            loadImage('/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg').catch(() => null),
-            loadImage('/assets/characters/asep-sekelekton/asep-sekelekton-front.svg').catch(() => null),
+            loadKristoperRig().catch(() => null),
+            loadAsepRig().catch(() => null),
             loadImage(OFFICIAL_ASSETS.aquilaLogo).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.sky_studio).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.navy_academic).catch(() => null),
@@ -626,7 +661,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
           if (science) backdrops.science_lab = science;
           if (history) backdrops.history_gallery = history;
           if (library) backdrops.library_knowledge = library;
-          setLoadedImages({ portrait, rig, props, kristoper, asep, aquila, backdrops });
+          setLoadedImages({ portrait, rig, props, kristoperRig, asepRig, aquila, backdrops });
         } catch {
           // Safe fallback handled in canvas renderer
         }
@@ -653,8 +688,8 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
         portraitImg: loadedImages.portrait,
         rigLayers: loadedImages.rig,
         propSpriteImg: loadedImages.props,
-        kristoperImg: loadedImages.kristoper,
-        asepImg: loadedImages.asep,
+        kristoperRig: loadedImages.kristoperRig,
+        asepRig: loadedImages.asepRig,
         aquilaImg: loadedImages.aquila,
         liveEnergy,
         showSafeArea,
@@ -850,8 +885,8 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
             portraitImg: loadedImages.portrait,
             rigLayers: loadedImages.rig,
             propSpriteImg: loadedImages.props,
-            kristoperImg: loadedImages.kristoper,
-            asepImg: loadedImages.asep,
+            kristoperRig: loadedImages.kristoperRig,
+            asepRig: loadedImages.asepRig,
             aquilaImg: loadedImages.aquila,
             showSafeArea: false,
           });
