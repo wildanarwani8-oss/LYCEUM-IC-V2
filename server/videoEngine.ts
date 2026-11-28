@@ -97,6 +97,32 @@ export interface ProbeInfo {
   errorMessage?: string;
 }
 
+/** Validate a probed export against the source narration before it can enter a full-video merge. */
+export function isProbeValidForNarration(
+  probe: ProbeInfo,
+  sourceAudioDurationSec: number,
+  profile: 'mp4' | '3gp',
+): boolean {
+  if (
+    !probe.exists ||
+    !probe.decodeClean ||
+    !Number.isFinite(sourceAudioDurationSec) ||
+    sourceAudioDurationSec <= 0 ||
+    !probe.audioCodec ||
+    probe.audioDurationSec === null ||
+    (probe.audioMaxVolumeDb !== null && probe.audioMaxVolumeDb <= -65)
+  ) return false;
+
+  const videoTolerance = profile === 'mp4' ? 0.2 : 0.35;
+  const audioTolerance = profile === 'mp4' ? 0.25 : 0.4;
+  const minimumFrames = profile === 'mp4' ? 10 : 8;
+  return (
+    probe.durationSec >= sourceAudioDurationSec - videoTolerance &&
+    probe.audioDurationSec >= sourceAudioDurationSec - audioTolerance &&
+    probe.videoFrameCount >= minimumFrames
+  );
+}
+
 export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
   if (!fs.existsSync(filePath)) {
     return {
@@ -656,11 +682,8 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
     }
     const [mp4P, threeGpP] = await Promise.all([inspectMediaFile(p), inspectMediaFile(p3gp)]);
     if (
-      !mp4P.decodeClean ||
-      !threeGpP.decodeClean ||
-      mp4P.durationSec < wavAnalysis.durationSec - 0.2 ||
-      mp4P.videoFrameCount < 10 ||
-      !mp4P.audioCodec
+      !isProbeValidForNarration(mp4P, wavAnalysis.durationSec, 'mp4') ||
+      !isProbeValidForNarration(threeGpP, wavAnalysis.durationSec, '3gp')
     ) {
       throw new Error(
         `Segment "${segId}" failed decode validation (${mp4P.durationSec}s, ${mp4P.videoFrameCount} frames). Re-render "${segId}" first.`,
