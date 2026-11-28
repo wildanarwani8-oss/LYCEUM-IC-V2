@@ -1029,6 +1029,14 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
         if (typeof document !== 'undefined' && document.fonts?.ready) {
           await document.fonts.ready;
         }
+        // Never label a still-portrait fallback as an animated canvas export.
+        // The preview may render a safe portrait fallback while assets load, but
+        // production frame export must have the independently animated character rig.
+        if (!loadedImages.rig) {
+          throw new Error(
+            'Rig animasi Pak Guru Aidan belum siap atau gagal dimuat. Tunggu hingga karakter tampil lengkap di preview, lalu coba render kembali.',
+          );
+        }
         const seg = project.segments[segmentId];
         const dur = getEffectiveDuration(seg);
         const fps = 24;
