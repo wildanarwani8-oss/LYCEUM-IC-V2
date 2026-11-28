@@ -42,6 +42,11 @@ assert.equal(hasSegmentRenderInputsChanged(segment, { ...segment }, projectConte
 const cases: Array<[string, VideoSegment, typeof projectContext]> = [
   ['script', { ...segment, script: 'Naskah baru' }, projectContext],
   ['dialogue-aligned viseme cues', { ...segment, visemeCues: [{ startSec: 0.2, endSec: 0.32, viseme: 'A' }] }, projectContext],
+  ['slide title', { ...segment, slideTitle: 'Judul baru' }, projectContext],
+  ['slide bullets', { ...segment, slideBullets: ['Satu', 'Dua'] }, projectContext],
+  ['target duration', { ...segment, targetDurationSec: 35 }, projectContext],
+  ['subtitle cues', { ...segment, subtitles: [{ id: 'sub-1', startSec: 0, endSec: 2, text: 'Halo' }] }, projectContext],
+  ['animation configuration', { ...segment, animation: { ...segment.animation, expression: 'thinking' } }, projectContext],
   ['voice', { ...segment, voiceName: 'Kore' }, projectContext],
   ['pace', { ...segment, paceRate: 1.15 }, projectContext],
   ['audio URL', { ...segment, audioUrl: '/audio/main-new.wav' }, projectContext],
@@ -58,6 +63,10 @@ const cases: Array<[string, VideoSegment, typeof projectContext]> = [
   ['grade level', segment, { ...projectContext, gradeLevel: 'Grade 9' }],
   ['reference portrait URL', segment, { ...projectContext, referencePortraitUrl: '/uploads/portrait-new.png' }],
   ['reference portrait content hash', segment, { ...projectContext, referencePortraitHash: 'portrait-hash-2' }],
+  ['landmark calibration', segment, {
+    ...projectContext,
+    landmarkCalibration: { eyeYRatio: 0.4, eyeSpreadRatio: 0.3, mouthYRatio: 0.6 },
+  }],
 ];
 
 for (const [label, nextSegment, nextProject] of cases) {
