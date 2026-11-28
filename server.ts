@@ -49,7 +49,7 @@ import {
 } from './server/videoEngine.ts';
 
 const execFileAsync = promisify(execFile);
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
 const VALID_SEGMENTS = new Set<SegmentId>(['opening', 'main', 'closing']);
 const VALID_LANGUAGES = new Set<LanguageCode>(['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru']);
 
