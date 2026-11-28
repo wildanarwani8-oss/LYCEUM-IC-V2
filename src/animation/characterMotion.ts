@@ -122,10 +122,26 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.blinkLeft = 1;
       pose.blinkRight = 1;
       break;
-    case 'talk':
+    case 'talk': {
       pose.mouthOpen = Math.max(pose.mouthOpen, 0.12 + energy * 0.72);
       pose.jawOpen = input.characterId === 'asep-sekelekton' ? pose.mouthOpen : 0;
+      if (input.characterId === 'pak-guru-aidan') {
+        // Speech-led presenter acting: alternate a restrained open-hand beat,
+        // with stronger articulation when the audio envelope is more energetic.
+        const speechBeat = 0.5 + 0.5 * Math.sin(t * 3.15);
+        const speechLift = speechBeat * intensity * (0.22 + energy * 0.48);
+        const counterLift = (1 - speechBeat) * intensity * (0.12 + energy * 0.22);
+        pose.armRightUpper = -0.12 * speechLift;
+        pose.armRightFore = 0.09 * speechLift;
+        pose.armLeftUpper = 0.07 * counterLift;
+        pose.armLeftFore = -0.045 * counterLift;
+        pose.handOpen = clamp(0.22 + speechLift * 0.72, 0, 0.78);
+        pose.handRightRotation = -0.055 * speechLift;
+        pose.handLeftRotation = 0.035 * counterLift;
+        pose.rotationRadians += Math.sin(t * 3.15) * 0.012 * intensity;
+      }
       break;
+    }
     case 'gesture': {
       // Alternating open teaching beats: one arm presents while the other stays relaxed.
       const beat = Math.sin(t * 1.35);
