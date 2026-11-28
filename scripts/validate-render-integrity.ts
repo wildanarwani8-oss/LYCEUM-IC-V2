@@ -26,6 +26,14 @@ assert.equal(isProbeValidForNarration(validProbe, 30, '3gp'), true,
 
 assert.equal(isProbeValidForNarration({ ...validProbe, durationSec: 29.7 }, 30, 'mp4'), false,
   'MP4 video shorter than its narration tolerance is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, durationSec: 30, videoDurationSec: 29.7 }, 30, 'mp4'), false,
+  'a truncated video stream is rejected even when the container duration is extended by full-length audio');
+assert.equal(isProbeValidForNarration({ ...validProbe, videoDurationSec: null }, 30, 'mp4'), false,
+  'an export without a measurable video stream is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, videoCodec: null }, 30, 'mp4'), false,
+  'an export without a video codec is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, width: null }, 30, 'mp4'), false,
+  'an export without measurable video dimensions is rejected');
 assert.equal(isProbeValidForNarration({ ...validProbe, audioDurationSec: 29.7 }, 30, 'mp4'), false,
   'truncated MP4 audio is rejected');
 assert.equal(isProbeValidForNarration({ ...validProbe, audioDurationSec: 29.5 }, 30, '3gp'), false,
