@@ -59,7 +59,7 @@ The approved `pak-guru-aidan-front.svg` is a 900×1200 grouped vector prototype 
 
 ## Current implementation slice and remaining validation
 
-The rig-ready derivative and first Canvas renderer integration are committed on `feat/trio-character-animation`. The V1 master and manifest remain byte-for-byte unchanged. The renderer uses the shared preview/export frame function and falls back to the portrait path if the rig cannot load. Remaining work is visual/browser validation at 16:9 and 9:16, exported-frame inspection, pivot and split-leg seam refinement, and a successful TypeScript/build run. The current pass is not yet production-approved. A follow-up correction also prevents portrait-calibrated blink/mouth overlays from being drawn over the SVG face and avoids applying body sway twice to the head joint.
+The rig-ready derivative and first Canvas renderer integration are committed on `feat/trio-character-animation`. The V1 master and manifest remain byte-for-byte unchanged. The renderer uses the shared preview/export frame function and falls back to the portrait path if the rig cannot load. Offline validation has now passed: the committed SVG parses as XML, contains 21 unique required layer IDs, and renders through CairoSVG; a three-frame transform contact sheet was inspected for obvious gaps. Remaining work is browser validation at 16:9 and 9:16, exported-frame inspection, pivot and split-leg seam refinement, and a successful TypeScript/build run. The current pass is not yet production-approved. A follow-up correction also prevents portrait-calibrated blink/mouth overlays from being drawn over the SVG face and avoids applying body sway twice to the head joint.
 
 ## Explicit non-goals of this audit
 
