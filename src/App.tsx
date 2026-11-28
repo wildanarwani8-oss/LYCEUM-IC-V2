@@ -196,7 +196,7 @@ export default function App() {
     setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
   };
 
-  const persistProjectPatch = async (project: VideoProject) => {
+  const persistProjectPatch = async (project: VideoProject): Promise<boolean> => {
     setSaveState('saving');
     try {
       const resp = await fetch(`/api/projects/${project.id}`, {
@@ -208,12 +208,14 @@ export default function App() {
       if (!resp.ok) throw new Error(data.error || 'Failed to save project.');
       replaceProjectInList(data.project);
       setSaveState('saved');
+      return true;
     } catch (err) {
       setSaveState('idle');
       setBanner({
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to save changes.',
       });
+      return false;
     }
   };
 
@@ -283,8 +285,8 @@ export default function App() {
   const handleGenerateTts = async (segmentId: SegmentId) => {
     if (!activeProject) return;
     setBanner(null);
-    // Ensure latest script/voice edits are persisted first
-    await persistProjectPatch(activeProject);
+    // Do not generate audio from stale server-side script/voice settings.
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`tts:${segmentId}`);
     try {
       const resp = await fetch(`/api/projects/${activeProject.id}/segments/${segmentId}/tts`, {
@@ -384,7 +386,8 @@ export default function App() {
   const handleRenderSegment = async (segmentId: SegmentId) => {
     if (!activeProject) return;
     setBanner(null);
-    await persistProjectPatch(activeProject);
+    // Do not render frames against a project snapshot the server failed to save.
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`render:${segmentId}`);
     setRenderProgress(5);
 
