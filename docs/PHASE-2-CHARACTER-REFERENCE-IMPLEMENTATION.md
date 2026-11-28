@@ -136,3 +136,9 @@ CI verifies the TypeScript build, existing animation and asset checks, raster ma
 Additional QC guardrails:
 - Changing or resetting the Pak Guru Aidan reference portrait now invalidates all existing segment and full-video exports; project metadata changes that affect composition are also included in the shared render-input comparison.
 - QC now warns when a segment was produced by the static `server_ffmpeg` fallback. Such a file may be technically decodable, but it uses a still portrait rather than the animated Studio canvas rig and must not be mistaken for a fully animated character export.
+
+## 8. Animated frame-export safety gate
+
+The Studio preview may use the approved portrait as a temporary visual fallback while character assets are loading or if the rig cannot be loaded. That fallback is not acceptable as a production animation export. `StudioCanvasStage.exportSegmentFrames` now refuses to create a frame batch unless the Pak Guru Aidan rig layers are loaded. This prevents still-portrait frames from being passed to the video encoder and mislabeled as `browser_canvas_ffmpeg`. The user can retry after the rig is visible in the preview; a genuine rig-load failure must be resolved rather than silently exporting a static presenter.
+
+Automated CI validates TypeScript and the production build for this guard. Actual browser interaction, visual comparison, and exported-frame inspection remain pending and must still be completed before visual QC is marked PASS.
