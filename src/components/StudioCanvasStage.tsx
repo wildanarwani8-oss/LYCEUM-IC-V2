@@ -211,9 +211,24 @@ export function renderStudioFrame(params: {
             : expr === 'welcoming' || expr === 'encouraging'
               ? 'happy'
               : 'neutral';
+  // Deterministic acting beats: speech remains independently driven by the audio clock,
+  // while body/arm motion changes with the selected teaching expression.
+  const isSpeaking = mouthEnergy > 0.06;
+  const isTeachingExpression =
+    expr === 'teaching' || expr === 'authoritative' ||
+    expr === 'welcoming' || expr === 'encouraging';
+  const actingMotion = !isSpeaking
+    ? 'idle'
+    : expr === 'humorous'
+      ? 'laugh'
+      : expr === 'surprised'
+        ? 'react'
+        : isTeachingExpression && Math.sin(timeSec * 1.25) > 0.12
+          ? 'gesture'
+          : 'talk';
   const characterPose = evaluateCharacterPose({
     characterId: 'pak-guru-aidan',
-    motion: mouthEnergy > 0.06 ? 'talk' : 'idle',
+    motion: actingMotion,
     expression: characterExpression,
     timeSeconds: timeSec,
     intensity: segment.animation.gestureIntensity,
@@ -222,11 +237,15 @@ export function renderStudioFrame(params: {
   const gestureAmp =
     segment.animation.gestureIntensity *
     (expr === 'humorous' ? 1.28 : expr === 'surprised' ? 1.15 : 1.0);
-  const armGesture = Math.sin(timeSec * 2.8) * gestureAmp * (mouthEnergy > 0.06 ? 0.65 : 0.4);
+  const armGesture =
+    Math.sin(timeSec * 2.8) * gestureAmp * (isSpeaking ? 0.42 : 0.24) +
+    characterPose.gesture * 0.58;
 
   const laughBounce =
     expr === 'humorous' ? Math.abs(Math.sin(timeSec * 8.2)) * 4.5 * gestureAmp : 0;
-  const breathY = Math.sin(timeSec * 2.1) * 3.5 * gestureAmp - laughBounce;
+  const breathY =
+    Math.sin(timeSec * 2.1) * 3.5 * gestureAmp -
+    laughBounce + characterPose.translateY;
   const exprTiltOffset =
     expr === 'welcoming'
       ? -0.006
