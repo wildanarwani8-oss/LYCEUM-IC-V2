@@ -172,6 +172,10 @@ export interface SystemHealth {
   ffprobeAvailable: boolean;
   geminiConfigured: boolean;
   storageWritable: boolean;
+  storageCheckPath?: string | null;
+  runtime?: string;
+  readyForTts?: boolean;
+  readyForVideoRender?: boolean;
 }
 
 export const OFFICIAL_PERSONA = {
