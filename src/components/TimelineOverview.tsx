@@ -48,6 +48,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   const allSegmentsRendered = order.every(
     (id) => project.segments[id].render.verified && !project.segments[id].render.stale,
   );
+  const allSegmentsHaveAudio = order.every((id) => Boolean(project.segments[id].audioUrl));
   const fullStatus =
     busyAction === 'render:full'
       ? t.encodingStatuses.rendering
@@ -207,7 +208,8 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={busyAction !== null}
+              disabled={busyAction !== null || !allSegmentsHaveAudio}
+              title={!allSegmentsHaveAudio ? 'Lengkapi audio narasi Opening, Materi Utama, dan Closing terlebih dahulu.' : undefined}
               onClick={onRenderAllSegments}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors disabled:opacity-50 whitespace-nowrap"
             >
@@ -224,6 +226,11 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
               {busyAction === 'render:full' ? t.renderingProgressLabel : t.renderFullVideoBtn}
             </button>
           </div>
+          {!allSegmentsHaveAudio && (
+            <p className="text-xs text-amber-700 dark:text-amber-300">
+              Render antrean tersedia setelah audio narasi Opening, Materi Utama, dan Closing lengkap.
+            </p>
+          )}
         </div>
 
         {busyAction === 'render:all' && (
