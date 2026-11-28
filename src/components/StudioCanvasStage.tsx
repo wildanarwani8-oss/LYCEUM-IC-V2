@@ -315,10 +315,10 @@ export function renderStudioFrame(params: {
     drawRigLayer('shirt', 450, 700, 0);
     drawRigLayer('vest', 450, 700, 0);
     drawRigLayer('jacket-back', 450, 700, 0);
-    drawRigLayer('arm-left-upper', 290, 510, -armGesture * 0.10);
-    drawRigLayer('arm-right-upper', 610, 510, armGesture * 0.10);
-    drawRigLayer('arm-left-fore', 210, 760, -armGesture * 0.14);
-    drawRigLayer('arm-right-fore', 690, 760, armGesture * 0.14);
+    drawRigLayer('arm-left-upper', 290, 510, -armGesture * 0.10 + characterPose.armLeftUpper);
+    drawRigLayer('arm-right-upper', 610, 510, armGesture * 0.10 + characterPose.armRightUpper);
+    drawRigLayer('arm-left-fore', 210, 760, -armGesture * 0.14 + characterPose.armLeftFore);
+    drawRigLayer('arm-right-fore', 690, 760, armGesture * 0.14 + characterPose.armRightFore);
     drawRigLayer('hand-left', 230, 935, -armGesture * 0.08);
     drawRigLayer('hand-right', 670, 935, armGesture * 0.08);
     drawRigLayer('neck', 450, 455, 0);
