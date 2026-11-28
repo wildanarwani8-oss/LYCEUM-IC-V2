@@ -22,6 +22,8 @@ export interface CharacterPose {
   scaleX: number;
   scaleY: number;
   blink: number;
+  blinkLeft: number;
+  blinkRight: number;
   mouthOpen: number;
   gesture: number;
   tailSwing: number;
@@ -51,6 +53,8 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     scaleX: 1,
     scaleY: 1,
     blink: 0,
+    blinkLeft: 0,
+    blinkRight: 0,
     mouthOpen: input.motion === 'talk' ? energy : 0,
     gesture: 0,
     tailSwing: 0,
@@ -77,6 +81,21 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
   // A short deterministic blink pulse; no random state, so exports are reproducible.
   const blinkPhase = (t % idle.blinkIntervalSeconds) / idle.blinkIntervalSeconds;
   if (blinkPhase > 0.94) pose.blink = smoothPulse((blinkPhase - 0.94) / 0.06);
+  // Keep blinks synchronized but allow a tiny deterministic lead/lag for natural acting.
+  pose.blinkLeft = pose.blink;
+  pose.blinkRight = pose.blink;
+
+  if (input.characterId === 'pak-guru-aidan') {
+    if (input.expression === 'serious') {
+      pose.blinkLeft = Math.max(pose.blinkLeft, 0.14);
+      pose.blinkRight = Math.max(pose.blinkRight, 0.14);
+    } else if (input.expression === 'confused') {
+      pose.blinkLeft = Math.max(pose.blinkLeft, 0.1);
+      pose.blinkRight = Math.max(pose.blinkRight, 0.18);
+    } else if (input.expression === 'thinking') {
+      pose.blinkRight = Math.max(pose.blinkRight, 0.12);
+    }
+  }
 
   switch (input.motion) {
     case 'breathing':
@@ -84,6 +103,8 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       break;
     case 'blink':
       pose.blink = 1;
+      pose.blinkLeft = 1;
+      pose.blinkRight = 1;
       break;
     case 'talk':
       pose.mouthOpen = Math.max(pose.mouthOpen, 0.12 + energy * 0.72);
