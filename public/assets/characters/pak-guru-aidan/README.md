@@ -2,7 +2,7 @@
 
 Status: **Stage 2 / V1 selected by CEO — first Studio rig integration committed; QC pending**
 
-The V1 front-view artwork is the selected visual foundation. Preserve its face, hair, glasses, costume, silhouette and 2D vector treatment. Do not replace it with the V2 likeness refinement or redraw the identity without explicit CEO approval.
+The V1 front-view artwork is the selected visual foundation. Preserve its face, hair, glasses, costume, silhouette and approved 2D cartoon appearance. Do not replace it with the V2 likeness refinement or redraw the identity without explicit CEO approval. For fidelity-critical rigging, the authoritative working master must be layered raster artwork (PSD preferred, or transparent PNG per part); existing SVGs are retained as prototypes/legacy assets during migration.
 
 ## Canonical identity
 - Short black hair, neatly combed to the side
@@ -55,3 +55,14 @@ If the rig asset cannot be fetched, parsed or rasterized, Studio falls back to t
 ## Automated validation
 
 The feature branch now includes a GitHub Actions workflow at `.github/workflows/ci.yml`. It installs dependencies with Bun, runs the TypeScript check (`bun run lint`), executes deterministic character-motion assertions (`bun run validate:motion`), and runs the Vite production build (`bun run build`). The first workflow result is pending; this does not replace browser QC of preview/export parity or limb pivots.
+
+
+## Raster-first production direction
+
+- **Master:** layered PSD with separately named parts is preferred.
+- **Alternative:** transparent PNG files per independently controlled part, with a manifest for dimensions, pivots, anchors and z-order.
+- **Rigging:** animate the raster layers; preserve the approved illustration's original pixels and details. Do not use the current SVG derivative as a replacement for a raster master.
+- **Legacy:** keep `pak-guru-aidan-front.svg` and `pak-guru-aidan-rig-ready.svg` intact for reference and fallback while the raster path is developed. Do not delete them during migration.
+- **Final video:** MP4 H.264 preferred; H.265 or WebM may be supported after export validation.
+
+**Migration status:** the repository does not yet contain the layered PSD or a complete PNG-per-part master. The raster pipeline is a documented target, not an implemented or visually approved feature. The approved Phase 1 source image must be available at full resolution before faithful layer extraction and mesh preparation can be completed.
