@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "characterId": "pak-guru-aidan",
+  "status": "rig-ready-derivative-draft",
+  "sourceArtwork": "pak-guru-aidan-front.svg",
+  "derivedArtwork": "pak-guru-aidan-rig-ready.svg",
+  "sourceSha": "d7ceae59edded15aafe42026cd6201aeb75ec96d",
+  "canvas": {
+    "width": 900,
+    "height": 1200,
+    "viewBox": "0 0 900 1200"
+  },
+  "preservation": {
+    "masterUnmodified": true,
+    "geometryPolicy": "Original V1 geometry retained. Joined leg silhouette exposed as two clipped groups; paired hand subpaths separated.",
+    "faceRedrawn": false,
+    "costumeRedrawn": false
+  },
+  "layers": [
+    {
+      "id": "leg-left",
+      "pivot": [
+        365,
+        905
+      ],
+      "source": "legs",
+      "independent": true,
+      "method": "left-half clip; pivot provisional"
+    },
+    {
+      "id": "leg-right",
+      "pivot": [
+        535,
+        905
+      ],
+      "source": "legs",
+      "independent": true,
+      "method": "right-half clip; pivot provisional"
+    },
+    {
+      "id": "hand-left",
+      "pivot": [
+        235,
+        935
+      ],
+      "source": "hands",
+      "independent": true
+    },
+    {
+      "id": "hand-right",
+      "pivot": [
+        665,
+        935
+      ],
+      "source": "hands",
+      "independent": true
+    },
+    {
+      "id": "arm-left-upper",
+      "pivot": [
+        330,
+        520
+      ],
+      "independent": true
+    },
+    {
+      "id": "arm-right-upper",
+      "pivot": [
+        570,
+        520
+      ],
+      "independent": true
+    },
+    {
+      "id": "arm-left-fore",
+      "pivot": [
+        255,
+        745
+      ],
+      "independent": true
+    },
+    {
+      "id": "arm-right-fore",
+      "pivot": [
+        645,
+        745
+      ],
+      "independent": true
+    },
+    {
+      "id": "head-base",
+      "pivot": [
+        450,
+        405
+      ],
+      "independent": true
+    },
+    {
+      "id": "eyes",
+      "pivot": [
+        450,
+        294
+      ],
+      "independent": true
+    },
+    {
+      "id": "mouth",
+      "pivot": [
+        450,
+        400
+      ],
+      "independent": true
+    }
+  ],
+  "validation": {
+    "xmlParserRun": false,
+    "visualRenderRun": false,
+    "pivots": "provisional",
+    "seamRisk": "Inspect split seam at x=450 before use.",
+    "rendererIntegration": false
+  },
+  "next": "Build Canvas SVG-layer renderer shared by preview and frame export."
+}
