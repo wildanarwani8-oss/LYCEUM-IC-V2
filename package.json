@@ -14,7 +14,8 @@
     "validate:ainun": "bun run scripts/validate-ainun-registry.ts",
     "validate:ainun-router": "bun run scripts/validate-ainun-orchestration.ts",
     "validate:assets": "bun run scripts/validate-presentation-assets.ts",
-    "validate:trio-motion": "bun run scripts/validate-trio-motion.ts"
+    "validate:trio-motion": "bun run scripts/validate-trio-motion.ts",
+    "validate:visemes": "bun run scripts/validate-speech-visemes.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
