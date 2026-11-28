@@ -34,6 +34,8 @@ export interface CharacterPose {
   armRightUpper: number;
   armLeftFore: number;
   armRightFore: number;
+  handLeftRotation: number;
+  handRightRotation: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -69,6 +71,8 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     armRightUpper: 0,
     armLeftFore: 0,
     armRightFore: 0,
+    handLeftRotation: 0,
+    handRightRotation: 0,
   };
 
   // Small, deterministic eye-direction beats; subtle enough to remain inside the glasses.
@@ -127,6 +131,8 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.armRightFore = 0.12 * lift;
       pose.armLeftUpper = 0.07 * (1 - lift);
       pose.armLeftFore = -0.05 * (1 - lift);
+      pose.handRightRotation = -0.08 * lift;
+      pose.handLeftRotation = 0.04 * (1 - lift);
       pose.rotationRadians += Math.sin(t * 2.8) * 0.035 * intensity;
       break;
     }
@@ -134,11 +140,13 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.gesture = 0.7 * intensity;
       pose.armRightUpper = -0.34 * intensity;
       pose.armRightFore = 0.22 * intensity;
+      pose.handRightRotation = -0.12 * intensity;
       break;
     case 'wave':
       pose.gesture = Math.sin(t * 7) * intensity;
       pose.armRightUpper = -0.28 * intensity;
       pose.armRightFore = Math.sin(t * 7) * 0.32 * intensity;
+      pose.handRightRotation = Math.sin(t * 7 + 0.6) * 0.24 * intensity;
       break;
     case 'walk':
       pose.translateX = Math.sin(t * 5.2) * 5 * intensity;
