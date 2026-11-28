@@ -112,7 +112,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {[
             { label: t.ffmpegLabel, ok: health?.ffmpegAvailable ?? false },
             { label: t.ffprobeLabel, ok: health?.ffprobeAvailable ?? false },
-            { label: t.geminiTtsLabel, ok: health?.geminiConfigured ?? false },
+            { label: 'OpenAI API', ok: health?.openaiConfigured ?? false },
             { label: 'Storage writable', ok: health?.storageWritable ?? false },
             { label: 'TTS pipeline ready', ok: health?.readyForTts ?? false },
             { label: 'Video render ready', ok: health?.readyForVideoRender ?? false },
