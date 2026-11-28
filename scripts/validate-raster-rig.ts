@@ -45,4 +45,22 @@ const traversalPath = {
 assert.equal(validatePakGuruAidanRasterManifest(traversalPath), false,
   'path traversal is rejected');
 
+
+const duplicateLayer = {
+  ...validManifest,
+  layers: { ...layers, eyes: layers.mouth },
+};
+assert.equal(validatePakGuruAidanRasterManifest(duplicateLayer), false,
+  'independently animated layers cannot reuse the same PNG source');
+
+const queryPath = {
+  ...validManifest,
+  layers: { ...layers, eyes: '/assets/characters/pak-guru-aidan/eyes.png?raw=1' },
+};
+assert.equal(validatePakGuruAidanRasterManifest(queryPath), false,
+  'asset paths cannot contain query strings or alternate URL forms');
+
+assert.equal(validatePakGuruAidanRasterManifest([]), false,
+  'non-object manifest payloads are rejected');
+
 console.log('Pak Guru Aidan raster rig manifest validation passed.');
