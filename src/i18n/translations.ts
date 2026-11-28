@@ -70,6 +70,9 @@ export interface TranslationBundle {
     sky_studio: string;
     navy_academic: string;
     frost_classroom: string;
+    science_lab: string;
+    history_gallery: string;
+    library_knowledge: string;
   };
   expressionLabel: string;
   expressionOptions: {
@@ -250,6 +253,9 @@ const id: TranslationBundle = {
     sky_studio: 'Studio Biru Langit',
     navy_academic: 'Studio Akademik Navy',
     frost_classroom: 'Ruang Kelas Putih Embun',
+    science_lab: 'Ruang Laboratorium Sains',
+    history_gallery: 'Galeri Sejarah',
+    library_knowledge: 'Perpustakaan Pengetahuan',
   },
   expressionLabel: 'Ekspresi Wajah',
   expressionOptions: {
@@ -449,6 +455,9 @@ const su: TranslationBundle = {
     sky_studio: 'Studio Biru Langit',
     navy_academic: 'Studio Akademik Navy',
     frost_classroom: 'Rohangan Kelas Bodas Embun',
+    science_lab: 'Laboratorium Élmu',
+    history_gallery: 'Galeri Sajarah',
+    library_knowledge: 'Perpustakaan Pangaweruh',
   },
   expressionLabel: 'Éksprési Raray',
   expressionOptions: {
@@ -648,6 +657,9 @@ const en: TranslationBundle = {
     sky_studio: 'Sky Blue Studio',
     navy_academic: 'Deep Navy Academic',
     frost_classroom: 'Frost White Classroom',
+    science_lab: 'Interactive Science Lab',
+    history_gallery: 'History Gallery',
+    library_knowledge: 'Knowledge Library',
   },
   expressionLabel: 'Facial Expression',
   expressionOptions: {
@@ -847,6 +859,9 @@ const ar: TranslationBundle = {
     sky_studio: 'استوديو أزرق سماوي',
     navy_academic: 'استوديو أكاديمي كحلي',
     frost_classroom: 'فصل أبيض جليدي',
+    science_lab: 'مختبر العلوم التفاعلي',
+    history_gallery: 'قاعة التاريخ',
+    library_knowledge: 'مكتبة المعرفة',
   },
   expressionLabel: 'تعبير الوجه',
   expressionOptions: {
@@ -1046,6 +1061,9 @@ const ja: TranslationBundle = {
     sky_studio: 'スカイブルースタジオ',
     navy_academic: 'ディープネイビー講堂',
     frost_classroom: 'フロストホワイト教室',
+    science_lab: 'インタラクティブ科学実験室',
+    history_gallery: '歴史ギャラリー',
+    library_knowledge: '知識の図書館',
   },
   expressionLabel: '表情',
   expressionOptions: {
@@ -1245,6 +1263,9 @@ const ko: TranslationBundle = {
     sky_studio: '스카이 블루 스튜디오',
     navy_academic: '딥 네이비 강당',
     frost_classroom: '프로스트 화이트 교실',
+    science_lab: '인터랙티브 과학 실험실',
+    history_gallery: '역사 갤러리',
+    library_knowledge: '지식 도서관',
   },
   expressionLabel: '표정',
   expressionOptions: {
@@ -1444,6 +1465,9 @@ const ru: TranslationBundle = {
     sky_studio: 'Небесно-голубая студия',
     navy_academic: 'Тёмно-синий академический зал',
     frost_classroom: 'Светлый учебный класс',
+    science_lab: 'Интерактивная научная лаборатория',
+    history_gallery: 'Историческая галерея',
+    library_knowledge: 'Библиотека знаний',
   },
   expressionLabel: 'Выражение лица',
   expressionOptions: {
