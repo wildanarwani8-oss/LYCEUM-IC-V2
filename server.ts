@@ -35,6 +35,7 @@ import {
   saveProject,
 } from './server/storage.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
+import { createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
 import {
   renderFullProjectVideo,
   renderSegmentVideos,
@@ -90,6 +91,24 @@ async function startServer() {
       providers: VOICE_PROVIDERS,
       benchmark: { status: 'not_run', externalCallsEnabled: false },
     });
+  });
+
+  // Manual benchmark records only: this route never invokes a TTS provider.
+  app.get('/api/voice/benchmarks', (_req, res) => {
+    try {
+      res.json({ results: listBenchmarkResults() });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal membaca hasil benchmark.' });
+    }
+  });
+
+  app.post('/api/voice/benchmarks', (req, res) => {
+    try {
+      const result = createBenchmarkResult(req.body);
+      res.status(201).json({ result });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyimpan hasil benchmark.' });
+    }
   });
 
   // Serve custom uploaded assets safely
