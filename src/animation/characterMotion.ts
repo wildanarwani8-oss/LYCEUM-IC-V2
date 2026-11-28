@@ -37,6 +37,7 @@ export interface CharacterPose {
   handLeftRotation: number;
   handRightRotation: number;
   handOpen: number;
+  handPoint: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -75,6 +76,7 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     handLeftRotation: 0,
     handRightRotation: 0,
     handOpen: 0,
+    handPoint: 0,
   };
 
   // Small, deterministic eye-direction beats; subtle enough to remain inside the glasses.
@@ -144,6 +146,7 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.armRightUpper = -0.34 * intensity;
       pose.armRightFore = 0.22 * intensity;
       pose.handRightRotation = -0.12 * intensity;
+      pose.handPoint = 1;
       break;
     case 'wave':
       pose.gesture = Math.sin(t * 7) * intensity;
@@ -191,6 +194,7 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
 
   // Wrist follow-through remains within a fixed safe range, even at max gesture intensity.
   pose.handOpen = clamp(pose.handOpen, 0, 1);
+  pose.handPoint = clamp(pose.handPoint, 0, 1);
   pose.handLeftRotation = clamp(pose.handLeftRotation, -0.24, 0.24);
   pose.handRightRotation = clamp(pose.handRightRotation, -0.24, 0.24);
   pose.rotationRadians = clamp(pose.rotationRadians, -TRIO_ANIMATION_DEFAULTS.motionSafety.maxRotationRadians, TRIO_ANIMATION_DEFAULTS.motionSafety.maxRotationRadians);
