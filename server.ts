@@ -34,7 +34,7 @@ import {
   saveProject,
 } from './server/storage.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
-import { createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
+import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
 import { getTtsProviderAdapter } from './server/ttsProvider.ts';
 import {
   claimDistributedBenchmarkJob,
@@ -109,6 +109,18 @@ async function startServer() {
       res.json({ results: listBenchmarkResults() });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal membaca hasil benchmark.' });
+    }
+  });
+
+  app.get('/api/voice/benchmarks/export.csv', (_req, res) => {
+    try {
+      const csv = benchmarkResultsToCsv();
+      res.status(200)
+        .setHeader('Content-Type', 'text/csv; charset=utf-8')
+        .setHeader('Content-Disposition', 'attachment; filename="lyceum-ix-voice-benchmarks.csv"')
+        .send('\\uFEFF' + csv);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengekspor hasil benchmark.' });
     }
   });
 
