@@ -30,5 +30,7 @@ jobs:
         run: bun run validate:motion
       - name: AINUN registry validation
         run: bun run validate:ainun
+      - name: AINUN orchestration validation
+        run: bun run validate:ainun-router
       - name: Production build
         run: bun run build
