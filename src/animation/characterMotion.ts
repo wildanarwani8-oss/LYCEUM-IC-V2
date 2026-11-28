@@ -38,6 +38,8 @@ export interface CharacterPose {
   handRightRotation: number;
   handOpen: number;
   handPoint: number;
+  speechEmphasis: number;
+  speechNod: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -77,6 +79,8 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     handRightRotation: 0,
     handOpen: 0,
     handPoint: 0,
+    speechEmphasis: 0,
+    speechNod: 0,
   };
 
   // Small, deterministic eye-direction beats; subtle enough to remain inside the glasses.
@@ -126,6 +130,11 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.mouthOpen = Math.max(pose.mouthOpen, 0.12 + energy * 0.72);
       pose.jawOpen = input.characterId === 'asep-sekelekton' ? pose.mouthOpen : 0;
       if (input.characterId === 'pak-guru-aidan') {
+        // Facial emphasis follows the same speech clock as the presenter's gestures.
+        const emphasisPulse = Math.max(0, Math.sin(t * 2.35 + 0.4));
+        pose.speechEmphasis = clamp((0.18 + energy * 0.62) * emphasisPulse, 0, 0.8);
+        pose.speechNod = Math.sin(t * 4.7) * (0.006 + energy * 0.009) * intensity;
+        pose.rotationRadians += pose.speechNod;
         // Speech-led presenter acting: alternate a restrained open-hand beat,
         // with stronger articulation when the audio envelope is more energetic.
         const speechBeat = 0.5 + 0.5 * Math.sin(t * 3.15);
