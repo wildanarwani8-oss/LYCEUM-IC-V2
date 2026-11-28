@@ -91,6 +91,10 @@ assert.equal(pointingPose.handPoint, 1,
   'point motion selects the dedicated pointing-hand artwork');
 assert.equal(pointingPose.handOpen, 0,
   'point motion does not blend with the open-palm artwork');
+assert.ok(pointingPose.gazeX > 0 && pointingPose.gazeY < 0,
+  'point motion directs the presenter gaze toward the raised pointing hand');
+assert.ok(pointingPose.rotationRadians < 0,
+  'point motion adds a restrained head focus tilt');
 const wavePose = evaluateCharacterPose({
   ...base, motion: 'wave', timeSeconds: 1,
 });
