@@ -92,3 +92,14 @@ const wavePose = evaluateCharacterPose({
 });
 assert.ok(Math.abs(wavePose.armRightFore) > 0,
   'wave motion adds a distinct forearm oscillation');
+
+const waveHandA = evaluateCharacterPose({
+  ...base, motion: 'wave', timeSeconds: 0.2,
+});
+const waveHandB = evaluateCharacterPose({
+  ...base, motion: 'wave', timeSeconds: 0.6,
+});
+assert.notEqual(waveHandA.handRightRotation, waveHandB.handRightRotation,
+  'wave motion adds wrist follow-through, not only shoulder movement');
+assert.ok(Math.abs(waveHandA.handRightRotation) <= 0.24,
+  'wrist rotation stays within a restrained safe range');
