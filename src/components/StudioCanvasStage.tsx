@@ -319,8 +319,8 @@ export function renderStudioFrame(params: {
     drawRigLayer('arm-right-upper', 610, 510, armGesture * 0.10 + characterPose.armRightUpper);
     drawRigLayer('arm-left-fore', 210, 760, -armGesture * 0.14 + characterPose.armLeftFore);
     drawRigLayer('arm-right-fore', 690, 760, armGesture * 0.14 + characterPose.armRightFore);
-    drawRigLayer('hand-left', 230, 935, -armGesture * 0.08);
-    drawRigLayer('hand-right', 670, 935, armGesture * 0.08);
+    drawRigLayer('hand-left', 230, 935, -armGesture * 0.08 + characterPose.handLeftRotation);
+    drawRigLayer('hand-right', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
     drawRigLayer('neck', 450, 455, 0);
     const headAngle = exprTiltOffset + characterPose.rotationRadians * 0.35;
     drawRigLayer('head-base', 450, 405, headAngle);
