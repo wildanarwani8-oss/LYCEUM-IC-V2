@@ -50,3 +50,8 @@ Do not silently replace the approved portrait in the Studio. Do not merge this b
 The Studio canvas loads `pak-guru-aidan-rig-ready.svg` as independently rasterized named layers through `src/animation/pakGuruAidanSvgRig.ts`. The same `renderStudioFrame` path is used by live preview and frame export, so both use the same deterministic layer transforms when the rig loads. Current motion mapping includes head sway/tilt, subtle alternating arm and forearm movement, hand follow-through, leg sway, blink overlay and audio-energy mouth opening.
 
 If the rig asset cannot be fetched, parsed or rasterized, Studio falls back to the existing reference-portrait renderer. This integration is an initial runtime pass, not a claim of production validation: visual comparison at 16:9 and 9:16, browser testing, export-frame inspection, arm/leg pivot refinement and build/typecheck remain required. Portrait-calibrated blink and mouth overlays are now disabled on the SVG path to avoid duplicating the rig's own facial animation. The split-leg seam and provisional joint pivots remain known review points. The V1 master SVG and its manifest remain untouched.
+
+
+## Automated validation
+
+The feature branch now includes a GitHub Actions workflow at `.github/workflows/ci.yml`. It installs dependencies with Bun, runs the TypeScript check (`bun run lint`), executes deterministic character-motion assertions (`bun run validate:motion`), and runs the Vite production build (`bun run build`). The first workflow result is pending; this does not replace browser QC of preview/export parity or limb pivots.
