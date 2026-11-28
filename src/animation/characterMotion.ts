@@ -1,0 +1,126 @@
+/**
+ * Deterministic, frame-rate-independent motion primitives.
+ * Pure functions keep preview and server-render implementations in sync.
+ */
+
+import type { CharacterExpression, CharacterMotion, TrioCharacterId } from './characterModel';
+import { TRIO_ANIMATION_DEFAULTS } from './characterModel';
+
+export interface CharacterMotionInput {
+  characterId: TrioCharacterId;
+  motion: CharacterMotion;
+  expression: CharacterExpression;
+  timeSeconds: number;
+  intensity?: number;
+  audioEnergy?: number;
+}
+
+export interface CharacterPose {
+  translateX: number;
+  translateY: number;
+  rotationRadians: number;
+  scaleX: number;
+  scaleY: number;
+  blink: number;
+  mouthOpen: number;
+  gesture: number;
+  tailSwing: number;
+  jawOpen: number;
+}
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+const smoothPulse = (phase: number): number => {
+  const p = ((phase % 1) + 1) % 1;
+  return p < 0.5 ? 1 - Math.pow(1 - p * 2, 3) : 1 - Math.pow((p - 0.5) * 2, 3);
+};
+
+export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPose {
+  const t = Math.max(0, Number.isFinite(input.timeSeconds) ? input.timeSeconds : 0);
+  const intensity = clamp(input.intensity ?? 1, 0, 1.5);
+  const energy = clamp(input.audioEnergy ?? 0, 0, 1);
+  const idle = TRIO_ANIMATION_DEFAULTS.idle;
+
+  const pose: CharacterPose = {
+    translateX: 0,
+    translateY: Math.sin(t * 2.1) * 2.2 * intensity,
+    rotationRadians: Math.sin(t * 1.45) * idle.headSwayRadians * intensity,
+    scaleX: 1,
+    scaleY: 1,
+    blink: 0,
+    mouthOpen: input.motion === 'talk' ? energy : 0,
+    gesture: 0,
+    tailSwing: 0,
+    jawOpen: input.characterId === 'asep-sekelekton' && input.motion === 'talk' ? energy : 0,
+  };
+
+  // A short deterministic blink pulse; no random state, so exports are reproducible.
+  const blinkPhase = (t % idle.blinkIntervalSeconds) / idle.blinkIntervalSeconds;
+  if (blinkPhase > 0.94) pose.blink = smoothPulse((blinkPhase - 0.94) / 0.06);
+
+  switch (input.motion) {
+    case 'breathing':
+      pose.scaleY += Math.sin(t * 1.8) * idle.breathingAmplitude * intensity;
+      break;
+    case 'blink':
+      pose.blink = 1;
+      break;
+    case 'talk':
+      pose.mouthOpen = Math.max(pose.mouthOpen, 0.12 + energy * 0.72);
+      pose.jawOpen = input.characterId === 'asep-sekelekton' ? pose.mouthOpen : 0;
+      break;
+    case 'gesture':
+    case 'point':
+    case 'wave':
+      pose.gesture = Math.sin(t * (input.motion === 'wave' ? 7 : 2.8)) * intensity;
+      pose.rotationRadians += Math.sin(t * 2.8) * 0.045 * intensity;
+      break;
+    case 'walk':
+      pose.translateX = Math.sin(t * 5.2) * 5 * intensity;
+      pose.translateY += Math.abs(Math.sin(t * 5.2)) * -3.5 * intensity;
+      pose.rotationRadians += Math.sin(t * 5.2) * 0.035 * intensity;
+      break;
+    case 'hop':
+      pose.translateY -= Math.max(0, Math.sin(t * 5.5)) * 13 * intensity;
+      pose.scaleX += Math.max(0, -Math.sin(t * 5.5)) * 0.025 * intensity;
+      break;
+    case 'laugh':
+      pose.translateY -= Math.abs(Math.sin(t * 8)) * 5 * intensity;
+      pose.rotationRadians += Math.sin(t * 8) * 0.055 * intensity;
+      pose.mouthOpen = Math.max(pose.mouthOpen, 0.7);
+      pose.jawOpen = input.characterId === 'asep-sekelekton' ? pose.mouthOpen : 0;
+      break;
+    case 'react':
+      pose.scaleX += Math.sin(t * 8) * 0.025 * intensity;
+      pose.scaleY -= Math.sin(t * 8) * 0.02 * intensity;
+      break;
+    case 'idle':
+    default:
+      break;
+  }
+
+  if (input.expression === 'surprised') {
+    pose.scaleX *= 1.025;
+    pose.scaleY *= 1.025;
+  } else if (input.expression === 'thinking') {
+    pose.rotationRadians -= 0.035;
+  } else if (input.expression === 'laughing') {
+    pose.mouthOpen = Math.max(pose.mouthOpen, 0.65);
+  }
+
+  if (input.characterId === 'kristoper-asnawi') {
+    pose.tailSwing = Math.sin(t * 3.4) * 0.22 * intensity;
+  }
+
+  pose.rotationRadians = clamp(pose.rotationRadians, -TRIO_ANIMATION_DEFAULTS.motionSafety.maxRotationRadians, TRIO_ANIMATION_DEFAULTS.motionSafety.maxRotationRadians);
+  pose.scaleX = clamp(pose.scaleX, 1 - TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta, 1 + TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta);
+  pose.scaleY = clamp(pose.scaleY, 1 - TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta, 1 + TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta);
+  return pose;
+}
+
+/** Convert an audio RMS sample into a stable mouth-open control value. */
+export function audioEnergyToMouthOpen(energy: number, threshold = 0.035): number {
+  const normalized = clamp((Math.max(0, energy) - threshold) / (1 - threshold), 0, 1);
+  return Math.pow(normalized, 0.72);
+}
