@@ -120,3 +120,14 @@ The first reversible runtime step is now in the branch: `src/animation/pakGuruAi
 A deterministic manifest validator is available through `bun run validate:raster-rig` and is included in CI. This validates the contract and unsafe/incomplete paths; it does **not** prove the future PNG artwork is visually faithful, nor does it create or substitute for the missing raster source files.
 
 **Still blocked on source artwork:** the repository does not yet contain the approved layered PSD or complete transparent PNG-per-part set. Therefore the raster runtime is prepared but cannot become the active character source until the CEO-approved original artwork is supplied and extracted. Browser/export visual QC remains pending.
+
+
+### Studio reliability and identity corrections (2026-11-29)
+
+- The raster manifest validator now rejects malformed payloads, incompatible canvas dimensions, non-local or non-PNG paths, path traversal/query variants, and duplicate PNG sources across independently animated parts.
+- The timeline bar now allocates segment widths by duration weights through flex sizing, preserving proportional widths without forcing a 12% minimum that could overflow the total timeline.
+- Segment target-duration editing now enforces the UI's documented 4–600 second range.
+- Segment render invalidation is centralized in `hasSegmentRenderInputsChanged`. Changes to script, animation, subtitles, voice, pace, audio source/provenance/URL/duration, speech energy, lip-sync method, video/subtitle language, aspect ratio, project title, or portrait calibration mark existing segment and full-video exports stale. A dedicated deterministic validation script covers these dependencies and runs in CI.
+- Corrected the official brand spelling to **LYCEUM | IX** in server-rendered overlay labels and server messages.
+
+CI verifies the TypeScript build, existing animation and asset checks, raster manifest validation, and segment render invalidation tests. This is code-level verification; it does not replace browser visual QC or a real end-to-end export using approved raster character assets.
