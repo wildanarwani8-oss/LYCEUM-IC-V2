@@ -100,3 +100,26 @@ export function createBenchmarkResult(input: unknown): BenchmarkResult {
   writeResults([...readResults(), result]);
   return result;
 }
+
+
+function csvCell(value: unknown): string {
+  let text = value === null || value === undefined ? '' : String(value);
+  // Prevent spreadsheet formula injection when users open exported benchmark data.
+  if (/^\\s*[=+\\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+export function benchmarkResultsToCsv(results = listBenchmarkResults()): string {
+  const headers = [
+    'id', 'provider_id', 'sample_label', 'language',
+    'pronunciation', 'naturalness', 'character_fit', 'expression',
+    'audio_cleanliness', 'weighted_score', 'latency_ms', 'notes', 'created_at',
+  ];
+  const rows = results.map((result) => [
+    result.id, result.providerId, result.sampleLabel, result.language,
+    result.scores.pronunciation, result.scores.naturalness, result.scores.characterFit,
+    result.scores.expression, result.scores.audioCleanliness, result.weightedScore,
+    result.latencyMs, result.notes, result.createdAt,
+  ]);
+  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n') + '\\r\\n';
+}
