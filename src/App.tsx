@@ -418,6 +418,87 @@ export default function App() {
     }
   };
 
+  const handleRenderAllSegments = async () => {
+    if (!activeProject) return;
+    const projectId = activeProject.id;
+    const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
+    setBanner(null);
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    setBusyAction('render:all');
+    setRenderProgress(0);
+
+    const failures: string[] = [];
+    try {
+      if (!stageRef.current) {
+        setActiveTab('studio');
+        for (let attempt = 0; attempt < 20 && !stageRef.current; attempt += 1) {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+        }
+      }
+      if (!stageRef.current) {
+        throw new Error('Studio canvas belum siap. Buka tab Studio Video lalu coba lagi.');
+      }
+
+      const saveResp = await fetch(`/api/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activeProject),
+      });
+      const saveData = await saveResp.json();
+      if (!saveResp.ok) throw new Error(saveData.error || 'Failed to save project before rendering.');
+      if (saveData.project) replaceProjectInList(saveData.project);
+
+      for (const [index, segmentId] of segmentOrder.entries()) {
+        try {
+          let frameBatch: { batchId: string; fps: number } | null = null;
+          if (stageRef.current) {
+            frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) => {
+              setRenderProgress(Math.round(((index + pct / 100) / segmentOrder.length) * 75));
+            });
+          }
+
+          const resp = await fetch(`/api/projects/${projectId}/segments/${segmentId}/render`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(frameBatch ? { batchId: frameBatch.batchId, fps: frameBatch.fps } : {}),
+          });
+          const data = await resp.json();
+          if (data.project) replaceProjectInList(data.project);
+          if (!resp.ok) throw new Error(data.error || 'Segment rendering failed.');
+        } catch (error) {
+          failures.push(
+            `${segmentId}: ${error instanceof Error ? error.message : 'Unknown render error.'}`,
+          );
+        } finally {
+          setRenderProgress(Math.round(((index + 1) / segmentOrder.length) * 100));
+        }
+      }
+
+      if (failures.length > 0) {
+        setBanner({
+          type: 'error',
+          message: `Render antrean selesai, tetapi ${failures.length} segmen gagal: ${failures.join(' | ')}`,
+        });
+      } else {
+        setBanner({
+          type: 'info',
+          message: 'Opening, Materi Utama, dan Closing berhasil dirender. Kamu dapat melanjutkan ke Render Full Video.',
+        });
+      }
+    } catch (error) {
+      setBanner({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Render queue failed.',
+      });
+    } finally {
+      setBusyAction(null);
+      window.setTimeout(() => setRenderProgress(0), 900);
+    }
+  };
+
   const handleRenderFullVideo = async () => {
     if (!activeProject) return;
     setBanner(null);
@@ -941,11 +1022,13 @@ export default function App() {
                   project={activeProject}
                   t={t}
                   busyAction={busyAction}
+                  renderProgress={renderProgress}
                   onSelectSegment={(segId) => {
                     setActiveSegmentId(segId);
                     setActiveTab('studio');
                   }}
                   onRenderFullVideo={handleRenderFullVideo}
+                  onRenderAllSegments={handleRenderAllSegments}
                 />
               )}
 
