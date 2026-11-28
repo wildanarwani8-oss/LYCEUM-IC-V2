@@ -349,7 +349,9 @@ export function renderStudioFrame(params: {
     drawRigLayer('eyebrows', 450, 405, headAngle);
     // Expression acting overlay: subtle brow articulation layered over the approved
     // V1 artwork, without replacing its facial identity or glasses silhouette.
-    const browLift = expr === 'surprised' ? -7 : expr === 'thinking' ? -3 : 0;
+    const expressionBrowLift = expr === 'surprised' ? -7 : expr === 'thinking' ? -3 : 0;
+    const speechBrowLift = -characterPose.speechEmphasis * (isVertical ? 5.5 : 3.8);
+    const browLift = expressionBrowLift + speechBrowLift;
     const browPress = expr === 'authoritative' ? 5 : expr === 'humorous' ? -1.5 : 0;
     const browStroke = expr === 'authoritative' ? '#34231f' : '#3b2925';
     ctx.save();
