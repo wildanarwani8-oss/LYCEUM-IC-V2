@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
+type BenchmarkResult = { id: string; providerId: string; sampleLabel: string; language: 'id'; scores: { pronunciation: number; naturalness: number; characterFit: number; expression: number; audioCleanliness: number }; weightedScore: number; latencyMs: number | null; notes: string; createdAt: string; };
+
 type Provider = {
   id: string;
   name: string;
@@ -23,6 +25,14 @@ export function VoiceIntelligencePanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<'all' | 'priority' | 'local' | 'review'>('all');
+  const [results, setResults] = useState<BenchmarkResult[]>([]);
+  const [selectedProvider, setSelectedProvider] = useState('kokoro');
+  const [sampleLabel, setSampleLabel] = useState('Uji standar Pak Guru Aidan - Bahasa Indonesia');
+  const [scores, setScores] = useState({ pronunciation: 7, naturalness: 7, characterFit: 7, expression: 7, audioCleanliness: 7 });
+  const [latencyMs, setLatencyMs] = useState('');
+  const [notes, setNotes] = useState('');
+  const [savingResult, setSavingResult] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +51,24 @@ export function VoiceIntelligencePanel() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    fetch('/api/voice/benchmarks').then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Gagal memuat hasil benchmark.');
+      setResults(data.results ?? []);
+    }).catch((err) => setSaveMessage(err instanceof Error ? err.message : 'Gagal memuat hasil benchmark.'));
+  }, []);
+
+  const saveBenchmark = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setSavingResult(true); setSaveMessage('');
+    try {
+      const response = await fetch('/api/voice/benchmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ providerId: selectedProvider, sampleLabel, scores, latencyMs, notes }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Gagal menyimpan nilai.');
+      setResults((current) => [data.result, ...current]); setSaveMessage('Nilai tersimpan. Ini penilaian manual, bukan uji audio otomatis.'); setNotes('');
+    } catch (err) { setSaveMessage(err instanceof Error ? err.message : 'Gagal menyimpan nilai.'); }
+    finally { setSavingResult(false); }
+  };
   const visibleProviders = useMemo(() => providers.filter((provider) => {
     if (filter === 'priority') return provider.benchmarkPriority !== null;
     if (filter === 'local') return provider.deployment === 'self_hosted';
@@ -104,7 +132,20 @@ export function VoiceIntelligencePanel() {
       </div>
 
       <div className="rounded-2xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
+        <div><h2 className="font-bold text-slate-900 dark:text-white">Catat hasil penilaian</h2><p className="text-xs text-slate-500 mt-1">Pencatatan manual; belum membuat atau memutar audio.</p></div>
+        <div className="rounded-xl bg-sky-50 dark:bg-[#081525] p-4 text-sm leading-6 text-slate-700 dark:text-slate-200"><b>Naskah benchmark standar</b><p className="mt-2">Halo, saya Pak Guru Aidan. Hari ini kita belajar dengan cara yang sederhana, jelas, dan menyenangkan. Ingat, memahami konsep jauh lebih penting daripada sekadar menghafal. Kalau belum paham, jangan panik—otak kita bukan mesin fotokopi.</p><p className="text-[11px] text-slate-500 mt-2">Gunakan teks yang sama persis pada setiap mesin.</p></div>
+        <form onSubmit={saveBenchmark} className="grid md:grid-cols-2 gap-3">
+          <label className="text-xs text-slate-600 dark:text-slate-300">Provider<select value={selectedProvider} onChange={(e) => setSelectedProvider(e.target.value)} className="mt-1 w-full rounded-lg border bg-white dark:bg-[#081525] p-2">{providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className="text-xs text-slate-600 dark:text-slate-300">Label sampel<input value={sampleLabel} onChange={(e) => setSampleLabel(e.target.value)} required maxLength={100} className="mt-1 w-full rounded-lg border bg-white dark:bg-[#081525] p-2" /></label>
+          {([['pronunciation','Pelafalan Indonesia · 30%'],['naturalness','Naturalitas & prosodi · 25%'],['characterFit','Karakter Pak Guru Aidan · 20%'],['expression','Ekspresi & timing humor · 15%'],['audioCleanliness','Kebersihan audio · 10%']] as const).map(([key,label]) => <label key={key} className="text-xs text-slate-600 dark:text-slate-300">{label}<input type="number" min="1" max="10" step="0.1" required value={scores[key]} onChange={(e) => setScores((prev) => ({ ...prev, [key]: Number(e.target.value) }))} className="mt-1 w-full rounded-lg border bg-white dark:bg-[#081525] p-2" /></label>)}
+          <label className="text-xs text-slate-600 dark:text-slate-300">Latensi (ms, opsional)<input type="number" min="0" max="3600000" value={latencyMs} onChange={(e) => setLatencyMs(e.target.value)} className="mt-1 w-full rounded-lg border bg-white dark:bg-[#081525] p-2" /></label>
+          <label className="text-xs text-slate-600 dark:text-slate-300 md:col-span-2">Catatan<textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border bg-white dark:bg-[#081525] p-2" /></label>
+          <div className="md:col-span-2 flex items-center gap-3"><button disabled={savingResult} className="rounded-lg bg-sky-700 text-white px-4 py-2 text-xs font-semibold disabled:opacity-50">{savingResult ? 'Menyimpan...' : 'Simpan penilaian'}</button>{saveMessage && <span className="text-xs text-slate-500">{saveMessage}</span>}</div>
+        </form>
+        <div><h3 className="font-semibold text-sm text-slate-900 dark:text-white">Riwayat penilaian ({results.length})</h3>{results.length === 0 ? <p className="text-xs text-slate-500 mt-2">Belum ada penilaian tersimpan.</p> : <div className="overflow-x-auto mt-2"><table className="w-full min-w-[620px] text-xs text-left"><thead><tr className="text-slate-500 border-b"><th className="py-2">Provider</th><th>Skor / 10</th><th>Latensi</th><th>Tanggal</th></tr></thead><tbody>{results.map((r) => <tr key={r.id} className="border-b"><td className="py-2">{providers.find((p) => p.id === r.providerId)?.name ?? r.providerId}</td><td className="font-bold">{r.weightedScore.toFixed(2)}</td><td>{r.latencyMs === null ? '—' : `${r.latencyMs} ms`}</td><td>{new Date(r.createdAt).toLocaleString('id-ID')}</td></tr>)}</tbody></table></div>}</div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-bold text-slate-900 dark:text-white">Registry 30 TTS</h2><p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Katalog riset; bukan status integrasi.</p></div>
           <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#081525] px-3 py-2 text-xs">
             <option value="all">Semua provider</option><option value="priority">Prioritas benchmark</option><option value="local">Self-hosted / lokal</option><option value="review">Perlu tinjau lisensi</option>
