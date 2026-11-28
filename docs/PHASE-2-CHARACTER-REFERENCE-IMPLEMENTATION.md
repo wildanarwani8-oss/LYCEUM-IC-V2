@@ -7,7 +7,7 @@
 
 ## 1. Phase relationship
 
-Phase 1 is the approved visual-design foundation. Phase 2 is its direct production continuation: adapt the approved designs into layered, riggable SVG assets, build expressive character acting and dialogue-aware animation, then validate the result in the video studio. Phase 2 must not restart the character design or silently replace approved identities.
+Phase 1 is the approved visual-design foundation. Phase 2 is its direct production continuation: adapt the approved designs into raster-layered, riggable assets (PSD master or transparent PNG layers), build expressive character acting and dialogue-aware animation, then validate the result in the video studio. Existing SVG assets are retained as prototypes/legacy assets, not treated as the authoritative layered master for fidelity-critical character rigging. Phase 2 must not restart the character design or silently replace approved identities.
 
 ## 2. Official references located
 
@@ -71,15 +71,16 @@ The target is expressive, anime-influenced character acting—not merely a bobbi
 
 ## 5. Work sequence
 
-1. Keep the approved references as the visual authority and retain the original master assets.
-2. Compare each current SVG render against the official model sheet and record concrete mismatches.
-3. Adapt Pak Guru Aidan's rig while preserving the V1 master.
-4. Bring Kristoper's costume/accessories and facial controls into alignment with the model sheet.
-5. Bring Asep's jaw/face and full-body acting into alignment with the model sheet.
-6. Implement per-character acting clips and dialogue/viseme hooks.
-7. Validate transparent layer isolation, pivots, overlap/seams and renderer ordering.
-8. Run browser preview and exported-frame comparisons in both 16:9 and 9:16.
-9. Only mark visual QC complete after actual visual inspection and successful automated checks.
+1. Keep the approved references as the visual authority and retain all existing source assets.
+2. Compare current renders against the official model sheet and record concrete mismatches.
+3. Obtain/prepare a layered raster master for Pak Guru Aidan (PSD preferred) or a complete transparent PNG-per-layer set; do not fabricate missing detail by tracing the SVG prototype.
+4. Define stable layer IDs, pivots, anchor points, canvas dimensions, and front-to-back ordering for the raster assets.
+5. Build and validate a raster-layer loader/renderer in the Studio while preserving the approved artwork's pixel-level details.
+6. Repeat the same raster preparation for Kristoper and Asep, resolving their documented costume and expression mismatches against the official model sheet.
+7. Implement per-character acting clips and dialogue/viseme hooks using the raster layers.
+8. Validate transparent layer isolation, pivots, overlap/seams and renderer ordering.
+9. Run browser preview and exported-frame comparisons in both 16:9 and 9:16.
+10. Only mark visual QC complete after actual visual inspection and successful automated checks.
 
 ## 6. Guardrails
 
@@ -88,3 +89,25 @@ The target is expressive, anime-influenced character acting—not merely a bobbi
 - Do not describe a prototype, manifest entry or deterministic motion helper as production-ready animation.
 - Keep original masters intact; use reversible derivatives and explicit manifests.
 - Report CI/browser/export status from actual results only.
+
+
+## 7. Raster-first rigging correction (current production direction)
+
+The rigging source-of-truth is now **layered raster artwork**, not SVG:
+
+- Preferred editable master: layered PSD with independently named body/face/accessory layers.
+- Open/interchange alternative: transparent PNG per independently controllable part, plus a manifest describing dimensions, pivots, anchors, z-order, and naming.
+- Runtime: load the transparent raster layers and animate them with the Studio's 2D transform/mesh pipeline. Preserve original pixel detail; do not redraw or vector-trace the approved illustration as a substitute for the source artwork.
+- SVG files and the existing SVG rig loader remain in the repository as reversible prototypes/legacy paths during migration. Do not delete them or extend them as the fidelity-critical character master without a new explicit review.
+- PSD support is an asset-ingestion requirement, not a claim that every target rigging application accepts identical PSD features. Validate import compatibility and layer preservation with the chosen toolchain before committing to a specific external rigging format.
+- Final video delivery remains MP4 (H.264 preferred; H.265 optional) or WebM. Export implementation and codec availability must be verified separately.
+
+### Raster asset acceptance gate
+1. Compare the raster master to the approved Phase 1 reference at native resolution.
+2. Confirm every required layer is present, transparent outside its artwork, and named consistently.
+3. Confirm no missing pixels at joints, no unintended holes, and sufficient hidden overlap for deformation.
+4. Confirm pivots and mesh deformation do not visibly distort the face, glasses, hair, costume, or signature details.
+5. Confirm preview and exported frames use the same raster render path.
+6. Record visual QC only after inspection of actual rendered frames in 16:9 and 9:16.
+
+**Current limitation:** no layered PSD or complete PNG-per-part master is yet present in the repository. The raster-first migration is therefore specified but not yet implemented. The official Phase 1 reference images remain in the user's Library and must be supplied/materialized as source artwork before pixel-faithful layer extraction can be performed.
