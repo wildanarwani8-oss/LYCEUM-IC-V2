@@ -185,6 +185,9 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     pose.tailSwing = Math.sin(t * 3.4) * 0.22 * intensity;
   }
 
+  // Wrist follow-through remains within a fixed safe range, even at max gesture intensity.
+  pose.handLeftRotation = clamp(pose.handLeftRotation, -0.24, 0.24);
+  pose.handRightRotation = clamp(pose.handRightRotation, -0.24, 0.24);
   pose.rotationRadians = clamp(pose.rotationRadians, -TRIO_ANIMATION_DEFAULTS.motionSafety.maxRotationRadians, TRIO_ANIMATION_DEFAULTS.motionSafety.maxRotationRadians);
   pose.scaleX = clamp(pose.scaleX, 1 - TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta, 1 + TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta);
   pose.scaleY = clamp(pose.scaleY, 1 - TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta, 1 + TRIO_ANIMATION_DEFAULTS.motionSafety.maxScaleDelta);
