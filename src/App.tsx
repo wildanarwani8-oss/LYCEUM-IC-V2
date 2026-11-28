@@ -422,6 +422,14 @@ export default function App() {
     if (!activeProject) return;
     const projectId = activeProject.id;
     const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
+    const missingAudio = segmentOrder.filter((segmentId) => !activeProject.segments[segmentId].audioUrl);
+    if (missingAudio.length > 0) {
+      setBanner({
+        type: 'error',
+        message: `Audio narasi belum tersedia untuk: ${missingAudio.join(', ')}. Lengkapi audio ketiga segmen sebelum render antrean.`,
+      });
+      return;
+    }
     setBanner(null);
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
@@ -456,7 +464,7 @@ export default function App() {
           let frameBatch: { batchId: string; fps: number } | null = null;
           if (stageRef.current) {
             frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) => {
-              setRenderProgress(Math.round(((index + pct / 100) / segmentOrder.length) * 75));
+              setRenderProgress(Math.round(((index + pct / 100) / segmentOrder.length) * 100));
             });
           }
 
