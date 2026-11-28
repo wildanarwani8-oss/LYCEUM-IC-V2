@@ -34,7 +34,7 @@ function imageFromSvg(svgText: string): Promise<HTMLImageElement> {
   });
 }
 
-export async function loadPakGuruAidanRig(): Promise<PakGuruRigImages> {
+async function loadPakGuruAidanSvgRig(): Promise<PakGuruRigImages> {
   const response = await fetch('/assets/characters/pak-guru-aidan/pak-guru-aidan-rig-ready.svg');
   if (!response.ok) throw new Error(`Pak Guru Aidan rig asset request failed (${response.status}).`);
   const source = await response.text();
@@ -67,4 +67,70 @@ export async function loadPakGuruAidanRig(): Promise<PakGuruRigImages> {
     throw new Error(`Pak Guru Aidan rig is missing layers: ${missingLayers.join(', ')}`);
   }
   return images;
+}
+
+
+/**
+ * Raster-first source contract. The manifest is intentionally separate from the
+ * SVG prototype so a future approved PSD/PNG extraction can be enabled without
+ * changing the canvas animation API.
+ */
+export interface PakGuruAidanRasterManifest {
+  schemaVersion: 1;
+  characterId: 'pak-guru-aidan';
+  canvas: { width: number; height: number };
+  layers: Partial<Record<PakGuruRigLayerId, string>>;
+}
+
+const RASTER_ASSET_ROOT = '/assets/characters/pak-guru-aidan/';
+
+export function validatePakGuruAidanRasterManifest(value: unknown): value is PakGuruAidanRasterManifest {
+  if (!value || typeof value !== 'object') return false;
+  const manifest = value as Partial<PakGuruAidanRasterManifest>;
+  if (manifest.schemaVersion !== 1 || manifest.characterId !== 'pak-guru-aidan') return false;
+  if (!manifest.canvas || !Number.isInteger(manifest.canvas.width) || !Number.isInteger(manifest.canvas.height)) return false;
+  if (manifest.canvas.width! <= 0 || manifest.canvas.height! <= 0 || !manifest.layers) return false;
+  return LAYER_ORDER.every((id) => {
+    const path = manifest.layers?.[id];
+    return typeof path === 'string' &&
+      path.startsWith(RASTER_ASSET_ROOT) &&
+      path.endsWith('.png') &&
+      !path.includes('..') &&
+      !path.includes('\\\\');
+  });
+}
+
+function imageFromRasterUrl(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Unable to load Pak Guru Aidan raster layer: ${src}`));
+    image.src = src;
+  });
+}
+
+async function loadPakGuruAidanRasterRig(): Promise<PakGuruRigImages | null> {
+  const response = await fetch(`${RASTER_ASSET_ROOT}rig-raster-manifest.json`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Pak Guru Aidan raster manifest request failed (${response.status}).`);
+  const manifest: unknown = await response.json();
+  if (!validatePakGuruAidanRasterManifest(manifest)) {
+    throw new Error('Pak Guru Aidan raster manifest is invalid or incomplete.');
+  }
+  const images: PakGuruRigImages = {};
+  await Promise.all(LAYER_ORDER.map(async (id) => {
+    const path = manifest.layers[id];
+    if (path) images[id] = await imageFromRasterUrl(path);
+  }));
+  return images;
+}
+
+/**
+ * Prefer approved transparent PNG layers when a complete raster manifest exists.
+ * Until the CEO-approved raster source is supplied, retain the SVG prototype as
+ * a reversible fallback so existing preview/export flows remain usable.
+ */
+export async function loadPakGuruAidanRig(): Promise<PakGuruRigImages> {
+  const rasterRig = await loadPakGuruAidanRasterRig();
+  return rasterRig ?? loadPakGuruAidanSvgRig();
 }
