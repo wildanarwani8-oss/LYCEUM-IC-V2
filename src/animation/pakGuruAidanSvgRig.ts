@@ -89,14 +89,13 @@ export function validatePakGuruAidanRasterManifest(value: unknown): value is Pak
   const manifest = value as Partial<PakGuruAidanRasterManifest>;
   if (manifest.schemaVersion !== 1 || manifest.characterId !== 'pak-guru-aidan') return false;
   if (!manifest.canvas || !Number.isInteger(manifest.canvas.width) || !Number.isInteger(manifest.canvas.height)) return false;
-  if (manifest.canvas.width! <= 0 || manifest.canvas.height! <= 0 || !manifest.layers) return false;
+  if (manifest.canvas.width !== 900 || manifest.canvas.height !== 1200 || !manifest.layers) return false;
   return LAYER_ORDER.every((id) => {
     const path = manifest.layers?.[id];
     return typeof path === 'string' &&
       path.startsWith(RASTER_ASSET_ROOT) &&
       path.endsWith('.png') &&
-      !path.includes('..') &&
-      !path.includes('\\\\');
+      !path.includes('..');
   });
 }
 
@@ -120,7 +119,13 @@ async function loadPakGuruAidanRasterRig(): Promise<PakGuruRigImages | null> {
   const images: PakGuruRigImages = {};
   await Promise.all(LAYER_ORDER.map(async (id) => {
     const path = manifest.layers[id];
-    if (path) images[id] = await imageFromRasterUrl(path);
+    if (path) {
+      const image = await imageFromRasterUrl(path);
+      if (image.naturalWidth !== manifest.canvas.width || image.naturalHeight !== manifest.canvas.height) {
+        throw new Error(`Pak Guru Aidan raster layer has incorrect dimensions: ${id}`);
+      }
+      images[id] = image;
+    }
   }));
   return images;
 }
