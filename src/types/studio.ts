@@ -70,6 +70,8 @@ export interface AudioSpeechAnalysis {
 }
 
 export interface VideoSegment {
+  /** Optional dialogue-aligned mouth cues, relative to this segment's audio clock. */
+  visemeCues?: import('../animation/speechVisemes').TimedViseme[];
   id: SegmentId;
   title: string;
   script: string;
