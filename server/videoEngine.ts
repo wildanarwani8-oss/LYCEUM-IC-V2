@@ -37,6 +37,13 @@ type SegmentRenderContext = Pick<
 
 /** True when a saved segment render no longer represents its current inputs. */
 /** Segments rendered from the server fallback use a still portrait, not the animated canvas rig. */
+export function getUnanimatedRenderSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
+  return (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
+    const render = project.segments[segmentId].render;
+    return Boolean(render.mp4Url || render.verified) && render.renderMethod !== 'browser_canvas_ffmpeg';
+  });
+}
+
 export function getStaticFallbackSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
   return (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
     const render = project.segments[segmentId].render;
@@ -653,6 +660,13 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
   const segmentMp4Paths: string[] = [];
   const segProbes: ProbeInfo[] = [];
+
+  const unanimatedSegments = getUnanimatedRenderSegments(project);
+  if (unanimatedSegments.length > 0) {
+    throw new Error(
+      `Full Video ditolak: segmen ${unanimatedSegments.join(', ')} belum memakai render canvas animasi. Render ulang dari Studio setelah rig karakter siap.`,
+    );
+  }
 
   for (const segId of segmentOrder) {
     const seg = project.segments[segId];
