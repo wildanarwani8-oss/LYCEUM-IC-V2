@@ -1,6 +1,4 @@
-import {
-  generateGeminiTtsNarration,
-} from './audioEngine.ts';
+import { generateOpenAiTtsNarration } from './openaiEngine.ts';
 import {
   AudioSpeechAnalysis,
   LanguageCode,
@@ -28,13 +26,12 @@ export interface TtsProviderAdapter {
   synthesize(request: TtsSynthesisRequest): Promise<TtsSynthesisResult>;
 }
 
-/** Production control adapter. Keeps the existing Gemini audio normalization and validation path intact. */
-export const geminiTtsAdapter: TtsProviderAdapter = {
-  id: 'gemini',
-  synthesize: (request) => generateGeminiTtsNarration(request),
+export const openAiTtsAdapter: TtsProviderAdapter = {
+  id: 'openai',
+  synthesize: (request) => generateOpenAiTtsNarration(request),
 };
 
-export function getTtsProviderAdapter(providerId = 'gemini'): TtsProviderAdapter {
-  if (providerId === 'gemini') return geminiTtsAdapter;
-  throw new Error(`TTS provider "${providerId}" has no validated adapter. Gemini remains the production provider.`);
+export function getTtsProviderAdapter(providerId = 'openai'): TtsProviderAdapter {
+  if (providerId === 'openai') return openAiTtsAdapter;
+  throw new Error(`TTS provider "${providerId}" is not configured. OpenAI is the production provider.`);
 }
