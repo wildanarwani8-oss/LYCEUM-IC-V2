@@ -268,7 +268,7 @@ export function renderStudioFrame(params: {
     drawRigLayer('hand-left', 230, 935, -armGesture * 0.08);
     drawRigLayer('hand-right', 670, 935, armGesture * 0.08);
     drawRigLayer('neck', 450, 455, 0);
-    const headAngle = headSwayAngle + characterPose.rotationRadians * 0.35;
+    const headAngle = exprTiltOffset + characterPose.rotationRadians * 0.35;
     drawRigLayer('head-base', 450, 405, headAngle);
     drawRigLayer('hair', 450, 405, headAngle);
     drawRigLayer('eyebrows', 450, 405, headAngle);
