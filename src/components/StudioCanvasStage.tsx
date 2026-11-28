@@ -297,7 +297,7 @@ export function renderStudioFrame(params: {
   if (hasRig && rigLayers) {
     const sx = pWidth / 900;
     const sy = pHeight / 1200;
-    const drawRigLayer = (id: keyof PakGuruRigImages, pivotX = 450, pivotY = 600, angle = 0) => {
+    const drawRigLayer = (id: keyof PakGuruRigImages, pivotX = 450, pivotY = 600, angle = 0, offsetX = 0, offsetY = 0) => {
       const layer = rigLayers[id];
       if (!layer) return;
       const px = pX + pivotX * sx;
@@ -306,7 +306,7 @@ export function renderStudioFrame(params: {
       ctx.translate(px, py);
       ctx.rotate(angle);
       ctx.translate(-px, -py);
-      ctx.drawImage(layer, pX, pY, pWidth, pHeight);
+      ctx.drawImage(layer, pX + offsetX, pY + offsetY, pWidth, pHeight);
       ctx.restore();
     };
     drawRigLayer('leg-left', 385, 930, Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
@@ -355,7 +355,7 @@ export function renderStudioFrame(params: {
     );
     ctx.stroke();
     ctx.restore();
-    drawRigLayer('eyes', 450, 405, headAngle);
+    drawRigLayer('eyes', 450, 405, headAngle, characterPose.gazeX, characterPose.gazeY);
     drawRigLayer('nose', 450, 405, headAngle);
     drawRigLayer('facial-hair', 450, 405, headAngle);
     drawRigLayer('mouth', 450, 405, headAngle);
