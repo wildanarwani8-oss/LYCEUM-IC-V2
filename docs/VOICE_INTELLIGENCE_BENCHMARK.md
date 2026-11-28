@@ -78,7 +78,7 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 - Workers register/update through `POST /api/voice/nodes/heartbeat`, advertise provider capabilities, and report bounded concurrency. A worker can claim only jobs for provider IDs it explicitly advertises; an empty capability list claims nothing.
 - Authorized workers claim queued benchmark jobs through `POST /api/voice/jobs/claim` and submit completion through `POST /api/voice/jobs/:jobId/complete`.
 - Benchmark jobs are explicit and independent; they do not change project narration or the production TTS provider.
-- Job leases expire after five minutes and are returned to the queue if a worker disappears.
+- Job leases expire after five minutes, can be renewed by the assigned worker during long synthesis through `POST /api/voice/jobs/:jobId/renew`, and are returned to the queue if a worker disappears.
 - Worker endpoints require `AINUN_VOICE_NODE_TOKEN` (minimum 32 characters), supplied as `x-ainun-node-token`. Keep it in server-side environment configuration only; never place it in browser code or commit it to Git.
 - Worker endpoints return HTTP 503 until the token is configured. The public status endpoint exposes operational metadata only, not the token.
 
@@ -105,7 +105,7 @@ Start the trusted node agent with `npm run worker:voice` after installing projec
 - `AINUN_VOICE_MAX_CONCURRENCY`: bounded number of job loops (1–4; set according to available CPU/GPU memory).
 - Optional polling: `AINUN_VOICE_POLL_MS` and `AINUN_VOICE_HEARTBEAT_MS`.
 
-The worker sends heartbeats, claims jobs only for advertised capabilities, calls the configured local inference service, and reports success/failure. It never downloads model weights, runs arbitrary shell commands, or calls cloud TTS providers.
+The worker sends heartbeats, claims jobs only for advertised capabilities, renews its five-minute job lease every 60 seconds during synthesis, calls the configured local inference service, and reports success/failure. It never downloads model weights, runs arbitrary shell commands, or calls cloud TTS providers.
 
 ### Local inference service contract
 The worker calls `POST {AINUN_LOCAL_TTS_URL}/synthesize` with JSON:
