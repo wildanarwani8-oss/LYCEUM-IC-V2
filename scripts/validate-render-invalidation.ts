@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { hasSegmentRenderInputsChanged } from '../server/videoEngine';
+import type { VideoProject, VideoSegment } from '../src/types/studio';
+
+const segment = {
+  id: 'main',
+  title: 'Materi Utama',
+  script: 'Naskah awal',
+  slideTitle: 'Judul',
+  slideBullets: ['Satu'],
+  masterBlueprintLocked: false,
+  targetDurationSec: 30,
+  paceRate: 1,
+  voiceName: 'Charon',
+  audioUrl: '/audio/main.wav',
+  audioSource: 'gemini_tts',
+  audioScriptHash: 'hash-awal',
+  audioAnalysis: null,
+  actualAudioDurationSec: 28,
+  energyEnvelope: [0.1, 0.4, 0.2],
+  lipSyncMethod: 'audio_energy_rms',
+  subtitles: [],
+  animation: { backdrop: 'sky_studio', expression: 'teaching', gestureIntensity: 0.8, blinkRatePerMin: 16, transitionIn: 'crossfade', showSlideCard: true, presenterPosition: 'left' },
+  render: { mp4Url: null, threeGpUrl: null, mp4FileSizeBytes: 0, threeGpFileSizeBytes: 0, actualRenderedDurationSec: null, mp4Resolution: null, threeGpResolution: null, mp4Codec: null, threeGpCodec: null, audioCodec: null, renderedAt: null, renderMethod: null, verified: false },
+} as unknown as VideoSegment;
+
+const projectContext = {
+  videoLanguage: 'id',
+  subtitleLanguage: 'id',
+  aspectRatio: '16:9',
+  title: 'Project',
+  landmarkCalibration: undefined,
+} as Pick<VideoProject, 'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'landmarkCalibration'>;
+
+assert.equal(hasSegmentRenderInputsChanged(segment, { ...segment }, projectContext, projectContext), false,
+  'identical render inputs remain current');
+
+const cases: Array<[string, VideoSegment, typeof projectContext]> = [
+  ['script', { ...segment, script: 'Naskah baru' }, projectContext],
+  ['voice', { ...segment, voiceName: 'Kore' }, projectContext],
+  ['pace', { ...segment, paceRate: 1.15 }, projectContext],
+  ['audio URL', { ...segment, audioUrl: '/audio/main-new.wav' }, projectContext],
+  ['audio source', { ...segment, audioSource: 'uploaded' }, projectContext],
+  ['audio provenance hash', { ...segment, audioScriptHash: 'hash-baru' }, projectContext],
+  ['audio duration', { ...segment, actualAudioDurationSec: 31 }, projectContext],
+  ['speech energy envelope', { ...segment, energyEnvelope: [0.2, 0.7, 0.1] }, projectContext],
+  ['lip sync method', { ...segment, lipSyncMethod: 'none' }, projectContext],
+  ['video language', segment, { ...projectContext, videoLanguage: 'en' }],
+  ['subtitle language', segment, { ...projectContext, subtitleLanguage: 'en' }],
+  ['aspect ratio', segment, { ...projectContext, aspectRatio: '9:16' }],
+  ['project title', segment, { ...projectContext, title: 'New title' }],
+];
+
+for (const [label, nextSegment, nextProject] of cases) {
+  assert.equal(hasSegmentRenderInputsChanged(segment, nextSegment, projectContext, nextProject), true,
+    `changing ${label} invalidates a previously rendered segment`);
+}
+
+console.log('Segment render invalidation checks passed.');
