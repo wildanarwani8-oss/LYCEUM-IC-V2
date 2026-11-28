@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { hasSegmentRenderInputsChanged } from '../server/videoEngine';
+import { getStaticFallbackSegments, hasSegmentRenderInputsChanged } from '../server/videoEngine';
 import type { VideoProject, VideoSegment } from '../src/types/studio';
 
 const segment = {
@@ -63,5 +63,29 @@ for (const [label, nextSegment, nextProject] of cases) {
   assert.equal(hasSegmentRenderInputsChanged(segment, nextSegment, projectContext, nextProject), true,
     `changing ${label} invalidates a previously rendered segment`);
 }
+
+
+const projectWithMixedRenderMethods = {
+  segments: {
+    opening: {
+      ...segment,
+      id: 'opening',
+      render: { ...segment.render, mp4Url: '/opening.mp4', renderMethod: 'server_ffmpeg', verified: true },
+    },
+    main: {
+      ...segment,
+      id: 'main',
+      render: { ...segment.render, mp4Url: '/main.mp4', renderMethod: 'browser_canvas_ffmpeg', verified: true },
+    },
+    closing: {
+      ...segment,
+      id: 'closing',
+      render: { ...segment.render, mp4Url: null, renderMethod: null, verified: false },
+    },
+  },
+} as unknown as Pick<VideoProject, 'segments'>;
+
+assert.deepEqual(getStaticFallbackSegments(projectWithMixedRenderMethods), ['opening'],
+  'QC identifies server-rendered still-portrait segments separately from animated canvas renders');
 
 console.log('Segment render invalidation checks passed.');
