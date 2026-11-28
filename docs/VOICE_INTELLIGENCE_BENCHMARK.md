@@ -75,7 +75,7 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 
 ### Distributed benchmark workers
 - Added a persistent coordinator state file at `storage/voice-orchestration.json`.
-- Workers register/update through `POST /api/voice/nodes/heartbeat`, advertise provider capabilities, and report bounded concurrency.
+- Workers register/update through `POST /api/voice/nodes/heartbeat`, advertise provider capabilities, and report bounded concurrency. A worker can claim only jobs for provider IDs it explicitly advertises; an empty capability list claims nothing.
 - Authorized workers claim queued benchmark jobs through `POST /api/voice/jobs/claim` and submit completion through `POST /api/voice/jobs/:jobId/complete`.
 - Benchmark jobs are explicit and independent; they do not change project narration or the production TTS provider.
 - Job leases expire after five minutes and are returned to the queue if a worker disappears.
