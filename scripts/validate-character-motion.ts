@@ -103,6 +103,18 @@ assert.notEqual(waveHandA.handRightRotation, waveHandB.handRightRotation,
   'wave motion adds wrist follow-through, not only shoulder movement');
 assert.ok(Math.abs(waveHandA.handRightRotation) <= 0.24,
   'wrist rotation stays within a restrained safe range');
+assert.ok(waveHandA.handOpen === 1,
+  'wave motion selects the open-palm hand artwork');
+const teachingHands = evaluateCharacterPose({
+  ...base, motion: 'gesture', timeSeconds: 0.5,
+});
+assert.ok(teachingHands.handOpen > 0,
+  'teaching gesture blends toward open palms');
+const neutralHands = evaluateCharacterPose({
+  ...base, motion: 'idle', timeSeconds: 0.5,
+});
+assert.equal(neutralHands.handOpen, 0,
+  'idle motion keeps the neutral hand artwork');
 const maxIntensityWave = evaluateCharacterPose({
   ...base, motion: 'wave', timeSeconds: 0.6, intensity: 1.5,
 });
