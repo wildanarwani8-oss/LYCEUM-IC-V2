@@ -48,6 +48,10 @@ async function executeOneJob(): Promise<boolean> {
   if (!claimed.job) return false;
 
   const job = claimed.job;
+  const leaseTimer = setInterval(() => {
+    void request(`${coordinatorUrl}/api/voice/jobs/${encodeURIComponent(job.id)}/renew`, { nodeId })
+      .catch((error) => console.error('[voice-worker] lease renewal failed:', error instanceof Error ? error.message : error));
+  }, 60_000);
   try {
     // The local inference service is an explicit boundary: this agent never downloads model weights
     // or runs arbitrary shell commands. It only calls the configured local service.
@@ -97,6 +101,8 @@ async function executeOneJob(): Promise<boolean> {
       console.error('[voice-worker] could not report job failure:', reportError);
     }
     console.error(`[voice-worker] job ${job.id} failed:`, message);
+  } finally {
+    clearInterval(leaseTimer);
   }
   return true;
 }
