@@ -327,7 +327,7 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
               onChange={(e) =>
                 onUpdateSegment(segment.id, (prev) => ({
                   ...prev,
-                  targetDurationSec: Math.max(4, Number(e.target.value) || 4),
+                  targetDurationSec: Math.min(600, Math.max(4, Number(e.target.value) || 4)),
                 }))
               }
               className="w-full font-mono-num rounded-lg border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#081121] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
