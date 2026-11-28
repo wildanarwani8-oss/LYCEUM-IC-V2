@@ -82,7 +82,6 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
 
         <div className="w-full h-11 rounded-lg bg-[#eaf3fc] dark:bg-[#081121] border border-[#d6e6f5] dark:border-[#1f3659] flex overflow-hidden p-1 gap-1">
           {rows.map(({ segId, effective, startSec, endSec }) => {
-            const pct = totalDuration > 0 ? (effective / totalDuration) * 100 : 33.3;
             const bgClass =
               segId === 'opening'
                 ? 'bg-sky-600 text-white'
