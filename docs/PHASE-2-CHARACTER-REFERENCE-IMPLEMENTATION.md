@@ -146,3 +146,7 @@ Automated CI validates TypeScript and the production build for this guard. Actua
 ## 9. Full-video animation integrity gate
 
 A segment encoded through the server portrait fallback is not an animated character segment. The full-video merge now rejects any existing/verified segment artifact whose render method is not explicitly `browser_canvas_ffmpeg`, including legacy artifacts with an unknown render method. Such segments must be re-rendered from the Studio canvas with the Pak Guru Aidan rig loaded before Opening, Materi Utama, and Closing can be merged. Automated render-invalidation validation covers static fallback, legacy/unknown method, and valid animated canvas cases. Browser playback and real export QC remain separate required checks.
+
+## 10. Browser frame-batch completeness gate
+
+When the Studio submits a browser-rendered frame batch, the server now requires the batch directory to exist, the JPEG filenames to form a complete zero-based sequential series, the frame count to cover at least 90% of the measured render duration (with a 12-frame minimum), and every frame file to be at least 500 bytes. Missing, truncated, or misnumbered batches fail the render request with a retry instruction; they no longer silently fall through to the static portrait renderer. The legacy server portrait renderer remains a separately identifiable fallback only when no browser frame batch was supplied, and its output is not eligible for Full Video merge.
