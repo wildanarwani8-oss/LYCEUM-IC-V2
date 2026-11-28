@@ -37,6 +37,15 @@ import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
 import { createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
 import { getTtsProviderAdapter } from './server/ttsProvider.ts';
 import {
+  claimDistributedBenchmarkJob,
+  completeDistributedBenchmarkJob,
+  createDistributedBenchmarkJob,
+  getVoiceOrchestrationStatus,
+  heartbeatVoiceNode,
+  isVoiceNodeTokenConfigured,
+  verifyVoiceNodeToken,
+} from './server/voiceOrchestrator.ts';
+import {
   renderFullProjectVideo,
   renderSegmentVideos,
   runQualityControl,
@@ -108,6 +117,77 @@ async function startServer() {
       res.status(201).json({ result });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyimpan hasil benchmark.' });
+    }
+  });
+
+  // Hybrid + distributed coordinator. Worker endpoints are disabled until a strong server-side token is configured.
+  app.get('/api/voice/orchestration/status', (_req, res) => {
+    res.json(getVoiceOrchestrationStatus());
+  });
+
+  app.post('/api/voice/nodes/heartbeat', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) {
+      res.status(503).json({ error: 'Distributed workers are disabled: configure AINUN_VOICE_NODE_TOKEN (minimum 32 characters).' });
+      return;
+    }
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) {
+      res.status(401).json({ error: 'Unauthorized voice worker.' });
+      return;
+    }
+    try {
+      res.json({ node: heartbeatVoiceNode(req.body) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Heartbeat node gagal.' });
+    }
+  });
+
+  app.post('/api/voice/jobs', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) {
+      res.status(503).json({ error: 'Distributed workers are disabled until AINUN_VOICE_NODE_TOKEN is configured.' });
+      return;
+    }
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) {
+      res.status(401).json({ error: 'Unauthorized voice worker.' });
+      return;
+    }
+    try {
+      res.status(201).json({ job: createDistributedBenchmarkJob(req.body) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat benchmark job.' });
+    }
+  });
+
+  app.post('/api/voice/jobs/claim', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) {
+      res.status(503).json({ error: 'Distributed workers are disabled.' });
+      return;
+    }
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) {
+      res.status(401).json({ error: 'Unauthorized voice worker.' });
+      return;
+    }
+    try {
+      const nodeId = String(req.body?.nodeId ?? '');
+      res.json({ job: claimDistributedBenchmarkJob(nodeId) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal mengambil job.' });
+    }
+  });
+
+  app.post('/api/voice/jobs/:jobId/complete', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) {
+      res.status(503).json({ error: 'Distributed workers are disabled.' });
+      return;
+    }
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) {
+      res.status(401).json({ error: 'Unauthorized voice worker.' });
+      return;
+    }
+    try {
+      const nodeId = String(req.body?.nodeId ?? '');
+      res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, nodeId, req.body) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' });
     }
   });
 
