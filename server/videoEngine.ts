@@ -29,6 +29,42 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+
+type SegmentRenderContext = Pick<
+  VideoProject,
+  'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'landmarkCalibration'
+>;
+
+/** True when a saved segment render no longer represents its current inputs. */
+export function hasSegmentRenderInputsChanged(
+  previous: VideoSegment,
+  next: VideoSegment,
+  previousProject: SegmentRenderContext,
+  nextProject: SegmentRenderContext,
+): boolean {
+  return (
+    previous.script !== next.script ||
+    previous.slideTitle !== next.slideTitle ||
+    previous.targetDurationSec !== next.targetDurationSec ||
+    JSON.stringify(previous.slideBullets) !== JSON.stringify(next.slideBullets) ||
+    JSON.stringify(previous.subtitles) !== JSON.stringify(next.subtitles) ||
+    JSON.stringify(previous.animation) !== JSON.stringify(next.animation) ||
+    previous.voiceName !== next.voiceName ||
+    previous.paceRate !== next.paceRate ||
+    previous.audioUrl !== next.audioUrl ||
+    previous.audioSource !== next.audioSource ||
+    previous.audioScriptHash !== next.audioScriptHash ||
+    previous.actualAudioDurationSec !== next.actualAudioDurationSec ||
+    JSON.stringify(previous.energyEnvelope) !== JSON.stringify(next.energyEnvelope) ||
+    previous.lipSyncMethod !== next.lipSyncMethod ||
+    previousProject.videoLanguage !== nextProject.videoLanguage ||
+    previousProject.subtitleLanguage !== nextProject.subtitleLanguage ||
+    (previousProject.aspectRatio ?? '16:9') !== (nextProject.aspectRatio ?? '16:9') ||
+    previousProject.title !== nextProject.title ||
+    JSON.stringify(previousProject.landmarkCalibration) !== JSON.stringify(nextProject.landmarkCalibration)
+  );
+}
+
 export interface ProbeInfo {
   exists: boolean;
   fileSizeBytes: number;
