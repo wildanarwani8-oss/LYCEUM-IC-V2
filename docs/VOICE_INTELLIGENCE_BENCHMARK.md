@@ -63,3 +63,29 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 3. Add benchmark job/sample persistence and side-by-side audio playback.
 4. Add score entry and exportable report.
 5. Integrate approved providers into the existing segment TTS flow while retaining the current audio QC pipeline.
+
+
+## Hybrid automatic + distributed parallel architecture (CEO-approved)
+
+### Hybrid automatic routing
+- The coordinator reports the current validated production provider as Gemini only.
+- No unvalidated provider is eligible for automatic production routing. The fallback list is intentionally empty until another adapter passes the production gates.
+- Cloud provider calls remain disabled; no credentials, billing, or paid API access are enabled by this implementation.
+- This is a safe routing foundation, not yet an automatic multi-provider TTS failover engine.
+
+### Distributed benchmark workers
+- Added a persistent coordinator state file at `storage/voice-orchestration.json`.
+- Workers register/update through `POST /api/voice/nodes/heartbeat`, advertise provider capabilities, and report bounded concurrency.
+- Authorized workers claim queued benchmark jobs through `POST /api/voice/jobs/claim` and submit completion through `POST /api/voice/jobs/:jobId/complete`.
+- Benchmark jobs are explicit and independent; they do not change project narration or the production TTS provider.
+- Job leases expire after five minutes and are returned to the queue if a worker disappears.
+- Worker endpoints require `AINUN_VOICE_NODE_TOKEN` (minimum 32 characters), supplied as `x-ainun-node-token`. Keep it in server-side environment configuration only; never place it in browser code or commit it to Git.
+- Worker endpoints return HTTP 503 until the token is configured. The public status endpoint exposes operational metadata only, not the token.
+
+### Current limits and safety
+- The coordinator and API are implemented, but no worker agent/runtime has been deployed or connected yet. Therefore distributed execution is not live until a trusted node is configured and sends heartbeats.
+- A worker's advertised capability is a routing hint, not proof that a model is installed, licensed, or capable of Indonesian speech. Validate those facts on the worker before executing a job.
+- The first worker protocol is for benchmark jobs only. It does not accept arbitrary shell commands, files, or project TTS replacement requests.
+- State is stored in a local JSON file and is intended for the current single-server deployment. Multi-instance deployments need a shared transactional queue/database before scaling.
+- Node authentication uses one shared secret. Rotate it if exposed and use HTTPS for all worker traffic.
+- The coordinator does not implement parallel audio generation, audio upload/playback, automatic audio scoring, or production routing to Kokoro/Piper yet.
