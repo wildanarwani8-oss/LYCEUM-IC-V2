@@ -2,6 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose } from '../animation/characterMotion';
+import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
 import {
   OFFICIAL_ASSETS,
   OFFICIAL_PERSONA,
@@ -76,6 +77,7 @@ export function renderStudioFrame(params: {
   aquilaImg?: HTMLImageElement | null;
   liveEnergy?: number;
   showSafeArea?: boolean;
+  rigLayers?: PakGuruRigImages | null;
 }) {
   const {
     ctx,
@@ -90,6 +92,7 @@ export function renderStudioFrame(params: {
     aquilaImg,
     liveEnergy,
     showSafeArea,
+    rigLayers,
   } = params;
 
   const isVertical = height > width;
@@ -235,7 +238,56 @@ export function renderStudioFrame(params: {
   ctx.save();
   ctx.clip();
 
-  if (portraitImg) {
+  const hasRig = Boolean(rigLayers?.torso && rigLayers?.['head-base']);
+  if (hasRig && rigLayers) {
+    const sx = pWidth / 900;
+    const sy = pHeight / 1200;
+    const drawRigLayer = (id: keyof PakGuruRigImages, pivotX = 450, pivotY = 600, angle = 0) => {
+      const layer = rigLayers[id];
+      if (!layer) return;
+      const px = pX + pivotX * sx;
+      const py = pY + pivotY * sy;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.translate(-px, -py);
+      ctx.drawImage(layer, pX, pY, pWidth, pHeight);
+      ctx.restore();
+    };
+    drawRigLayer('leg-left', 385, 930, Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
+    drawRigLayer('leg-right', 515, 930, -Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
+    drawRigLayer('torso', 450, 700, 0);
+    drawRigLayer('shirt', 450, 700, 0);
+    drawRigLayer('vest', 450, 700, 0);
+    drawRigLayer('jacket-back', 450, 700, 0);
+    drawRigLayer('arm-left-upper', 290, 510, -characterPose.gesture * 0.10);
+    drawRigLayer('arm-right-upper', 610, 510, characterPose.gesture * 0.10);
+    drawRigLayer('arm-left-fore', 210, 760, -characterPose.gesture * 0.14);
+    drawRigLayer('arm-right-fore', 690, 760, characterPose.gesture * 0.14);
+    drawRigLayer('hand-left', 230, 935, -characterPose.gesture * 0.08);
+    drawRigLayer('hand-right', 670, 935, characterPose.gesture * 0.08);
+    drawRigLayer('neck', 450, 455, 0);
+    const headAngle = headSwayAngle + characterPose.rotationRadians * 0.35;
+    drawRigLayer('head-base', 450, 300, headAngle);
+    drawRigLayer('hair', 450, 300, headAngle);
+    drawRigLayer('eyebrows', 450, 300, headAngle);
+    drawRigLayer('eyes', 450, 300, headAngle);
+    drawRigLayer('glasses', 450, 300, headAngle);
+    drawRigLayer('nose', 450, 300, headAngle);
+    drawRigLayer('facial-hair', 450, 300, headAngle);
+    drawRigLayer('mouth', 450, 300, headAngle);
+    if (characterPose.blink > 0.35) {
+      ctx.fillStyle = 'rgba(218, 174, 146, 0.92)';
+      ctx.fillRect(pX + pWidth * 0.39, pY + pHeight * 0.242, pWidth * 0.22, pHeight * 0.012);
+    }
+    if (mouthEnergy > 0.06) {
+      const openH = Math.max(2, characterPose.mouthOpen * (isVertical ? 13.5 : 8.5));
+      ctx.fillStyle = 'rgba(68, 28, 28, 0.78)';
+      ctx.beginPath();
+      ctx.ellipse(pX + pWidth * 0.5, pY + pHeight * 0.329, isVertical ? 10 : 7, openH, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (portraitImg) {
     const scale = Math.max(pWidth / portraitImg.width, pHeight / portraitImg.height);
     const dw = portraitImg.width * scale;
     const dh = portraitImg.height * scale;
@@ -469,9 +521,10 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
     const [showSafeArea, setShowSafeArea] = useState(false);
     const [loadedImages, setLoadedImages] = useState<{
       portrait: HTMLImageElement | null;
+      rig: PakGuruRigImages | null;
       aquila: HTMLImageElement | null;
       backdrops: Record<string, HTMLImageElement>;
-    }>({ portrait: null, aquila: null, backdrops: {} });
+    }>({ portrait: null, rig: null, aquila: null, backdrops: {} });
 
     const isVertical = (project.aspectRatio ?? '16:9') === '9:16';
     const canvasW = isVertical ? 1080 : 1280;
@@ -485,8 +538,9 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       let cancelled = false;
       (async () => {
         try {
-          const [portrait, aquila, sky, navy, frost] = await Promise.all([
+          const [portrait, rig, aquila, sky, navy, frost] = await Promise.all([
             loadImage(project.referencePortraitUrl).catch(() => null),
+            loadPakGuruAidanRig().catch(() => null),
             loadImage(OFFICIAL_ASSETS.aquilaLogo).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.sky_studio).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.navy_academic).catch(() => null),
@@ -497,7 +551,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
           if (sky) backdrops.sky_studio = sky;
           if (navy) backdrops.navy_academic = navy;
           if (frost) backdrops.frost_classroom = frost;
-          setLoadedImages({ portrait, aquila, backdrops });
+          setLoadedImages({ portrait, rig, aquila, backdrops });
         } catch {
           // Safe fallback handled in canvas renderer
         }
@@ -522,6 +576,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
         durationSec: getEffectiveDuration(seg),
         backdropImg: loadedImages.backdrops[seg.animation.backdrop] ?? null,
         portraitImg: loadedImages.portrait,
+        rigLayers: loadedImages.rig,
         aquilaImg: loadedImages.aquila,
         liveEnergy,
         showSafeArea,
@@ -715,6 +770,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
             durationSec: dur,
             backdropImg: loadedImages.backdrops[seg.animation.backdrop] ?? null,
             portraitImg: loadedImages.portrait,
+            rigLayers: loadedImages.rig,
             aquilaImg: loadedImages.aquila,
             showSafeArea: false,
           });
