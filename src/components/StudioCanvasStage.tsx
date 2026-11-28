@@ -319,7 +319,7 @@ export function renderStudioFrame(params: {
     ctx.moveTo(pX + pWidth * (390 / 900) - browSpan / 2, browY + (expr === 'thinking' ? 1 : 0));
     ctx.quadraticCurveTo(
       pX + pWidth * (390 / 900),
-      browY - (expr === 'surprised' ? 7 : expr === 'happy' ? 3 : 1),
+      browY - (expr === 'surprised' ? 7 : expr === 'welcoming' || expr === 'encouraging' ? 3 : 1),
       pX + pWidth * (390 / 900) + browSpan / 2,
       browY + (expr === 'authoritative' ? 3 : 0),
     );
