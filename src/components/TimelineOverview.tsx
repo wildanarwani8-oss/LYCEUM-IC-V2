@@ -94,7 +94,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
                 key={segId}
                 type="button"
                 onClick={() => onSelectSegment(segId)}
-                style={{ width: `${Math.max(12, pct)}%` }}
+                style={{ flex: `${effective} 1 0%`, minWidth: 0 }}
                 className={`${bgClass} rounded-md px-2.5 flex items-center justify-between text-xs font-medium hover:opacity-95 transition-opacity overflow-hidden`}
               >
                 <span className="truncate">{t.segmentNames[segId]}</span>
