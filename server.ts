@@ -250,6 +250,15 @@ async function startServer() {
           JSON.stringify(prevSeg.slideBullets) !== JSON.stringify(nextSeg.slideBullets) ||
           JSON.stringify(prevSeg.subtitles) !== JSON.stringify(nextSeg.subtitles) ||
           JSON.stringify(prevSeg.animation) !== JSON.stringify(nextSeg.animation) ||
+          prevSeg.voiceName !== nextSeg.voiceName ||
+          prevSeg.paceRate !== nextSeg.paceRate ||
+          prevSeg.audioUrl !== nextSeg.audioUrl ||
+          prevSeg.audioSource !== nextSeg.audioSource ||
+          prevSeg.audioScriptHash !== nextSeg.audioScriptHash ||
+          prevSeg.actualAudioDurationSec !== nextSeg.actualAudioDurationSec ||
+          JSON.stringify(prevSeg.energyEnvelope) !== JSON.stringify(nextSeg.energyEnvelope) ||
+          prevSeg.lipSyncMethod !== nextSeg.lipSyncMethod ||
+          existing.videoLanguage !== updated.videoLanguage ||
           existing.subtitleLanguage !== updated.subtitleLanguage ||
           (existing.aspectRatio ?? '16:9') !== updated.aspectRatio ||
           existing.title !== updated.title ||
