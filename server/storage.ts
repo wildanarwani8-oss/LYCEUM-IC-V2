@@ -10,6 +10,7 @@ import {
   SegmentId,
   SubtitleCue,
   VideoAspectRatio,
+  BackdropPreset,
   VideoProject,
   VideoSegment,
 } from '../src/types/studio.ts';
@@ -286,7 +287,7 @@ export function buildInitialProject(params: {
     slideBullets: string[],
     targetDurationSec: number,
     locked: boolean,
-    backdrop: 'sky_studio' | 'navy_academic' | 'frost_classroom',
+    backdrop: BackdropPreset,
   ): VideoSegment => ({
     id,
     title,
