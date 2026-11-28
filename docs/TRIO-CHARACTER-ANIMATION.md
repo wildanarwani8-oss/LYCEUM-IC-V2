@@ -4,7 +4,7 @@
 
 This branch introduces the first code foundation for **KELAS SANTAI PAK GURU AIDAN** using a Hybrid 2D style: clean 2D vector/cartoon forms with restrained soft gradients, dimensional shading and secondary motion.
 
-This is a rigging contract and deterministic motion layer. It does not claim that final approved layered character artwork, full skeletal rig files, phoneme-level lip sync or finished character animation clips already exist.
+This branch now includes first-pass front-view SVG artwork for Kristoper and Asep, browser SVG layer loaders, and basic deterministic companion motion in the shared Studio preview/export renderer. These are prototype rigs, not final approved multi-view production character packs.
 
 ## Character locks
 
@@ -51,6 +51,6 @@ Do not approximate missing artwork with unrelated stock images. Until approved l
 - [ ] Exported MP4 decodes cleanly and duration/frame count are verified.
 - [ ] Brand spelling is **LYCEUM | IX** in all new UI and artwork.
 
-## Known limitations in this first foundation
+## Current prototype status and known limitations
 
-The existing presenter preview currently draws a single portrait image and approximates some movement with transforms. This branch adds typed character definitions and pure motion primitives; it does not yet replace that portrait renderer with separated, fully rigged trio artwork. The existing audio-energy lip-sync is provisional and does not provide phoneme accuracy.
+Pak Guru Aidan has the approved V1 master plus a rig-ready derivative and renderer wiring. Kristoper and Asep now have first-pass front-view SVG layers and simple deterministic movement, but need three-quarter/side/back model sheets, refined pivots, richer facial controls, and browser visual QC. Existing audio-energy mouth motion is provisional and does not provide phoneme-level accuracy.
