@@ -5,7 +5,9 @@ A provider registry and controlled evaluation workflow for LYCEUM | IX. The regi
 
 ## Current integration boundary
 - Existing narration generation remains on the current Gemini endpoint until an adapter is explicitly implemented and validated.
-- This phase adds provider metadata and benchmark planning without changing the current MP4, subtitle, WAV normalization, duration, or lip-sync pipeline.
+- The registry and Voice Lab UI are implemented. Benchmark scores can now be entered manually and are persisted in `storage/voice-benchmark-results.json` through `/api/voice/benchmarks`.
+- The weighted score is calculated server-side from the five rubric dimensions. This is a human-entered scorecard, not an automated audio benchmark or audio upload/playback feature.
+- The current phase does not change the MP4, subtitle, WAV normalization, duration, or lip-sync pipeline.
 - No provider is activated by default. No external API is called by listing the registry.
 - Secrets must remain server-side in environment variables. Never return key values from health or registry endpoints.
 
@@ -37,7 +39,7 @@ Record per sample:
 
 Suggested weighted score: pronunciation 30%, naturalness 25%, character fit 20%, expressive/comedic control 15%, audio cleanliness 10%. Latency, cost, reliability and license are separate gate checks, not hidden in the quality score.
 
-## Production gates
+## Implemented in the feature branch\n- 30-provider discovery registry and six initial priorities.\n- Read-only provider metadata endpoint (`GET /api/voice/providers`).\n- Manual score entry and history endpoints (`GET/POST /api/voice/benchmarks`).\n- Server-side weighted score calculation and JSON persistence.\n- Voice Lab UI for rubric entry and result history.\n- GitHub Actions workflow for TypeScript and production-build checks.\n\nThe scorecard stores provider, sample label, Indonesian locale, five scores (1–10), optional latency, notes, weighted score, and timestamp. It does not claim that an audio sample exists.\n\n## Production gates
 A provider may only become eligible for production when:
 1. Indonesian speech has been listened to and approved by a human reviewer.
 2. The model, voice, API, and any voice asset license permit the intended commercial use.
