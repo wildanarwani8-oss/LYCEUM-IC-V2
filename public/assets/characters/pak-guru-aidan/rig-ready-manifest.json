@@ -121,7 +121,10 @@
     "integrationStatus": "wired-in-preview-and-export; browser validation pending",
     "xmlParser": "Python ElementTree parse of committed SVG: passed; 21 unique top-level layer IDs, all 21 required IDs present",
     "visualRender": "Offline CairoSVG static render and Pillow three-frame transform contact sheet inspected; browser rendering/export still pending",
-    "browserVisualRenderRun": false
+    "browserVisualRenderRun": false,
+    "automation": "GitHub Actions workflow added: Bun install, TypeScript check, deterministic motion assertions, and Vite production build. First workflow run pending.",
+    "motionTests": "Seven deterministic assertions added for repeatability, audio response, explicit blink, finite/clamped pose, and monotonic mouth control.",
+    "buildRun": false
   },
-  "next": "Run TypeScript check and Vite build in project environment; browser-test preview and exported frames at 16:9 and 9:16."
+  "next": "Await GitHub Actions CI result; then run browser QC for preview/export parity, both aspect ratios, and transformed limb seams."
 }
