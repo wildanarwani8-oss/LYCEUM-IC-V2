@@ -105,7 +105,7 @@ export function createBenchmarkResult(input: unknown): BenchmarkResult {
 function csvCell(value: unknown): string {
   let text = value === null || value === undefined ? '' : String(value);
   // Prevent spreadsheet formula injection when users open exported benchmark data.
-  if (/^\\s*[=+\\-@]/.test(text)) text = `'${text}`;
+  if (/^\s*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
@@ -121,5 +121,5 @@ export function benchmarkResultsToCsv(results = listBenchmarkResults()): string 
     result.scores.expression, result.scores.audioCleanliness, result.weightedScore,
     result.latencyMs, result.notes, result.createdAt,
   ]);
-  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\\r\\n') + '\\r\\n';
+  return [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
