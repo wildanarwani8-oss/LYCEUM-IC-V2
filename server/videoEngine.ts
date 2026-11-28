@@ -443,7 +443,7 @@ export async function renderSegmentVideos(params: {
       }
       const frameFiles = fs
         .readdirSync(framesDir)
-        .filter((f) => /^frame_\\d{5}\\.jpg$/.test(f))
+        .filter((f) => /^frame_\d{5}\.jpg$/.test(f))
         .sort();
       const sequentialValid =
         isCompleteFrameSequence(frameFiles, effectiveDuration, fps) &&
