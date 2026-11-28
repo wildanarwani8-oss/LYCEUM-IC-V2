@@ -1,4 +1,4 @@
-import { sampleViseme, TimedViseme } from '../src/animation/speechVisemes';
+import { estimateVisemeCuesFromText, sampleViseme, TimedViseme } from '../src/animation/speechVisemes';
 
 const cues: TimedViseme[] = [
   { startSec: 0.1, endSec: 0.3, viseme: 'MBP' },
@@ -28,4 +28,20 @@ assert(sampleViseme(0.5, [{ startSec: 0, endSec: 1, viseme: 'O' }]).roundness >
 assert(sampleViseme(Number.NaN, [], Number.NaN).openness < 0.03, 'invalid input safety');
 assert(sampleViseme(0.25, [{ startSec: 0.2, endSec: 0.2, viseme: 'A' }]).viseme === 'sil',
   'zero-length cue ignored');
+
+const estimated = estimateVisemeCuesFromText('Mampu belajar ilmu, wargi!', 4.8);
+assert(estimated.length > 10, 'text estimator emits a useful sequence of cues');
+assert(estimated[0].startSec === 0, 'estimated cues start at the audio clock origin');
+assert(Math.abs(estimated[estimated.length - 1].endSec - 4.8) < 0.000001,
+  'estimated cues cover the requested segment duration');
+assert(estimated.every((cue, index) =>
+  cue.endSec > cue.startSec && (index === 0 || cue.startSec >= estimated[index - 1].endSec)),
+  'estimated cue intervals are ordered and non-negative');
+assert(estimateVisemeCuesFromText('', 4).length === 0, 'empty dialogue produces no cues');
+assert(estimateVisemeCuesFromText('Halo', 0).length === 0, 'invalid duration produces no cues');
+const vowelU = estimateVisemeCuesFromText('u', 1);
+assert(vowelU[0].viseme === 'U', 'Indonesian U vowel retains its rounded vowel shape');
+const bilabial = estimateVisemeCuesFromText('m', 1);
+assert(bilabial[0].viseme === 'MBP', 'bilabial consonants use the closed-lip pose');
+
 console.log('Speech viseme validation passed: Indonesian phoneme shapes, bounded geometry, rounded vowels, timing edges and energy fallback.');
