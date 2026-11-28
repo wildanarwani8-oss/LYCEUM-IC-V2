@@ -5,7 +5,7 @@
 export type PakGuruRigLayerId =
   | 'leg-left' | 'leg-right' | 'torso' | 'shirt' | 'vest' | 'jacket-back'
   | 'arm-left-upper' | 'arm-right-upper' | 'arm-left-fore' | 'arm-right-fore'
-  | 'hand-left' | 'hand-right' | 'hand-left-open' | 'hand-right-open' | 'neck' | 'head-base' | 'hair'
+  | 'hand-left' | 'hand-right' | 'hand-left-open' | 'hand-right-open' | 'hand-right-point' | 'neck' | 'head-base' | 'hair'
   | 'eyebrows' | 'eyes' | 'glasses' | 'nose' | 'mouth' | 'facial-hair';
 
 export type PakGuruRigImages = Partial<Record<PakGuruRigLayerId, HTMLImageElement>>;
