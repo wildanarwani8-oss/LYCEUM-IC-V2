@@ -495,7 +495,7 @@ export async function renderSegmentVideos(params: {
       ]);
     }
 
-{
+    if (renderMethod === 'server_ffmpeg') {
       const backdropFile = resolvePublicAssetFile(
         segment.animation.backdrop === 'sky_studio'
           ? OFFICIAL_ASSETS.backdrops.sky_studio
