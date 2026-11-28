@@ -1,0 +1,32 @@
+name: LYCEUM IX CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/trio-character-animation
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run lint
+      - name: Character motion tests
+        run: bun run validate:motion
+      - name: Production build
+        run: bun run build
