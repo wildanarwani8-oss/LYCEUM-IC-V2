@@ -2,6 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose } from '../animation/characterMotion';
+import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
 import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
 import {
@@ -337,12 +338,13 @@ export function renderStudioFrame(params: {
 
   // Kristoper Asnawi: independent vector layers with tail follow-through and head tilt.
   if (kristoperRig) {
-    const bob = Math.sin(timeSec * 3.1) * (isVertical ? 4 : 3);
+    const companionPose = evaluateKristoperPose(timeSec, isVertical);
+    const bob = companionPose.bob;
     const companionW = pWidth * 0.36;
     const companionH = companionW * (700 / 600);
     const cx = pX + pWidth * 0.70 - companionW * 0.5;
     const cy = pY + pHeight * 0.43 - companionH * 0.62 + bob;
-    const headAngle = Math.sin(timeSec * 1.8) * 0.045;
+    const headAngle = companionPose.headTilt;
     const drawLayer = (id: string, pivotX: number, pivotY: number, angle = 0) => {
       const layer = kristoperRig[id];
       if (!layer) return;
@@ -355,7 +357,7 @@ export function renderStudioFrame(params: {
       ctx.drawImage(layer, cx, cy, companionW, companionH);
       ctx.restore();
     };
-    drawLayer('tail', 405, 470, Math.sin(timeSec * 2.4) * 0.12);
+    drawLayer('tail', 405, 470, companionPose.appendageSwing);
     drawLayer('body', 300, 470);
     drawLayer('hind-paws', 300, 600);
     drawLayer('head', 300, 365, headAngle);
@@ -564,13 +566,14 @@ export function renderStudioFrame(params: {
 
   // Asep Sekelekton: independent tuxedo, skull, jaw, limbs and deterministic comic motion.
   if (asepRig) {
-    const bob = Math.sin(timeSec * 2.4 + 0.7) * (isVertical ? 5 : 3);
+    const asepPose = evaluateAsepPose(timeSec, isVertical, mouthEnergy);
+    const bob = asepPose.bob;
     const asepW = isVertical ? 164 : 132;
     const asepH = asepW * (900 / 600);
     const ax = width - asepW - (isVertical ? 46 : 34);
     const ay = height - asepH - (isVertical ? 58 : 28) + bob;
-    const headAngle = Math.sin(timeSec * 1.6) * 0.04;
-    const armSwing = Math.sin(timeSec * 2.2) * 0.07;
+    const headAngle = asepPose.headTilt;
+    const armSwing = asepPose.appendageSwing;
     const drawLayer = (id: string, pivotX: number, pivotY: number, angle = 0) => {
       const layer = asepRig[id];
       if (!layer) return;
@@ -588,7 +591,7 @@ export function renderStudioFrame(params: {
     drawLayer('ribcage', 300, 500);
     drawLayer('tuxedo', 300, 500);
     drawLayer('skull', 300, 190, headAngle);
-    drawLayer('jaw', 300, 300, Math.max(0, mouthEnergy) * 0.08);
+    drawLayer('jaw', 300, 300, asepPose.jawOpen);
     drawLayer('bowtie', 300, 370, headAngle * 0.25);
   }
 
