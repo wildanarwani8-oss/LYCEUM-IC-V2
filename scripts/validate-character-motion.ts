@@ -34,4 +34,25 @@ assert.equal(audioEnergyToMouthOpen(0), 0, 'silence must map to a closed mouth')
 assert.ok(audioEnergyToMouthOpen(1) > 0.99, 'maximum energy must map to a fully open mouth');
 assert.ok(audioEnergyToMouthOpen(0.02) < audioEnergyToMouthOpen(0.5), 'mouth control must be monotonic');
 
+
+const thinkingGaze = evaluateCharacterPose({
+  ...base, motion: 'idle', expression: 'thinking', timeSeconds: 2,
+});
+assert.ok(thinkingGaze.gazeX > 0 && thinkingGaze.gazeY < 0,
+  'thinking expression directs gaze subtly upward and to the side');
+const surprisedGaze = evaluateCharacterPose({
+  ...base, motion: 'idle', expression: 'surprised', timeSeconds: 2,
+});
+assert.ok(surprisedGaze.gazeY < 0, 'surprised expression lifts the gaze');
+const talkGazeA = evaluateCharacterPose({
+  ...base, motion: 'talk', expression: 'neutral', timeSeconds: 1,
+});
+const talkGazeB = evaluateCharacterPose({
+  ...base, motion: 'talk', expression: 'neutral', timeSeconds: 3,
+});
+assert.ok(Number.isFinite(talkGazeA.gazeX) && Number.isFinite(talkGazeB.gazeY),
+  'talking gaze remains finite over time');
+assert.ok(Math.abs(talkGazeA.gazeX) <= 1.8 && Math.abs(talkGazeB.gazeX) <= 1.8,
+  'talking gaze stays within subtle eye movement limits');
+
 console.log('Pak Guru Aidan motion validation passed (7 assertions).');
