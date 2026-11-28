@@ -2,6 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose } from '../animation/characterMotion';
+import { sampleViseme } from '../animation/speechVisemes';
 import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
 import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
@@ -194,6 +195,8 @@ export function renderStudioFrame(params: {
   );
   const envelopeEnergy = segment.energyEnvelope[frameIndex] ?? 0;
   const mouthEnergy = liveEnergy !== undefined ? liveEnergy : envelopeEnergy;
+  // Deterministic mouth-shape fallback until timed phoneme alignment is supplied.
+  const mouthPose = sampleViseme(timeSec, [], mouthEnergy);
 
   const expr = segment.animation.expression;
   const characterExpression =
@@ -319,12 +322,19 @@ export function renderStudioFrame(params: {
       ctx.fill();
     }
     drawRigLayer('glasses', 450, 405, headAngle);
-    if (mouthEnergy > 0.06) {
-      const openH = Math.max(2, characterPose.mouthOpen * (isVertical ? 13.5 : 8.5));
-      ctx.fillStyle = 'rgba(68, 28, 28, 0.78)';
+    if (mouthPose.openness > 0.055) {
+      const mouthWidth = (isVertical ? 10 : 7) * (0.72 + mouthPose.width * 0.58);
+      const openH = Math.max(1.4, mouthPose.openness * (isVertical ? 13.5 : 8.5));
+      ctx.fillStyle = 'rgba(68, 28, 28, 0.82)';
       ctx.beginPath();
-      ctx.ellipse(pX + pWidth * 0.5, pY + pHeight * 0.329, isVertical ? 10 : 7, openH, 0, 0, Math.PI * 2);
+      ctx.ellipse(pX + pWidth * 0.5, pY + pHeight * 0.329, mouthWidth, openH, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (mouthPose.roundness > 0.72 && mouthPose.openness > 0.2) {
+        ctx.fillStyle = 'rgba(18, 8, 12, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(pX + pWidth * 0.5, pY + pHeight * 0.329, mouthWidth * 0.48, openH * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   } else if (portraitImg) {
     const scale = Math.max(pWidth / portraitImg.width, pHeight / portraitImg.height);
@@ -410,24 +420,21 @@ export function renderStudioFrame(params: {
 
   // Audio-Energy Mouth Motion Simulation (RMS envelope, calibrated landmark)
   const exprMouthBoost = expr === 'humorous' ? 1.22 : expr === 'surprised' ? 1.25 : 1.0;
-  if (mouthEnergy > 0.06 && portraitImg && !hasRig) {
+  if (mouthPose.openness > 0.055 && portraitImg && !hasRig) {
     const openH = Math.min(
       isVertical ? 13 : 8.5,
-      characterPose.mouthOpen * (isVertical ? 13.5 : 8.5) * exprMouthBoost,
+      mouthPose.openness * (isVertical ? 13.5 : 8.5) * exprMouthBoost,
     );
     const mouthCx = pX + pWidth * 0.5;
     const mouthCy = pY + pHeight * cal.mouthYRatio;
-    const smileW =
+    const expressionWidth =
       expr === 'welcoming' || expr === 'encouraging' || expr === 'humorous'
-        ? isVertical
-          ? 18.5
-          : 12.5
-        : isVertical
-          ? 15
-          : 10.5;
-    ctx.fillStyle = `rgba(68, 28, 28, ${Math.min(0.68, mouthEnergy * 0.72)})`;
+        ? isVertical ? 18.5 : 12.5
+        : isVertical ? 15 : 10.5;
+    const visemeWidth = expressionWidth * (0.72 + mouthPose.width * 0.48);
+    ctx.fillStyle = `rgba(68, 28, 28, ${Math.min(0.78, 0.28 + mouthPose.openness * 0.5)})`;
     ctx.beginPath();
-    ctx.ellipse(mouthCx, mouthCy, smileW, Math.max(2, openH), 0, 0, Math.PI * 2);
+    ctx.ellipse(mouthCx, mouthCy, visemeWidth, Math.max(1.5, openH), 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
