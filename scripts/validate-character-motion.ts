@@ -103,3 +103,13 @@ assert.notEqual(waveHandA.handRightRotation, waveHandB.handRightRotation,
   'wave motion adds wrist follow-through, not only shoulder movement');
 assert.ok(Math.abs(waveHandA.handRightRotation) <= 0.24,
   'wrist rotation stays within a restrained safe range');
+const maxIntensityWave = evaluateCharacterPose({
+  ...base, motion: 'wave', timeSeconds: 0.6, intensity: 1.5,
+});
+const maxIntensityGesture = evaluateCharacterPose({
+  ...base, motion: 'gesture', timeSeconds: 0.6, intensity: 1.5,
+});
+assert.ok(Math.abs(maxIntensityWave.handRightRotation) <= 0.24,
+  'maximum intensity cannot exceed the wrist rotation safety bound');
+assert.ok(Math.abs(maxIntensityGesture.handLeftRotation) <= 0.24 && Math.abs(maxIntensityGesture.handRightRotation) <= 0.24,
+  'both teaching wrists remain bounded at maximum intensity');
