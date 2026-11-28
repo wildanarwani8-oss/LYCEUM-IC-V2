@@ -4,7 +4,7 @@ export type SegmentId = 'opening' | 'main' | 'closing';
 
 export type QcStatus = 'PASS' | 'FAIL' | 'WARNING' | 'NOT_VERIFIED';
 
-export type BackdropPreset = 'sky_studio' | 'navy_academic' | 'frost_classroom';
+export type BackdropPreset = 'sky_studio' | 'navy_academic' | 'frost_classroom' | 'science_lab' | 'history_gallery' | 'library_knowledge';
 
 export type PresenterExpression =
   | 'welcoming'
@@ -191,6 +191,9 @@ export const OFFICIAL_ASSETS = {
     sky_studio: '/src/assets/images/studio_backdrop_sky_1795771325556.jpg',
     navy_academic: '/src/assets/images/studio_backdrop_navy_1795771326947.jpg',
     frost_classroom: '/src/assets/images/studio_backdrop_light_1795771327553.jpg',
+    science_lab: '/assets/presentation/backgrounds/science-lab.svg',
+    history_gallery: '/assets/presentation/backgrounds/history-gallery.svg',
+    library_knowledge: '/assets/presentation/backgrounds/library-knowledge.svg',
   } as Record<BackdropPreset, string>,
 } as const;
 
