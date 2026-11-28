@@ -378,10 +378,48 @@ export function renderStudioFrame(params: {
     );
     ctx.stroke();
     ctx.restore();
+    const smileAmount = expressionSmileAmount(characterExpression);
     drawRigLayer('eyes', 450, 405, headAngle, characterPose.gazeX, characterPose.gazeY);
     drawRigLayer('nose', 450, 405, headAngle);
     drawRigLayer('facial-hair', 450, 405, headAngle);
     drawRigLayer('mouth', 450, 405, headAngle);
+    // A restrained cheek lift and soft eye-smile reinforce happy/laughing poses.
+    // These overlays sit beneath the glasses and preserve the approved V1 eye silhouette.
+    if (smileAmount > 0) {
+      const unitX = pWidth / 900;
+      const unitY = pHeight / 1200;
+      ctx.save();
+      ctx.globalAlpha = 0.12 * smileAmount;
+      ctx.fillStyle = '#d86f72';
+      for (const cheekX of [344, 556]) {
+        ctx.beginPath();
+        ctx.ellipse(
+          pX + pWidth * (cheekX / 900),
+          pY + pHeight * (326 / 1200),
+          13 * unitX,
+          6 * unitY,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = '#68443d';
+      ctx.globalAlpha = 0.28 * smileAmount;
+      ctx.lineWidth = Math.max(1.2, 2.2 * unitX);
+      ctx.lineCap = 'round';
+      for (const eyeX of [390, 510]) {
+        const cx = pX + pWidth * (eyeX / 900);
+        const cy = pY + pHeight * (294 / 1200);
+        ctx.beginPath();
+        ctx.moveTo(cx - 13 * unitX, cy + 1.5 * unitY);
+        ctx.quadraticCurveTo(cx, cy + 5.2 * unitY, cx + 13 * unitX, cy + 1.5 * unitY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     // Close each eye independently, then redraw the glasses above the eyelids.
     if (characterPose.blinkLeft > 0.08 || characterPose.blinkRight > 0.08) {
       ctx.fillStyle = 'rgba(226, 183, 158, 0.98)';
@@ -407,7 +445,6 @@ export function renderStudioFrame(params: {
       const unitY = pHeight / 1200;
       const viseme = mouthPose.viseme;
       const isClosedLip = viseme === 'MBP' || mouthPose.openness <= 0.055;
-      const smileAmount = expressionSmileAmount(characterExpression);
       const smile = smileAmount > 0;
       const smileLift = smileAmount * 2.1 * unitY;
       const smileDepth = smileAmount * 2.8 * unitY;
