@@ -58,7 +58,7 @@
       "role": "mischievous tiger-cub companion",
       "sourceOfTruth": "approved character definition",
       "artworkStatus": "front-view-vector-prototype-created",
-      "rigStatus": "typed-rig-contract-only",
+      "rigStatus": "static-companion-preview-wired; independent-skeletal-rig-pending",
       "requiredViews": [
         "front",
         "three-quarter",
@@ -105,7 +105,7 @@
       "role": "living skeleton comic partner",
       "sourceOfTruth": "approved character definition",
       "artworkStatus": "front-view-vector-prototype-created",
-      "rigStatus": "typed-rig-contract-only",
+      "rigStatus": "static-companion-preview-wired; independent-skeletal-rig-pending",
       "requiredViews": [
         "front",
         "three-quarter",
@@ -155,11 +155,12 @@
     "9:16 export QC",
     "visual consistency QC"
   ],
-  "status": "trio-front-view-prototypes-created-full-model-sheets-and-rigs-incomplete",
+  "status": "trio-static-preview-wired; full-independent-animation-and-browser-qc-pending",
   "notes": [
     "Front-view SVGs are first-pass prototypes and require visual review.",
     "Three-quarter, side and back views remain outstanding.",
-    "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding."
+    "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding.",
+    "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged."
   ],
   "presentationAssets": {
     "backgrounds": [
