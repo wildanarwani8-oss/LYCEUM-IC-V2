@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - feat/trio-character-animation
+      - ainun/phase-2-integration
   pull_request:
     branches:
       - main
+      - ainun/phase-2-integration
 
 permissions:
   contents: read
