@@ -56,7 +56,7 @@
       "name": "Kristoper Asnawi",
       "role": "mischievous tiger-cub companion",
       "sourceOfTruth": "approved character definition",
-      "artworkStatus": "artwork-not-yet-created",
+      "artworkStatus": "front-view-vector-prototype-created",
       "rigStatus": "typed-rig-contract-only",
       "requiredViews": [
         "front",
@@ -99,7 +99,7 @@
       "name": "Asep Sekelekton",
       "role": "living skeleton comic partner",
       "sourceOfTruth": "approved character definition",
-      "artworkStatus": "artwork-not-yet-created",
+      "artworkStatus": "front-view-vector-prototype-created",
       "rigStatus": "typed-rig-contract-only",
       "requiredViews": [
         "front",
@@ -146,5 +146,10 @@
     "9:16 export QC",
     "visual consistency QC"
   ],
-  "status": "trio-definitions-present-artwork-and-browser-qc-incomplete"
+  "status": "trio-front-view-prototypes-created-full-model-sheets-and-rigs-incomplete",
+  "notes": [
+    "Front-view SVGs are first-pass prototypes and require visual review.",
+    "Three-quarter, side and back views remain outstanding.",
+    "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding."
+  ]
 }
