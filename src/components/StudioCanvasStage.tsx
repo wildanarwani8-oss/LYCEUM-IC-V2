@@ -360,18 +360,19 @@ export function renderStudioFrame(params: {
     drawRigLayer('facial-hair', 450, 405, headAngle);
     drawRigLayer('mouth', 450, 405, headAngle);
     // Close each eye independently, then redraw the glasses above the eyelids.
-    if (characterPose.blink > 0.08) {
-      const blinkAmount = Math.min(1, characterPose.blink);
+    if (characterPose.blinkLeft > 0.08 || characterPose.blinkRight > 0.08) {
       ctx.fillStyle = 'rgba(226, 183, 158, 0.98)';
       const eyeY = pY + pHeight * (294 / 1200);
       const eyeRx = pWidth * (19 / 900);
-      const eyeRy = pHeight * (18 / 1200) * blinkAmount;
-      ctx.beginPath();
-      ctx.ellipse(pX + pWidth * (390 / 900), eyeY, eyeRx, Math.max(1.2, eyeRy), 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(pX + pWidth * (510 / 900), eyeY, eyeRx, Math.max(1.2, eyeRy), 0, 0, Math.PI * 2);
-      ctx.fill();
+      const drawEyelid = (centerX: number, amount: number) => {
+        if (amount <= 0.08) return;
+        const eyeRy = pHeight * (18 / 1200) * Math.min(1, amount);
+        ctx.beginPath();
+        ctx.ellipse(centerX, eyeY, eyeRx, Math.max(1.2, eyeRy), 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawEyelid(pX + pWidth * (390 / 900), characterPose.blinkLeft);
+      drawEyelid(pX + pWidth * (510 / 900), characterPose.blinkRight);
     }
     drawRigLayer('glasses', 450, 405, headAngle);
     if (mouthPose.openness > 0.055) {
