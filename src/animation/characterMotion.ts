@@ -45,6 +45,13 @@ export interface CharacterPose {
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
+/** Stable smile intensity for expression-driven facial posing. */
+export function expressionSmileAmount(expression: CharacterExpression): number {
+  if (expression === 'happy') return 1;
+  if (expression === 'laughing') return 0.72;
+  return 0;
+}
+
 const smoothPulse = (phase: number): number => {
   const p = ((phase % 1) + 1) % 1;
   return p < 0.5 ? 1 - Math.pow(1 - p * 2, 3) : 1 - Math.pow((p - 0.5) * 2, 3);
