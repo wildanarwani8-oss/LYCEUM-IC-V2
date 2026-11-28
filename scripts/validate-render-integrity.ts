@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { isProbeValidForNarration, type ProbeInfo } from '../server/videoEngine';
+
+const validProbe: ProbeInfo = {
+  exists: true,
+  fileSizeBytes: 120_000,
+  formatName: 'mp4',
+  durationSec: 30,
+  videoDurationSec: 30,
+  audioDurationSec: 30,
+  videoFrameCount: 720,
+  videoCodec: 'h264',
+  width: 1280,
+  height: 720,
+  audioCodec: 'aac',
+  audioSampleRate: 24000,
+  audioMaxVolumeDb: -18,
+  audioMeanVolumeDb: -32,
+  decodeClean: true,
+};
+
+assert.equal(isProbeValidForNarration(validProbe, 30, 'mp4'), true,
+  'valid MP4 narration stream is accepted');
+assert.equal(isProbeValidForNarration(validProbe, 30, '3gp'), true,
+  'valid 3GP narration stream is accepted');
+
+assert.equal(isProbeValidForNarration({ ...validProbe, durationSec: 29.7 }, 30, 'mp4'), false,
+  'MP4 video shorter than its narration tolerance is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, audioDurationSec: 29.7 }, 30, 'mp4'), false,
+  'truncated MP4 audio is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, audioDurationSec: 29.5 }, 30, '3gp'), false,
+  'truncated 3GP audio is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, durationSec: 29.6 }, 30, '3gp'), false,
+  'short 3GP video is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, audioCodec: null }, 30, '3gp'), false,
+  'missing 3GP audio stream is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, audioMaxVolumeDb: -70 }, 30, 'mp4'), false,
+  'silent MP4 output is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, decodeClean: false }, 30, '3gp'), false,
+  'corrupt 3GP output is rejected');
+assert.equal(isProbeValidForNarration({ ...validProbe, videoFrameCount: 7 }, 30, '3gp'), false,
+  '3GP output with too few frames is rejected');
+assert.equal(isProbeValidForNarration(validProbe, Number.NaN, 'mp4'), false,
+  'invalid source narration duration is rejected');
+
+console.log('Full-video segment media integrity checks passed.');
