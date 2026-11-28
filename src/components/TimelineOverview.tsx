@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Clock, Download, Film } from 'lucide-react
 import { TranslationBundle } from '../i18n/translations';
 import { SegmentId, VideoProject } from '../types/studio';
 import { downloadMedia } from '../utils/downloadMedia';
+import { getTimelineSegmentDuration } from '../utils/segmentTimeline';
 
 interface TimelineOverviewProps {
   project: VideoProject;
@@ -34,7 +35,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   let cursor = 0;
   const rows = order.map((segId) => {
     const seg = project.segments[segId];
-    const effective = Math.max(seg.targetDurationSec, seg.actualAudioDurationSec ?? 0);
+    const effective = getTimelineSegmentDuration(seg);
     const startSec = cursor;
     const endSec = cursor + effective;
     cursor = endSec;
