@@ -549,19 +549,25 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       let cancelled = false;
       (async () => {
         try {
-          const [portrait, rig, aquila, sky, navy, frost] = await Promise.all([
+          const [portrait, rig, aquila, sky, navy, frost, science, history, library] = await Promise.all([
             loadImage(project.referencePortraitUrl).catch(() => null),
             loadPakGuruAidanRig().catch(() => null),
             loadImage(OFFICIAL_ASSETS.aquilaLogo).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.sky_studio).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.navy_academic).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.frost_classroom).catch(() => null),
+            loadImage(OFFICIAL_ASSETS.backdrops.science_lab).catch(() => null),
+            loadImage(OFFICIAL_ASSETS.backdrops.history_gallery).catch(() => null),
+            loadImage(OFFICIAL_ASSETS.backdrops.library_knowledge).catch(() => null),
           ]);
           if (cancelled) return;
           const backdrops: Record<string, HTMLImageElement> = {};
           if (sky) backdrops.sky_studio = sky;
           if (navy) backdrops.navy_academic = navy;
           if (frost) backdrops.frost_classroom = frost;
+          if (science) backdrops.science_lab = science;
+          if (history) backdrops.history_gallery = history;
+          if (library) backdrops.library_knowledge = library;
           setLoadedImages({ portrait, rig, aquila, backdrops });
         } catch {
           // Safe fallback handled in canvas renderer
