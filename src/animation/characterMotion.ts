@@ -26,6 +26,8 @@ export interface CharacterPose {
   gesture: number;
   tailSwing: number;
   jawOpen: number;
+  gazeX: number;
+  gazeY: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -53,7 +55,24 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     gesture: 0,
     tailSwing: 0,
     jawOpen: input.characterId === 'asep-sekelekton' && input.motion === 'talk' ? energy : 0,
+    gazeX: 0,
+    gazeY: 0,
   };
+
+  // Small, deterministic eye-direction beats; subtle enough to remain inside the glasses.
+  if (input.characterId === 'pak-guru-aidan') {
+    if (input.expression === 'thinking') {
+      pose.gazeX = 3.2;
+      pose.gazeY = -2.6;
+    } else if (input.expression === 'surprised') {
+      pose.gazeY = -2.2;
+    } else if (input.motion === 'talk' || input.motion === 'gesture') {
+      pose.gazeX = Math.sin(t * 0.72) * 1.8;
+      pose.gazeY = Math.sin(t * 1.1) * 0.8;
+    } else {
+      pose.gazeX = Math.sin(t * 0.38) * 0.65;
+    }
+  }
 
   // A short deterministic blink pulse; no random state, so exports are reproducible.
   const blinkPhase = (t % idle.blinkIntervalSeconds) / idle.blinkIntervalSeconds;
