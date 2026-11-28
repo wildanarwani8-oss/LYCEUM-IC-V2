@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import express from 'express';
+import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { createServer as createViteServer } from 'vite';
 import {
   LanguageCode,
@@ -56,6 +57,20 @@ async function startServer() {
   ensureStorageDirs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
+
+  // AINUN voice capability registry (catalogue only; never exposes secrets)
+  app.get('/api/ainun/voice/providers', (req, res) => {
+    const includeCatalogOnly = req.query.includeCatalogOnly === 'true';
+    const providers = getAinunVoiceCandidates({ allowPaid: false, includeCatalogOnly });
+    res.json({
+      policy: AINUN_VOICE_POLICY,
+      providers,
+      fallback: AINUN_BROWSER_FALLBACK,
+      totalCatalogued: AINUN_VOICE_PROVIDERS.length,
+      liveIntegrations: 0,
+      note: 'Catalog entries are not live integrations. Paid providers remain disabled pending CEO approval.',
+    });
+  });
 
   // System health endpoint (never exposes secrets)
   app.get('/api/health', async (_req, res) => {
