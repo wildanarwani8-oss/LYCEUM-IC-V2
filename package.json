@@ -12,7 +12,8 @@
     "lint": "tsc --noEmit",
     "validate:motion": "bun run scripts/validate-character-motion.ts",
     "validate:ainun": "bun run scripts/validate-ainun-registry.ts",
-    "validate:ainun-router": "bun run scripts/validate-ainun-orchestration.ts"
+    "validate:ainun-router": "bun run scripts/validate-ainun-orchestration.ts",
+    "validate:assets": "bun run scripts/validate-presentation-assets.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
