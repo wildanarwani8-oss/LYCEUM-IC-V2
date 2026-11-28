@@ -13,12 +13,8 @@ import {
   SegmentId,
   VideoProject,
 } from './src/types/studio.ts';
-import {
-  assistScriptWithGemini,
-  computeScriptAudioHash,
-  extractWavAnalysis,
-  normalizeAudioToWav,
-} from './server/audioEngine.ts';
+import { computeScriptAudioHash } from './server/audioEngine.ts';
+import { assistScriptWithOpenAi } from './server/openaiEngine.ts';
 import {
   ASSETS_DIR,
   buildAutoSubtitles,
@@ -85,8 +81,8 @@ async function startServer() {
     } catch {
       ffprobeAvailable = false;
     }
-    const apiKey = process.env.GEMINI_API_KEY;
-    const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
+    const apiKey = process.env.OPENAI_API_KEY;
+    const openaiConfigured = Boolean(apiKey && apiKey !== 'YOUR_OPENAI_API_KEY');
     let storageWritable = false;
     let storageCheckPath: string | null = null;
     try {
@@ -103,11 +99,11 @@ async function startServer() {
     res.json({
       ffmpegAvailable,
       ffprobeAvailable,
-      geminiConfigured,
+      openaiConfigured,
       storageWritable,
       storageCheckPath,
       runtime: 'node-express-vite',
-      readyForTts: geminiConfigured && storageWritable,
+      readyForTts: openaiConfigured && storageWritable,
       readyForVideoRender: ffmpegAvailable && ffprobeAvailable && storageWritable,
     });
   });
@@ -499,7 +495,7 @@ async function startServer() {
         return;
       }
       const instruction = String(req.body?.instruction ?? 'Improve clarity and structured pedagogical flow.');
-      const script = await assistScriptWithGemini({
+      const script = await assistScriptWithOpenAi({
         subject: project.subject,
         gradeLevel: project.gradeLevel,
         language: project.videoLanguage,
@@ -526,7 +522,7 @@ async function startServer() {
     }
   });
 
-  // Generate Gemini TTS narration for a segment
+  // Generate OpenAI TTS narration for a segment
   app.post('/api/projects/:id/segments/:segId/tts', async (req, res) => {
     try {
       const project = getProject(req.params.id);
@@ -547,7 +543,7 @@ async function startServer() {
       const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
       const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
 
-      const { durationSec, energyEnvelope, analysis } = await getTtsProviderAdapter('gemini').synthesize({
+      const { durationSec, energyEnvelope, analysis } = await getTtsProviderAdapter('openai').synthesize({
         text: segment.script,
         language: project.videoLanguage,
         voiceName: segment.voiceName,
@@ -558,7 +554,7 @@ async function startServer() {
       });
 
       segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
-      segment.audioSource = 'gemini_tts';
+      segment.audioSource = 'openai_tts';
       segment.audioScriptHash = computeScriptAudioHash(
         segment.script,
         project.videoLanguage,
@@ -933,6 +929,11 @@ async function startServer() {
     } catch {
       res.status(400).json({ error: 'Invalid media path.' });
     }
+  });
+
+  // Unknown API paths must return JSON, never the SPA HTML document.
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
   });
 
   if (process.env.NODE_ENV === 'production') {
