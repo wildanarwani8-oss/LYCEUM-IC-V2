@@ -27,7 +27,7 @@ Additional scene concepts:
 - History and civilization gallery
 - Library of knowledge
 
-The additional concepts are catalogued, not yet delivered as finished background artwork. They must be created as original, layered assets and reviewed in both aspect ratios.
+Three additional original vector scene backgrounds have been created: science lab, history gallery and library of knowledge. They are first-pass backdrops and still need browser crop, contrast and export QC in both aspect ratios.
 
 ## Reusable prop families
 
@@ -52,8 +52,8 @@ A character or prop is not production-ready merely because its metadata exists. 
 ## Current scope truth
 
 - Pak Guru Aidan: approved V1 master artwork preserved; rig-ready derivative and renderer wiring exist. Browser visual/export QC remains open.
-- Kristoper Asnawi: character definition and rig contract exist; final layered artwork and runtime rig remain open.
-- Asep Sekelekton: character definition and rig contract exist; final layered artwork and runtime rig remain open.
+- Kristoper Asnawi: first-pass front-view vector prototype exists; additional views, independent rig layers and runtime rig remain open.
+- Asep Sekelekton: first-pass front-view vector prototype exists; additional views, independent rig layers and runtime rig remain open.
 - Existing three studio backdrops are present in the application.
 - Three additional scene concepts are catalogued; their artwork is not yet present.
-- Props and motion cues are catalogued; they are not falsely marked as rendered assets.
+- A reusable vector sprite sheet now contains core props (whiteboard, book, lightbulb, atom, magnifier, timeline, speech bubble and map). The larger prop catalogue still contains items that need individual production assets.
