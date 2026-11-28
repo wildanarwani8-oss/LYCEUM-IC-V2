@@ -80,7 +80,7 @@ export interface VideoSegment {
   paceRate: number; // 0.85 to 1.35
   voiceName: VoiceOption;
   audioUrl: string | null;
-  audioSource: 'none' | 'gemini_tts' | 'uploaded' | 'recorded';
+  audioSource: 'none' | 'openai_tts' | 'gemini_tts' | 'uploaded' | 'recorded';
   audioScriptHash?: string | null;
   audioAnalysis?: AudioSpeechAnalysis | null;
   actualAudioDurationSec: number | null;
@@ -170,7 +170,7 @@ export interface VideoProject {
 export interface SystemHealth {
   ffmpegAvailable: boolean;
   ffprobeAvailable: boolean;
-  geminiConfigured: boolean;
+  openaiConfigured: boolean;
   storageWritable: boolean;
   storageCheckPath?: string | null;
   runtime?: string;
