@@ -115,7 +115,7 @@
   "validation": {
     "xmlParserRun": false,
     "visualRenderRun": false,
-    "pivots": "provisional; renderer uses manifest pivot coordinates",
+    "pivots": "provisional; values currently mirrored by runtime transform constants",
     "seamRisk": "Inspect split seam at x=450 before use.",
     "rendererIntegration": true,
     "integrationStatus": "wired-in-preview-and-export; browser validation pending"
