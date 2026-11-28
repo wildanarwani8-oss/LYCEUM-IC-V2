@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getStaticFallbackSegments, getUnanimatedRenderSegments, hasSegmentRenderInputsChanged } from '../server/videoEngine';
+import { getStaticFallbackSegments, getUnanimatedRenderSegments, hasSegmentRenderInputsChanged, isCompleteFrameSequence } from '../server/videoEngine';
 import type { VideoProject, VideoSegment } from '../src/types/studio';
 
 const segment = {
@@ -38,6 +38,19 @@ const projectContext = {
 
 assert.equal(hasSegmentRenderInputsChanged(segment, { ...segment }, projectContext, projectContext), false,
   'identical render inputs remain current');
+
+const completeFrames = Array.from({ length: 24 }, (_, index) =>
+  `frame_${String(index).padStart(5, '0')}.jpg`,
+);
+assert.equal(isCompleteFrameSequence(completeFrames, 1, 24), true,
+  'a complete sequential browser frame batch is accepted');
+assert.equal(isCompleteFrameSequence(completeFrames.slice(0, 10), 1, 24), false,
+  'a truncated browser frame batch is rejected');
+assert.equal(isCompleteFrameSequence(completeFrames.map((name, index) =>
+  index === 5 ? 'frame_00006.jpg' : name), 1, 24), false,
+  'a browser frame batch with a missing index is rejected');
+assert.equal(isCompleteFrameSequence(completeFrames, Number.NaN, 24), false,
+  'an invalid render duration cannot validate a browser frame batch');
 
 const cases: Array<[string, VideoSegment, typeof projectContext]> = [
   ['script', { ...segment, script: 'Naskah baru' }, projectContext],
