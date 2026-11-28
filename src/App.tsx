@@ -566,6 +566,7 @@ export default function App() {
             { id: 'qc', label: t.navQc },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
+            { id: 'voice', label: 'Voice Lab' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
