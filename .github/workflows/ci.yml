@@ -34,6 +34,8 @@ jobs:
         run: bun run validate:ainun-router
       - name: Trio secondary motion tests
         run: bun run validate:trio-motion
+      - name: Speech viseme validation
+        run: bun run validate:visemes
       - name: Presentation asset validation
         run: bun run validate:assets
       - name: Production build
