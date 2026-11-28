@@ -36,7 +36,7 @@ if (manifest.characters.length !== 3) throw new Error('Expected exactly three ca
 
 function validateSvgLayers(rel: string, required: string[]) {
   const source = fs.readFileSync(path.join(root, rel), 'utf8');
-  const ids = [...source.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+  const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   if (new Set(ids).size !== ids.length) throw new Error(`Duplicate SVG id in ${rel}`);
   for (const id of required) {
     if (!ids.includes(id)) throw new Error(`Missing SVG layer ${id} in ${rel}`);
