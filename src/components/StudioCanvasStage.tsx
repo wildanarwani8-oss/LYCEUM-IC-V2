@@ -1,6 +1,7 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
+import { evaluateCharacterPose } from '../animation/characterMotion';
 import {
   OFFICIAL_ASSETS,
   OFFICIAL_PERSONA,
@@ -118,7 +119,7 @@ export function renderStudioFrame(params: {
     slideOffsetX = (1 - easeOut) * 60;
   }
 
-  // 2. LIYCEUM | IX Aquila Header Crest + Official Slogan
+  // 2. LYCEUM | IX Aquila Header Crest + Official Slogan
   ctx.save();
   ctx.translate(isVertical ? 48 : 44, isVertical ? 42 : 28);
   const badgeW = isVertical ? 540 : 430;
@@ -148,7 +149,7 @@ export function renderStudioFrame(params: {
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = `700 ${isVertical ? 21 : 17}px "Plus Jakarta Sans", sans-serif`;
-  ctx.fillText('LIYCEUM | IX · Pak Guru Aidan', logoSize + 20, isVertical ? 33 : 27);
+  ctx.fillText('LYCEUM | IX · Pak Guru Aidan', logoSize + 20, isVertical ? 33 : 27);
   ctx.fillStyle = '#7dd3fc';
   ctx.font = `500 ${isVertical ? 14 : 12}px "DM Sans", sans-serif`;
   ctx.fillText(OFFICIAL_PERSONA.slogan, logoSize + 20, isVertical ? 55 : 45);
@@ -164,6 +165,26 @@ export function renderStudioFrame(params: {
   const mouthEnergy = liveEnergy !== undefined ? liveEnergy : envelopeEnergy;
 
   const expr = segment.animation.expression;
+  const characterExpression =
+    expr === 'thinking'
+      ? 'thinking'
+      : expr === 'surprised'
+        ? 'surprised'
+        : expr === 'humorous'
+          ? 'laughing'
+          : expr === 'authoritative'
+            ? 'serious'
+            : expr === 'welcoming' || expr === 'encouraging'
+              ? 'happy'
+              : 'neutral';
+  const characterPose = evaluateCharacterPose({
+    characterId: 'pak-guru-aidan',
+    motion: mouthEnergy > 0.06 ? 'talk' : 'idle',
+    expression: characterExpression,
+    timeSeconds: timeSec,
+    intensity: segment.animation.gestureIntensity,
+    audioEnergy: mouthEnergy,
+  });
   const gestureAmp =
     segment.animation.gestureIntensity *
     (expr === 'humorous' ? 1.28 : expr === 'surprised' ? 1.15 : 1.0);
@@ -268,7 +289,10 @@ export function renderStudioFrame(params: {
   // Audio-Energy Mouth Motion Simulation (RMS envelope, calibrated landmark)
   const exprMouthBoost = expr === 'humorous' ? 1.22 : expr === 'surprised' ? 1.25 : 1.0;
   if (mouthEnergy > 0.06 && portraitImg) {
-    const openH = Math.min(isVertical ? 13 : 8.5, mouthEnergy * (isVertical ? 13.5 : 8.5) * exprMouthBoost);
+    const openH = Math.min(
+      isVertical ? 13 : 8.5,
+      characterPose.mouthOpen * (isVertical ? 13.5 : 8.5) * exprMouthBoost,
+    );
     const mouthCx = pX + pWidth * 0.5;
     const mouthCy = pY + pHeight * cal.mouthYRatio;
     const smileW =
