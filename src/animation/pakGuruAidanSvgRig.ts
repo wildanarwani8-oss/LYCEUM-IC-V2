@@ -5,7 +5,7 @@
 export type PakGuruRigLayerId =
   | 'leg-left' | 'leg-right' | 'torso' | 'shirt' | 'vest' | 'jacket-back'
   | 'arm-left-upper' | 'arm-right-upper' | 'arm-left-fore' | 'arm-right-fore'
-  | 'hand-left' | 'hand-right' | 'neck' | 'head-base' | 'hair'
+  | 'hand-left' | 'hand-right' | 'hand-left-open' | 'hand-right-open' | 'neck' | 'head-base' | 'hair'
   | 'eyebrows' | 'eyes' | 'glasses' | 'nose' | 'mouth' | 'facial-hair';
 
 export type PakGuruRigImages = Partial<Record<PakGuruRigLayerId, HTMLImageElement>>;
@@ -13,7 +13,7 @@ export type PakGuruRigImages = Partial<Record<PakGuruRigLayerId, HTMLImageElemen
 const LAYER_ORDER: PakGuruRigLayerId[] = [
   'leg-left', 'leg-right', 'torso', 'shirt', 'vest', 'jacket-back',
   'arm-left-upper', 'arm-right-upper', 'arm-left-fore', 'arm-right-fore',
-  'hand-left', 'hand-right', 'neck', 'head-base', 'hair',
+  'hand-left', 'hand-right', 'hand-left-open', 'hand-right-open', 'neck', 'head-base', 'hair',
   'eyebrows', 'eyes', 'glasses', 'nose', 'facial-hair', 'mouth',
 ];
 
