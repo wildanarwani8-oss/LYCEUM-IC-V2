@@ -36,6 +36,12 @@ assert.ok(talkingGesturesLoud.handOpen > 0 && talkingGesturesLoud.handOpen <= 1,
   'speech uses a bounded open-hand gesture');
 assert.notEqual(talkingGesturesLoud.armRightUpper, talkingGestureLater.armRightUpper,
   'speech gestures alternate over the speaking timeline');
+assert.ok(talkingGesturesLoud.speechEmphasis > talkingGesturesQuiet.speechEmphasis,
+  'facial emphasis responds to speech energy');
+assert.ok(talkingGesturesLoud.speechEmphasis >= 0 && talkingGesturesLoud.speechEmphasis <= 0.8,
+  'facial emphasis remains within a subtle bounded range');
+assert.notEqual(talkingGesturesLoud.speechNod, talkingGestureLater.speechNod,
+  'head emphasis varies over the speech timeline');
 
 const blink = evaluateCharacterPose({ ...base, motion: 'blink', timeSeconds: 1 });
 assert.equal(blink.blink, 1, 'explicit blink motion must fully close the eyes');
