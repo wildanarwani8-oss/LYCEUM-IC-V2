@@ -159,7 +159,7 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   const active = state.jobs.filter((job) => job.status === 'running' && job.assignedNodeId === nodeId).length;
   if (active >= node.maxConcurrency) return null;
   const job = state.jobs.find((item) => item.status === 'queued'
-    && (node.capabilities.length === 0 || node.capabilities.includes(item.providerId)));
+    && node.capabilities.includes(item.providerId));
   if (!job) return null;
   const now = Date.now();
   job.status = 'running';
