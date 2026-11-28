@@ -17,7 +17,8 @@
     "validate:trio-motion": "bun run scripts/validate-trio-motion.ts",
     "validate:visemes": "bun run scripts/validate-speech-visemes.ts",
     "validate:raster-rig": "bun run scripts/validate-raster-rig.ts",
-    "validate:render-invalidation": "bun run scripts/validate-render-invalidation.ts"
+    "validate:render-invalidation": "bun run scripts/validate-render-invalidation.ts",
+    "validate:timeline": "bun run scripts/validate-segment-timeline.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
