@@ -11,7 +11,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "worker:voice": "tsx scripts/voice-worker.ts",
-    "voice:queue": "tsx scripts/queue-voice-benchmark.ts"
+    "voice:queue": "tsx scripts/queue-voice-benchmark.ts",
+    "test:audio": "tsx --test tests/audioEngine.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
