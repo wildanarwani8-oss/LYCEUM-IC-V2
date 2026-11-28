@@ -2,6 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 type BenchmarkResult = { id: string; providerId: string; sampleLabel: string; language: 'id'; scores: { pronunciation: number; naturalness: number; characterFit: number; expression: number; audioCleanliness: number }; weightedScore: number; latencyMs: number | null; notes: string; createdAt: string; };
 
+type OrchestrationStatus = {
+  strategy: string;
+  productionProvider: string;
+  distributedWorkersEnabled: boolean;
+  freeFirst: boolean;
+  nodes: Array<{ id: string; name: string; capabilities: string[]; activeJobs: number; maxConcurrency: number; status: 'online' | 'stale' }>;
+  jobs: Array<{ id: string; providerId: string; status: string; assignedNodeId: string | null; createdAt: string; result: null | { audioUrl?: string; durationSec?: number; sampleRate?: number; voiceId?: string; modelVersion?: string } }>;
+};
 type Provider = {
   id: string;
   name: string;
@@ -33,6 +41,26 @@ export function VoiceIntelligencePanel() {
   const [notes, setNotes] = useState('');
   const [savingResult, setSavingResult] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const [orchestration, setOrchestration] = useState<OrchestrationStatus | null>(null);
+  const [orchestrationError, setOrchestrationError] = useState('');
+
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadStatus = async () => {
+      try {
+        const response = await fetch('/api/voice/orchestration/status');
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Gagal membaca status worker.');
+        if (!cancelled) { setOrchestration(data); setOrchestrationError(''); }
+      } catch (err) {
+        if (!cancelled) setOrchestrationError(err instanceof Error ? err.message : 'Status worker tidak tersedia.');
+      }
+    };
+    void loadStatus();
+    const timer = window.setInterval(loadStatus, 15000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,6 +130,31 @@ export function VoiceIntelligencePanel() {
           <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">0</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Provider baru aktif</div></div>
           <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">Gemini</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Mesin produksi saat ini</div></div>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="font-bold text-slate-900 dark:text-white">Orkestrasi Hybrid & Distributed</h2><p className="text-xs text-slate-500 mt-1">Status node dan antrean benchmark diperbarui otomatis setiap 15 detik.</p></div>
+          <span className="text-xs rounded-full px-3 py-1 bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-200">Gemini · produksi tervalidasi</span>
+        </div>
+        {orchestrationError && <p className="text-xs text-amber-700 dark:text-amber-300">{orchestrationError}</p>}
+        {!orchestration && !orchestrationError && <p className="text-xs text-slate-500">Memuat status orkestrasi...</p>}
+        {orchestration && <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-slate-50 dark:bg-[#081525] p-3"><b className="text-xl">{orchestration.nodes.filter((n) => n.status === 'online').length}</b><p className="text-xs text-slate-500 mt-1">Worker online</p></div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#081525] p-3"><b className="text-xl">{orchestration.jobs.filter((j) => j.status === 'queued').length}</b><p className="text-xs text-slate-500 mt-1">Antrean</p></div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#081525] p-3"><b className="text-xl">{orchestration.jobs.filter((j) => j.status === 'running').length}</b><p className="text-xs text-slate-500 mt-1">Sedang berjalan</p></div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#081525] p-3"><b className="text-xl">{orchestration.jobs.filter((j) => j.status === 'completed').length}</b><p className="text-xs text-slate-500 mt-1">Selesai</p></div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Node terdaftar</h3>
+            {orchestration.nodes.length === 0 ? <p className="text-xs text-slate-500">Belum ada worker terhubung. Pasang worker agent dan konfigurasi secret server untuk mengaktifkan node.</p> : orchestration.nodes.map((node) => <div key={node.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 dark:border-slate-800 p-3 text-xs"><div><b>{node.name}</b><p className="text-slate-500 mt-1">{node.capabilities.join(', ') || 'Tanpa capability'} · {node.activeJobs}/{node.maxConcurrency} job</p></div><span className={node.status === 'online' ? 'text-emerald-600' : 'text-slate-500'}>{node.status === 'online' ? 'Online' : 'Stale'}</span></div>)}
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Benchmark terdistribusi</h3>
+            {orchestration.jobs.length === 0 ? <p className="text-xs text-slate-500">Belum ada job. Operator dapat mengantrekan benchmark melalui CLI aman yang dijelaskan pada dokumentasi proyek.</p> : orchestration.jobs.map((job) => <div key={job.id} className="rounded-lg border border-slate-100 dark:border-slate-800 p-3 text-xs"><div className="flex flex-wrap justify-between gap-2"><b>{job.providerId}</b><span className="text-slate-500">{job.status}</span></div><p className="text-slate-500 mt-1">{job.id} · {job.assignedNodeId ?? 'belum ditugaskan'}</p>{job.result?.audioUrl && <div className="mt-3 space-y-1"><audio controls preload="none" className="w-full" src={job.result.audioUrl}>Browser tidak mendukung pemutar audio.</audio><p className="text-[11px] text-slate-500">{job.result.durationSec ? `${job.result.durationSec.toFixed(2)} detik · ` : ''}{job.result.sampleRate ? `${job.result.sampleRate} Hz · ` : ''}{job.result.modelVersion ?? 'Model tidak dicantumkan'}</p></div>}</div>)}
+          </div>
+        </>}
       </div>
 
       <div className="rounded-2xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
