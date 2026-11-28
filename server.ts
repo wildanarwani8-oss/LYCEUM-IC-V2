@@ -125,7 +125,7 @@ async function startServer() {
 
   app.post('/api/projects', (req, res) => {
     try {
-      const title = String(req.body?.title ?? '').trim() || 'LIYCEUM | IX Educational Session';
+      const title = String(req.body?.title ?? '').trim() || 'LYCEUM | IX Educational Session';
       const subject = String(req.body?.subject ?? '').trim() || title;
       const gradeLevel = String(req.body?.gradeLevel ?? '').trim() || 'Secondary / Academy';
       const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
@@ -330,7 +330,7 @@ async function startServer() {
       const segment = project.segments[segId];
       if (segment.masterBlueprintLocked) {
         res.status(400).json({
-          error: 'This segment uses a locked official LIYCEUM | IX Master Blueprint. Unlock it explicitly before editing.',
+          error: 'This segment uses a locked official LYCEUM | IX Master Blueprint. Unlock it explicitly before editing.',
         });
         return;
       }
@@ -786,11 +786,11 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`LIYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
+    console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start LIYCEUM | IX V2 server:', err);
+  console.error('Failed to start LYCEUM | IX V2 server:', err);
   process.exit(1);
 });
