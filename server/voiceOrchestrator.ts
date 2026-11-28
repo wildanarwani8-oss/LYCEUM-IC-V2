@@ -180,6 +180,19 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   return job;
 }
 
+export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string): DistributedVoiceJob {
+  const state = refreshState(readState());
+  const job = state.jobs.find((item) => item.id === jobId);
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
+    throw new Error('Job bukan milik node ini atau lease sudah berakhir.');
+  }
+  const now = Date.now();
+  job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
+  job.updatedAt = new Date(now).toISOString();
+  writeState(state);
+  return job;
+}
+
 export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown): DistributedVoiceJob {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
