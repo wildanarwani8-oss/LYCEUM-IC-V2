@@ -113,6 +113,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             { label: t.ffmpegLabel, ok: health?.ffmpegAvailable ?? false },
             { label: t.ffprobeLabel, ok: health?.ffprobeAvailable ?? false },
             { label: t.geminiTtsLabel, ok: health?.geminiConfigured ?? false },
+            { label: 'Storage writable', ok: health?.storageWritable ?? false },
+            { label: 'TTS pipeline ready', ok: health?.readyForTts ?? false },
+            { label: 'Video render ready', ok: health?.readyForVideoRender ?? false },
           ].map((row) => (
             <div key={row.label} className="py-3 flex items-center justify-between gap-4">
               <span className="text-slate-700 dark:text-slate-200 font-medium">{row.label}</span>
