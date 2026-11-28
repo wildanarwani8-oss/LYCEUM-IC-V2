@@ -52,6 +52,7 @@ export function hasSegmentRenderInputsChanged(
 ): boolean {
   return (
     previous.script !== next.script ||
+    JSON.stringify(previous.visemeCues) !== JSON.stringify(next.visemeCues) ||
     previous.slideTitle !== next.slideTitle ||
     previous.targetDurationSec !== next.targetDurationSec ||
     JSON.stringify(previous.slideBullets) !== JSON.stringify(next.slideBullets) ||
