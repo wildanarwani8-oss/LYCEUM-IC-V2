@@ -13,9 +13,17 @@ const maxConcurrency = Math.min(4, Math.max(1, Math.floor(Number(process.env.AIN
 const pollMs = Math.max(2_000, Number(process.env.AINUN_VOICE_POLL_MS) || 5_000);
 const heartbeatMs = Math.max(10_000, Number(process.env.AINUN_VOICE_HEARTBEAT_MS) || 30_000);
 
-if (!coordinatorUrl || !/^https?:\/\//.test(coordinatorUrl)) throw new Error('AINUN_VOICE_NODE_URL wajib berupa URL HTTP(S).');
+if (!coordinatorUrl) throw new Error('AINUN_VOICE_NODE_URL wajib diisi.');
+const coordinator = new URL(coordinatorUrl);
+if (coordinator.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(coordinator.hostname)) {
+  throw new Error('AINUN_VOICE_NODE_URL wajib HTTPS di luar loopback lokal.');
+}
 if (token.length < 32) throw new Error('AINUN_VOICE_NODE_TOKEN wajib minimal 32 karakter.');
-if (!runtimeUrl || !/^https?:\/\//.test(runtimeUrl)) throw new Error('AINUN_LOCAL_TTS_URL wajib menunjuk local inference service HTTP(S).');
+if (!runtimeUrl) throw new Error('AINUN_LOCAL_TTS_URL wajib menunjuk local inference service.');
+const runtime = new URL(runtimeUrl);
+if (runtime.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(runtime.hostname)) {
+  throw new Error('AINUN_LOCAL_TTS_URL wajib HTTPS kecuali inference service loopback lokal.');
+}
 if (capabilities.length === 0) throw new Error('AINUN_VOICE_CAPABILITIES wajib memuat provider ID yang benar-benar tersedia pada node ini.');
 
 const headers = { 'content-type': 'application/json', 'x-ainun-node-token': token };
