@@ -121,6 +121,21 @@ async function startServer() {
   });
 
   // Hybrid + distributed coordinator. Worker endpoints are disabled until a strong server-side token is configured.
+  app.get('/api/voice/benchmarks/audio/:filename', (req, res) => {
+    const filename = String(req.params.filename ?? '');
+    if (!/^vjob-[a-f0-9-]{36}\\.wav$/.test(filename)) {
+      res.status(400).json({ error: 'Nama sampel audio tidak valid.' });
+      return;
+    }
+    const audioDir = path.resolve(ASSETS_DIR, '..', 'voice-benchmark-audio');
+    const audioPath = path.resolve(audioDir, filename);
+    if (!audioPath.startsWith(audioDir + path.sep) || !fs.existsSync(audioPath)) {
+      res.status(404).json({ error: 'Sampel audio benchmark tidak ditemukan.' });
+      return;
+    }
+    res.type('audio/wav').setHeader('Cache-Control', 'private, max-age=3600').sendFile(audioPath);
+  });
+
   app.get('/api/voice/orchestration/status', (_req, res) => {
     res.json(getVoiceOrchestrationStatus());
   });
