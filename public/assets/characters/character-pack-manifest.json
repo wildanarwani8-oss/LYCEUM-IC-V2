@@ -58,7 +58,7 @@
       "role": "mischievous tiger-cub companion",
       "sourceOfTruth": "approved character definition",
       "artworkStatus": "front-view-vector-prototype-created",
-      "rigStatus": "static-companion-preview-wired; independent-skeletal-rig-pending",
+      "rigStatus": "front-view-layer-loader-and-basic-deterministic-motion-integrated; full-body-rig-qc-pending",
       "requiredViews": [
         "front",
         "three-quarter",
@@ -105,7 +105,7 @@
       "role": "living skeleton comic partner",
       "sourceOfTruth": "approved character definition",
       "artworkStatus": "front-view-vector-prototype-created",
-      "rigStatus": "static-companion-preview-wired; independent-skeletal-rig-pending",
+      "rigStatus": "front-view-layer-loader-and-basic-deterministic-motion-integrated; full-body-rig-qc-pending",
       "requiredViews": [
         "front",
         "three-quarter",
@@ -155,12 +155,13 @@
     "9:16 export QC",
     "visual consistency QC"
   ],
-  "status": "trio-static-preview-wired; full-independent-animation-and-browser-qc-pending",
+  "status": "trio-front-view-layered-animation-integrated; full-model-sheets-advanced-motion-and-browser-qc-pending",
   "notes": [
     "Front-view SVGs are first-pass prototypes and require visual review.",
     "Three-quarter, side and back views remain outstanding.",
     "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding.",
-    "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged."
+    "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged.",
+    "Kristoper has independently rasterized tail/body/paws/head/stripes/face/headband/beads layers; Asep has legs/arms/ribcage/tuxedo/skull/jaw/bowtie layers. Motion is an initial deterministic preview, not a final character rig."
   ],
   "presentationAssets": {
     "backgrounds": [
