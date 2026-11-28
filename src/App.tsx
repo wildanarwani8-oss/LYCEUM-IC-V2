@@ -290,8 +290,18 @@ export default function App() {
       const resp = await fetch(`/api/projects/${activeProject.id}/segments/${segmentId}/tts`, {
         method: 'POST',
       });
-      const data = await resp.json();
+      const responseText = await resp.text();
+      let data: { project?: VideoProject; error?: string };
+      try {
+        data = JSON.parse(responseText) as { project?: VideoProject; error?: string };
+      } catch {
+        const contentType = resp.headers.get('content-type') || 'unknown content type';
+        throw new Error(
+          `TTS endpoint returned a non-JSON response (HTTP ${resp.status}, ${contentType}). The preview may not be routing requests to the Express backend. Check that the server is running on process.env.PORT.`,
+        );
+      }
       if (!resp.ok) throw new Error(data.error || 'TTS generation failed.');
+      if (!data.project) throw new Error('TTS response did not include the updated project.');
       replaceProjectInList(data.project);
     } catch (err) {
       setBanner({
