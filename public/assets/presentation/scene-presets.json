@@ -94,7 +94,7 @@
       "id": "science-lab",
       "name": "Interactive Science Lab",
       "purpose": "science and technology lessons",
-      "backdrop": "generated-scene-required",
+      "backdrop": "/assets/presentation/backgrounds/science-lab.svg",
       "layers": [
         "clean-lab-wall",
         "soft-cyan-glow",
@@ -118,7 +118,7 @@
       "id": "history-gallery",
       "name": "History and Civilization Gallery",
       "purpose": "history, culture and civilization lessons",
-      "backdrop": "generated-scene-required",
+      "backdrop": "/assets/presentation/backgrounds/history-gallery.svg",
       "layers": [
         "museum-wall",
         "timeline-rail",
@@ -141,7 +141,7 @@
       "id": "library-knowledge",
       "name": "Library of Knowledge",
       "purpose": "literature, philosophy and research",
-      "backdrop": "generated-scene-required",
+      "backdrop": "/assets/presentation/backgrounds/library-knowledge.svg",
       "layers": [
         "book-wall",
         "warm-reading-lights",
@@ -228,12 +228,13 @@
       "navy_academic",
       "frost_classroom"
     ],
-    "sceneBackgroundsNotYetCreated": [
+    "sceneBackgroundsNotYetCreated": [],
+    "propsAreCatalogDefinitionsNotRenderedArtwork": true,
+    "requireAssetQcBeforeProduction": true,
+    "createdSceneBackgrounds": [
       "science-lab",
       "history-gallery",
       "library-knowledge"
-    ],
-    "propsAreCatalogDefinitionsNotRenderedArtwork": true,
-    "requireAssetQcBeforeProduction": true
+    ]
   }
 }
