@@ -39,7 +39,8 @@ Record per sample:
 
 Suggested weighted score: pronunciation 30%, naturalness 25%, character fit 20%, expressive/comedic control 15%, audio cleanliness 10%. Latency, cost, reliability and license are separate gate checks, not hidden in the quality score.
 
-## Implemented in the feature branch\n- 30-provider discovery registry and six initial priorities.\n- Read-only provider metadata endpoint (`GET /api/voice/providers`).\n- Manual score entry and history endpoints (`GET/POST /api/voice/benchmarks`).\n- Server-side weighted score calculation and JSON persistence.\n- Voice Lab UI for rubric entry and result history.\n- GitHub Actions workflow for TypeScript and production-build checks.\n\nThe scorecard stores provider, sample label, Indonesian locale, five scores (1–10), optional latency, notes, weighted score, and timestamp. It does not claim that an audio sample exists.\n\n## Production gates
+## Implemented in the feature branch\n- 30-provider discovery registry and six initial priorities.
+- Stable `TtsProviderAdapter` interface, with the existing Gemini TTS path wrapped as the only validated production adapter.\n- Read-only provider metadata endpoint (`GET /api/voice/providers`).\n- Manual score entry and history endpoints (`GET/POST /api/voice/benchmarks`).\n- Server-side weighted score calculation and JSON persistence.\n- Voice Lab UI for rubric entry and result history.\n- GitHub Actions workflow for TypeScript and production-build checks.\n\nThe scorecard stores provider, sample label, Indonesian locale, five scores (1–10), optional latency, notes, weighted score, and timestamp. It does not claim that an audio sample exists.\n\n## Production gates
 A provider may only become eligible for production when:
 1. Indonesian speech has been listened to and approved by a human reviewer.
 2. The model, voice, API, and any voice asset license permit the intended commercial use.
