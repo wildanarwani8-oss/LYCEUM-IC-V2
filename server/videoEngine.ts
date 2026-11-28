@@ -815,12 +815,17 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   // 1. Character consistency check
   const portraitFile = resolvePublicAssetFile(project.referencePortraitUrl);
   const actualHash = computeFileHash(portraitFile);
+  const staticFallbackSegments = (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
+    const render = project.segments[segmentId].render;
+    return render.renderMethod === 'server_ffmpeg' && Boolean(render.mp4Url || render.verified);
+  });
+  const portraitMatches = actualHash !== 'missing' && actualHash === project.referencePortraitHash;
   const charStatus: QcStatus =
-    actualHash !== 'missing' && actualHash === project.referencePortraitHash
-      ? 'PASS'
-      : actualHash !== 'missing'
+    actualHash === 'missing'
+      ? 'FAIL'
+      : !portraitMatches || staticFallbackSegments.length > 0
         ? 'WARNING'
-        : 'FAIL';
+        : 'PASS';
   checks.push({
     id: 'qc-char',
     category: 'character_consistency',
@@ -828,9 +833,13 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     status: charStatus,
     measuredValue: `SHA256:${actualHash}`,
     detail:
-      charStatus === 'PASS'
-        ? 'Official Pak Guru Aidan reference portrait hash matches across Opening, Materi Utama, and Closing.'
-        : 'Reference portrait changed or missing; verify Pak Guru Aidan identity lock.',
+      actualHash === 'missing'
+        ? 'Reference portrait file is missing; restore the approved Pak Guru Aidan source before production.'
+        : !portraitMatches
+          ? 'Reference portrait changed; verify Pak Guru Aidan identity lock.'
+          : staticFallbackSegments.length > 0
+            ? `Static server-render fallback detected in: ${staticFallbackSegments.join(', ')}. These segments use a still portrait instead of the animated Studio canvas rig; re-render them from Studio canvas frames.`
+            : 'Official Pak Guru Aidan reference portrait hash matches and all verified segments used the Studio canvas render path.',
   });
 
   // 2. Inspect actual WAV audio + MP4/3GP/SRT files on disk for every segment
