@@ -68,3 +68,8 @@ The rig-ready derivative and first Canvas renderer integration are committed on 
 - No changes to the FFmpeg pipeline, audio, subtitles, or project schema.
 - No merge to `main`.
 - No claim that a production-ready character rig or phoneme-level lip-sync exists yet.
+
+
+## Automated validation added
+
+The feature branch now includes a GitHub Actions workflow that runs Bun dependency installation, TypeScript validation, deterministic character-motion assertions, and the Vite production build. Seven motion assertions cover deterministic poses, audio-driven mouth response, explicit blinking, finite/clamped output, and monotonic audio-energy mapping. The first CI run is pending. Browser-based Studio preview/export parity and 16:9/9:16 visual QC remain release gates.
