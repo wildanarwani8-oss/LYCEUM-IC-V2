@@ -323,7 +323,7 @@ export function renderStudioFrame(params: {
   const blinkInterval = 60 / Math.max(8, segment.animation.blinkRatePerMin);
   const phaseInBlink = timeSec % blinkInterval;
   const isBlinking = phaseInBlink < 0.14;
-  if (isBlinking && portraitImg) {
+  if (isBlinking && portraitImg && !hasRig) {
     const blinkProgress = Math.sin((phaseInBlink / 0.14) * Math.PI);
     ctx.fillStyle = `rgba(218, 174, 146, ${0.82 * blinkProgress})`;
     const eyeY = pY + pHeight * cal.eyeYRatio;
@@ -341,7 +341,7 @@ export function renderStudioFrame(params: {
 
   // Audio-Energy Mouth Motion Simulation (RMS envelope, calibrated landmark)
   const exprMouthBoost = expr === 'humorous' ? 1.22 : expr === 'surprised' ? 1.25 : 1.0;
-  if (mouthEnergy > 0.06 && portraitImg) {
+  if (mouthEnergy > 0.06 && portraitImg && !hasRig) {
     const openH = Math.min(
       isVertical ? 13 : 8.5,
       characterPose.mouthOpen * (isVertical ? 13.5 : 8.5) * exprMouthBoost,
