@@ -273,14 +273,24 @@ export function renderStudioFrame(params: {
     drawRigLayer('hair', 450, 405, headAngle);
     drawRigLayer('eyebrows', 450, 405, headAngle);
     drawRigLayer('eyes', 450, 405, headAngle);
-    drawRigLayer('glasses', 450, 405, headAngle);
     drawRigLayer('nose', 450, 405, headAngle);
     drawRigLayer('facial-hair', 450, 405, headAngle);
     drawRigLayer('mouth', 450, 405, headAngle);
-    if (characterPose.blink > 0.35) {
-      ctx.fillStyle = 'rgba(218, 174, 146, 0.92)';
-      ctx.fillRect(pX + pWidth * 0.39, pY + pHeight * 0.242, pWidth * 0.22, pHeight * 0.012);
+    // Close each eye independently, then redraw the glasses above the eyelids.
+    if (characterPose.blink > 0.08) {
+      const blinkAmount = Math.min(1, characterPose.blink);
+      ctx.fillStyle = 'rgba(226, 183, 158, 0.98)';
+      const eyeY = pY + pHeight * (294 / 1200);
+      const eyeRx = pWidth * (19 / 900);
+      const eyeRy = pHeight * (18 / 1200) * blinkAmount;
+      ctx.beginPath();
+      ctx.ellipse(pX + pWidth * (390 / 900), eyeY, eyeRx, Math.max(1.2, eyeRy), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(pX + pWidth * (510 / 900), eyeY, eyeRx, Math.max(1.2, eyeRy), 0, 0, Math.PI * 2);
+      ctx.fill();
     }
+    drawRigLayer('glasses', 450, 405, headAngle);
     if (mouthEnergy > 0.06) {
       const openH = Math.max(2, characterPose.mouthOpen * (isVertical ? 13.5 : 8.5));
       ctx.fillStyle = 'rgba(68, 28, 28, 0.78)';
