@@ -41,6 +41,7 @@ assert.equal(hasSegmentRenderInputsChanged(segment, { ...segment }, projectConte
 
 const cases: Array<[string, VideoSegment, typeof projectContext]> = [
   ['script', { ...segment, script: 'Naskah baru' }, projectContext],
+  ['dialogue-aligned viseme cues', { ...segment, visemeCues: [{ time: 0.2, viseme: 'A', duration: 0.12 }] }, projectContext],
   ['voice', { ...segment, voiceName: 'Kore' }, projectContext],
   ['pace', { ...segment, paceRate: 1.15 }, projectContext],
   ['audio URL', { ...segment, audioUrl: '/audio/main-new.wav' }, projectContext],
