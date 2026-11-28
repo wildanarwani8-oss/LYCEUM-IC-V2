@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "validate:motion": "bun run scripts/validate-character-motion.ts"
+    "validate:motion": "bun run scripts/validate-character-motion.ts",
+    "validate:ainun": "bun run scripts/validate-ainun-registry.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
