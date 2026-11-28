@@ -113,12 +113,15 @@
     }
   ],
   "validation": {
-    "xmlParserRun": false,
-    "visualRenderRun": false,
-    "pivots": "provisional; values currently mirrored by runtime transform constants",
-    "seamRisk": "Inspect split seam at x=450 before use.",
+    "xmlParserRun": true,
+    "visualRenderRun": true,
+    "pivots": "provisional; inspected in offline transform contact sheet, requires browser/export QC",
+    "seamRisk": "No obvious gap in offline static render; inspect split seam at x=450 during browser transform/export QC.",
     "rendererIntegration": true,
-    "integrationStatus": "wired-in-preview-and-export; browser validation pending"
+    "integrationStatus": "wired-in-preview-and-export; browser validation pending",
+    "xmlParser": "Python ElementTree parse of committed SVG: passed; 21 unique top-level layer IDs, all 21 required IDs present",
+    "visualRender": "Offline CairoSVG static render and Pillow three-frame transform contact sheet inspected; browser rendering/export still pending",
+    "browserVisualRenderRun": false
   },
-  "next": "Run browser validation at 16:9 and 9:16, inspect exported frames, refine pivots and leg seam, then run build/typecheck."
+  "next": "Run TypeScript check and Vite build in project environment; browser-test preview and exported frames at 16:9 and 9:16."
 }
