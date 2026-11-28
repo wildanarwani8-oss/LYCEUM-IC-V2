@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   audioEnergyToMouthOpen,
   evaluateCharacterPose,
+  expressionSmileAmount,
 } from '../src/animation/characterMotion';
 
 const base = {
@@ -154,3 +155,10 @@ assert.ok(Math.abs(maxIntensityWave.handRightRotation) <= 0.24,
   'maximum intensity cannot exceed the wrist rotation safety bound');
 assert.ok(Math.abs(maxIntensityGesture.handLeftRotation) <= 0.24 && Math.abs(maxIntensityGesture.handRightRotation) <= 0.24,
   'both teaching wrists remain bounded at maximum intensity');
+
+assert.equal(expressionSmileAmount('happy'), 1,
+  'happy expression uses a full, visible smile');
+assert.ok(expressionSmileAmount('laughing') > 0 && expressionSmileAmount('laughing') < 1,
+  'laughing expression uses a softer smile alongside its open mouth');
+assert.equal(expressionSmileAmount('neutral'), 0,
+  'neutral expression preserves the approved neutral mouth shape');
