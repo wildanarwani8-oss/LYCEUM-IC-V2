@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "brand": "LYCEUM | IX",
   "packId": "kelas-santai-pak-guru-aidan-trio",
   "visualStyle": "2D cartoon vector / flat design with bold outlines and soft gradient accents",
@@ -50,13 +50,36 @@
         "black vest",
         "white open-collar shirt"
       ],
-      "frontViewAsset": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-front.svg"
+      "frontViewAsset": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-front.svg",
+      "referenceViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "referenceExpressionTargets": [
+        "neutral-smile",
+        "laughing-eyes-closed",
+        "surprised-open-mouth",
+        "serious",
+        "thinking",
+        "speaking"
+      ],
+      "actingTarget": [
+        "eye-direction-and-blinks",
+        "eyebrow-shapes",
+        "mouth-visemes-and-emotion-shapes",
+        "head-turn-and-tilt",
+        "torso-acting",
+        "independent-arm-and-hand-gestures",
+        "dialogue-timed-emotional-transitions"
+      ]
     },
     {
       "id": "kristoper-asnawi",
       "name": "Kristoper Asnawi",
       "role": "mischievous tiger-cub companion",
-      "sourceOfTruth": "approved character definition",
+      "sourceOfTruth": "CEO-approved Phase 1 poster and Master Character Sheet in Library",
       "artworkStatus": "front-view-vector-prototype-created",
       "rigStatus": "front-view-layer-loader-and-basic-deterministic-motion-integrated; full-body-rig-qc-pending",
       "requiredViews": [
@@ -86,24 +109,44 @@
         "react"
       ],
       "lockedDetails": [
-        "orange Siberian tiger cub",
-        "visible dark tiger stripes",
-        "cream muzzle and belly",
-        "small Baduy-inspired woven headband",
-        "simple bead necklace",
+        "orange tiger cub with bold dark stripes and cream muzzle",
+        "blue patterned headband",
+        "dark navy/black traditional-style outfit with blue patterning and gold accents",
+        "beaded necklace with round medallion",
         "striped tail",
-        "perches on Aidan shoulder when composition allows"
+        "large expressive amber/brown eyes"
       ],
       "frontViewAsset": "public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg",
       "modelViews": [
         "front"
+      ],
+      "referenceViews": [
+        "front",
+        "side",
+        "back",
+        "three-quarter"
+      ],
+      "referenceExpressionTargets": [
+        "joyful-grin",
+        "wink",
+        "surprised-open-mouth",
+        "angry-shout",
+        "sleepy-content"
+      ],
+      "actingTarget": [
+        "independent-eye-and-brow-expression",
+        "mouth-shapes-and-lip-sync",
+        "ear-and-head-reaction",
+        "tail-follow-through",
+        "full-body-hop-run-and-cheer",
+        "dialogue-reactive-comedy-timing"
       ]
     },
     {
       "id": "asep-sekelekton",
       "name": "Asep Sekelekton",
       "role": "living skeleton comic partner",
-      "sourceOfTruth": "approved character definition",
+      "sourceOfTruth": "CEO-approved Phase 1 poster and Master Character Sheet in Library",
       "artworkStatus": "front-view-vector-prototype-created",
       "rigStatus": "front-view-layer-loader-and-basic-deterministic-motion-integrated; full-body-rig-qc-pending",
       "requiredViews": [
@@ -134,14 +177,35 @@
       ],
       "lockedDetails": [
         "living mobile skeleton",
-        "clear skull and bone silhouette",
-        "black tuxedo",
-        "expressive jaw",
+        "recognizable skull silhouette and expressive jaw",
+        "black tuxedo with white shirt and black bow tie",
+        "clean bone-white palette with dark eye sockets",
         "no Baduy styling"
       ],
       "frontViewAsset": "public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg",
       "modelViews": [
         "front"
+      ],
+      "referenceViews": [
+        "front",
+        "side",
+        "back",
+        "three-quarter"
+      ],
+      "referenceExpressionTargets": [
+        "wide-grin",
+        "laughing",
+        "shocked-open-jaw",
+        "cool-sunglasses",
+        "thinking"
+      ],
+      "actingTarget": [
+        "independent-skull-and-jaw-acting",
+        "jaw-open-close-for-speech-and-comedy",
+        "eye-socket-expression-through-brows/eyelids-or-stylized-overlays",
+        "head-tilt-and-turn",
+        "independent-arm-and-hand-gestures",
+        "full-body-comedy-poses"
       ]
     }
   ],
@@ -155,13 +219,18 @@
     "9:16 export QC",
     "visual consistency QC"
   ],
-  "status": "trio-front-view-layered-animation-integrated; full-model-sheets-advanced-motion-and-browser-qc-pending",
+  "status": "phase-2-reference-audit-complete; svg-adaptation-expressive-rigs-and-browser-qc-pending",
   "notes": [
     "Front-view SVGs are first-pass prototypes and require visual review.",
     "Three-quarter, side and back views remain outstanding.",
     "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding.",
     "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged.",
-    "Kristoper has independently rasterized tail/body/paws/head/stripes/face/headband/beads layers; Asep has legs/arms/ribcage/tuxedo/skull/jaw/bowtie layers. Motion is an initial deterministic preview, not a final character rig."
+    "Kristoper has independently rasterized tail/body/paws/head/stripes/face/headband/beads layers; Asep has legs/arms/ribcage/tuxedo/skull/jaw/bowtie layers. Motion is an initial deterministic preview, not a final character rig.",
+    "Official Phase 1 references were located in the user's Library: 'Poster Karakter Kelas Santai Pak Guru Aidan(1).png' and 'Lembar Karakter Kelas Santai.png'. They are not yet checked into this repository; do not claim repository-local reference files exist.",
+    "Reference audit: the current Kristoper SVG is missing the approved navy/blue patterned outfit and gold-accented medallion necklace shown in the official reference. Its current beige/simple headband is not an adequate match to the blue patterned headband.",
+    "Reference audit: current Kristoper and Asep SVGs contain grouped face/skull artwork rather than complete independent expression systems. Their current deterministic bob/tilt motion is not anime-like character acting.",
+    "Reference audit: Pak Guru Aidan's rig-ready derivative preserves the selected V1 master geometry and has named face/limb groups, but expression variants, phoneme visemes and browser/export visual QC remain pending.",
+    "Phase 2 implementation must adapt existing SVGs to the approved source. Only create/split artwork where a required independent control or approved costume detail is genuinely absent; do not redraw the approved identity."
   ],
   "presentationAssets": {
     "backgrounds": [
@@ -170,5 +239,15 @@
       "public/assets/presentation/backgrounds/library-knowledge.svg"
     ],
     "propSprite": "public/assets/presentation/props/education-props-sprite.svg"
+  },
+  "approvedReferenceSet": {
+    "authority": "CEO-approved Phase 1 visual source of truth; use as the target for Phase 2 adaptation, not as a reason to redesign from scratch.",
+    "libraryFiles": [
+      "Poster Karakter Kelas Santai Pak Guru Aidan(1).png",
+      "Lembar Karakter Kelas Santai.png"
+    ],
+    "requiredComparison": "Compare every character SVG and rendered pose against the approved poster and master character sheet before changing geometry or declaring visual QC passed.",
+    "visualTarget": "Expressive anime-influenced 2D character acting with polished vector/cartoon rendering; retain each approved character identity, costume, proportions, palette and signature accessories.",
+    "phaseBoundary": "Phase 1 establishes approved character design and model references. Phase 2 converts those references into separated, riggable assets, expressive acting, dialogue-aware animation and validated studio rendering."
   }
 }
