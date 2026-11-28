@@ -70,3 +70,25 @@ assert.ok([confusedEyes.blinkLeft, confusedEyes.blinkRight, seriousEyes.blinkLef
   'eyelid values remain finite and bounded');
 
 console.log('Pak Guru Aidan motion validation passed (7 assertions).');
+
+
+const teachingBeatA = evaluateCharacterPose({
+  ...base, motion: 'gesture', timeSeconds: 0.5,
+});
+const teachingBeatB = evaluateCharacterPose({
+  ...base, motion: 'gesture', timeSeconds: 1.8,
+});
+assert.ok(
+  teachingBeatA.armRightUpper !== teachingBeatB.armRightUpper,
+  'teaching gesture alternates its presenting arm beat over time',
+);
+const pointingPose = evaluateCharacterPose({
+  ...base, motion: 'point', timeSeconds: 1,
+});
+assert.ok(pointingPose.armRightUpper < 0 && pointingPose.armRightFore > 0,
+  'point motion raises and bends the right presenting arm');
+const wavePose = evaluateCharacterPose({
+  ...base, motion: 'wave', timeSeconds: 1,
+});
+assert.ok(Math.abs(wavePose.armRightFore) > 0,
+  'wave motion adds a distinct forearm oscillation');
