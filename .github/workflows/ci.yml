@@ -28,5 +28,7 @@ jobs:
         run: bun run lint
       - name: Character motion tests
         run: bun run validate:motion
+      - name: AINUN registry validation
+        run: bun run validate:ainun
       - name: Production build
         run: bun run build
