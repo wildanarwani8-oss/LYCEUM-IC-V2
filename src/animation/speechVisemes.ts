@@ -72,7 +72,7 @@ export function estimateVisemeCuesFromText(
       token === 'm' || token === 'b' || token === 'p' ? 'MBP' :
       token === 'f' || token === 'v' ? 'FV' :
       token === 'l' ? 'L' :
-      token === 'w' || token === 'q' || token === 'u' || token === 'wq' ? 'WQ' :
+      token === 'w' || token === 'q' ? 'WQ' :
       token === 'a' ? 'A' :
       token === 'e' ? 'E' :
       token === 'i' ? 'I' :
