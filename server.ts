@@ -43,6 +43,7 @@ import {
   getVoiceOrchestrationStatus,
   heartbeatVoiceNode,
   isVoiceNodeTokenConfigured,
+  renewDistributedBenchmarkJobLease,
   verifyVoiceNodeToken,
 } from './server/voiceOrchestrator.ts';
 import {
@@ -186,6 +187,23 @@ async function startServer() {
       res.json({ job: claimDistributedBenchmarkJob(nodeId) });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal mengambil job.' });
+    }
+  });
+
+  app.post('/api/voice/jobs/:jobId/renew', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) {
+      res.status(503).json({ error: 'Distributed workers are disabled.' });
+      return;
+    }
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) {
+      res.status(401).json({ error: 'Unauthorized voice worker.' });
+      return;
+    }
+    try {
+      const nodeId = String(req.body?.nodeId ?? '');
+      res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, nodeId) });
+    } catch (err) {
+      res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperpanjang lease.' });
     }
   });
 
