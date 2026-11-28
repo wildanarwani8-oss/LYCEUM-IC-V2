@@ -20,9 +20,17 @@ const LAYER_ORDER: PakGuruRigLayerId[] = [
 function imageFromSvg(svgText: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('Unable to rasterize a Pak Guru Aidan SVG layer.'));
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+    const objectUrl = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' }));
+    const cleanup = () => URL.revokeObjectURL(objectUrl);
+    image.onload = () => {
+      cleanup();
+      resolve(image);
+    };
+    image.onerror = () => {
+      cleanup();
+      reject(new Error('Unable to rasterize a Pak Guru Aidan SVG layer.'));
+    };
+    image.src = objectUrl;
   });
 }
 
@@ -54,8 +62,9 @@ export async function loadPakGuruAidanRig(): Promise<PakGuruRigImages> {
     images[id] = await imageFromSvg(serializer.serializeToString(isolated));
   }));
 
-  if (!images.torso || !images['head-base']) {
-    throw new Error('Pak Guru Aidan rig is missing required torso/head layers.');
+  const missingLayers = LAYER_ORDER.filter((id) => !images[id]);
+  if (missingLayers.length > 0) {
+    throw new Error(`Pak Guru Aidan rig is missing layers: ${missingLayers.join(', ')}`);
   }
   return images;
 }
