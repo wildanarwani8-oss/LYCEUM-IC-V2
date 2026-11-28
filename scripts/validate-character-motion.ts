@@ -87,6 +87,10 @@ const pointingPose = evaluateCharacterPose({
 });
 assert.ok(pointingPose.armRightUpper < 0 && pointingPose.armRightFore > 0,
   'point motion raises and bends the right presenting arm');
+assert.equal(pointingPose.handPoint, 1,
+  'point motion selects the dedicated pointing-hand artwork');
+assert.equal(pointingPose.handOpen, 0,
+  'point motion does not blend with the open-palm artwork');
 const wavePose = evaluateCharacterPose({
   ...base, motion: 'wave', timeSeconds: 1,
 });
