@@ -87,7 +87,7 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 - A worker's advertised capability is a routing hint, not proof that a model is installed, licensed, or capable of Indonesian speech. Validate those facts on the worker before executing a job.
 - The first worker protocol is for benchmark jobs only. It does not accept arbitrary shell commands, files, or project TTS replacement requests.
 - State is stored in a local JSON file and is intended for the current single-server deployment. Multi-instance deployments need a shared transactional queue/database before scaling.
-- Node authentication uses one shared secret. Rotate it if exposed and use HTTPS for all worker traffic.
+- Node authentication uses one shared secret. Rotate it if exposed and use HTTPS for all remote worker traffic. HTTP is accepted only on loopback for local development.
 - The coordinator does not implement parallel audio generation, audio upload/playback, automatic audio scoring, or production routing to Kokoro/Piper yet.
 
 
@@ -96,11 +96,11 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 ### Worker agent
 Start the trusted node agent with `npm run worker:voice` after installing project dependencies. Configure these environment variables on the worker host only:
 
-- `AINUN_VOICE_NODE_URL`: HTTPS URL of the LYCEUM server.
+- `AINUN_VOICE_NODE_URL`: HTTPS URL of the LYCEUM server (plain HTTP is allowed only for localhost/loopback development).
 - `AINUN_VOICE_NODE_TOKEN`: same strong secret configured on the server; minimum 32 characters.
 - `AINUN_VOICE_NODE_ID`: stable node ID (letters, digits, underscore, hyphen).
 - `AINUN_VOICE_NODE_NAME`: human-readable machine name.
-- `AINUN_LOCAL_TTS_URL`: HTTP(S) URL of a local inference service reachable by the worker.
+- `AINUN_LOCAL_TTS_URL`: HTTPS URL of a remote inference service, or HTTP only when the service is on localhost/loopback.
 - `AINUN_VOICE_CAPABILITIES`: comma-separated provider IDs actually installed and verified on that node, for example `kokoro` or `piper`.
 - `AINUN_VOICE_MAX_CONCURRENCY`: bounded number of job loops (1–4; set according to available CPU/GPU memory).
 - Optional polling: `AINUN_VOICE_POLL_MS` and `AINUN_VOICE_HEARTBEAT_MS`.
