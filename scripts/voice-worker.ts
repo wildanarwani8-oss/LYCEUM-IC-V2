@@ -9,7 +9,7 @@ const capabilities = (process.env.AINUN_VOICE_CAPABILITIES ?? '')
   .split(',')
   .map((item) => item.trim())
   .filter(Boolean);
-const maxConcurrency = Math.min(4, Math.max(1, Number(process.env.AINUN_VOICE_MAX_CONCURRENCY) || 1));
+const maxConcurrency = Math.min(4, Math.max(1, Math.floor(Number(process.env.AINUN_VOICE_MAX_CONCURRENCY) || 1)));
 const pollMs = Math.max(2_000, Number(process.env.AINUN_VOICE_POLL_MS) || 5_000);
 const heartbeatMs = Math.max(10_000, Number(process.env.AINUN_VOICE_HEARTBEAT_MS) || 30_000);
 
@@ -20,7 +20,6 @@ if (capabilities.length === 0) throw new Error('AINUN_VOICE_CAPABILITIES wajib m
 
 const headers = { 'content-type': 'application/json', 'x-ainun-node-token': token };
 let stopping = false;
-let busy = false;
 let lastHeartbeat = 0;
 
 async function request<T>(url: string, body?: unknown): Promise<T> {
@@ -102,22 +101,39 @@ async function executeOneJob(): Promise<boolean> {
   return true;
 }
 
+async function wait(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function heartbeatLoop(): Promise<void> {
+  while (!stopping) {
+    try { await heartbeat(); }
+    catch (error) {
+      console.error('[voice-worker] heartbeat failed:', error instanceof Error ? error.message : error);
+    }
+    await wait(heartbeatMs);
+  }
+}
+
+async function jobLoop(workerIndex: number): Promise<void> {
+  while (!stopping) {
+    try { await executeOneJob(); }
+    catch (error) {
+      console.error(`[voice-worker:${workerIndex}] loop error:`, error instanceof Error ? error.message : error);
+    }
+    await wait(pollMs);
+  }
+}
+
 async function main(): Promise<void> {
   console.info('[voice-worker] starting', {
     nodeId, nodeName, capabilities, maxConcurrency, coordinatorUrl, runtimeUrl,
   });
-  while (!stopping) {
-    try {
-      if (Date.now() - lastHeartbeat >= heartbeatMs) await heartbeat();
-      if (!busy) {
-        busy = true;
-        try { await executeOneJob(); } finally { busy = false; }
-      }
-    } catch (error) {
-      console.error('[voice-worker] loop error:', error instanceof Error ? error.message : error);
-    }
-    await new Promise((resolve) => setTimeout(resolve, pollMs));
-  }
+  await heartbeat();
+  await Promise.all([
+    heartbeatLoop(),
+    ...Array.from({ length: maxConcurrency }, (_, index) => jobLoop(index + 1)),
+  ]);
 }
 
 process.on('SIGINT', () => { stopping = true; });
