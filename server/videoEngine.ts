@@ -32,7 +32,7 @@ const execFileAsync = promisify(execFile);
 
 type SegmentRenderContext = Pick<
   VideoProject,
-  'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'landmarkCalibration'
+  'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'subject' | 'gradeLevel' | 'referencePortraitUrl' | 'referencePortraitHash' | 'landmarkCalibration'
 >;
 
 /** True when a saved segment render no longer represents its current inputs. */
@@ -61,6 +61,10 @@ export function hasSegmentRenderInputsChanged(
     previousProject.subtitleLanguage !== nextProject.subtitleLanguage ||
     (previousProject.aspectRatio ?? '16:9') !== (nextProject.aspectRatio ?? '16:9') ||
     previousProject.title !== nextProject.title ||
+    previousProject.subject !== nextProject.subject ||
+    previousProject.gradeLevel !== nextProject.gradeLevel ||
+    previousProject.referencePortraitUrl !== nextProject.referencePortraitUrl ||
+    previousProject.referencePortraitHash !== nextProject.referencePortraitHash ||
     JSON.stringify(previousProject.landmarkCalibration) !== JSON.stringify(nextProject.landmarkCalibration)
   );
 }
