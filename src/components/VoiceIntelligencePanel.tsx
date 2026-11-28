@@ -128,14 +128,14 @@ export function VoiceIntelligencePanel() {
           <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">{providers.length || '—'}</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Kandidat terdaftar</div></div>
           <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">{priorityProviders.length || '—'}</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Prioritas pengujian</div></div>
           <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">0</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Provider baru aktif</div></div>
-          <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">Gemini</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Mesin produksi saat ini</div></div>
+          <div className="rounded-xl bg-sky-50 dark:bg-[#132b49] p-4"><div className="text-2xl font-bold text-sky-800 dark:text-sky-200">OpenAI</div><div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Mesin produksi saat ini</div></div>
         </div>
       </div>
 
       <div className="rounded-2xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-bold text-slate-900 dark:text-white">Orkestrasi Hybrid & Distributed</h2><p className="text-xs text-slate-500 mt-1">Status node dan antrean benchmark diperbarui otomatis setiap 15 detik.</p></div>
-          <span className="text-xs rounded-full px-3 py-1 bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-200">Gemini · produksi tervalidasi</span>
+          <span className="text-xs rounded-full px-3 py-1 bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-200">OpenAI · provider produksi</span>
         </div>
         {orchestrationError && <p className="text-xs text-amber-700 dark:text-amber-300">{orchestrationError}</p>}
         {!orchestration && !orchestrationError && <p className="text-xs text-slate-500">Memuat status orkestrasi...</p>}
