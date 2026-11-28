@@ -54,6 +54,21 @@ function assertSegmentId(segId: string): SegmentId {
   return segId as SegmentId;
 }
 
+
+function invalidateExistingProjectRenders(project: VideoProject): void {
+  (['opening', 'main', 'closing'] as SegmentId[]).forEach((segmentId) => {
+    const render = project.segments[segmentId].render;
+    if (render.verified || render.mp4Url || render.threeGpUrl) {
+      render.verified = false;
+      render.stale = Boolean(render.mp4Url || render.threeGpUrl);
+      render.encodingStatus = render.stale ? 'stale' : 'not_rendered';
+    }
+  });
+  project.fullRender.verified = false;
+  project.fullRender.encodingStatus =
+    project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
+}
+
 async function startServer() {
   ensureStorageDirs();
   const app = express();
@@ -291,8 +306,14 @@ async function startServer() {
       }
       if (req.body?.resetToOfficial) {
         const officialPath = resolvePublicAssetFile(OFFICIAL_ASSETS.portrait);
+        const previousPortraitUrl = project.referencePortraitUrl;
+        const previousPortraitHash = project.referencePortraitHash;
         project.referencePortraitUrl = OFFICIAL_ASSETS.portrait;
         project.referencePortraitHash = computeFileHash(officialPath);
+        if (
+          project.referencePortraitUrl !== previousPortraitUrl ||
+          project.referencePortraitHash !== previousPortraitHash
+        ) invalidateExistingProjectRenders(project);
         saveProject(project);
         res.json({ project });
         return;
@@ -307,10 +328,16 @@ async function startServer() {
       const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
       const fileName = `pak_guru_aidan_${project.id}.${ext}`;
       const targetPath = resolveSafeSubpath(ASSETS_DIR, fileName);
+      const previousPortraitUrl = project.referencePortraitUrl;
+      const previousPortraitHash = project.referencePortraitHash;
       fs.writeFileSync(targetPath, Buffer.from(match[2], 'base64'));
 
       project.referencePortraitUrl = `/api/assets/${fileName}?v=${Date.now()}`;
       project.referencePortraitHash = computeFileHash(targetPath);
+      if (
+        project.referencePortraitUrl !== previousPortraitUrl ||
+        project.referencePortraitHash !== previousPortraitHash
+      ) invalidateExistingProjectRenders(project);
       saveProject(project);
       res.json({ project });
     } catch (err) {
