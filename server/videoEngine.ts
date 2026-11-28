@@ -128,6 +128,10 @@ export function isProbeValidForNarration(
     !probe.decodeClean ||
     !Number.isFinite(sourceAudioDurationSec) ||
     sourceAudioDurationSec <= 0 ||
+    !probe.videoCodec ||
+    probe.videoDurationSec === null ||
+    !probe.width ||
+    !probe.height ||
     !probe.audioCodec ||
     probe.audioDurationSec === null ||
     (probe.audioMaxVolumeDb !== null && probe.audioMaxVolumeDb <= -65)
@@ -138,6 +142,7 @@ export function isProbeValidForNarration(
   const minimumFrames = profile === 'mp4' ? 10 : 8;
   return (
     probe.durationSec >= sourceAudioDurationSec - videoTolerance &&
+    probe.videoDurationSec >= sourceAudioDurationSec - videoTolerance &&
     probe.audioDurationSec >= sourceAudioDurationSec - audioTolerance &&
     probe.videoFrameCount >= minimumFrames
   );
@@ -621,23 +626,11 @@ export async function renderSegmentVideos(params: {
 
     const minFrames = Math.max(12, Math.floor(effectiveDuration * 20));
     if (
-      !mp4Probe.decodeClean ||
-      !threeGpProbe.decodeClean ||
-      mp4Probe.durationSec < audioDuration - 0.2 ||
-      threeGpProbe.durationSec < audioDuration - 0.35 ||
-      mp4Probe.videoFrameCount < minFrames ||
-      threeGpProbe.videoFrameCount < 8 ||
-      !mp4Probe.audioCodec ||
-      !threeGpProbe.audioCodec ||
-      mp4Probe.audioDurationSec === null ||
-      threeGpProbe.audioDurationSec === null ||
-      mp4Probe.audioDurationSec < audioDuration - 0.25 ||
-      threeGpProbe.audioDurationSec < audioDuration - 0.4 ||
-      (mp4Probe.audioMaxVolumeDb !== null && mp4Probe.audioMaxVolumeDb <= -65) ||
-      (threeGpProbe.audioMaxVolumeDb !== null && threeGpProbe.audioMaxVolumeDb <= -65)
+      !isProbeValidForNarration(mp4Probe, audioDuration, 'mp4') ||
+      !isProbeValidForNarration(threeGpProbe, audioDuration, '3gp')
     ) {
       throw new Error(
-        `Rendered output for "${segmentId}" failed integrity verification (MP4 ${mp4Probe.durationSec}s/${mp4Probe.videoFrameCount}f, 3GP ${threeGpProbe.durationSec}s/${threeGpProbe.videoFrameCount}f, audioMax ${mp4Probe.audioMaxVolumeDb ?? 'n/a'} dB).`,
+        `Rendered output for "${segmentId}" failed integrity verification (MP4 video ${mp4Probe.videoDurationSec ?? 'n/a'}s/${mp4Probe.videoFrameCount}f, 3GP video ${threeGpProbe.videoDurationSec ?? 'n/a'}s/${threeGpProbe.videoFrameCount}f, audioMax ${mp4Probe.audioMaxVolumeDb ?? 'n/a'} dB).`,
       );
     }
 
@@ -828,6 +821,10 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
     if (
       !mp4Probe.decodeClean ||
       !threeGpProbe.decodeClean ||
+      mp4Probe.videoDurationSec === null ||
+      threeGpProbe.videoDurationSec === null ||
+      Math.abs(mp4Probe.videoDurationSec - expectedTotal) > 0.75 ||
+      Math.abs(threeGpProbe.videoDurationSec - expectedTotal) > 0.9 ||
       Math.abs(mp4Probe.durationSec - expectedTotal) > 0.75 ||
       mp4Probe.videoFrameCount < Math.floor(expectedTotal * 20) ||
       !mp4Probe.audioCodec ||
