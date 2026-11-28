@@ -29,8 +29,12 @@ const projectContext = {
   subtitleLanguage: 'id',
   aspectRatio: '16:9',
   title: 'Project',
+  subject: 'Science',
+  gradeLevel: 'Grade 8',
+  referencePortraitUrl: '/assets/pak-guru-aidan.png',
+  referencePortraitHash: 'portrait-hash-1',
   landmarkCalibration: undefined,
-} as Pick<VideoProject, 'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'landmarkCalibration'>;
+} as Pick<VideoProject, 'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'subject' | 'gradeLevel' | 'referencePortraitUrl' | 'referencePortraitHash' | 'landmarkCalibration'>;
 
 assert.equal(hasSegmentRenderInputsChanged(segment, { ...segment }, projectContext, projectContext), false,
   'identical render inputs remain current');
@@ -49,6 +53,10 @@ const cases: Array<[string, VideoSegment, typeof projectContext]> = [
   ['subtitle language', segment, { ...projectContext, subtitleLanguage: 'en' }],
   ['aspect ratio', segment, { ...projectContext, aspectRatio: '9:16' }],
   ['project title', segment, { ...projectContext, title: 'New title' }],
+  ['project subject', segment, { ...projectContext, subject: 'History' }],
+  ['grade level', segment, { ...projectContext, gradeLevel: 'Grade 9' }],
+  ['reference portrait URL', segment, { ...projectContext, referencePortraitUrl: '/uploads/portrait-new.png' }],
+  ['reference portrait content hash', segment, { ...projectContext, referencePortraitHash: 'portrait-hash-2' }],
 ];
 
 for (const [label, nextSegment, nextProject] of cases) {
