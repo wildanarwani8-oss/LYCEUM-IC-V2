@@ -40,3 +40,55 @@ export function sampleViseme(
   return { viseme: openness > 0.58 ? 'A' : openness > 0.24 ? 'E' : 'sil',
     openness, width: 0.42 + openness * 0.48, roundness: 0.12 + openness * 0.12 };
 }
+
+
+/**
+ * Estimate timed mouth cues from written dialogue when no phoneme alignment exists.
+ * This is a deterministic grapheme heuristic, NOT speech recognition or acoustic alignment.
+ * Duration is distributed across Indonesian-friendly grapheme units and word pauses.
+ */
+export function estimateVisemeCuesFromText(
+  text: string,
+  durationSec: number,
+): TimedViseme[] {
+  if (!Number.isFinite(durationSec) || durationSec <= 0 || !text.trim()) return [];
+  const normalized = text.toLocaleLowerCase('id-ID').normalize('NFC');
+  const tokens = normalized.match(/ng|ny|sy|kh|ai|au|oi|[a-z]|[0-9]+|[.,!?;:]+|\s+/gu) ?? [];
+  const weighted: Array<{ viseme: VisemeId; weight: number }> = [];
+  for (const token of tokens) {
+    if (/^\s+$/u.test(token)) {
+      weighted.push({ viseme: 'sil', weight: 0.42 });
+      continue;
+    }
+    if (/^[.,!?;:]+$/u.test(token)) {
+      weighted.push({ viseme: 'sil', weight: /[.!?]/u.test(token) ? 1.15 : 0.65 });
+      continue;
+    }
+    if (/^[0-9]+$/u.test(token)) {
+      for (const digit of token) weighted.push({ viseme: 'E', weight: 0.9 });
+      continue;
+    }
+    const viseme: VisemeId =
+      token === 'm' || token === 'b' || token === 'p' ? 'MBP' :
+      token === 'f' || token === 'v' ? 'FV' :
+      token === 'l' ? 'L' :
+      token === 'w' || token === 'q' || token === 'u' || token === 'wq' ? 'WQ' :
+      token === 'a' ? 'A' :
+      token === 'e' ? 'E' :
+      token === 'i' ? 'I' :
+      token === 'o' ? 'O' :
+      token === 'u' ? 'U' :
+      token === 'ai' || token === 'oi' ? 'I' :
+      token === 'au' ? 'U' :
+      'E';
+    weighted.push({ viseme, weight: token.length > 1 ? 1.45 : 1 });
+  }
+  const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+  if (!totalWeight) return [];
+  let cursor = 0;
+  return weighted.map((item) => {
+    const startSec = cursor;
+    cursor += (item.weight / totalWeight) * durationSec;
+    return { startSec, endSec: cursor, viseme: item.viseme };
+  }).filter((cue) => cue.endSec - cue.startSec > 0.012);
+}
