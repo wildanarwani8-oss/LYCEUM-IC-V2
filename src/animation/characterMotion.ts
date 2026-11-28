@@ -30,6 +30,10 @@ export interface CharacterPose {
   jawOpen: number;
   gazeX: number;
   gazeY: number;
+  armLeftUpper: number;
+  armRightUpper: number;
+  armLeftFore: number;
+  armRightFore: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -61,6 +65,10 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
     jawOpen: input.characterId === 'asep-sekelekton' && input.motion === 'talk' ? energy : 0,
     gazeX: 0,
     gazeY: 0,
+    armLeftUpper: 0,
+    armRightUpper: 0,
+    armLeftFore: 0,
+    armRightFore: 0,
   };
 
   // Small, deterministic eye-direction beats; subtle enough to remain inside the glasses.
@@ -110,11 +118,27 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.mouthOpen = Math.max(pose.mouthOpen, 0.12 + energy * 0.72);
       pose.jawOpen = input.characterId === 'asep-sekelekton' ? pose.mouthOpen : 0;
       break;
-    case 'gesture':
+    case 'gesture': {
+      // Alternating open teaching beats: one arm presents while the other stays relaxed.
+      const beat = Math.sin(t * 1.35);
+      const lift = (0.5 + 0.5 * beat) * intensity;
+      pose.gesture = beat * intensity;
+      pose.armRightUpper = -0.16 * lift;
+      pose.armRightFore = 0.12 * lift;
+      pose.armLeftUpper = 0.07 * (1 - lift);
+      pose.armLeftFore = -0.05 * (1 - lift);
+      pose.rotationRadians += Math.sin(t * 2.8) * 0.035 * intensity;
+      break;
+    }
     case 'point':
+      pose.gesture = 0.7 * intensity;
+      pose.armRightUpper = -0.34 * intensity;
+      pose.armRightFore = 0.22 * intensity;
+      break;
     case 'wave':
-      pose.gesture = Math.sin(t * (input.motion === 'wave' ? 7 : 2.8)) * intensity;
-      pose.rotationRadians += Math.sin(t * 2.8) * 0.045 * intensity;
+      pose.gesture = Math.sin(t * 7) * intensity;
+      pose.armRightUpper = -0.28 * intensity;
+      pose.armRightFore = Math.sin(t * 7) * 0.32 * intensity;
       break;
     case 'walk':
       pose.translateX = Math.sin(t * 5.2) * 5 * intensity;
