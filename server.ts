@@ -123,7 +123,7 @@ async function startServer() {
   // Hybrid + distributed coordinator. Worker endpoints are disabled until a strong server-side token is configured.
   app.get('/api/voice/benchmarks/audio/:filename', (req, res) => {
     const filename = String(req.params.filename ?? '');
-    if (!/^vjob-[a-f0-9-]{36}\\.wav$/.test(filename)) {
+    if (!/^vjob-[a-f0-9-]{36}\.wav$/.test(filename)) {
       res.status(400).json({ error: 'Nama sampel audio tidak valid.' });
       return;
     }
