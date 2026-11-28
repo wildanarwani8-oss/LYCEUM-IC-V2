@@ -142,3 +142,7 @@ Additional QC guardrails:
 The Studio preview may use the approved portrait as a temporary visual fallback while character assets are loading or if the rig cannot be loaded. That fallback is not acceptable as a production animation export. `StudioCanvasStage.exportSegmentFrames` now refuses to create a frame batch unless the Pak Guru Aidan rig layers are loaded. This prevents still-portrait frames from being passed to the video encoder and mislabeled as `browser_canvas_ffmpeg`. The user can retry after the rig is visible in the preview; a genuine rig-load failure must be resolved rather than silently exporting a static presenter.
 
 Automated CI validates TypeScript and the production build for this guard. Actual browser interaction, visual comparison, and exported-frame inspection remain pending and must still be completed before visual QC is marked PASS.
+
+## 9. Full-video animation integrity gate
+
+A segment encoded through the server portrait fallback is not an animated character segment. The full-video merge now rejects any existing/verified segment artifact whose render method is not explicitly `browser_canvas_ffmpeg`, including legacy artifacts with an unknown render method. Such segments must be re-rendered from the Studio canvas with the Pak Guru Aidan rig loaded before Opening, Materi Utama, and Closing can be merged. Automated render-invalidation validation covers static fallback, legacy/unknown method, and valid animated canvas cases. Browser playback and real export QC remain separate required checks.
