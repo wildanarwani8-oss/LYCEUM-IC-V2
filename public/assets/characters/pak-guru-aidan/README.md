@@ -17,6 +17,13 @@ The V1 front-view artwork is the selected visual foundation. Preserve its face, 
 - `manifest.json` — stable layer IDs, pivots, anchors and review status
 - `rig-spec.json` — draft hierarchy, pivots, render stack, motion presets and animation gates
 
+
+- `pak-guru-aidan-rig-ready.svg` — separate working derivative; original V1 path geometry retained, paired hands split, joined leg silhouette exposed through left/right clipping layers
+- `rig-ready-manifest.json` — draft layer IDs, provisional pivots, preservation notes and validation status
+
+## Rig-ready derivative status
+The derivative is a preparation asset, **not yet a validated runtime rig**. Hand paths are independently addressable. The joined leg silhouette is duplicated and clipped into left/right halves to avoid redrawing the approved shape; inspect the center seam at x=450 before animation. Pivots remain provisional. XML parsing, browser rendering, transform tests and preview/export integration are still outstanding.
+
 ## Layer contract
 Named top-level groups are the stable source IDs. The current master is a grouped vector source, not yet a production-ready independent-part rig. In particular, the paired hands and some limb elements must be split into independently transformable left/right assets before runtime rigging.
 
