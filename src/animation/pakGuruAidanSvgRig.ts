@@ -101,11 +101,9 @@ export function validatePakGuruAidanRasterManifest(value: unknown): value is Pak
 
   for (const id of LAYER_ORDER) {
     const path = layers[id];
-    if (
-      typeof path !== 'string' ||
-      !path.startsWith(RASTER_ASSET_ROOT) ||
-      !/^\\/assets\\/characters\\/pak-guru-aidan\\/[a-z0-9-]+\\.png$/.test(path)
-    ) return false;
+    if (typeof path !== 'string' || !path.startsWith(RASTER_ASSET_ROOT)) return false;
+    const filename = path.slice(RASTER_ASSET_ROOT.length);
+    if (!/^[a-z0-9-]+[.]png$/.test(filename)) return false;
     paths.push(path);
   }
 
