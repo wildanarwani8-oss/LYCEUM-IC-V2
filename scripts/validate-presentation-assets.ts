@@ -1,3 +1,4 @@
+import { load } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -33,4 +34,26 @@ for (const scene of scenes.scenePresets) {
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/characters/character-pack-manifest.json'), 'utf8'));
 if (manifest.characters.length !== 3) throw new Error('Expected exactly three canonical characters');
-console.log('Presentation asset validation passed: trio source files, 3 new backgrounds, prop sprite and scene manifest.');
+
+function validateSvgLayers(rel: string, required: string[]) {
+  const source = fs.readFileSync(path.join(root, rel), 'utf8');
+  const ids = [...source.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+  if (new Set(ids).size !== ids.length) throw new Error(`Duplicate SVG id in ${rel}`);
+  for (const id of required) {
+    if (!ids.includes(id)) throw new Error(`Missing SVG layer ${id} in ${rel}`);
+  }
+  if (!/<svg\\b[^>]*viewBox=/i.test(source)) throw new Error(`SVG viewBox missing: ${rel}`);
+}
+validateSvgLayers('public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg',
+  ['tail','body','hind-paws','head','stripes','face','headband','beads']);
+validateSvgLayers('public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg',
+  ['legs','arms','ribcage','tuxedo','skull','jaw','bowtie']);
+validateSvgLayers('public/assets/presentation/props/education-props-sprite.svg',
+  ['whiteboard','book','lightbulb','atom','magnifier','timeline','speech-bubble','map']);
+const characterManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/characters/character-pack-manifest.json'), 'utf8'));
+for (const character of characterManifest.characters) {
+  if (!character.frontViewAsset) throw new Error(`Front view missing in manifest: ${character.id}`);
+  if (!fs.existsSync(path.join(root, character.frontViewAsset))) throw new Error(`Manifest asset missing: ${character.id}`);
+}
+
+console.log('Presentation asset validation passed: SVG IDs/layers, trio manifest, 3 backgrounds and prop sprite.');
