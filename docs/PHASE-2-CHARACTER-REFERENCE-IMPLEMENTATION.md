@@ -131,3 +131,8 @@ A deterministic manifest validator is available through `bun run validate:raster
 - Corrected the official brand spelling to **LYCEUM | IX** in server-rendered overlay labels and server messages.
 
 CI verifies the TypeScript build, existing animation and asset checks, raster manifest validation, and segment render invalidation tests. This is code-level verification; it does not replace browser visual QC or a real end-to-end export using approved raster character assets.
+
+
+Additional QC guardrails:
+- Changing or resetting the Pak Guru Aidan reference portrait now invalidates all existing segment and full-video exports; project metadata changes that affect composition are also included in the shared render-input comparison.
+- QC now warns when a segment was produced by the static `server_ffmpeg` fallback. Such a file may be technically decodable, but it uses a still portrait rather than the animated Studio canvas rig and must not be mistaken for a fully animated character export.
