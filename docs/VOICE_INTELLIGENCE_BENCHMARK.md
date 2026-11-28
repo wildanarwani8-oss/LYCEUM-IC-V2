@@ -89,3 +89,40 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 - State is stored in a local JSON file and is intended for the current single-server deployment. Multi-instance deployments need a shared transactional queue/database before scaling.
 - Node authentication uses one shared secret. Rotate it if exposed and use HTTPS for all worker traffic.
 - The coordinator does not implement parallel audio generation, audio upload/playback, automatic audio scoring, or production routing to Kokoro/Piper yet.
+
+
+## Local worker agent and WAV sample transport
+
+### Worker agent
+Start the trusted node agent with `npm run worker:voice` after installing project dependencies. Configure these environment variables on the worker host only:
+
+- `AINUN_VOICE_NODE_URL`: HTTPS URL of the LYCEUM server.
+- `AINUN_VOICE_NODE_TOKEN`: same strong secret configured on the server; minimum 32 characters.
+- `AINUN_VOICE_NODE_ID`: stable node ID (letters, digits, underscore, hyphen).
+- `AINUN_VOICE_NODE_NAME`: human-readable machine name.
+- `AINUN_LOCAL_TTS_URL`: HTTP(S) URL of a local inference service reachable by the worker.
+- `AINUN_VOICE_CAPABILITIES`: comma-separated provider IDs actually installed and verified on that node, for example `kokoro` or `piper`.
+- `AINUN_VOICE_MAX_CONCURRENCY`: bounded number of job loops (1–4; set according to available CPU/GPU memory).
+- Optional polling: `AINUN_VOICE_POLL_MS` and `AINUN_VOICE_HEARTBEAT_MS`.
+
+The worker sends heartbeats, claims jobs only for advertised capabilities, calls the configured local inference service, and reports success/failure. It never downloads model weights, runs arbitrary shell commands, or calls cloud TTS providers.
+
+### Local inference service contract
+The worker calls `POST {AINUN_LOCAL_TTS_URL}/synthesize` with JSON:
+`{ "providerId": "kokoro", "text": "...", "language": "id", "format": "wav" }`
+
+The local service must return JSON containing:
+`{ "audioBase64": "...", "format": "wav", "sampleRate": 24000, "channels": 1, "durationSec": 4.2, "voiceId": "...", "modelVersion": "..." }`
+
+Only WAV is accepted by the coordinator. WAV samples are validated (RIFF/WAVE header, 44-byte minimum, 15 MB maximum), stored under `storage/voice-benchmark-audio`, and the base64 payload is stripped before job metadata is persisted. The sample is available to the app at `/api/voice/benchmarks/audio/{job-id}.wav`.
+
+### Deployment sequence
+1. Configure `AINUN_VOICE_NODE_TOKEN` on the LYCEUM server using the hosting provider's secret manager. Do not commit it.
+2. Deploy a local inference service for a provider whose model, voice and commercial license have been reviewed. Bind it to localhost or a trusted private network; do not expose it publicly without TLS and network controls.
+3. Configure the worker environment variables and run `npm run worker:voice` on the same host/network as the inference service.
+4. Confirm the node appears online in `GET /api/voice/orchestration/status`.
+5. Queue a benchmark job for a provider ID advertised by that node. Verify the WAV sample, duration, pronunciation and metadata manually before entering a score.
+6. Start with concurrency 1. Increase only after checking RAM/VRAM, queue stability and audio quality.
+
+### Important operational note
+This repository now includes the worker agent and a generic inference-service contract, not a bundled Kokoro/Piper model server. The model runtime and weights are separate deployment components. Do not advertise a capability until the matching local model and voice are installed, licensed and tested for Indonesian. The worker agent has not been deployed from this repository automatically.
