@@ -21,6 +21,21 @@ const talkingLoud = evaluateCharacterPose({
   ...base, motion: 'talk', timeSeconds: 2, audioEnergy: 0.9,
 });
 assert.ok(talkingLoud.mouthOpen > talkingQuiet.mouthOpen, 'mouth opening must respond to audio energy');
+const talkingGesturesQuiet = evaluateCharacterPose({
+  ...base, motion: 'talk', timeSeconds: 0.5, audioEnergy: 0.1,
+});
+const talkingGesturesLoud = evaluateCharacterPose({
+  ...base, motion: 'talk', timeSeconds: 0.5, audioEnergy: 0.9,
+});
+const talkingGestureLater = evaluateCharacterPose({
+  ...base, motion: 'talk', timeSeconds: 1.5, audioEnergy: 0.9,
+});
+assert.ok(talkingGesturesLoud.handOpen > talkingGesturesQuiet.handOpen,
+  'speech hand articulation responds to audio energy');
+assert.ok(talkingGesturesLoud.handOpen > 0 && talkingGesturesLoud.handOpen <= 1,
+  'speech uses a bounded open-hand gesture');
+assert.notEqual(talkingGesturesLoud.armRightUpper, talkingGestureLater.armRightUpper,
+  'speech gestures alternate over the speaking timeline');
 
 const blink = evaluateCharacterPose({ ...base, motion: 'blink', timeSeconds: 1 });
 assert.equal(blink.blink, 1, 'explicit blink motion must fully close the eyes');
