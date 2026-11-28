@@ -1,4 +1,3 @@
-import { load } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -49,7 +48,7 @@ validateSvgLayers('public/assets/characters/kristoper-asnawi/kristoper-asnawi-fr
 validateSvgLayers('public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg',
   ['legs','arms','ribcage','tuxedo','skull','jaw','bowtie']);
 validateSvgLayers('public/assets/presentation/props/education-props-sprite.svg',
-  ['whiteboard','book','lightbulb','atom','magnifier','timeline','speech-bubble','map']);
+  ['prop-whiteboard','prop-open-book','prop-lightbulb','prop-atom','prop-magnifier','prop-timeline','prop-speech-bubble','prop-map']);
 const characterManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/characters/character-pack-manifest.json'), 'utf8'));
 for (const character of characterManifest.characters) {
   if (!character.frontViewAsset) throw new Error(`Front view missing in manifest: ${character.id}`);
