@@ -303,6 +303,35 @@ export function renderStudioFrame(params: {
     drawRigLayer('head-base', 450, 405, headAngle);
     drawRigLayer('hair', 450, 405, headAngle);
     drawRigLayer('eyebrows', 450, 405, headAngle);
+    // Expression acting overlay: subtle brow articulation layered over the approved
+    // V1 artwork, without replacing its facial identity or glasses silhouette.
+    const browLift = expr === 'surprised' ? -7 : expr === 'thinking' ? -3 : 0;
+    const browPress = expr === 'authoritative' ? 5 : expr === 'humorous' ? -1.5 : 0;
+    const browStroke = expr === 'authoritative' ? '#34231f' : '#3b2925';
+    ctx.save();
+    ctx.strokeStyle = browStroke;
+    ctx.lineWidth = Math.max(2.2, pWidth * 0.006);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const browY = pY + pHeight * (276 / 1200) + browLift + browPress;
+    const browSpan = pWidth * (48 / 900);
+    ctx.beginPath();
+    ctx.moveTo(pX + pWidth * (390 / 900) - browSpan / 2, browY + (expr === 'thinking' ? 1 : 0));
+    ctx.quadraticCurveTo(
+      pX + pWidth * (390 / 900),
+      browY - (expr === 'surprised' ? 7 : expr === 'happy' ? 3 : 1),
+      pX + pWidth * (390 / 900) + browSpan / 2,
+      browY + (expr === 'authoritative' ? 3 : 0),
+    );
+    ctx.moveTo(pX + pWidth * (510 / 900) - browSpan / 2, browY + (expr === 'authoritative' ? 3 : 0));
+    ctx.quadraticCurveTo(
+      pX + pWidth * (510 / 900),
+      browY - (expr === 'surprised' ? 7 : expr === 'thinking' ? 2 : 1),
+      pX + pWidth * (510 / 900) + browSpan / 2,
+      browY + (expr === 'thinking' ? -2 : 0),
+    );
+    ctx.stroke();
+    ctx.restore();
     drawRigLayer('eyes', 450, 405, headAngle);
     drawRigLayer('nose', 450, 405, headAngle);
     drawRigLayer('facial-hair', 450, 405, headAngle);
