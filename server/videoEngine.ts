@@ -269,7 +269,7 @@ function buildOverlaySvg(project: VideoProject, segment: VideoSegment): string {
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
   <g transform="translate(48, 42)">
     <rect x="0" y="0" width="520" height="68" rx="14" fill="rgba(11, 23, 42, 0.9)" stroke="#7dd3fc" stroke-width="2" />
-    <text x="74" y="34" font-family="Noto Sans, sans-serif" font-size="21" font-weight="bold" fill="#f8fafc">LIYCEUM | IX</text>
+    <text x="74" y="34" font-family="Noto Sans, sans-serif" font-size="21" font-weight="bold" fill="#f8fafc">LYCEUM | IX</text>
     <text x="74" y="56" font-family="Noto Sans, sans-serif" font-size="14" fill="#7dd3fc">${escapeXml(OFFICIAL_PERSONA.slogan)}</text>
   </g>
   <g transform="translate(210, 886)">
@@ -310,7 +310,7 @@ function buildOverlaySvg(project: VideoProject, segment: VideoSegment): string {
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
   <g transform="translate(44, 28)">
     <rect x="0" y="0" width="420" height="56" rx="10" fill="rgba(11, 23, 42, 0.88)" stroke="#7dd3fc" stroke-width="1.5" />
-    <text x="62" y="28" font-family="Noto Sans, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">LIYCEUM | IX · Pak Guru Aidan</text>
+    <text x="62" y="28" font-family="Noto Sans, sans-serif" font-size="18" font-weight="bold" fill="#f8fafc">LYCEUM | IX · Pak Guru Aidan</text>
     <text x="62" y="46" font-family="Noto Sans, sans-serif" font-size="12" fill="#7dd3fc">${escapeXml(OFFICIAL_PERSONA.slogan)}</text>
   </g>
   ${slidePanel}
