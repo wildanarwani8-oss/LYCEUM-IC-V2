@@ -191,6 +191,7 @@ export function renderStudioFrame(params: {
   const gestureAmp =
     segment.animation.gestureIntensity *
     (expr === 'humorous' ? 1.28 : expr === 'surprised' ? 1.15 : 1.0);
+  const armGesture = Math.sin(timeSec * 2.8) * gestureAmp * (mouthEnergy > 0.06 ? 0.65 : 0.4);
 
   const laughBounce =
     expr === 'humorous' ? Math.abs(Math.sin(timeSec * 8.2)) * 4.5 * gestureAmp : 0;
@@ -260,12 +261,12 @@ export function renderStudioFrame(params: {
     drawRigLayer('shirt', 450, 700, 0);
     drawRigLayer('vest', 450, 700, 0);
     drawRigLayer('jacket-back', 450, 700, 0);
-    drawRigLayer('arm-left-upper', 290, 510, -characterPose.gesture * 0.10);
-    drawRigLayer('arm-right-upper', 610, 510, characterPose.gesture * 0.10);
-    drawRigLayer('arm-left-fore', 210, 760, -characterPose.gesture * 0.14);
-    drawRigLayer('arm-right-fore', 690, 760, characterPose.gesture * 0.14);
-    drawRigLayer('hand-left', 230, 935, -characterPose.gesture * 0.08);
-    drawRigLayer('hand-right', 670, 935, characterPose.gesture * 0.08);
+    drawRigLayer('arm-left-upper', 290, 510, -armGesture * 0.10);
+    drawRigLayer('arm-right-upper', 610, 510, armGesture * 0.10);
+    drawRigLayer('arm-left-fore', 210, 760, -armGesture * 0.14);
+    drawRigLayer('arm-right-fore', 690, 760, armGesture * 0.14);
+    drawRigLayer('hand-left', 230, 935, -armGesture * 0.08);
+    drawRigLayer('hand-right', 670, 935, armGesture * 0.08);
     drawRigLayer('neck', 450, 455, 0);
     const headAngle = headSwayAngle + characterPose.rotationRadians * 0.35;
     drawRigLayer('head-base', 450, 300, headAngle);
