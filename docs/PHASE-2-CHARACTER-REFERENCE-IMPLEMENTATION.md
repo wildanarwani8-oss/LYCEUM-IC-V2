@@ -111,3 +111,12 @@ The rigging source-of-truth is now **layered raster artwork**, not SVG:
 6. Record visual QC only after inspection of actual rendered frames in 16:9 and 9:16.
 
 **Current limitation:** no layered PSD or complete PNG-per-part master is yet present in the repository. The raster-first migration is therefore specified but not yet implemented. The official Phase 1 reference images remain in the user's Library and must be supplied/materialized as source artwork before pixel-faithful layer extraction can be performed.
+
+
+### Raster loader implementation status (2026-11-29)
+
+The first reversible runtime step is now in the branch: `src/animation/pakGuruAidanSvgRig.ts` checks for `rig-raster-manifest.json` and prefers a complete transparent-PNG layer set when present. The manifest contract requires all current independently animated layer IDs, same-origin PNG paths under the Pak Guru Aidan asset directory, and the existing 900×1200 stage coordinate system. Every loaded PNG is checked against those dimensions before it is accepted. If the manifest is absent (404), the existing SVG prototype remains the fallback so the current Studio does not lose its preview path.
+
+A deterministic manifest validator is available through `bun run validate:raster-rig` and is included in CI. This validates the contract and unsafe/incomplete paths; it does **not** prove the future PNG artwork is visually faithful, nor does it create or substitute for the missing raster source files.
+
+**Still blocked on source artwork:** the repository does not yet contain the approved layered PSD or complete transparent PNG-per-part set. Therefore the raster runtime is prepared but cannot become the active character source until the CEO-approved original artwork is supplied and extracted. Browser/export visual QC remains pending.
