@@ -319,18 +319,27 @@ export function renderStudioFrame(params: {
     drawRigLayer('arm-right-upper', 610, 510, armGesture * 0.10 + characterPose.armRightUpper);
     drawRigLayer('arm-left-fore', 210, 760, -armGesture * 0.14 + characterPose.armLeftFore);
     drawRigLayer('arm-right-fore', 690, 760, armGesture * 0.14 + characterPose.armRightFore);
-    // Blend between the neutral hand and an open palm for teaching/wave gestures.
-    // Both variants share the same wrist pivot so the transition does not jump.
+    // Blend neutral, open-palm and pointing variants around the same wrist pivot.
+    // The pointing pose is reserved for the right hand's explicit point motion.
+    const pointBlend = characterPose.handPoint;
+    const openBlend = characterPose.handOpen * (1 - pointBlend);
+    const neutralBlend = 1 - openBlend - pointBlend;
     ctx.save();
-    ctx.globalAlpha = 1 - characterPose.handOpen;
+    ctx.globalAlpha = neutralBlend;
     drawRigLayer('hand-left', 230, 935, -armGesture * 0.08 + characterPose.handLeftRotation);
     drawRigLayer('hand-right', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
     ctx.restore();
-    if (characterPose.handOpen > 0) {
+    if (openBlend > 0) {
       ctx.save();
-      ctx.globalAlpha = characterPose.handOpen;
+      ctx.globalAlpha = openBlend;
       drawRigLayer('hand-left-open', 230, 935, -armGesture * 0.08 + characterPose.handLeftRotation);
       drawRigLayer('hand-right-open', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
+      ctx.restore();
+    }
+    if (pointBlend > 0) {
+      ctx.save();
+      ctx.globalAlpha = pointBlend;
+      drawRigLayer('hand-right-point', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
       ctx.restore();
     }
     drawRigLayer('neck', 450, 455, 0);
