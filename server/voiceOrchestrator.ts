@@ -97,8 +97,15 @@ export function getVoiceOrchestrationStatus() {
     cloudProvidersEnabled: false,
     freeFirst: true,
     distributedWorkersEnabled: isVoiceNodeTokenConfigured(),
-    nodes: state.nodes,
-    jobs: state.jobs.slice(-50).reverse(),
+    nodes: state.nodes.map(({ id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status }) => ({
+      id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status,
+    })),
+    // Never expose benchmark text or inline audio metadata on the unauthenticated status endpoint.
+    jobs: state.jobs.slice(-50).reverse().map((job) => ({
+      id: job.id, kind: job.kind, providerId: job.providerId, status: job.status,
+      assignedNodeId: job.assignedNodeId, createdAt: job.createdAt, updatedAt: job.updatedAt,
+      leaseExpiresAt: job.leaseExpiresAt, result: job.result, error: job.error,
+    })),
     notes: [
       'Gemini remains the only validated production TTS adapter.',
       'Distributed nodes currently execute explicitly queued benchmark jobs only.',
