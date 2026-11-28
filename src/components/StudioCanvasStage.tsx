@@ -4,6 +4,7 @@ import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose } from '../animation/characterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
 import {
+  BackdropPreset,
   OFFICIAL_ASSETS,
   OFFICIAL_PERSONA,
   SegmentId,
