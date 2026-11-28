@@ -20,5 +20,7 @@ jobs:
         run: npm install
       - name: TypeScript check
         run: npm run lint
+      - name: Audio analysis regression tests
+        run: npm run test:audio
       - name: Production build
         run: npm run build
