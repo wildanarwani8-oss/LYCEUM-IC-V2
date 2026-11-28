@@ -17,6 +17,7 @@ import { SegmentEditor } from './components/SegmentEditor';
 import { SettingsView } from './components/SettingsModal';
 import { StudioCanvasHandle, StudioCanvasStage } from './components/StudioCanvasStage';
 import { TimelineOverview } from './components/TimelineOverview';
+import { getTimelineSegmentDuration } from './utils/segmentTimeline';
 import { TRANSLATIONS } from './i18n/translations';
 import {
   LandmarkCalibration,
@@ -870,7 +871,7 @@ export default function App() {
                     >
                       <span className="truncate">{t.segmentNames[segId]}</span>
                       <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400 ml-2">
-                        {(seg.actualAudioDurationSec ?? seg.targetDurationSec).toFixed(0)}s
+                        {getTimelineSegmentDuration(seg).toFixed(0)}s
                       </span>
                     </button>
                   );
