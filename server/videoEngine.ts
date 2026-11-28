@@ -44,6 +44,19 @@ export function getUnanimatedRenderSegments(project: Pick<VideoProject, 'segment
   });
 }
 
+export function isCompleteFrameSequence(
+  frameNames: string[],
+  durationSec: number,
+  fps: number,
+): boolean {
+  if (!Number.isFinite(durationSec) || durationSec <= 0 || !Number.isFinite(fps) || fps <= 0) {
+    return false;
+  }
+  const expectedMinFrames = Math.max(12, Math.floor(durationSec * fps * 0.9));
+  if (frameNames.length < expectedMinFrames) return false;
+  return frameNames.every((name, index) => name === `frame_${String(index).padStart(5, '0')}.jpg`);
+}
+
 export function getStaticFallbackSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
   return (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
     const render = project.segments[segmentId].render;
@@ -424,70 +437,65 @@ export async function renderSegmentVideos(params: {
   let renderMethod: 'browser_canvas_ffmpeg' | 'server_ffmpeg' = 'server_ffmpeg';
 
   try {
-    if (framesDir && fs.existsSync(framesDir)) {
-      const expectedMinFrames = Math.max(12, Math.floor(effectiveDuration * fps * 0.9));
+    if (framesDir) {
+      if (!fs.existsSync(framesDir)) {
+        throw new Error('Browser-rendered frame batch is missing. Render the segment again from Studio.');
+      }
       const frameFiles = fs
         .readdirSync(framesDir)
-        .filter((f) => /^frame_\d{5}\.jpg$/.test(f))
+        .filter((f) => /^frame_\\d{5}\\.jpg$/.test(f))
         .sort();
+      const sequentialValid =
+        isCompleteFrameSequence(frameFiles, effectiveDuration, fps) &&
+        frameFiles.every((fileName) =>
+          fs.statSync(path.resolve(framesDir, fileName)).size >= 500,
+        );
 
-      let sequentialValid = frameFiles.length >= expectedMinFrames;
-      if (sequentialValid) {
-        for (let i = 0; i < frameFiles.length; i++) {
-          const expectedName = `frame_${String(i).padStart(5, '0')}.jpg`;
-          if (frameFiles[i] !== expectedName) {
-            sequentialValid = false;
-            break;
-          }
-          const st = fs.statSync(path.resolve(framesDir, frameFiles[i]));
-          if (st.size < 500) {
-            sequentialValid = false;
-            break;
-          }
-        }
+      if (!sequentialValid) {
+        throw new Error(
+          `Browser-rendered frame batch is incomplete or invalid for "${segmentId}". Retry the Studio render; static portrait fallback will not be substituted.`,
+        );
       }
 
-      if (sequentialValid) {
-        renderMethod = 'browser_canvas_ffmpeg';
-        const framePattern = path.resolve(framesDir, 'frame_%05d.jpg');
-        const fadeOutStart = Math.max(0.4, effectiveDuration - 0.45).toFixed(2);
-        const padDur = Math.ceil(effectiveDuration + 3);
-        await execFileAsync('ffmpeg', [
-          '-y',
-          '-framerate',
-          String(fps),
-          '-i',
-          framePattern,
-          '-i',
-          audioWavPath,
-          '-vf',
-          `scale=${targetW}:${targetH}:flags=lanczos,tpad=stop_mode=clone:stop_duration=${padDur},fade=t=in:st=0:d=0.35,fade=t=out:st=${fadeOutStart}:d=0.4,format=yuv420p`,
-          '-af',
-          'apad',
-          '-t',
-          effectiveDuration.toFixed(3),
-          '-c:v',
-          'libx264',
-          '-preset',
-          'veryfast',
-          '-crf',
-          '20',
-          '-pix_fmt',
-          'yuv420p',
-          '-c:a',
-          'aac',
-          '-ar',
-          '24000',
-          '-b:a',
-          '192k',
-          '-movflags',
-          '+faststart',
-          tmpMp4Path,
-        ]);
-      }
+      renderMethod = 'browser_canvas_ffmpeg';
+      const framePattern = path.resolve(framesDir, 'frame_%05d.jpg');
+      const fadeOutStart = Math.max(0.4, effectiveDuration - 0.45).toFixed(2);
+      const padDur = Math.ceil(effectiveDuration + 3);
+      await execFileAsync('ffmpeg', [
+        '-y',
+        '-framerate',
+        String(fps),
+        '-i',
+        framePattern,
+        '-i',
+        audioWavPath,
+        '-vf',
+        `scale=${targetW}:${targetH}:flags=lanczos,tpad=stop_mode=clone:stop_duration=${padDur},fade=t=in:st=0:d=0.35,fade=t=out:st=${fadeOutStart}:d=0.4,format=yuv420p`,
+        '-af',
+        'apad',
+        '-t',
+        effectiveDuration.toFixed(3),
+        '-c:v',
+        'libx264',
+        '-preset',
+        'veryfast',
+        '-crf',
+        '20',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-ar',
+        '24000',
+        '-b:a',
+        '192k',
+        '-movflags',
+        '+faststart',
+        tmpMp4Path,
+      ]);
     }
 
-    if (renderMethod === 'server_ffmpeg') {
+{
       const backdropFile = resolvePublicAssetFile(
         segment.animation.backdrop === 'sky_studio'
           ? OFFICIAL_ASSETS.backdrops.sky_studio
