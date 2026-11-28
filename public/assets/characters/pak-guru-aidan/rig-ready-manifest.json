@@ -20,8 +20,8 @@
     {
       "id": "leg-left",
       "pivot": [
-        365,
-        905
+        385,
+        930
       ],
       "source": "legs",
       "independent": true,
@@ -30,8 +30,8 @@
     {
       "id": "leg-right",
       "pivot": [
-        535,
-        905
+        515,
+        930
       ],
       "source": "legs",
       "independent": true,
@@ -40,7 +40,7 @@
     {
       "id": "hand-left",
       "pivot": [
-        235,
+        230,
         935
       ],
       "source": "hands",
@@ -49,7 +49,7 @@
     {
       "id": "hand-right",
       "pivot": [
-        665,
+        670,
         935
       ],
       "source": "hands",
@@ -58,32 +58,32 @@
     {
       "id": "arm-left-upper",
       "pivot": [
-        330,
-        520
+        290,
+        510
       ],
       "independent": true
     },
     {
       "id": "arm-right-upper",
       "pivot": [
-        570,
-        520
+        610,
+        510
       ],
       "independent": true
     },
     {
       "id": "arm-left-fore",
       "pivot": [
-        255,
-        745
+        210,
+        760
       ],
       "independent": true
     },
     {
       "id": "arm-right-fore",
       "pivot": [
-        645,
-        745
+        690,
+        760
       ],
       "independent": true
     },
@@ -99,7 +99,7 @@
       "id": "eyes",
       "pivot": [
         450,
-        294
+        405
       ],
       "independent": true
     },
@@ -107,7 +107,7 @@
       "id": "mouth",
       "pivot": [
         450,
-        400
+        405
       ],
       "independent": true
     }
@@ -115,7 +115,7 @@
   "validation": {
     "xmlParserRun": false,
     "visualRenderRun": false,
-    "pivots": "provisional",
+    "pivots": "provisional; renderer uses manifest pivot coordinates",
     "seamRisk": "Inspect split seam at x=450 before use.",
     "rendererIntegration": true,
     "integrationStatus": "wired-in-preview-and-export; browser validation pending"
