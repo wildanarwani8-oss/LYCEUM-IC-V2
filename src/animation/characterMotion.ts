@@ -147,6 +147,10 @@ export function evaluateCharacterPose(input: CharacterMotionInput): CharacterPos
       pose.armRightFore = 0.22 * intensity;
       pose.handRightRotation = -0.12 * intensity;
       pose.handPoint = 1;
+      // The eyes and head acknowledge the same target as the pointing hand.
+      pose.gazeX = 2.2;
+      pose.gazeY = -0.6;
+      pose.rotationRadians -= 0.035 * intensity;
       break;
     case 'wave':
       pose.gesture = Math.sin(t * 7) * intensity;
