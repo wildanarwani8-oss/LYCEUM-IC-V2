@@ -150,3 +150,7 @@ A segment encoded through the server portrait fallback is not an animated charac
 ## 10. Browser frame-batch completeness gate
 
 When the Studio submits a browser-rendered frame batch, the server now requires the batch directory to exist, the JPEG filenames to form a complete zero-based sequential series, the frame count to cover at least 90% of the measured render duration (with a 12-frame minimum), and every frame file to be at least 500 bytes. Missing, truncated, or misnumbered batches fail the render request with a retry instruction; they no longer silently fall through to the static portrait renderer. The legacy server portrait renderer remains a separately identifiable fallback only when no browser frame batch was supplied, and its output is not eligible for Full Video merge.
+
+## 11. Video-stream duration verification
+
+Media integrity checks now validate the probed video-stream duration separately from the container duration. This closes the case where a full-length audio track could make the container appear complete while its video stream is truncated. Accepted segment exports must expose a measurable video codec, dimensions, frame count, video duration, and audio stream; Full Video output also checks both encoded video-track durations against the measured sum of segment durations. Regression tests cover truncated video with full-length audio and missing video metadata.
