@@ -49,7 +49,8 @@
         "black suit",
         "black vest",
         "white open-collar shirt"
-      ]
+      ],
+      "frontViewAsset": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-front.svg"
     },
     {
       "id": "kristoper-asnawi",
@@ -92,6 +93,10 @@
         "simple bead necklace",
         "striped tail",
         "perches on Aidan shoulder when composition allows"
+      ],
+      "frontViewAsset": "public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg",
+      "modelViews": [
+        "front"
       ]
     },
     {
@@ -133,6 +138,10 @@
         "black tuxedo",
         "expressive jaw",
         "no Baduy styling"
+      ],
+      "frontViewAsset": "public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg",
+      "modelViews": [
+        "front"
       ]
     }
   ],
@@ -151,5 +160,13 @@
     "Front-view SVGs are first-pass prototypes and require visual review.",
     "Three-quarter, side and back views remain outstanding.",
     "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding."
-  ]
+  ],
+  "presentationAssets": {
+    "backgrounds": [
+      "public/assets/presentation/backgrounds/science-lab.svg",
+      "public/assets/presentation/backgrounds/history-gallery.svg",
+      "public/assets/presentation/backgrounds/library-knowledge.svg"
+    ],
+    "propSprite": "public/assets/presentation/props/education-props-sprite.svg"
+  }
 }
