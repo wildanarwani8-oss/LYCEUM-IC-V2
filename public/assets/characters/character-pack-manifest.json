@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "brand": "LYCEUM | IX",
+  "packId": "kelas-santai-pak-guru-aidan-trio",
+  "visualStyle": "2D cartoon vector / flat design with bold outlines and soft gradient accents",
+  "characters": [
+    {
+      "id": "pak-guru-aidan",
+      "name": "Pak Guru Aidan",
+      "role": "primary teacher and narrator",
+      "sourceOfTruth": "CEO portrait and V1 master SVG",
+      "artworkStatus": "v1-master-preserved",
+      "rigStatus": "rig-ready-derivative-wired-browser-qc-pending",
+      "modelViews": [
+        "front"
+      ],
+      "requiredViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "expressions": [
+        "neutral",
+        "happy",
+        "laughing",
+        "thinking",
+        "surprised",
+        "confused",
+        "serious",
+        "speaking"
+      ],
+      "motion": [
+        "idle",
+        "breathing",
+        "blink",
+        "talk",
+        "gesture",
+        "point",
+        "wave",
+        "walk",
+        "laugh",
+        "react"
+      ],
+      "lockedDetails": [
+        "side-combed black hair",
+        "dark rectangular glasses",
+        "thin moustache and beard",
+        "black suit",
+        "black vest",
+        "white open-collar shirt"
+      ]
+    },
+    {
+      "id": "kristoper-asnawi",
+      "name": "Kristoper Asnawi",
+      "role": "mischievous tiger-cub companion",
+      "sourceOfTruth": "approved character definition",
+      "artworkStatus": "artwork-not-yet-created",
+      "rigStatus": "typed-rig-contract-only",
+      "requiredViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "expressions": [
+        "neutral",
+        "happy",
+        "laughing",
+        "thinking",
+        "surprised",
+        "confused",
+        "speaking"
+      ],
+      "motion": [
+        "idle",
+        "breathing",
+        "blink",
+        "talk",
+        "gesture",
+        "wave",
+        "hop",
+        "laugh",
+        "react"
+      ],
+      "lockedDetails": [
+        "orange Siberian tiger cub",
+        "visible dark tiger stripes",
+        "cream muzzle and belly",
+        "small Baduy-inspired woven headband",
+        "simple bead necklace",
+        "striped tail",
+        "perches on Aidan shoulder when composition allows"
+      ]
+    },
+    {
+      "id": "asep-sekelekton",
+      "name": "Asep Sekelekton",
+      "role": "living skeleton comic partner",
+      "sourceOfTruth": "approved character definition",
+      "artworkStatus": "artwork-not-yet-created",
+      "rigStatus": "typed-rig-contract-only",
+      "requiredViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "expressions": [
+        "neutral",
+        "happy",
+        "laughing",
+        "thinking",
+        "surprised",
+        "confused",
+        "speaking"
+      ],
+      "motion": [
+        "idle",
+        "blink",
+        "talk",
+        "gesture",
+        "point",
+        "wave",
+        "walk",
+        "laugh",
+        "react"
+      ],
+      "lockedDetails": [
+        "living mobile skeleton",
+        "clear skull and bone silhouette",
+        "black tuxedo",
+        "expressive jaw",
+        "no Baduy styling"
+      ]
+    }
+  ],
+  "acceptanceGates": [
+    "approved model sheets",
+    "transparent independent rig layers",
+    "character-specific motion clips",
+    "speech visemes",
+    "browser preview QC",
+    "16:9 export QC",
+    "9:16 export QC",
+    "visual consistency QC"
+  ],
+  "status": "trio-definitions-present-artwork-and-browser-qc-incomplete"
+}
