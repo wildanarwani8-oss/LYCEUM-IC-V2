@@ -36,6 +36,14 @@ type SegmentRenderContext = Pick<
 >;
 
 /** True when a saved segment render no longer represents its current inputs. */
+/** Segments rendered from the server fallback use a still portrait, not the animated canvas rig. */
+export function getStaticFallbackSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
+  return (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
+    const render = project.segments[segmentId].render;
+    return render.renderMethod === 'server_ffmpeg' && Boolean(render.mp4Url || render.verified);
+  });
+}
+
 export function hasSegmentRenderInputsChanged(
   previous: VideoSegment,
   next: VideoSegment,
@@ -815,10 +823,7 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   // 1. Character consistency check
   const portraitFile = resolvePublicAssetFile(project.referencePortraitUrl);
   const actualHash = computeFileHash(portraitFile);
-  const staticFallbackSegments = (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
-    const render = project.segments[segmentId].render;
-    return render.renderMethod === 'server_ffmpeg' && Boolean(render.mp4Url || render.verified);
-  });
+  const staticFallbackSegments = getStaticFallbackSegments(project);
   const portraitMatches = actualHash !== 'missing' && actualHash === project.referencePortraitHash;
   const charStatus: QcStatus =
     actualHash === 'missing'
