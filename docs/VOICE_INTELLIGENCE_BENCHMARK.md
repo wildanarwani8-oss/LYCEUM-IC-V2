@@ -57,6 +57,12 @@ Prefer local/open-weight options only after license and hardware checks. A free 
 - `candidate_for_benchmark`: prioritized for a future controlled test; not yet connected.
 - `needs_license_review`: do not use in production until license review is complete.
 
+## Benchmark report export
+- The Voice Lab provides a CSV download at `/api/voice/benchmarks/export.csv`.
+- Export includes human-entered scores, weighted score, latency, notes, provider ID and timestamps.
+- CSV cells are quoted and spreadsheet-formula prefixes are neutralized to reduce formula-injection risk.
+- Export is a report of recorded manual evaluations; it is not an automatic judgement of voice quality.
+
 ## Next engineering steps
 1. Build provider adapters behind a stable interface.
 2. Add explicit per-provider opt-in and credential presence checks (never expose secrets).
