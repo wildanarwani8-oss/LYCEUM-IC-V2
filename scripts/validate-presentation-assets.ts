@@ -41,7 +41,7 @@ function validateSvgLayers(rel: string, required: string[]) {
   for (const id of required) {
     if (!ids.includes(id)) throw new Error(`Missing SVG layer ${id} in ${rel}`);
   }
-  if (!/<svg\\b[^>]*viewBox=/i.test(source)) throw new Error(`SVG viewBox missing: ${rel}`);
+  if (!/<svg\b[^>]*viewBox=/i.test(source)) throw new Error(`SVG viewBox missing: ${rel}`);
 }
 validateSvgLayers('public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg',
   ['tail','body','hind-paws','head','stripes','face','headband','beads']);
