@@ -1,6 +1,6 @@
 # Pak Guru Aidan — Character Asset Pack
 
-Status: **Stage 2 / V1 selected by CEO — rig blueprint in progress**
+Status: **Stage 2 / V1 selected by CEO — first Studio rig integration committed; QC pending**
 
 The V1 front-view artwork is the selected visual foundation. Preserve its face, hair, glasses, costume, silhouette and 2D vector treatment. Do not replace it with the V2 likeness refinement or redraw the identity without explicit CEO approval.
 
@@ -22,24 +22,24 @@ The V1 front-view artwork is the selected visual foundation. Preserve its face, 
 - `rig-ready-manifest.json` — draft layer IDs, provisional pivots, preservation notes and validation status
 
 ## Rig-ready derivative status
-The derivative is a preparation asset, **not yet a validated runtime rig**. Hand paths are independently addressable. The joined leg silhouette is duplicated and clipped into left/right halves to avoid redrawing the approved shape; inspect the center seam at x=450 before animation. Pivots remain provisional. XML parsing, browser rendering, transform tests and preview/export integration are still outstanding.
+The derivative is a working runtime asset, **not yet a production-validated rig**. Hand paths are independently addressable. The joined leg silhouette is duplicated and clipped into left/right halves to avoid redrawing the approved shape; inspect the center seam at x=450. Pivots remain provisional. XML parsing and layer rasterization are implemented in the browser loader; visual comparison, export inspection and build/typecheck remain outstanding.
 
 ## Layer contract
-Named top-level groups are the stable source IDs. The current master is a grouped vector source, not yet a production-ready independent-part rig. In particular, the paired hands and some limb elements must be split into independently transformable left/right assets before runtime rigging.
+Named top-level groups are the stable source IDs. The V1 master remains a grouped vector source. The derivative exposes separate hand and leg layers and maps existing arm groups to runtime transforms; some joint geometry is still coupled and requires visual QC.
 
 ## Rigging sequence
 1. Preserve and freeze the V1 visual master.
 2. Split paired limbs/hands and verify pivots against the rendered artwork.
 3. Validate back-to-front render ordering in the target renderer.
 4. Create eye/eyelid and mouth/viseme assets without altering the base likeness.
-5. Export transparent per-layer assets and preview sheets.
-6. Test idle, talking, explanation and welcome poses before Studio integration.
+5. Validate the transparent per-layer renderer and joint pivots in the browser.
+6. Test idle, talking, explanation and welcome poses in preview and exported frames.
 
 ## Review gates
 - CEO approval of the V1 visual identity remains the design gate.
 - Rig blueprint and pivots require visual validation; values are initial estimates.
 - Viseme artwork and Indonesian voice-to-viseme mapping are not implemented yet.
-- No production Studio integration until animation QC and CEO approval.
+- The initial renderer is connected to preview and frame export on the feature branch; production rollout remains gated by animation QC and CEO approval.
 
 ## Important
 Do not silently replace the approved portrait in the Studio. Do not merge this branch into `main` without explicit CEO approval.
@@ -47,6 +47,6 @@ Do not silently replace the approved portrait in the Studio. Do not merge this b
 
 ## Runtime integration status
 
-The Studio canvas now attempts to load `pak-guru-aidan-rig-ready.svg` as independently rasterized named layers through `src/animation/pakGuruAidanSvgRig.ts`. The same `renderStudioFrame` path is used by live preview and frame export, so both use the same deterministic layer transforms when the rig loads. Current motion mapping includes head sway/tilt, subtle alternating arm and forearm movement, hand follow-through, leg sway, blink overlay and audio-energy mouth opening.
+The Studio canvas loads `pak-guru-aidan-rig-ready.svg` as independently rasterized named layers through `src/animation/pakGuruAidanSvgRig.ts`. The same `renderStudioFrame` path is used by live preview and frame export, so both use the same deterministic layer transforms when the rig loads. Current motion mapping includes head sway/tilt, subtle alternating arm and forearm movement, hand follow-through, leg sway, blink overlay and audio-energy mouth opening.
 
-If the rig asset cannot be fetched, parsed or rasterized, Studio falls back to the existing reference-portrait renderer. This integration is an initial runtime pass, not a claim of production validation: visual comparison at 16:9 and 9:16, browser testing, export-frame inspection, arm/leg pivot refinement and build/typecheck remain required. The split-leg seam and provisional joint pivots remain known review points. The V1 master SVG and its manifest remain untouched.
+If the rig asset cannot be fetched, parsed or rasterized, Studio falls back to the existing reference-portrait renderer. This integration is an initial runtime pass, not a claim of production validation: visual comparison at 16:9 and 9:16, browser testing, export-frame inspection, arm/leg pivot refinement and build/typecheck remain required. Portrait-calibrated blink and mouth overlays are now disabled on the SVG path to avoid duplicating the rig's own facial animation. The split-leg seam and provisional joint pivots remain known review points. The V1 master SVG and its manifest remain untouched.
