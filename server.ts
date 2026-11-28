@@ -118,7 +118,7 @@ async function startServer() {
       res.status(200)
         .setHeader('Content-Type', 'text/csv; charset=utf-8')
         .setHeader('Content-Disposition', 'attachment; filename="lyceum-ix-voice-benchmarks.csv"')
-        .send('\\uFEFF' + csv);
+        .send('\uFEFF' + csv);
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengekspor hasil benchmark.' });
     }
