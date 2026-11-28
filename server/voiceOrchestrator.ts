@@ -31,6 +31,8 @@ export type DistributedVoiceJob = {
 
 type OrchestrationState = { nodes: VoiceNode[]; jobs: DistributedVoiceJob[] };
 const STATE_FILE = path.resolve(STORAGE_ROOT, 'voice-orchestration.json');
+const AUDIO_DIR = path.resolve(STORAGE_ROOT, 'voice-benchmark-audio');
+const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 const HEARTBEAT_STALE_MS = 90_000;
 const JOB_LEASE_MS = 5 * 60_000;
 const MAX_JOBS = 500;
@@ -182,9 +184,35 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
   const status = value.status === 'completed' ? 'completed' : value.status === 'failed' ? 'failed' : null;
   if (!status) throw new Error('Status hasil harus completed atau failed.');
   job.status = status;
-  job.result = status === 'completed' && value.result && typeof value.result === 'object'
-    ? value.result as Record<string, unknown>
-    : null;
+  job.result = null;
+  if (status === 'completed' && value.result && typeof value.result === 'object') {
+    const result = value.result as Record<string, unknown>;
+    const audioBase64 = typeof result.audioBase64 === 'string' ? result.audioBase64 : '';
+    if (audioBase64) {
+      if (result.format !== 'wav' || audioBase64.length > Math.ceil(MAX_AUDIO_BYTES * 4 / 3) + 16) {
+        throw new Error('Audio benchmark harus WAV dan maksimal 15 MB.');
+      }
+      const audio = Buffer.from(audioBase64, 'base64');
+      if (audio.length < 44 || audio.length > MAX_AUDIO_BYTES
+        || audio.toString('ascii', 0, 4) !== 'RIFF'
+        || audio.toString('ascii', 8, 12) !== 'WAVE') {
+        throw new Error('File audio WAV tidak valid atau melewati batas ukuran.');
+      }
+      fs.mkdirSync(AUDIO_DIR, { recursive: true });
+      const audioPath = path.resolve(AUDIO_DIR, `${job.id}.wav`);
+      const tempPath = `${audioPath}.tmp`;
+      fs.writeFileSync(tempPath, audio, { mode: 0o600 });
+      fs.renameSync(tempPath, audioPath);
+      const { audioBase64: _discarded, ...metadata } = result;
+      job.result = {
+        ...metadata,
+        audioUrl: `/api/voice/benchmarks/audio/${job.id}.wav`,
+        audioBytes: audio.length,
+      };
+    } else {
+      job.result = result;
+    }
+  }
   job.error = status === 'failed' ? String(value.error ?? 'Worker reported failure.').slice(0, 1000) : null;
   job.updatedAt = new Date().toISOString();
   job.leaseExpiresAt = null;
