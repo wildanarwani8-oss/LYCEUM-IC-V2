@@ -87,11 +87,28 @@ async function startServer() {
     }
     const apiKey = process.env.GEMINI_API_KEY;
     const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
+    let storageWritable = false;
+    let storageCheckPath: string | null = null;
+    try {
+      const probeDir = path.resolve(process.cwd(), 'storage');
+      fs.mkdirSync(probeDir, { recursive: true });
+      const probeFile = path.join(probeDir, `.health-check-${process.pid}-${Date.now()}`);
+      fs.writeFileSync(probeFile, 'ok', { flag: 'wx' });
+      fs.unlinkSync(probeFile);
+      storageWritable = true;
+      storageCheckPath = 'storage/';
+    } catch {
+      storageWritable = false;
+    }
     res.json({
       ffmpegAvailable,
       ffprobeAvailable,
       geminiConfigured,
-      storageWritable: true,
+      storageWritable,
+      storageCheckPath,
+      runtime: 'node-express-vite',
+      readyForTts: geminiConfigured && storageWritable,
+      readyForVideoRender: ffmpegAvailable && ffprobeAvailable && storageWritable,
     });
   });
 
