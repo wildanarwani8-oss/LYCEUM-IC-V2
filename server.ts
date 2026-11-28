@@ -34,6 +34,7 @@ import {
   resolveSafeSubpath,
   saveProject,
 } from './server/storage.ts';
+import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
 import {
   renderFullProjectVideo,
   renderSegmentVideos,
