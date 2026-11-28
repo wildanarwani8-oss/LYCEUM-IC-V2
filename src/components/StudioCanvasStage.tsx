@@ -1,7 +1,7 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
-import { evaluateCharacterPose } from '../animation/characterMotion';
+import { evaluateCharacterPose, expressionSmileAmount } from '../animation/characterMotion';
 import { estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
 import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
@@ -407,7 +407,10 @@ export function renderStudioFrame(params: {
       const unitY = pHeight / 1200;
       const viseme = mouthPose.viseme;
       const isClosedLip = viseme === 'MBP' || mouthPose.openness <= 0.055;
-      const smile = expr === 'welcoming' || expr === 'encouraging' || expr === 'humorous';
+      const smileAmount = expressionSmileAmount(characterExpression);
+      const smile = smileAmount > 0;
+      const smileLift = smileAmount * 2.1 * unitY;
+      const smileDepth = smileAmount * 2.8 * unitY;
       const widthFactor = viseme === 'O' || viseme === 'U' || viseme === 'WQ'
         ? 0.72 + mouthPose.width * 0.34
         : 0.72 + mouthPose.width * 0.58;
@@ -420,8 +423,8 @@ export function renderStudioFrame(params: {
         ctx.strokeStyle = '#713a38';
         ctx.lineWidth = Math.max(1.8, 4.2 * unitX);
         ctx.beginPath();
-        ctx.moveTo(mouthX - rx, mouthY);
-        ctx.quadraticCurveTo(mouthX, mouthY + (smile ? 2.4 : 0.8) * unitY, mouthX + rx, mouthY);
+        ctx.moveTo(mouthX - rx, mouthY - smileLift);
+        ctx.quadraticCurveTo(mouthX, mouthY + (smile ? smileDepth : 0.8 * unitY), mouthX + rx, mouthY - smileLift);
         ctx.stroke();
       } else {
         ctx.fillStyle = '#482126';
@@ -433,11 +436,11 @@ export function renderStudioFrame(params: {
           ctx.ellipse(mouthX, mouthY, roundRx, Math.max(2.2 * unitY, ry), 0, 0, Math.PI * 2);
         } else {
           const topDip = viseme === 'A' ? 1.2 : 0.2;
-          ctx.moveTo(mouthX - rx, mouthY);
-          ctx.quadraticCurveTo(mouthX - rx * 0.55, mouthY - ry * 0.72, mouthX, mouthY - topDip * unitY);
-          ctx.quadraticCurveTo(mouthX + rx * 0.55, mouthY - ry * 0.72, mouthX + rx, mouthY);
+          ctx.moveTo(mouthX - rx, mouthY - smileLift);
+          ctx.quadraticCurveTo(mouthX - rx * 0.55, mouthY - ry * 0.72 - smileLift * 0.35, mouthX, mouthY - topDip * unitY);
+          ctx.quadraticCurveTo(mouthX + rx * 0.55, mouthY - ry * 0.72 - smileLift * 0.35, mouthX + rx, mouthY - smileLift);
           ctx.quadraticCurveTo(mouthX + rx * 0.62, mouthY + ry, mouthX, mouthY + ry * (viseme === 'A' ? 1.08 : 0.62));
-          ctx.quadraticCurveTo(mouthX - rx * 0.62, mouthY + ry, mouthX - rx, mouthY);
+          ctx.quadraticCurveTo(mouthX - rx * 0.62, mouthY + ry, mouthX - rx, mouthY - smileLift);
         }
         ctx.closePath();
         ctx.fill();
