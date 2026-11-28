@@ -29,10 +29,10 @@ Record per sample:
 - language and locale
 - request date, latency, success/failure and retry count
 - audio format, sample rate, channels, measured duration and file size
-- Indonesian pronunciation (1–5)
-- naturalness/prosody (1–5)
-- character fit for Pak Guru Aidan (1–5)
-- comedic timing and expressive control (1–5)
+- Indonesian pronunciation (1–10)
+- naturalness/prosody (1–10)
+- character fit for Pak Guru Aidan (1–10)
+- comedic timing and expressive control (1–10)
 - artifact/noise assessment (1–5; higher is cleaner)
 - human reviewer notes and consent/source of any cloned voice
 - price/quota at test time and applicable license/terms URL
