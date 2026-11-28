@@ -398,19 +398,65 @@ export function renderStudioFrame(params: {
       drawEyelid(pX + pWidth * (510 / 900), characterPose.blinkRight);
     }
     drawRigLayer('glasses', 450, 405, headAngle);
-    if (mouthPose.openness > 0.055) {
-      const mouthWidth = (isVertical ? 10 : 7) * (0.72 + mouthPose.width * 0.58);
-      const openH = Math.max(1.4, mouthPose.openness * (isVertical ? 13.5 : 8.5));
-      ctx.fillStyle = 'rgba(68, 28, 28, 0.82)';
-      ctx.beginPath();
-      ctx.ellipse(pX + pWidth * 0.5, pY + pHeight * 0.329, mouthWidth, openH, 0, 0, Math.PI * 2);
-      ctx.fill();
-      if (mouthPose.roundness > 0.72 && mouthPose.openness > 0.2) {
-        ctx.fillStyle = 'rgba(18, 8, 12, 0.55)';
+    // Speech visemes reshape the mouth silhouette, not just its vertical opening.
+    // Coordinates stay anchored to the approved V1 mouth landmark and scale with the rig.
+    {
+      const mouthX = pX + pWidth * 0.5;
+      const mouthY = pY + pHeight * 0.329;
+      const unitX = pWidth / 900;
+      const unitY = pHeight / 1200;
+      const viseme = mouthPose.viseme;
+      const isClosedLip = viseme === 'MBP' || mouthPose.openness <= 0.055;
+      const smile = expr === 'welcoming' || expr === 'encouraging' || expr === 'humorous';
+      const widthFactor = viseme === 'O' || viseme === 'U' || viseme === 'WQ'
+        ? 0.72 + mouthPose.width * 0.34
+        : 0.72 + mouthPose.width * 0.58;
+      const rx = Math.max(2.8 * unitX, 10.5 * unitX * widthFactor);
+      const ry = Math.max(0.8 * unitY, mouthPose.openness * 17 * unitY);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (isClosedLip) {
+        ctx.strokeStyle = '#713a38';
+        ctx.lineWidth = Math.max(1.8, 4.2 * unitX);
         ctx.beginPath();
-        ctx.ellipse(pX + pWidth * 0.5, pY + pHeight * 0.329, mouthWidth * 0.48, openH * 0.62, 0, 0, Math.PI * 2);
+        ctx.moveTo(mouthX - rx, mouthY);
+        ctx.quadraticCurveTo(mouthX, mouthY + (smile ? 2.4 : 0.8) * unitY, mouthX + rx, mouthY);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#482126';
+        ctx.strokeStyle = '#713a38';
+        ctx.lineWidth = Math.max(1.4, 2.8 * unitX);
+        ctx.beginPath();
+        if (mouthPose.roundness > 0.72) {
+          const roundRx = rx * (viseme === 'O' ? 0.78 : 0.64);
+          ctx.ellipse(mouthX, mouthY, roundRx, Math.max(2.2 * unitY, ry), 0, 0, Math.PI * 2);
+        } else {
+          const topDip = viseme === 'A' ? 1.2 : 0.2;
+          ctx.moveTo(mouthX - rx, mouthY);
+          ctx.quadraticCurveTo(mouthX - rx * 0.55, mouthY - ry * 0.72, mouthX, mouthY - topDip * unitY);
+          ctx.quadraticCurveTo(mouthX + rx * 0.55, mouthY - ry * 0.72, mouthX + rx, mouthY);
+          ctx.quadraticCurveTo(mouthX + rx * 0.62, mouthY + ry, mouthX, mouthY + ry * (viseme === 'A' ? 1.08 : 0.62));
+          ctx.quadraticCurveTo(mouthX - rx * 0.62, mouthY + ry, mouthX - rx, mouthY);
+        }
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+        // A restrained upper-teeth highlight makes E/I articulation legible.
+        if ((viseme === 'E' || viseme === 'I' || viseme === 'L') && mouthPose.openness > 0.22) {
+          ctx.fillStyle = 'rgba(255, 239, 224, 0.88)';
+          ctx.beginPath();
+          ctx.ellipse(mouthX, mouthY - ry * 0.34, rx * 0.48, Math.max(0.7, ry * 0.2), 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+        if ((viseme === 'A' || viseme === 'O') && mouthPose.openness > 0.58) {
+          ctx.fillStyle = 'rgba(174, 75, 83, 0.62)';
+          ctx.beginPath();
+          ctx.ellipse(mouthX, mouthY + ry * 0.48, rx * 0.34, Math.max(0.7, ry * 0.2), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+      ctx.restore();
     }
   } else if (portraitImg) {
     const scale = Math.max(pWidth / portraitImg.width, pHeight / portraitImg.height);
