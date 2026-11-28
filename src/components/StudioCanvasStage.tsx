@@ -2,7 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose } from '../animation/characterMotion';
-import { sampleViseme } from '../animation/speechVisemes';
+import { estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
 import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
 import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
@@ -195,8 +195,12 @@ export function renderStudioFrame(params: {
   );
   const envelopeEnergy = segment.energyEnvelope[frameIndex] ?? 0;
   const mouthEnergy = liveEnergy !== undefined ? liveEnergy : envelopeEnergy;
-  // Deterministic mouth-shape fallback until timed phoneme alignment is supplied.
-  const mouthPose = sampleViseme(timeSec, segment.visemeCues ?? [], mouthEnergy);
+  // Prefer supplied dialogue-aligned cues; otherwise estimate Indonesian grapheme timing
+  // across the segment clock. This is a text heuristic, not acoustic phoneme alignment.
+  const visemeCues = segment.visemeCues?.length
+    ? segment.visemeCues
+    : estimateVisemeCuesFromText(segment.script, segment.actualAudioDurationSec ?? durationSec);
+  const mouthPose = sampleViseme(timeSec, visemeCues, mouthEnergy);
 
   const expr = segment.animation.expression;
   const characterExpression =
