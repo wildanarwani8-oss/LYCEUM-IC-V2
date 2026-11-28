@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getStaticFallbackSegments, hasSegmentRenderInputsChanged } from '../server/videoEngine';
+import { getStaticFallbackSegments, getUnanimatedRenderSegments, hasSegmentRenderInputsChanged } from '../server/videoEngine';
 import type { VideoProject, VideoSegment } from '../src/types/studio';
 
 const segment = {
@@ -97,5 +97,17 @@ const projectWithMixedRenderMethods = {
 
 assert.deepEqual(getStaticFallbackSegments(projectWithMixedRenderMethods), ['opening'],
   'QC identifies server-rendered still-portrait segments separately from animated canvas renders');
+assert.deepEqual(getUnanimatedRenderSegments(projectWithMixedRenderMethods), ['opening', 'closing'],
+  'full-video merge rejects static fallback and unknown render methods, while accepting animated canvas segments');
+
+const projectWithLegacyRenderMethod = {
+  segments: {
+    opening: { ...segment, id: 'opening', render: { ...segment.render, mp4Url: '/opening.mp4', renderMethod: null, verified: true } },
+    main: { ...segment, id: 'main', render: { ...segment.render, mp4Url: '/main.mp4', renderMethod: 'browser_canvas_ffmpeg', verified: true } },
+    closing: { ...segment, id: 'closing', render: { ...segment.render, mp4Url: null, renderMethod: null, verified: false } },
+  },
+} as unknown as Pick<VideoProject, 'segments'>;
+assert.deepEqual(getUnanimatedRenderSegments(projectWithLegacyRenderMethod), ['opening'],
+  'legacy verified artifacts without an animated render method cannot enter the full-video merge');
 
 console.log('Segment render invalidation checks passed.');
