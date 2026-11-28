@@ -17,7 +17,6 @@ import {
   assistScriptWithGemini,
   computeScriptAudioHash,
   extractWavAnalysis,
-  generateGeminiTtsNarration,
   normalizeAudioToWav,
 } from './server/audioEngine.ts';
 import {
@@ -36,6 +35,7 @@ import {
 } from './server/storage.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
 import { createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
+import { getTtsProviderAdapter } from './server/ttsProvider.ts';
 import {
   renderFullProjectVideo,
   renderSegmentVideos,
@@ -405,7 +405,7 @@ async function startServer() {
       const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
       const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
 
-      const { durationSec, energyEnvelope, analysis } = await generateGeminiTtsNarration({
+      const { durationSec, energyEnvelope, analysis } = await getTtsProviderAdapter('gemini').synthesize({
         text: segment.script,
         language: project.videoLanguage,
         voiceName: segment.voiceName,
