@@ -196,7 +196,7 @@ export function renderStudioFrame(params: {
   const envelopeEnergy = segment.energyEnvelope[frameIndex] ?? 0;
   const mouthEnergy = liveEnergy !== undefined ? liveEnergy : envelopeEnergy;
   // Deterministic mouth-shape fallback until timed phoneme alignment is supplied.
-  const mouthPose = sampleViseme(timeSec, [], mouthEnergy);
+  const mouthPose = sampleViseme(timeSec, segment.visemeCues ?? [], mouthEnergy);
 
   const expr = segment.animation.expression;
   const characterExpression =
