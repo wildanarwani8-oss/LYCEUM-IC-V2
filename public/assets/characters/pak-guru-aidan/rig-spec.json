@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "characterId": "pak-guru-aidan",
+  "sourceArtwork": "pak-guru-aidan-front.svg",
+  "status": "rig-blueprint-draft",
+  "coordinateSystem": {
+    "units": "svg-viewBox-units",
+    "origin": "top-left",
+    "canvas": [
+      900,
+      1200
+    ]
+  },
+  "principle": "Preserve V1 artwork and silhouette. Rigging transforms must not redraw or reshape the approved design without CEO review.",
+  "root": {
+    "id": "root",
+    "pivot": [
+      450,
+      1080
+    ],
+    "children": [
+      "torso",
+      "legs",
+      "arm-left-upper",
+      "arm-right-upper"
+    ]
+  },
+  "joints": [
+    {
+      "id": "hip",
+      "parent": "root",
+      "pivot": [
+        450,
+        900
+      ],
+      "controls": [
+        "legs"
+      ],
+      "rotationDeg": [
+        -8,
+        8
+      ]
+    },
+    {
+      "id": "neck",
+      "parent": "torso",
+      "pivot": [
+        450,
+        405
+      ],
+      "controls": [
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "rotationDeg": [
+        -12,
+        12
+      ]
+    },
+    {
+      "id": "shoulder-left",
+      "parent": "torso",
+      "pivot": [
+        330,
+        520
+      ],
+      "controls": [
+        "arm-left-upper"
+      ],
+      "rotationDeg": [
+        -55,
+        65
+      ]
+    },
+    {
+      "id": "elbow-left",
+      "parent": "arm-left-upper",
+      "pivot": [
+        255,
+        745
+      ],
+      "controls": [
+        "arm-left-fore"
+      ],
+      "rotationDeg": [
+        0,
+        125
+      ]
+    },
+    {
+      "id": "wrist-left",
+      "parent": "arm-left-fore",
+      "pivot": [
+        235,
+        935
+      ],
+      "controls": [
+        "hands"
+      ],
+      "rotationDeg": [
+        -35,
+        35
+      ]
+    },
+    {
+      "id": "shoulder-right",
+      "parent": "torso",
+      "pivot": [
+        570,
+        520
+      ],
+      "controls": [
+        "arm-right-upper"
+      ],
+      "rotationDeg": [
+        -65,
+        55
+      ]
+    },
+    {
+      "id": "elbow-right",
+      "parent": "arm-right-upper",
+      "pivot": [
+        645,
+        745
+      ],
+      "controls": [
+        "arm-right-fore"
+      ],
+      "rotationDeg": [
+        -125,
+        0
+      ]
+    },
+    {
+      "id": "wrist-right",
+      "parent": "arm-right-fore",
+      "pivot": [
+        665,
+        935
+      ],
+      "controls": [
+        "hands"
+      ],
+      "rotationDeg": [
+        -35,
+        35
+      ]
+    }
+  ],
+  "renderStackBackToFront": [
+    "legs",
+    "arm-left-upper",
+    "arm-right-upper",
+    "arm-left-fore",
+    "arm-right-fore",
+    "hands",
+    "torso",
+    "jacket-back",
+    "shirt",
+    "vest",
+    "neck",
+    "head-base",
+    "hair",
+    "eyebrows",
+    "eyes",
+    "glasses",
+    "nose",
+    "facial-hair",
+    "mouth"
+  ],
+  "face": {
+    "neutral": "Use existing V1 face as the base pose.",
+    "eyeRig": [
+      "eyes"
+    ],
+    "browRig": [
+      "eyebrows"
+    ],
+    "mouthRig": [
+      "mouth"
+    ],
+    "visemes": [
+      "rest",
+      "AI",
+      "E",
+      "U",
+      "O",
+      "MBP",
+      "FV",
+      "L",
+      "WQ",
+      "etc"
+    ],
+    "note": "Viseme artwork is not yet created; phoneme mapping must be validated against the selected Indonesian voice."
+  },
+  "motionPresets": [
+    {
+      "id": "idle",
+      "description": "Subtle torso breathing and occasional blink; no continuous head bob."
+    },
+    {
+      "id": "talk",
+      "description": "Small head and hand emphasis synchronized to speech; preserve face identity."
+    },
+    {
+      "id": "explain-left",
+      "description": "Right hand remains relaxed while left forearm gestures outward."
+    },
+    {
+      "id": "explain-right",
+      "description": "Left hand remains relaxed while right forearm gestures outward."
+    },
+    {
+      "id": "welcome",
+      "description": "Both arms open modestly; avoid shoulder deformation."
+    }
+  ],
+  "exportTargets": [
+    "layered-svg-master",
+    "transparent-png-per-layer",
+    "character-preview-png"
+  ],
+  "gates": [
+    "CEO confirms V1 visual identity",
+    "validate layer ordering and pivots in a renderer",
+    "create independent eye and mouth shapes",
+    "create viseme atlas",
+    "test limb deformation and gesture poses",
+    "integrate only after animation QC approval"
+  ],
+  "limitations": [
+    "This blueprint does not itself implement a runtime rig.",
+    "The current SVG has named groups but some groups contain paired left/right parts; split those before independent animation.",
+    "No facial viseme assets or alternate views are included yet."
+  ]
+}
