@@ -78,6 +78,7 @@ export function renderStudioFrame(params: {
   liveEnergy?: number;
   showSafeArea?: boolean;
   rigLayers?: PakGuruRigImages | null;
+  propSpriteImg?: HTMLImageElement | null;
 }) {
   const {
     ctx,
@@ -93,6 +94,7 @@ export function renderStudioFrame(params: {
     liveEnergy,
     showSafeArea,
     rigLayers,
+    propSpriteImg,
   } = params;
 
   const isVertical = height > width;
@@ -112,6 +114,25 @@ export function renderStudioFrame(params: {
     grad.addColorStop(1, '#f8fafc');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
+  }
+
+  // Scene-specific educational prop accent from the reusable transparent sprite sheet.
+  if (propSpriteImg) {
+    const propCrop: Record<BackdropPreset, [number, number, number, number]> = {
+      sky_studio: [45, 40, 300, 228],
+      navy_academic: [820, 390, 300, 150],
+      frost_classroom: [430, 45, 350, 200],
+      science_lab: [55, 355, 265, 220],
+      history_gallery: [820, 390, 300, 150],
+      library_knowledge: [430, 45, 350, 200],
+    };
+    const [sx, sy, sw, sh] = propCrop[segment.animation.backdrop];
+    const propW = isVertical ? 104 : 112;
+    const propH = propW * (sh / sw);
+    ctx.save();
+    ctx.globalAlpha = 0.82;
+    ctx.drawImage(propSpriteImg, sx, sy, sw, sh, width - propW - (isVertical ? 42 : 52), isVertical ? 104 : 34, propW, propH);
+    ctx.restore();
   }
 
   // Entry transition progress (0..1 in first 0.45s)
@@ -533,9 +554,10 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
     const [loadedImages, setLoadedImages] = useState<{
       portrait: HTMLImageElement | null;
       rig: PakGuruRigImages | null;
+      props: HTMLImageElement | null;
       aquila: HTMLImageElement | null;
       backdrops: Record<string, HTMLImageElement>;
-    }>({ portrait: null, rig: null, aquila: null, backdrops: {} });
+    }>({ portrait: null, rig: null, props: null, aquila: null, backdrops: {} });
 
     const isVertical = (project.aspectRatio ?? '16:9') === '9:16';
     const canvasW = isVertical ? 1080 : 1280;
@@ -549,9 +571,10 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       let cancelled = false;
       (async () => {
         try {
-          const [portrait, rig, aquila, sky, navy, frost, science, history, library] = await Promise.all([
+          const [portrait, rig, props, aquila, sky, navy, frost, science, history, library] = await Promise.all([
             loadImage(project.referencePortraitUrl).catch(() => null),
             loadPakGuruAidanRig().catch(() => null),
+            loadImage('/assets/presentation/props/education-props-sprite.svg').catch(() => null),
             loadImage(OFFICIAL_ASSETS.aquilaLogo).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.sky_studio).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.navy_academic).catch(() => null),
@@ -568,7 +591,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
           if (science) backdrops.science_lab = science;
           if (history) backdrops.history_gallery = history;
           if (library) backdrops.library_knowledge = library;
-          setLoadedImages({ portrait, rig, aquila, backdrops });
+          setLoadedImages({ portrait, rig, props, aquila, backdrops });
         } catch {
           // Safe fallback handled in canvas renderer
         }
@@ -594,6 +617,7 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
         backdropImg: loadedImages.backdrops[seg.animation.backdrop] ?? null,
         portraitImg: loadedImages.portrait,
         rigLayers: loadedImages.rig,
+        propSpriteImg: loadedImages.props,
         aquilaImg: loadedImages.aquila,
         liveEnergy,
         showSafeArea,
