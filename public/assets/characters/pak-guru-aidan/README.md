@@ -9,7 +9,7 @@ Status: **Raster migration in progress — approved V1 likeness is locked**
 - Keep the PSD as the editable source of truth; regenerate PNG layers from it whenever artwork changes.
 
 ## Visual authority
-Use the CEO-approved Lembar Karakter Kelas Santai.png and the official Pak Guru Aidan V1 likeness already in the project Library. Preserve the approved face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, and white open-collar shirt. Do not redesign or substitute the identity.
+Canonical reference (locked): `Lembar Karakter Kelas Santai.png`, Library file ID `file_00000000729882118e52c75699eae2d2`, 1536×1024 RGBA, SHA-256 `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d`. This exact sheet is the visual authority. Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, white open-collar shirt, proportions, expressions and pose language. Do not redesign or substitute the identity. The permanent PSD-master / transparent-PNG runtime rule is defined in `public/assets/characters/CHARACTER-ASSET-POLICY.md` and applies to the entire trio. Preserve the approved face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, and white open-collar shirt. Do not redesign or substitute the identity.
 
 ## Required independently exported PNG layers
 leg-left, leg-right, torso, shirt, vest, jacket-back, arm-left-upper, arm-right-upper, arm-left-fore, arm-right-fore, hand-left, hand-right, hand-left-open, hand-right-open, hand-right-point, neck, head-base, hair, eyebrows, eyes, glasses, nose, mouth, facial-hair.
