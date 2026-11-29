@@ -1,5 +1,16 @@
 import assert from 'node:assert/strict';
-import { isProbeValidForNarration, type ProbeInfo } from '../server/videoEngine';
+import { getMeasuredStreamDuration, isProbeValidForNarration, type ProbeInfo } from '../server/videoEngine';
+
+assert.equal(getMeasuredStreamDuration({ duration: '30.000' }), 30,
+  'measured stream duration is normalized to milliseconds');
+assert.equal(getMeasuredStreamDuration(undefined), null,
+  'missing stream metadata remains unknown rather than inheriting container duration');
+assert.equal(getMeasuredStreamDuration({}), null,
+  'stream without a duration is not treated as measurable');
+assert.equal(getMeasuredStreamDuration({ duration: 'N/A' }), null,
+  'non-numeric stream duration is rejected');
+assert.equal(getMeasuredStreamDuration({ duration: '0' }), null,
+  'zero-length stream duration is rejected');
 
 const validProbe: ProbeInfo = {
   exists: true,
