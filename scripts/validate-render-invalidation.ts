@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getStaticFallbackSegments, getUnanimatedRenderSegments, hasSegmentRenderInputsChanged, isCompleteFrameSequence } from '../server/videoEngine';
+import { getStaticFallbackSegments, getUnanimatedRenderSegments, hasSegmentRenderInputsChanged, invalidateFullRenderAfterSegmentFailure, isCompleteFrameSequence } from '../server/videoEngine';
 import type { VideoProject, VideoSegment } from '../src/types/studio';
 
 const segment = {
@@ -38,6 +38,28 @@ const projectContext = {
 
 assert.equal(hasSegmentRenderInputsChanged(segment, { ...segment }, projectContext, projectContext), false,
   'identical render inputs remain current');
+
+const previouslyExportedProject = {
+  fullRender: {
+    mp4Url: '/full.mp4',
+    threeGpUrl: '/full.3gp',
+    verified: true,
+    encodingStatus: 'verified',
+  },
+} as unknown as Pick<VideoProject, 'fullRender'>;
+invalidateFullRenderAfterSegmentFailure(previouslyExportedProject);
+assert.equal(previouslyExportedProject.fullRender.verified, false,
+  'a failed segment render invalidates the previously verified Full Video');
+assert.equal(previouslyExportedProject.fullRender.encodingStatus, 'stale',
+  'an existing Full Video is explicitly marked stale after segment render failure');
+
+const projectWithoutFullExport = {
+  fullRender: { mp4Url: null, threeGpUrl: null, verified: true, encodingStatus: 'verified' },
+} as unknown as Pick<VideoProject, 'fullRender'>;
+invalidateFullRenderAfterSegmentFailure(projectWithoutFullExport);
+assert.equal(projectWithoutFullExport.fullRender.encodingStatus, 'not_rendered',
+  'a project without prior Full Video output remains not_rendered after invalidation');
+
 
 const completeFrames = Array.from({ length: 24 }, (_, index) =>
   `frame_${String(index).padStart(5, '0')}.jpg`,
