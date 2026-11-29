@@ -37,6 +37,7 @@ import {
 } from './server/storage.ts';
 import {
   hasSegmentRenderInputsChanged,
+  invalidateFullRenderAfterSegmentFailure,
   renderFullProjectVideo,
   renderSegmentVideos,
   runQualityControl,
@@ -702,9 +703,7 @@ async function startServer() {
         failedSegmentRender.encodingError = msg;
 
         // A failed segment render cannot leave an earlier Full Video marked as current.
-        project.fullRender.verified = false;
-        project.fullRender.encodingStatus =
-          project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
+        invalidateFullRenderAfterSegmentFailure(project);
 
         project.qualityReport = await runQualityControl(project).catch(() => project!.qualityReport);
         saveProject(project);
