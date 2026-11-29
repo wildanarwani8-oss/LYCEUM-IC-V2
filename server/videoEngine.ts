@@ -98,6 +98,12 @@ export function hasSegmentRenderInputsChanged(
   );
 }
 
+export function getMeasuredStreamDuration(stream: { duration?: string | number } | undefined): number | null {
+  if (!stream || stream.duration === undefined || stream.duration === null || stream.duration === '') return null;
+  const duration = Number(stream.duration);
+  return Number.isFinite(duration) && duration > 0 ? Number(duration.toFixed(3)) : null;
+}
+
 export interface ProbeInfo {
   exists: boolean;
   fileSizeBytes: number;
@@ -208,8 +214,9 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
     const videoStream = streams.find((s: { codec_type?: string }) => s.codec_type === 'video');
     const audioStream = streams.find((s: { codec_type?: string }) => s.codec_type === 'audio');
     const durationSec = Number(info?.format?.duration ?? videoStream?.duration ?? 0);
-    const videoDurationRaw = Number(videoStream?.duration ?? durationSec);
-    const audioDurationRaw = Number(audioStream?.duration ?? 0);
+    // Stream durations must be measured independently; never substitute container duration.
+    const videoDurationRaw = getMeasuredStreamDuration(videoStream);
+    const audioDurationRaw = getMeasuredStreamDuration(audioStream);
     const rawFrameCount = Number(videoStream?.nb_read_frames ?? videoStream?.nb_frames ?? 0);
 
     let decodeClean = false;
@@ -252,11 +259,8 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
       fileSizeBytes: stat.size,
       formatName: info?.format?.format_name ?? null,
       durationSec: Number.isFinite(durationSec) ? Number(durationSec.toFixed(3)) : 0,
-      videoDurationSec: Number.isFinite(videoDurationRaw) ? Number(videoDurationRaw.toFixed(3)) : null,
-      audioDurationSec:
-        audioStream && Number.isFinite(audioDurationRaw) && audioDurationRaw > 0
-          ? Number(audioDurationRaw.toFixed(3))
-          : null,
+      videoDurationSec: videoDurationRaw,
+      audioDurationSec: audioDurationRaw,
       videoFrameCount: Number.isFinite(rawFrameCount) ? rawFrameCount : 0,
       videoCodec: videoStream?.codec_name ?? null,
       width: videoStream?.width ? Number(videoStream.width) : null,
