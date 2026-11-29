@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { getTimelineSegmentDuration } from '../src/utils/segmentTimeline';
-import { mergeSegmentSubtitleCues } from '../server/videoEngine';
+import { mergeSegmentSubtitleCues, validateSrtTimeline } from '../server/videoEngine';
 import type { VideoSegment } from '../src/types/studio';
 
 const base = {
@@ -81,5 +81,33 @@ assert.throws(() => mergeSegmentSubtitleCues([
 assert.throws(() => mergeSegmentSubtitleCues([
   { segmentId: 'opening', durationSec: 0, subtitles: [] },
 ]), /Invalid rendered duration/, 'invalid rendered segment duration is rejected');
+
+const validFullSrt = [
+  '1',
+  '00:00:00,500 --> 00:00:02,000',
+  'Opening',
+  '',
+  '2',
+  '00:00:11,130 --> 00:00:13,630',
+  'Materi utama',
+  '',
+  '3',
+  '00:00:30,630 --> 00:00:31,880',
+  'Closing',
+].join('\\n');
+assert.deepEqual(validateSrtTimeline(validFullSrt, 32.4), {
+  valid: true,
+  cueCount: 3,
+}, 'persisted full SRT accepts ordered cues within final stream duration');
+assert.equal(validateSrtTimeline(validFullSrt, 31.5).valid, false,
+  'persisted SRT rejects a cue extending beyond final media duration');
+assert.equal(validateSrtTimeline(validFullSrt.replace('00:00:11,130', '00:00:01,000'), 32.4).valid, false,
+  'persisted SRT rejects overlapping or out-of-order cues');
+assert.equal(validateSrtTimeline('1\\nnot-a-timestamp\\nBroken', 32.4).valid, false,
+  'persisted SRT rejects malformed timestamps');
+assert.equal(validateSrtTimeline('', 32.4).valid, true,
+  'empty subtitle track is valid when no subtitle cues are authored');
+assert.equal(validateSrtTimeline(validFullSrt, 0).valid, false,
+  'SRT cannot pass without a measured final media duration');
 
 console.log('Cumulative subtitle offset and bounds checks passed.');
