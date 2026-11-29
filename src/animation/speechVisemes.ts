@@ -41,6 +41,26 @@ export function sampleViseme(
     openness, width: 0.42 + openness * 0.48, roundness: 0.12 + openness * 0.12 };
 }
 
+/**
+ * Apply a silent emotional mouth pose without overriding real dialogue articulation.
+ * Speech cues/audio energy always win; idle laughter and surprise remain readable.
+ */
+export function applyExpressionToViseme(
+  pose: VisemePose,
+  expression: import('./characterModel').CharacterExpression,
+  audioEnergy = 0,
+): VisemePose {
+  const energy = Number.isFinite(audioEnergy) ? Math.max(0, Math.min(1, audioEnergy)) : 0;
+  if (energy > 0.06) return pose;
+  if (expression === 'laughing') {
+    return { viseme: 'A', openness: 0.72, width: 0.78, roundness: 0.2 };
+  }
+  if (expression === 'surprised') {
+    return { viseme: 'O', openness: 0.72, width: 0.48, roundness: 1 };
+  }
+  return pose;
+}
+
 
 /**
  * Estimate timed mouth cues from written dialogue when no phoneme alignment exists.
