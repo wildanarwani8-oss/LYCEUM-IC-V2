@@ -187,3 +187,20 @@ For a fresh chat, the CEO can use:
 - Fetched metadata for the audited HEAD commit. Its combined status endpoint returned an empty statuses array; CI is therefore not certified passed.
 - Added durable rules for session recovery, image-quota handling, FREE-FIRST/spending controls, checkpoint/evidence duties, and approval boundaries.
 - No application code, artwork, PSD, PNG layer assets, runtime manifest, merge, deployment, or paid service was changed or claimed in this checkpoint update.
+
+
+### 7. One-word resume command — “Lanjut”
+
+- The CEO may resume this project in this or a completely new ChatGPT conversation by sending only **Lanjut** (case-insensitive).
+- Interpret that one-word message as an instruction to resume **LYCEUM | IX** from this repository and this checkpoint; do not ask what project or what “Lanjut” means.
+- On receipt, first re-fetch this checkpoint and audit the active work branch, current HEAD, and relevant repository files. Reconcile against actual GitHub state before acting.
+- Then continue the highest-priority next action recorded here, without asking the CEO to repeat decisions, references, constraints, or completed work already documented and available.
+- Preserve FREE-FIRST, Rp0 target, all project invariants, and approval boundaries. Never merge, deploy, release, or activate paid services without explicit CEO approval.
+- If image generation is needed, attempt it only when the task warrants it and the tool is available. Do not claim to know the account quota or reset time without direct evidence. If image generation is blocked, continue the most useful non-image task and record the blocker.
+- After meaningful progress, update this checkpoint and verify the resulting commit and file state. A “Lanjut” message is a resume trigger, not permission to bypass verification or approval gates.
+
+### 2026-11-30 — one-word resume command adopted
+
+- CEO explicitly confirmed that the single word **“Lanjut”** must resume LYCEUM | IX even in a new conversation.
+- The same convention is represented by the **Lanjutkan** continuation button in project progress reports. The button submits the resume command through the conversation.
+- This rule is now part of the repository continuity checkpoint; future sessions must read and follow it.
