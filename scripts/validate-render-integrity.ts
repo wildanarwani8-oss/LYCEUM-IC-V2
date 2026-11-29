@@ -112,6 +112,25 @@ try {
     'preflight failure preserves the current video');
   assert.equal(fs.readFileSync(targetSrt, 'utf8'), 'new-subtitles',
     'preflight failure preserves the current subtitles');
+
+  const rollbackStageA = path.join(transactionDir, 'rollback-a.staged');
+  const rollbackStageB = path.join(transactionDir, 'rollback-b.staged');
+  const rollbackTargetA = path.join(transactionDir, 'rollback-a.current');
+  const rollbackTargetB = path.join(transactionDir, 'missing-parent', 'rollback-b.current');
+  fs.writeFileSync(rollbackStageA, 'replacement-a');
+  fs.writeFileSync(rollbackStageB, 'replacement-b');
+  fs.writeFileSync(rollbackTargetA, 'preserve-a');
+  assert.throws(() => promoteFilesWithRollback([
+    { stagedPath: rollbackStageA, targetPath: rollbackTargetA },
+    { stagedPath: rollbackStageB, targetPath: rollbackTargetB },
+  ]), /ENOENT/,
+  'a mid-promotion filesystem failure is surfaced');
+  assert.equal(fs.readFileSync(rollbackTargetA, 'utf8'), 'preserve-a',
+    'a mid-promotion failure restores the previously committed artifact');
+  assert.equal(fs.existsSync(rollbackTargetB), false,
+    'a failed promotion does not leave a partial second artifact');
+  assert.equal(fs.readdirSync(transactionDir).some((name) => name.includes('.backup-')), false,
+    'rollback restores the original artifact without leaving a backup behind');
 } finally {
   fs.rmSync(transactionDir, { recursive: true, force: true });
 }
