@@ -35,6 +35,15 @@ type SegmentRenderContext = Pick<
   'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'subject' | 'gradeLevel' | 'referencePortraitUrl' | 'referencePortraitHash' | 'landmarkCalibration'
 >;
 
+/** Mark a previously exported Full Video as unusable after a segment render failure. */
+export function invalidateFullRenderAfterSegmentFailure(
+  project: Pick<VideoProject, 'fullRender'>,
+): void {
+  project.fullRender.verified = false;
+  project.fullRender.encodingStatus =
+    project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
+}
+
 /** True when a saved segment render no longer represents its current inputs. */
 /** Segments rendered from the server fallback use a still portrait, not the animated canvas rig. */
 export function getUnanimatedRenderSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
