@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getMeasuredStreamDuration, isProbeValidForNarration, type ProbeInfo } from '../server/videoEngine';
+import { getMeasuredStreamDuration, isProbeDurationSynchronized, isProbeValidForNarration, type ProbeInfo } from '../server/videoEngine';
 
 assert.equal(getMeasuredStreamDuration({ duration: '30.000' }), 30,
   'measured stream duration is normalized to milliseconds');
@@ -29,6 +29,19 @@ const validProbe: ProbeInfo = {
   audioMeanVolumeDb: -32,
   decodeClean: true,
 };
+
+assert.equal(isProbeDurationSynchronized(validProbe, 30, 0.75), true,
+  'full output passes when container, video, and audio timelines all match');
+assert.equal(isProbeDurationSynchronized({ ...validProbe, videoDurationSec: 28.9 }, 30, 0.75), false,
+  'full output fails when video stream is shorter despite a matching container');
+assert.equal(isProbeDurationSynchronized({ ...validProbe, audioDurationSec: 28.9 }, 30, 0.75), false,
+  'full output fails when audio stream is shorter despite a matching container');
+assert.equal(isProbeDurationSynchronized({ ...validProbe, durationSec: 28.9 }, 30, 0.75), false,
+  'full output fails when container duration is shorter');
+assert.equal(isProbeDurationSynchronized({ ...validProbe, audioDurationSec: null }, 30, 0.75), false,
+  'full output fails when audio stream duration cannot be measured');
+assert.equal(isProbeDurationSynchronized({ ...validProbe, decodeClean: false }, 30, 0.75), false,
+  'full output fails when stream decoding is not clean');
 
 assert.equal(isProbeValidForNarration(validProbe, 30, 'mp4'), true,
   'valid MP4 narration stream is accepted');
