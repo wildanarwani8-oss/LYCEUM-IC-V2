@@ -94,7 +94,7 @@ const validFullSrt = [
   '3',
   '00:00:30,630 --> 00:00:31,880',
   'Closing',
-].join('\\n');
+].join('\n');
 assert.deepEqual(validateSrtTimeline(validFullSrt, 32.4), {
   valid: true,
   cueCount: 3,
@@ -103,7 +103,7 @@ assert.equal(validateSrtTimeline(validFullSrt, 31.5).valid, false,
   'persisted SRT rejects a cue extending beyond final media duration');
 assert.equal(validateSrtTimeline(validFullSrt.replace('00:00:11,130', '00:00:01,000'), 32.4).valid, false,
   'persisted SRT rejects overlapping or out-of-order cues');
-assert.equal(validateSrtTimeline('1\\nnot-a-timestamp\\nBroken', 32.4).valid, false,
+assert.equal(validateSrtTimeline('1\nnot-a-timestamp\nBroken', 32.4).valid, false,
   'persisted SRT rejects malformed timestamps');
 assert.equal(validateSrtTimeline('', 32.4).valid, true,
   'empty subtitle track is valid when no subtitle cues are authored');
