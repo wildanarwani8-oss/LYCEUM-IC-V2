@@ -1,4 +1,4 @@
-import { estimateVisemeCuesFromText, sampleViseme, TimedViseme } from '../src/animation/speechVisemes';
+import { applyExpressionToViseme, estimateVisemeCuesFromText, sampleViseme, TimedViseme } from '../src/animation/speechVisemes';
 
 const cues: TimedViseme[] = [
   { startSec: 0.1, endSec: 0.3, viseme: 'MBP' },
@@ -28,6 +28,18 @@ assert(sampleViseme(0.5, [{ startSec: 0, endSec: 1, viseme: 'O' }]).roundness >
 assert(sampleViseme(Number.NaN, [], Number.NaN).openness < 0.03, 'invalid input safety');
 assert(sampleViseme(0.25, [{ startSec: 0.2, endSec: 0.2, viseme: 'A' }]).viseme === 'sil',
   'zero-length cue ignored');
+
+
+const silent = sampleViseme(0.5, [], 0);
+const laughing = applyExpressionToViseme(silent, 'laughing', 0);
+assert(laughing.viseme === 'A' && laughing.openness > 0.6,
+  'silent laughing expression keeps an open, readable mouth');
+const surprised = applyExpressionToViseme(silent, 'surprised', 0);
+assert(surprised.viseme === 'O' && surprised.roundness === 1,
+  'silent surprise expression uses a rounded open mouth');
+const activeSpeech = sampleViseme(0.4, cues, 0.8);
+assert(JSON.stringify(applyExpressionToViseme(activeSpeech, 'laughing', 0.8)) === JSON.stringify(activeSpeech),
+  'active dialogue visemes take precedence over emotional idle mouth poses');
 
 const estimated = estimateVisemeCuesFromText('Mampu belajar ilmu, wargi!', 4.8);
 assert(estimated.length > 10, 'text estimator emits a useful sequence of cues');
