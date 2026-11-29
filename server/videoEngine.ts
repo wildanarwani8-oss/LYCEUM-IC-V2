@@ -467,7 +467,9 @@ export async function renderSegmentVideos(params: {
 
   const srtPath = resolveSafeSubpath(subDir, `${segmentId}.srt`);
   const assPath = resolveSafeSubpath(subDir, `${segmentId}.ass`);
-  writeSubtitleFiles(segment.subtitles, srtPath, assPath, project.subtitleLanguage, aspectRatio);
+  const tmpSrtPath = resolveSafeSubpath(subDir, `${segmentId}.tmp.srt`);
+  const tmpAssPath = resolveSafeSubpath(subDir, `${segmentId}.tmp.ass`);
+  writeSubtitleFiles(segment.subtitles, tmpSrtPath, tmpAssPath, project.subtitleLanguage, aspectRatio);
 
   const mp4Path = resolveSafeSubpath(renderDir, `${segmentId}.mp4`);
   const threeGpPath = resolveSafeSubpath(renderDir, `${segmentId}.3gp`);
@@ -548,7 +550,7 @@ export async function renderSegmentVideos(params: {
       const overlaySvgPath = resolveSafeSubpath(renderDir, `${segmentId}_overlay.svg`);
       fs.writeFileSync(overlaySvgPath, buildOverlaySvg(project, segment), 'utf-8');
 
-      const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+      const assEscaped = tmpAssPath.replace(/\\/g, '/').replace(/:/g, '\\:');
       const presenterX = isVertical
         ? 240
         : segment.animation.presenterPosition === 'center'
@@ -672,11 +674,15 @@ export async function renderSegmentVideos(params: {
     // Atomic promotion only after full ffprobe + ffmpeg decode verification
     fs.renameSync(tmpMp4Path, mp4Path);
     fs.renameSync(tmpThreeGpPath, threeGpPath);
+    fs.renameSync(tmpSrtPath, srtPath);
+    fs.renameSync(tmpAssPath, assPath);
 
     return { mp4Path, threeGpPath, srtPath, mp4Probe, threeGpProbe, renderMethod };
   } finally {
     if (fs.existsSync(tmpMp4Path)) fs.unlinkSync(tmpMp4Path);
     if (fs.existsSync(tmpThreeGpPath)) fs.unlinkSync(tmpThreeGpPath);
+    if (fs.existsSync(tmpSrtPath)) fs.unlinkSync(tmpSrtPath);
+    if (fs.existsSync(tmpAssPath)) fs.unlinkSync(tmpAssPath);
   }
 }
 
@@ -854,13 +860,14 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   })));
 
   const fullSrtPath = resolveSafeSubpath(subDir, 'full.srt');
+  const tmpFullSrtPath = resolveSafeSubpath(subDir, 'full.tmp.srt');
   const fullSrtBody = mergedCues
     .map(
       (cue, i) =>
         `${i + 1}\n${formatSrtTime(cue.startSec)} --> ${formatSrtTime(cue.endSec)}\n${cue.text}\n`,
     )
     .join('\n');
-  fs.writeFileSync(fullSrtPath, fullSrtBody, 'utf-8');
+  fs.writeFileSync(tmpFullSrtPath, fullSrtBody, 'utf-8');
 
   const fullMp4Path = resolveSafeSubpath(renderDir, 'full.mp4');
   const fullThreeGpPath = resolveSafeSubpath(renderDir, 'full.3gp');
@@ -967,11 +974,13 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
 
     fs.renameSync(tmpFullMp4, fullMp4Path);
     fs.renameSync(tmpFullThreeGp, fullThreeGpPath);
+    fs.renameSync(tmpFullSrtPath, fullSrtPath);
 
     return { mp4Path: fullMp4Path, threeGpPath: fullThreeGpPath, srtPath: fullSrtPath, mp4Probe, threeGpProbe };
   } finally {
     if (fs.existsSync(tmpFullMp4)) fs.unlinkSync(tmpFullMp4);
     if (fs.existsSync(tmpFullThreeGp)) fs.unlinkSync(tmpFullThreeGp);
+    if (fs.existsSync(tmpFullSrtPath)) fs.unlinkSync(tmpFullSrtPath);
   }
 }
 
