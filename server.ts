@@ -56,18 +56,29 @@ function assertSegmentId(segId: string): SegmentId {
 }
 
 
+function hasRenderArtifact(render: { mp4Url?: string | null; threeGpUrl?: string | null; verified?: boolean }): boolean {
+  return Boolean(render.mp4Url || render.threeGpUrl || render.verified);
+}
+
+function markSegmentRenderStale(render: VideoProject['segments'][SegmentId]['render']): void {
+  render.verified = false;
+  render.stale = Boolean(render.mp4Url || render.threeGpUrl);
+  render.encodingStatus = render.stale ? 'stale' : 'not_rendered';
+  render.encodingError = null;
+}
+
+function markFullRenderStale(project: VideoProject): void {
+  project.fullRender.verified = false;
+  project.fullRender.encodingStatus = hasRenderArtifact(project.fullRender) ? 'stale' : 'not_rendered';
+  project.fullRender.encodingError = null;
+}
+
 function invalidateExistingProjectRenders(project: VideoProject): void {
   (['opening', 'main', 'closing'] as SegmentId[]).forEach((segmentId) => {
     const render = project.segments[segmentId].render;
-    if (render.verified || render.mp4Url || render.threeGpUrl) {
-      render.verified = false;
-      render.stale = Boolean(render.mp4Url || render.threeGpUrl);
-      render.encodingStatus = render.stale ? 'stale' : 'not_rendered';
-    }
+    if (hasRenderArtifact(render)) markSegmentRenderStale(render);
   });
-  project.fullRender.verified = false;
-  project.fullRender.encodingStatus =
-    project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
+  markFullRenderStale(project);
 }
 
 async function startServer() {
@@ -262,18 +273,9 @@ async function startServer() {
         }
         const changed = hasSegmentRenderInputsChanged(prevSeg, nextSeg, existing, updated);
 
-        if (changed && (prevSeg.render.verified || prevSeg.render.mp4Url)) {
-          nextSeg.render = {
-            ...nextSeg.render,
-            verified: false,
-            stale: true,
-            encodingStatus: 'stale',
-          };
-          updated.fullRender = {
-            ...updated.fullRender,
-            verified: false,
-            encodingStatus: updated.fullRender.mp4Url ? 'stale' : 'not_rendered',
-          };
+        if (changed) {
+          if (hasRenderArtifact(prevSeg.render)) markSegmentRenderStale(nextSeg.render);
+          markFullRenderStale(updated);
         }
       });
 
@@ -378,15 +380,8 @@ async function startServer() {
         project.subtitleLanguage,
         segment.energyEnvelope,
       );
-      if (segment.render.mp4Url || segment.render.threeGpUrl || segment.render.verified) {
-        segment.render.verified = false;
-        segment.render.stale = Boolean(segment.render.mp4Url || segment.render.threeGpUrl);
-        segment.render.encodingStatus = segment.render.stale ? 'stale' : 'not_rendered';
-        segment.render.encodingError = null;
-        project.fullRender.verified = false;
-        project.fullRender.encodingStatus =
-          project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
-      }
+      if (hasRenderArtifact(segment.render)) markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
       saveProject(project);
       res.json({ project, script });
     } catch (err) {
@@ -457,11 +452,8 @@ async function startServer() {
         project.subtitleLanguage,
         energyEnvelope,
       );
-      segment.render.verified = false;
-      segment.render.stale = Boolean(segment.render.mp4Url);
-      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
-      project.fullRender.verified = false;
-      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+      markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
 
       saveProject(project);
       res.json({ project });
@@ -542,11 +534,8 @@ async function startServer() {
         project.subtitleLanguage,
         energyEnvelope,
       );
-      segment.render.verified = false;
-      segment.render.stale = Boolean(segment.render.mp4Url);
-      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
-      project.fullRender.verified = false;
-      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+      markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
 
       saveProject(project);
       res.json({ project });
@@ -610,11 +599,8 @@ async function startServer() {
         project.subtitleLanguage,
         energyEnvelope,
       );
-      segment.render.verified = false;
-      segment.render.stale = Boolean(segment.render.mp4Url);
-      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
-      project.fullRender.verified = false;
-      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+      markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
 
       saveProject(project);
       res.json({ project });
