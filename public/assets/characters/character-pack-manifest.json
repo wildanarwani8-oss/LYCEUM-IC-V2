@@ -75,15 +75,16 @@
       ],
       "sourceMasterFormat": "PSD",
       "runtimeAssetFormat": "PNG",
-      "runtimeManifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json"
+      "runtimeManifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
+      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only"
     },
     {
       "id": "kristoper-asnawi",
       "name": "Kristoper Asnawi",
       "role": "mischievous tiger-cub companion",
       "sourceOfTruth": "CEO-approved Phase 1 poster and Master Character Sheet in Library",
-      "artworkStatus": "front-view-vector-prototype-created",
-      "rigStatus": "front-view-layer-loader-and-basic-deterministic-motion-integrated; full-body-rig-qc-pending",
+      "artworkStatus": "legacy-svg-prototype-to-be-retired; PSD/PNG-production-pending",
+      "rigStatus": "PSD/PNG migration and full rig QC pending",
       "requiredViews": [
         "front",
         "three-quarter",
@@ -118,7 +119,6 @@
         "striped tail",
         "large expressive amber/brown eyes"
       ],
-      "frontViewAsset": "public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg",
       "modelViews": [
         "front"
       ],
@@ -142,15 +142,18 @@
         "tail-follow-through",
         "full-body-hop-run-and-cheer",
         "dialogue-reactive-comedy-timing"
-      ]
+      ],
+      "sourceMasterFormat": "PSD",
+      "runtimeAssetFormat": "PNG",
+      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only"
     },
     {
       "id": "asep-sekelekton",
       "name": "Asep Sekelekton",
       "role": "living skeleton comic partner",
       "sourceOfTruth": "CEO-approved Phase 1 poster and Master Character Sheet in Library",
-      "artworkStatus": "front-view-vector-prototype-created",
-      "rigStatus": "front-view-layer-loader-and-basic-deterministic-motion-integrated; full-body-rig-qc-pending",
+      "artworkStatus": "legacy-svg-prototype-to-be-retired; PSD/PNG-production-pending",
+      "rigStatus": "PSD/PNG migration and full rig QC pending",
       "requiredViews": [
         "front",
         "three-quarter",
@@ -184,7 +187,6 @@
         "clean bone-white palette with dark eye sockets",
         "no Baduy styling"
       ],
-      "frontViewAsset": "public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg",
       "modelViews": [
         "front"
       ],
@@ -208,7 +210,10 @@
         "head-tilt-and-turn",
         "independent-arm-and-hand-gestures",
         "full-body-comedy-poses"
-      ]
+      ],
+      "sourceMasterFormat": "PSD",
+      "runtimeAssetFormat": "PNG",
+      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only"
     }
   ],
   "acceptanceGates": [
@@ -228,9 +233,10 @@
     "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged.",
     "Kristoper has independently rasterized tail/body/paws/head/stripes/face/headband/beads layers; Asep has legs/arms/ribcage/tuxedo/skull/jaw/bowtie layers. Motion is an initial deterministic preview, not a final character rig.",
     "Official Phase 1 references were located in the user's Library: 'Poster Karakter Kelas Santai Pak Guru Aidan(1).png' and 'Lembar Karakter Kelas Santai.png'. They are not yet checked into this repository; do not claim repository-local reference files exist.",
-    "OFFICIAL REFERENCE LOCK: Lembar Karakter Kelas Santai.png (Library file ID file_00000000729882118e52c75699eae2d2; 1536x1024 RGBA; SHA-256 60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d) is the canonical CEO-approved visual source for the trio.",
     "PERMANENT CHARACTER ASSET POLICY: every character uses a layered PSD master and transparent PNG-per-part runtime assets. SVG is prohibited for character source, runtime, fallback and delivery. This rule applies to Aidan, Kristoper and Asep.",
-    "Do not mark raster artwork complete until each PSD master and its exported PNG layers exist, have been visually compared with the locked reference, and pass runtime and export QC."
+    "Do not mark raster artwork complete until each PSD master and its exported PNG layers exist, have been visually compared with the locked reference, and pass runtime and export QC.",
+    "OFFICIAL REFERENCE PACKAGE LOCKED 2026-11-30: five uploaded images registered under approvedReferenceSet.referencePackage with file IDs, SHA-256 checksums, dimensions and explicit authority hierarchy. The 1536x1024 canonical model sheet is the primary character construction authority.",
+    "PERMANENT FORMAT LOCK: PSD editable masters + transparent PNG-per-part runtime assets only. SVG is prohibited for all character artwork, including legacy prototype assets; legacy SVG retirement and PSD/PNG replacement must be completed before the trio can pass production acceptance."
   ],
   "presentationAssets": {
     "backgrounds": [
@@ -241,10 +247,10 @@
     "propSprite": "public/assets/presentation/props/education-props-sprite.svg"
   },
   "approvedReferenceSet": {
-    "authority": "LOCKED OFFICIAL REFERENCE — CEO-approved Master Character Sheet. This image is the canonical visual authority for the KELAS SANTAI PAK GURU AIDAN trio. Use it for all future character artwork and QC.",
-    "canonicalFileName": "Lembar Karakter Kelas Santai.png",
-    "libraryFileId": "file_00000000729882118e52c75699eae2d2",
-    "uploadedCopyFileName": "Lembar Karakter Kelas Santai(1).png",
+    "authority": "LOCKED OFFICIAL REFERENCE PACKAGE — five CEO-uploaded visual references. The canonical model-sheet image remains the primary authority; supporting sheets and posters are secondary references for approved poses, expressions, compositions and branding.",
+    "canonicalFileName": "Lembar Karakter Kelas Santai(2).png",
+    "libraryFileId": "file_000000009fac8211ae52fe10aab15d56",
+    "uploadedCopyFileName": "Lembar Karakter Kelas Santai(2).png",
     "mimeType": "image/png",
     "dimensions": {
       "width": 1536,
@@ -265,15 +271,66 @@
       "main color palettes",
       "LYCEUM | IX identity lockup"
     ],
-    "changeControl": "Do not replace, reinterpret, or alter this approved reference. Any future revision requires explicit CEO approval and a new versioned reference record.",
-    "phaseBoundary": "Phase 1 approved design is locked. Phase 2 must separate the approved artwork into layered PSD masters and aligned transparent PNG parts, then rig and QC against this exact reference."
+    "changeControl": "All five references are locked as the approved visual reference package. The canonical model sheet is the primary source for character identity and construction. Secondary posters guide presentation and approved acting language, not redesign. Any change requires explicit CEO approval and a versioned replacement.",
+    "phaseBoundary": "Phase 1 approved design is locked. Phase 2 must separate the approved artwork into layered PSD masters and aligned transparent PNG parts, then rig and QC against this exact reference.",
+    "referencePackageVersion": "2026-11-30",
+    "referencePackage": [
+      {
+        "role": "canonical-model-sheet",
+        "fileName": "Lembar Karakter Kelas Santai(2).png",
+        "fileId": "file_000000009fac8211ae52fe10aab15d56",
+        "sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+        "dimensions": "1536x1024",
+        "authority": "PRIMARY — canonical trio model sheet; use for identity, costumes, turnarounds, expressions, signature poses, palette and logo."
+      },
+      {
+        "role": "supporting-model-sheet",
+        "fileName": "Lembar Karakter Trio Kelas Santai(1).png",
+        "fileId": "file_0000000010508211894e85a9779e43ec",
+        "sha256": "d0baf248f311280c41bbaf033c1c32d52a685d550013b55e48b13f06cea9231e",
+        "dimensions": "1536x1024",
+        "authority": "SECONDARY — supplementary trio model-sheet reference."
+      },
+      {
+        "role": "hero-poster",
+        "fileName": "Poster Karakter Kelas Santai Pak Guru Aidan(1)(1).png",
+        "fileId": "file_00000000ec1082118d35cd7fc0f39d80",
+        "sha256": "de18ba83c72d6aa9d99fe5f6ec9b1c9adbb76e5a1b4ebfd1f8b24124687e7178",
+        "dimensions": "1672x941",
+        "authority": "SECONDARY — hero composition, classroom setting and supporting character panels."
+      },
+      {
+        "role": "trio-master-poster",
+        "fileName": "Lembar Karakter Master Kelas Santai(1).png",
+        "fileId": "file_00000000b4808211ba711967ae2a07d4",
+        "sha256": "249c7ed01d4366c2d42f2face62ea52eb12f05baf65c06a8e1d47c354efae67f",
+        "dimensions": "1672x941",
+        "authority": "SECONDARY — trio hero arrangement, character roles and educational identity."
+      },
+      {
+        "role": "trio-promo-poster",
+        "fileName": "Poster Karakter Kelas Santai Pak Guru Aidan(2).png",
+        "fileId": "file_00000000312482118957121546302112",
+        "sha256": "c895004a77048e734ecef6e5b622ba9727cb49106b7f8c03f6e597f573ccbebf",
+        "dimensions": "1672x941",
+        "authority": "SECONDARY — trio hero pose, character supporting panels and series presentation."
+      }
+    ],
+    "hierarchy": [
+      "canonical-model-sheet",
+      "supporting-model-sheet",
+      "hero-poster",
+      "trio-master-poster",
+      "trio-promo-poster"
+    ]
   },
   "assetPolicy": {
     "sourceMasterFormat": "PSD",
     "runtimeAssetFormat": "PNG",
     "runtimeTransparency": "RGBA transparent PNG",
-    "scope": "all character artwork in the LYCEUM | IX character pack, including Pak Guru Aidan, Kristoper Asnawi and Asep Sekelekton",
-    "rule": "Never create, use, or restore SVG as a character source, master, runtime asset, fallback, or delivery format. Keep editable layered PSD masters and aligned transparent PNG exports per independently animated part.",
-    "referenceAuthority": "The exact approved Master Character Sheet recorded below is the visual source of truth. Preserve identities, costumes, proportions, palette, signature accessories, expressions and pose language; do not redesign without CEO approval."
+    "scope": "all character artwork in LYCEUM | IX, including Pak Guru Aidan, Kristoper Asnawi and Asep Sekelekton",
+    "prohibitedFormat": "SVG",
+    "rule": "PSD is the only editable character master. PNG is the only raster runtime/export format. SVG is prohibited for all character source, master, runtime, fallback, preview substitute, dependencies and delivery.",
+    "referenceAuthority": "Use the locked five-image reference package. Canonical model sheet governs identity and construction; supporting references govern approved pose/expression/presentation details. Preserve identity and obtain CEO approval for any redesign."
   }
 }
