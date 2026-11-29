@@ -8,9 +8,9 @@
       "id": "pak-guru-aidan",
       "name": "Pak Guru Aidan",
       "role": "primary teacher and narrator",
-      "sourceOfTruth": "CEO portrait and V1 master SVG",
-      "artworkStatus": "v1-master-preserved",
-      "rigStatus": "rig-ready-derivative-wired-browser-qc-pending",
+      "sourceOfTruth": "CEO-approved V1 character reference; layered PSD master and transparent PNG-per-part exports",
+      "artworkStatus": "approved-raster-master-pending",
+      "rigStatus": "PNG-only-loader-ready; PSD/PNG artwork pending",
       "modelViews": [
         "front"
       ],
@@ -50,7 +50,7 @@
         "black vest",
         "white open-collar shirt"
       ],
-      "frontViewAsset": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-front.svg",
+      "frontViewAsset": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
       "referenceViews": [
         "front",
         "three-quarter",
@@ -219,18 +219,15 @@
     "9:16 export QC",
     "visual consistency QC"
   ],
-  "status": "phase-2-reference-audit-complete; svg-adaptation-expressive-rigs-and-browser-qc-pending",
+  "status": "phase-2-raster-first-character-production",
   "notes": [
-    "Front-view SVGs are first-pass prototypes and require visual review.",
     "Three-quarter, side and back views remain outstanding.",
     "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding.",
     "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged.",
     "Kristoper has independently rasterized tail/body/paws/head/stripes/face/headband/beads layers; Asep has legs/arms/ribcage/tuxedo/skull/jaw/bowtie layers. Motion is an initial deterministic preview, not a final character rig.",
     "Official Phase 1 references were located in the user's Library: 'Poster Karakter Kelas Santai Pak Guru Aidan(1).png' and 'Lembar Karakter Kelas Santai.png'. They are not yet checked into this repository; do not claim repository-local reference files exist.",
-    "Reference audit: the current Kristoper SVG is missing the approved navy/blue patterned outfit and gold-accented medallion necklace shown in the official reference. Its current beige/simple headband is not an adequate match to the blue patterned headband.",
-    "Reference audit: current Kristoper and Asep SVGs contain grouped face/skull artwork rather than complete independent expression systems. Their current deterministic bob/tilt motion is not anime-like character acting.",
     "Reference audit: Pak Guru Aidan's rig-ready derivative preserves the selected V1 master geometry and has named face/limb groups, but expression variants, phoneme visemes and browser/export visual QC remain pending.",
-    "Phase 2 implementation must adapt existing SVGs to the approved source. Only create/split artwork where a required independent control or approved costume detail is genuinely absent; do not redraw the approved identity."
+    "Pak Guru Aidan production artwork is PSD master plus transparent PNG-per-part runtime assets. Character SVGs are retired and must not be reintroduced."
   ],
   "presentationAssets": {
     "backgrounds": [
