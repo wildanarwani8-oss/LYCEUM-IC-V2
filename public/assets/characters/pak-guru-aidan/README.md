@@ -14,6 +14,8 @@ Primary canonical reference: `Lembar Karakter Kelas Santai(2).png`, Library file
 Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, white open-collar shirt, proportions, expressions and pose language. Do not redesign or substitute the identity without CEO approval.
 
 ## Current extraction checkpoint (not final)
+
+Latest review checkpoint: **pointing-pose cutout + cleaned-alpha draft generated on 2026-11-30 in the ChatGPT working session.** It is a whole-character PNG and a two-layer PSD review draft, not a production layer pack. The generated binary files are currently conversation/working-session artifacts; they have **not** been committed to this repository yet. Do not treat this README entry as proof of binary upload.
 A provisional two-layer PSD was generated:
 - locked canonical model sheet as a separate reference layer;
 - extracted front-facing standing turnaround as a separate provisional character layer.
@@ -28,6 +30,7 @@ leg-left, leg-right, torso, shirt, vest, jacket-back, arm-left-upper, arm-right-
 Every PNG must have identical dimensions and alignment. Transparent padding is intentional; do not crop parts independently. The PSD must retain corresponding named layers and useful groups.
 
 ## Remaining production gates
+0. Upload the reviewed provisional PNG/PSD/QA artifacts to this directory as explicitly named draft/review files; verify each Git blob and commit before reporting them as repository-stored. Do not overwrite canonical artwork or runtime assets with a provisional draft.
 1. Reconstruct/clean a high-resolution front master against the locked official references.
 2. Create the true layered PSD with independently editable/animated body parts, including overlap/occlusion reconstruction.
 3. Export all required aligned transparent PNG parts with pivot and layer-order metadata.
