@@ -382,7 +382,8 @@ export function renderStudioFrame(params: {
     drawRigLayer('eyes', 450, 405, headAngle, characterPose.gazeX, characterPose.gazeY);
     drawRigLayer('nose', 450, 405, headAngle);
     drawRigLayer('facial-hair', 450, 405, headAngle);
-    drawRigLayer('mouth', 450, 405, headAngle);
+    // Mouth artwork is rendered by the timed viseme painter below. Do not draw
+    // the static SVG mouth underneath it or the two silhouettes will double.
     // A restrained cheek lift and soft eye-smile reinforce happy/laughing poses.
     // These overlays sit beneath the glasses and preserve the approved V1 eye silhouette.
     if (smileAmount > 0) {
