@@ -38,6 +38,7 @@ import {
 import {
   hasSegmentRenderInputsChanged,
   invalidateFullRenderAfterSegmentFailure,
+  promoteFilesWithRollback,
   renderFullProjectVideo,
   renderSegmentVideos,
   runQualityControl,
@@ -427,8 +428,10 @@ async function startServer() {
         if (!fs.existsSync(stagedWav) || !fs.existsSync(stagedMaster)) {
           throw new Error('TTS generation did not produce both validated WAV artifacts.');
         }
-        fs.renameSync(stagedMaster, masterWavPath);
-        fs.renameSync(stagedWav, wavPath);
+        promoteFilesWithRollback([
+          { stagedPath: stagedMaster, targetPath: masterWavPath },
+          { stagedPath: stagedWav, targetPath: wavPath },
+        ]);
       } finally {
         if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
         if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
@@ -512,8 +515,10 @@ async function startServer() {
               'Uploaded audio appears to be silence or monotone buzz rather than spoken dialogue.',
           );
         }
-        fs.renameSync(stagedMaster, masterWavPath);
-        fs.renameSync(stagedWav, wavPath);
+        promoteFilesWithRollback([
+          { stagedPath: stagedMaster, targetPath: masterWavPath },
+          { stagedPath: stagedWav, targetPath: wavPath },
+        ]);
       } finally {
         if (fs.existsSync(rawPath)) fs.unlinkSync(rawPath);
         if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
@@ -576,7 +581,7 @@ async function startServer() {
           // Bootstrap legacy master audio through a temporary file before promotion.
           const inverse = 1 / Math.max(0.75, segment.paceRate);
           await normalizeAudioToWav(wavPath, stagedMaster, inverse);
-          fs.renameSync(stagedMaster, masterWavPath);
+          promoteFilesWithRollback([{ stagedPath: stagedMaster, targetPath: masterWavPath }]);
         }
         if (!fs.existsSync(masterWavPath)) {
           throw new Error('Master narration audio is missing; regenerate or upload narration first.');
@@ -586,7 +591,7 @@ async function startServer() {
         if (!stagedAnalysis.analysis.isSpeechLike) {
           throw new Error(stagedAnalysis.analysis.rejectionReason || 'Paced audio failed speech validation.');
         }
-        fs.renameSync(stagedWav, wavPath);
+        promoteFilesWithRollback([{ stagedPath: stagedWav, targetPath: wavPath }]);
         const { durationSec, energyEnvelope, analysis } = stagedAnalysis;
       segment.paceRate = Number(newPace.toFixed(2));
       segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
