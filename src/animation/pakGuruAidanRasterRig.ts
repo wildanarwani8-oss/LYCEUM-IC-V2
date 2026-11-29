@@ -14,7 +14,7 @@ export const PAK_GURU_AIDAN_LAYER_ORDER: PakGuruRigLayerId[] = [
   'leg-left', 'leg-right', 'torso', 'shirt', 'vest', 'jacket-back',
   'arm-left-upper', 'arm-right-upper', 'arm-left-fore', 'arm-right-fore',
   'hand-left', 'hand-right', 'hand-left-open', 'hand-right-open', 'hand-right-point',
-  'neck', 'head-base', 'hair', 'eyebrows', 'eyes', 'glasses', 'nose', 'facial-hair', 'mouth',
+  'neck', 'head-base', 'hair', 'eyebrows', 'eyes', 'glasses', 'nose', 'mouth', 'facial-hair',
 ];
 
 export interface PakGuruAidanRasterLayer {
