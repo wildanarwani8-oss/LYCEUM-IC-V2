@@ -154,3 +154,19 @@ When the Studio submits a browser-rendered frame batch, the server now requires 
 ## 11. Video-stream duration verification
 
 Media integrity checks now validate the probed video-stream duration separately from the container duration. This closes the case where a full-length audio track could make the container appear complete while its video stream is truncated. Accepted segment exports must expose a measurable video codec, dimensions, frame count, video duration, and audio stream; Full Video output also checks both encoded video-track durations against the measured sum of segment durations. Regression tests cover truncated video with full-length audio and missing video metadata.
+
+
+## 12. Official Pak Guru Aidan reference source located (2026-11-29)
+
+The previously approved Library asset **`Lembar Karakter Kelas Santai.png`** has been located and inspected. Its source dimensions are **1536 × 1024 px** (RGB; approximately 2.7 MB). It contains the official Pak Guru Aidan hero illustration, front/side/back/three-quarter turnaround views, a facial-expression strip, teaching/action poses, and the character color palette. This source is now available for the reconstruction workflow; the CEO does not need to upload the same sheet again.
+
+### Source-use rules
+- Treat this sheet as the identity and design authority for Pak Guru Aidan: side-combed short black hair, dark rectangular glasses, thin moustache and light beard, black suit and vest, white open-collar shirt, and the approved friendly/confident facial character.
+- Use the large hero illustration as the primary likeness reference; use the turnaround, expression, and action panels as supporting pose references.
+- The sheet is a composite layout, not an isolated high-resolution character master. Small turnaround/expression drawings must not be enlarged and misrepresented as original high-resolution artwork.
+- Reconstruct missing/occluded anatomy and joint overlap deliberately. Preserve the recognizable face, glasses, hairline, facial hair, costume silhouette, and proportions; do not invent a new identity.
+- The existing 900 × 1200 runtime canvas is a coordinate space, not a requirement to stretch the 1536 × 1024 source sheet. Reconstructed individual transparent layers must be composed to that stage only after the artwork is prepared and visually reviewed.
+- Do not create a fake PSD by placing a flattened sheet into a single layer and calling it a rig. A valid deliverable is a genuine layered source or a complete set of individually isolated transparent PNG parts plus a validated manifest.
+
+### Current source readiness
+The reference sheet is sufficient to begin visual reconstruction and asset planning. It does **not** provide clean isolated pixels behind occluding objects, hidden joint geometry, or high-resolution facial details for every animation state. Those areas require controlled reconstruction and subsequent visual comparison. The raster manifest and loader are already prepared in code; no production raster layer set has yet been created or approved. Browser preview/export QC remains pending.
