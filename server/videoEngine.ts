@@ -649,6 +649,52 @@ export async function renderSegmentVideos(params: {
   }
 }
 
+export interface SegmentSubtitleInput {
+  segmentId: SegmentId;
+  durationSec: number;
+  subtitles: SubtitleCue[];
+}
+
+/**
+ * Shift each segment's local subtitle clock onto the full-video clock.
+ * Segment durations are the independently measured rendered durations, not targets.
+ */
+export function mergeSegmentSubtitleCues(segments: SegmentSubtitleInput[]): SubtitleCue[] {
+  let offset = 0;
+  const merged: SubtitleCue[] = [];
+
+  for (const segment of segments) {
+    if (!Number.isFinite(segment.durationSec) || segment.durationSec <= 0) {
+      throw new Error(`Invalid rendered duration for subtitle segment "${segment.segmentId}".`);
+    }
+
+    let previousEnd = 0;
+    for (const cue of segment.subtitles) {
+      if (
+        !Number.isFinite(cue.startSec) ||
+        !Number.isFinite(cue.endSec) ||
+        cue.startSec < 0 ||
+        cue.endSec <= cue.startSec ||
+        cue.startSec < previousEnd - 0.05 ||
+        cue.endSec > segment.durationSec + 0.35
+      ) {
+        throw new Error(`Invalid subtitle timing in segment "${segment.segmentId}" (cue "${cue.id}").`);
+      }
+
+      merged.push({
+        id: `full-${merged.length + 1}`,
+        startSec: Number((offset + cue.startSec).toFixed(2)),
+        endSec: Number((offset + cue.endSec).toFixed(2)),
+        text: cue.text,
+      });
+      previousEnd = cue.endSec;
+    }
+    offset += segment.durationSec;
+  }
+
+  return merged;
+}
+
 export async function renderFullProjectVideo(project: VideoProject): Promise<{
   mp4Path: string;
   threeGpPath: string;
@@ -717,21 +763,12 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   const d2 = Math.max(0.5, segProbes[2].durationSec);
   const expectedTotal = d0 + d1 + d2;
 
-  // Build merged full.srt with exact cumulative rendered segment offsets
-  const offsets = [0, d0, d0 + d1];
-  const mergedCues: SubtitleCue[] = [];
-  segmentOrder.forEach((segId, idx) => {
-    const seg = project.segments[segId];
-    const baseOffset = offsets[idx];
-    seg.subtitles.forEach((cue) => {
-      mergedCues.push({
-        id: `full-${mergedCues.length + 1}`,
-        startSec: Number((baseOffset + cue.startSec).toFixed(2)),
-        endSec: Number((baseOffset + cue.endSec).toFixed(2)),
-        text: cue.text,
-      });
-    });
-  });
+  // Merge local subtitle clocks using independently measured segment render durations.
+  const mergedCues = mergeSegmentSubtitleCues(segmentOrder.map((segmentId, index) => ({
+    segmentId,
+    durationSec: segProbes[index].durationSec,
+    subtitles: project.segments[segmentId].subtitles,
+  })));
 
   const fullSrtPath = resolveSafeSubpath(subDir, 'full.srt');
   const fullSrtBody = mergedCues
