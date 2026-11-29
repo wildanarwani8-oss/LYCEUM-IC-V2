@@ -29,6 +29,49 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Promote a related set of staged artifacts as one recoverable operation.
+ * Existing outputs are moved aside first and restored if any promotion fails.
+ */
+export function promoteFilesWithRollback(files: Array<{ stagedPath: string; targetPath: string }>): void {
+  if (files.length === 0) return;
+  files.forEach(({ stagedPath }) => {
+    if (!fs.existsSync(stagedPath)) throw new Error(`Staged artifact is missing: ${path.basename(stagedPath)}`);
+  });
+
+  const backups: Array<{ targetPath: string; backupPath: string }> = [];
+  const promoted: string[] = [];
+  let committed = false;
+  try {
+    files.forEach(({ targetPath }, index) => {
+      if (!fs.existsSync(targetPath)) return;
+      let backupPath = `${targetPath}.backup-${process.pid}-${Date.now()}-${index}`;
+      while (fs.existsSync(backupPath)) backupPath += '-next';
+      fs.renameSync(targetPath, backupPath);
+      backups.push({ targetPath, backupPath });
+    });
+    files.forEach(({ stagedPath, targetPath }) => {
+      fs.renameSync(stagedPath, targetPath);
+      promoted.push(targetPath);
+    });
+    committed = true;
+  } catch (error) {
+    promoted.reverse().forEach((targetPath) => {
+      if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
+    });
+    backups.reverse().forEach(({ targetPath, backupPath }) => {
+      if (fs.existsSync(backupPath)) fs.renameSync(backupPath, targetPath);
+    });
+    throw error;
+  } finally {
+    if (committed) {
+      backups.forEach(({ backupPath }) => {
+        if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+      });
+    }
+  }
+}
+
 
 type SegmentRenderContext = Pick<
   VideoProject,
@@ -671,11 +714,13 @@ export async function renderSegmentVideos(params: {
       );
     }
 
-    // Atomic promotion only after full ffprobe + ffmpeg decode verification
-    fs.renameSync(tmpMp4Path, mp4Path);
-    fs.renameSync(tmpThreeGpPath, threeGpPath);
-    fs.renameSync(tmpSrtPath, srtPath);
-    fs.renameSync(tmpAssPath, assPath);
+    // Recoverable multi-artifact promotion only after full media verification.
+    promoteFilesWithRollback([
+      { stagedPath: tmpMp4Path, targetPath: mp4Path },
+      { stagedPath: tmpThreeGpPath, targetPath: threeGpPath },
+      { stagedPath: tmpSrtPath, targetPath: srtPath },
+      { stagedPath: tmpAssPath, targetPath: assPath },
+    ]);
 
     return { mp4Path, threeGpPath, srtPath, mp4Probe, threeGpProbe, renderMethod };
   } finally {
