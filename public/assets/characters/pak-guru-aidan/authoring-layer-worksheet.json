@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "authoring_plan_only_not_runtime_manifest",
+  "source_art": "Pak-Guru-Aidan-Pointing-Cutout-Cleaned.png",
+  "canvas": {
+    "width": 900,
+    "height": 1200,
+    "alignment": "all eventual exports share identical canvas and origin"
+  },
+  "layer_count_planned": 24,
+  "layer_entries": [
+    {
+      "id": "leg-left",
+      "group": "lower-body",
+      "role": "rear-leg",
+      "proposed_stack_rank": 1,
+      "export_filename": "leg-left.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "rear leg silhouette; hidden thigh and knee under jacket"
+    },
+    {
+      "id": "leg-right",
+      "group": "lower-body",
+      "role": "front-leg",
+      "proposed_stack_rank": 2,
+      "export_filename": "leg-right.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "front leg silhouette; reconstruct upper thigh behind jacket hem"
+    },
+    {
+      "id": "torso",
+      "group": "body-core",
+      "role": "torso-base",
+      "proposed_stack_rank": 3,
+      "export_filename": "torso.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "body silhouette beneath shirt, vest and jacket"
+    },
+    {
+      "id": "shirt",
+      "group": "body-core",
+      "role": "shirt-front",
+      "proposed_stack_rank": 4,
+      "export_filename": "shirt.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "collar, placket and visible shirt panels"
+    },
+    {
+      "id": "vest",
+      "group": "body-core",
+      "role": "vest-front",
+      "proposed_stack_rank": 5,
+      "export_filename": "vest.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "vest front, buttons and lower hem"
+    },
+    {
+      "id": "jacket-back",
+      "group": "jacket",
+      "role": "jacket-back",
+      "proposed_stack_rank": 6,
+      "export_filename": "jacket-back.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "shoulder and rear jacket mass behind torso and sleeves"
+    },
+    {
+      "id": "arm-left-upper",
+      "group": "arms",
+      "role": "pointing-upper-arm",
+      "proposed_stack_rank": 7,
+      "export_filename": "arm-left-upper.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "upper sleeve behind forearm; reconstruct shoulder under jacket"
+    },
+    {
+      "id": "arm-right-upper",
+      "group": "arms",
+      "role": "hanging-upper-arm",
+      "proposed_stack_rank": 8,
+      "export_filename": "arm-right-upper.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "hanging sleeve from shoulder to elbow"
+    },
+    {
+      "id": "arm-left-fore",
+      "group": "arms",
+      "role": "pointing-forearm",
+      "proposed_stack_rank": 9,
+      "export_filename": "arm-left-fore.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "pointing sleeve/forearm; preserve overlap with torso"
+    },
+    {
+      "id": "arm-right-fore",
+      "group": "arms",
+      "role": "hanging-forearm",
+      "proposed_stack_rank": 10,
+      "export_filename": "arm-right-fore.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "hanging sleeve and cuff; watch sits over cuff edge"
+    },
+    {
+      "id": "hand-left",
+      "group": "hands",
+      "role": "pointing-hand-base",
+      "proposed_stack_rank": 11,
+      "export_filename": "hand-left.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "pointing palm and finger base; separate pointing pose detail"
+    },
+    {
+      "id": "hand-right",
+      "group": "hands",
+      "role": "hanging-hand",
+      "proposed_stack_rank": 12,
+      "export_filename": "hand-right.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "hanging hand and fingers"
+    },
+    {
+      "id": "hand-left-open",
+      "group": "hands",
+      "role": "left-open-hand-variant",
+      "proposed_stack_rank": 13,
+      "export_filename": "hand-left-open.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "alternate open hand; pose variant, not simultaneous"
+    },
+    {
+      "id": "hand-right-open",
+      "group": "hands",
+      "role": "right-open-hand-variant",
+      "proposed_stack_rank": 14,
+      "export_filename": "hand-right-open.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "alternate open hand; pose variant, not simultaneous"
+    },
+    {
+      "id": "hand-right-point",
+      "group": "hands",
+      "role": "right-point-hand-variant",
+      "proposed_stack_rank": 15,
+      "export_filename": "hand-right-point.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "alternate pointing hand; verify side naming against final pose"
+    },
+    {
+      "id": "neck",
+      "group": "head",
+      "role": "neck",
+      "proposed_stack_rank": 16,
+      "export_filename": "neck.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "neck under jaw and collar; extend beneath collar for head turns"
+    },
+    {
+      "id": "head-base",
+      "group": "head",
+      "role": "head-base",
+      "proposed_stack_rank": 17,
+      "export_filename": "head-base.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "face and ears; reconstruct behind hair, glasses and facial features"
+    },
+    {
+      "id": "hair",
+      "group": "head",
+      "role": "hair",
+      "proposed_stack_rank": 18,
+      "export_filename": "hair.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "hair silhouette and internal fringe; extend under head edge"
+    },
+    {
+      "id": "eyebrows",
+      "group": "face-details",
+      "role": "brows",
+      "proposed_stack_rank": 19,
+      "export_filename": "eyebrows.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "left/right brows; keep independent if expressions need it"
+    },
+    {
+      "id": "eyes",
+      "group": "face-details",
+      "role": "eyes",
+      "proposed_stack_rank": 20,
+      "export_filename": "eyes.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "eye whites, irises and lids; support blink/visemes"
+    },
+    {
+      "id": "glasses",
+      "group": "face-details",
+      "role": "glasses",
+      "proposed_stack_rank": 21,
+      "export_filename": "glasses.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "frame and temples; maintain alignment with eyes"
+    },
+    {
+      "id": "nose",
+      "group": "face-details",
+      "role": "nose",
+      "proposed_stack_rank": 22,
+      "export_filename": "nose.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "nose shading/shape"
+    },
+    {
+      "id": "mouth",
+      "group": "face-details",
+      "role": "mouth",
+      "proposed_stack_rank": 23,
+      "export_filename": "mouth.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "mouth shapes; viseme-ready variants required later"
+    },
+    {
+      "id": "facial-hair",
+      "group": "face-details",
+      "role": "facial-hair",
+      "proposed_stack_rank": 24,
+      "export_filename": "facial-hair.png",
+      "state": "pending_artwork_separation",
+      "pivot_px": null,
+      "alpha_mask": null,
+      "notes": "moustache and beard; maintain identity across expressions"
+    }
+  ],
+  "authoring_rules": [
+    "This file is a planning worksheet only. It does not certify that any layer artwork exists.",
+    "Do not create a runtime manifest until all 24 PNGs contain reviewed, non-empty, independently usable artwork.",
+    "Do not assign pivot coordinates until measured from the final separated artwork.",
+    "Every PNG export must be RGBA, exactly 900x1200, with a shared origin and preserved transparent padding.",
+    "PSD remains the editable source of truth and must contain corresponding named layers and groups.",
+    "Occluded anatomy must be reconstructed behind overlaps; never fill gaps with guessed flat shapes.",
+    "Hand variants are mutually exclusive pose alternatives unless a specific animation requires otherwise.",
+    "Confirm left/right naming from the final character-facing coordinate convention before export.",
+    "Validate every layer against the five locked visual references; the pointing-pose cutout is provisional and not the identity authority.",
+    "No SVG character artwork, runtime fallback, or delivery."
+  ],
+  "acceptance_gates": [
+    {
+      "id": "art-separation",
+      "requirement": "24 distinct artwork layers with meaningful non-empty alpha masks and reconstructed occlusion",
+      "status": "not_started"
+    },
+    {
+      "id": "psd-master",
+      "requirement": "editable PSD with named groups/layers matching this worksheet",
+      "status": "not_started"
+    },
+    {
+      "id": "png-exports",
+      "requirement": "24 aligned RGBA PNG exports at 900x1200",
+      "status": "not_started"
+    },
+    {
+      "id": "pivots",
+      "requirement": "measured per-layer pivot coordinates within canvas",
+      "status": "not_started"
+    },
+    {
+      "id": "runtime-manifest",
+      "requirement": "manifest generated from verified exports, unique paths and valid dependencies",
+      "status": "not_started"
+    },
+    {
+      "id": "rig-motion",
+      "requirement": "pose, rotation, blink and mouth/viseme tests",
+      "status": "not_started"
+    },
+    {
+      "id": "visual-qc",
+      "requirement": "identity and style review against canonical references, plus 16:9 and 9:16 framing",
+      "status": "not_started"
+    }
+  ]
+}
