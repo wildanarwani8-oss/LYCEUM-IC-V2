@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "characterId": "pak-guru-aidan",
-  "sourceArtwork": "pak-guru-aidan-front.svg",
-  "status": "rig-blueprint-draft",
+  "sourceArtwork": "layered PSD master + transparent PNG layers",
+  "status": "raster-rig-blueprint-draft",
   "coordinateSystem": {
-    "units": "svg-viewBox-units",
+    "units": "png-canvas-pixels",
     "origin": "top-left",
     "canvas": [
       900,
       1200
     ]
   },
-  "principle": "Preserve V1 artwork and silhouette. Rigging transforms must not redraw or reshape the approved design without CEO review.",
+  "principle": "Preserve approved V1 raster artwork and silhouette. Animate exported transparent PNG layers sourced from the layered PSD; do not use SVG character artwork.",
   "root": {
     "id": "root",
     "pivot": [
@@ -224,7 +224,7 @@
     }
   ],
   "exportTargets": [
-    "layered-svg-master",
+    "layered-psd-master",
     "transparent-png-per-layer",
     "character-preview-png"
   ],
@@ -237,8 +237,7 @@
     "integrate only after animation QC approval"
   ],
   "limitations": [
-    "This blueprint does not itself implement a runtime rig.",
-    "The current SVG has named groups but some groups contain paired left/right parts; split those before independent animation.",
-    "No facial viseme assets or alternate views are included yet."
+    "PSD master and complete PNG layer pack are not yet committed.",
+    "This blueprint does not itself implement a production-validated runtime rig."
   ]
 }
