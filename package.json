@@ -20,7 +20,8 @@
     "validate:render-invalidation": "bun run scripts/validate-render-invalidation.ts",
     "validate:render-integrity": "bun run scripts/validate-render-integrity.ts",
     "validate:timeline": "bun run scripts/validate-segment-timeline.ts",
-    "validate:raster-rig-assets": "bun run scripts/validate-raster-rig-assets.ts"
+    "validate:raster-rig-assets": "bun run scripts/validate-raster-rig-assets.ts",
+    "test:png-integrity": "bun run scripts/test-png-integrity.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
