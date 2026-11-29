@@ -20,7 +20,8 @@
     ],
     "children": [
       "torso",
-      "legs",
+      "leg-left",
+      "leg-right",
       "arm-left-upper",
       "arm-right-upper"
     ]
@@ -156,12 +157,17 @@
     }
   ],
   "renderStackBackToFront": [
-    "legs",
+    "leg-left",
+    "leg-right",
     "arm-left-upper",
     "arm-right-upper",
     "arm-left-fore",
     "arm-right-fore",
-    "hands",
+    "hand-left",
+    "hand-right",
+    "hand-left-open",
+    "hand-right-open",
+    "hand-right-point",
     "torso",
     "jacket-back",
     "shirt",
@@ -239,5 +245,36 @@
   "limitations": [
     "PSD master and complete PNG layer pack are not yet committed.",
     "This blueprint does not itself implement a production-validated runtime rig."
-  ]
+  ],
+  "layerContract": {
+    "source": "src/animation/pakGuruAidanRasterRig.ts",
+    "layerIds": [
+      "leg-left",
+      "leg-right",
+      "arm-left-upper",
+      "arm-right-upper",
+      "arm-left-fore",
+      "arm-right-fore",
+      "hand-left",
+      "hand-right",
+      "hand-left-open",
+      "hand-right-open",
+      "hand-right-point",
+      "torso",
+      "jacket-back",
+      "shirt",
+      "vest",
+      "neck",
+      "head-base",
+      "hair",
+      "eyebrows",
+      "eyes",
+      "glasses",
+      "nose",
+      "facial-hair",
+      "mouth"
+    ],
+    "orderingRule": "renderStackBackToFront must contain every raster loader layer ID exactly once; no grouped aliases such as legs or hands.",
+    "pivotRule": "Joint pivots are authored in the 900x1200 canvas coordinate system. Per-layer PNG exports must preserve the full canvas and must not be cropped independently."
+  }
 }
