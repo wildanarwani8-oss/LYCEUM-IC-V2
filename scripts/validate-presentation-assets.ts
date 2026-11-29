@@ -3,8 +3,6 @@ import path from 'node:path';
 
 const root = process.cwd();
 const mustExist = [
-  'public/assets/characters/pak-guru-aidan/pak-guru-aidan-front.svg',
-  'public/assets/characters/pak-guru-aidan/pak-guru-aidan-rig-ready.svg',
   'public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg',
   'public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg',
   'public/assets/presentation/backgrounds/science-lab.svg',
@@ -51,8 +49,15 @@ validateSvgLayers('public/assets/presentation/props/education-props-sprite.svg',
   ['prop-whiteboard','prop-open-book','prop-lightbulb','prop-atom','prop-magnifier','prop-timeline','prop-speech-bubble','prop-map']);
 const characterManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/characters/character-pack-manifest.json'), 'utf8'));
 for (const character of characterManifest.characters) {
-  if (!character.frontViewAsset) throw new Error(`Front view missing in manifest: ${character.id}`);
-  if (!fs.existsSync(path.join(root, character.frontViewAsset))) throw new Error(`Manifest asset missing: ${character.id}`);
+  if (character.id === 'pak-guru-aidan') {
+    if (character.sourceMasterFormat !== 'PSD' || character.runtimeAssetFormat !== 'PNG') {
+      throw new Error('Pak Guru Aidan must use a PSD master and PNG runtime assets');
+    }
+    if (character.frontViewAsset) throw new Error('Pak Guru Aidan must not point to a legacy SVG or a missing raster manifest');
+  } else {
+    if (!character.frontViewAsset) throw new Error(`Front view missing in manifest: ${character.id}`);
+    if (!fs.existsSync(path.join(root, character.frontViewAsset))) throw new Error(`Manifest asset missing: ${character.id}`);
+  }
 }
 
-console.log('Presentation asset validation passed: SVG IDs/layers, trio manifest, 3 backgrounds and prop sprite.');
+console.log('Presentation asset validation passed: PNG/PSD Aidan policy, remaining character layers, 3 backgrounds and prop sprite.');
