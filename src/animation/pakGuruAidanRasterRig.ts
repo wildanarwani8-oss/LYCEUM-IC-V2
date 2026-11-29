@@ -46,6 +46,7 @@ export function validatePakGuruAidanRasterManifest(value: unknown): value is Pak
   const layers = rawLayers as Record<string, unknown>;
   const paths: string[] = [];
   const orders: number[] = [];
+  const dependencies = new Map<PakGuruRigLayerId, PakGuruRigLayerId[]>();
   for (const id of PAK_GURU_AIDAN_LAYER_ORDER) {
     const rawLayer = layers[id];
     if (!rawLayer || typeof rawLayer !== 'object' || Array.isArray(rawLayer)) return false;
@@ -63,11 +64,30 @@ export function validatePakGuruAidanRasterManifest(value: unknown): value is Pak
     if (!Array.isArray(layer.dependsOn) || !layer.dependsOn.every(
       (dependency) => typeof dependency === 'string' && PAK_GURU_AIDAN_LAYER_ORDER.includes(dependency as PakGuruRigLayerId),
     )) return false;
+    if (new Set(layer.dependsOn).size !== layer.dependsOn.length) return false;
     if (layer.dependsOn.includes(id)) return false;
+    dependencies.set(id, layer.dependsOn as PakGuruRigLayerId[]);
     paths.push(path);
     orders.push(layer.order as number);
   }
   if (Object.keys(layers).length !== PAK_GURU_AIDAN_LAYER_ORDER.length) return false;
+
+  // Dependency edges must form a DAG; cycles can deadlock layer preparation/order.
+  const visiting = new Set<PakGuruRigLayerId>();
+  const visited = new Set<PakGuruRigLayerId>();
+  const hasCycle = (id: PakGuruRigLayerId): boolean => {
+    if (visiting.has(id)) return true;
+    if (visited.has(id)) return false;
+    visiting.add(id);
+    for (const dependency of dependencies.get(id) ?? []) {
+      if (hasCycle(dependency)) return true;
+    }
+    visiting.delete(id);
+    visited.add(id);
+    return false;
+  };
+  if (PAK_GURU_AIDAN_LAYER_ORDER.some(hasCycle)) return false;
+
   return new Set(paths).size === PAK_GURU_AIDAN_LAYER_ORDER.length
     && new Set(orders).size === PAK_GURU_AIDAN_LAYER_ORDER.length;
 }
