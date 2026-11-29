@@ -567,7 +567,12 @@ async function startServer() {
       const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
 
       if (!fs.existsSync(wavPath) && !fs.existsSync(masterWavPath)) {
-        segment.paceRate = Number(newPace.toFixed(2));
+        const normalizedPace = Number(newPace.toFixed(2));
+        if (segment.paceRate !== normalizedPace) {
+          segment.paceRate = normalizedPace;
+          if (hasRenderArtifact(segment.render)) markSegmentRenderStale(segment.render);
+          markFullRenderStale(project);
+        }
         saveProject(project);
         res.json({ project });
         return;
