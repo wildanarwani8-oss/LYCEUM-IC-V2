@@ -85,6 +85,24 @@ const selfDependency = {
 assert.equal(validatePakGuruAidanRasterManifest(selfDependency), false,
   'a layer cannot depend on itself');
 
+const duplicateDependency = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, dependsOn: ['hair', 'hair'] } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(duplicateDependency), false,
+  'duplicate dependency edges are rejected');
+
+const cyclicDependencies = {
+  ...validManifest,
+  layers: {
+    ...layers,
+    eyes: { ...layers.eyes, dependsOn: ['hair'] },
+    hair: { ...layers.hair, dependsOn: ['eyes'] },
+  },
+};
+assert.equal(validatePakGuruAidanRasterManifest(cyclicDependencies), false,
+  'cyclic layer dependencies are rejected');
+
 const queryPath = {
   ...validManifest,
   layers: { ...layers, eyes: { ...layers.eyes, path: '/assets/characters/pak-guru-aidan/eyes.png?raw=1' } },
