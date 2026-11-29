@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { getMeasuredStreamDuration, isProbeDurationSynchronized, isProbeValidForNarration, type ProbeInfo } from '../server/videoEngine';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { getMeasuredStreamDuration, isProbeDurationSynchronized, isProbeValidForNarration, promoteFilesWithRollback, type ProbeInfo } from '../server/videoEngine';
 
 assert.equal(getMeasuredStreamDuration({ duration: '30.000' }), 30,
   'measured stream duration is normalized to milliseconds');
@@ -74,5 +77,43 @@ assert.equal(isProbeValidForNarration({ ...validProbe, videoFrameCount: 7 }, 30,
   '3GP output with too few frames is rejected');
 assert.equal(isProbeValidForNarration(validProbe, Number.NaN, 'mp4'), false,
   'invalid source narration duration is rejected');
+
+
+const transactionDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-render-promote-'));
+try {
+  const stagedMp4 = path.join(transactionDir, 'new.mp4');
+  const stagedSrt = path.join(transactionDir, 'new.srt');
+  const targetMp4 = path.join(transactionDir, 'current.mp4');
+  const targetSrt = path.join(transactionDir, 'current.srt');
+  fs.writeFileSync(stagedMp4, 'new-video');
+  fs.writeFileSync(stagedSrt, 'new-subtitles');
+  fs.writeFileSync(targetMp4, 'old-video');
+  fs.writeFileSync(targetSrt, 'old-subtitles');
+
+  promoteFilesWithRollback([
+    { stagedPath: stagedMp4, targetPath: targetMp4 },
+    { stagedPath: stagedSrt, targetPath: targetSrt },
+  ]);
+  assert.equal(fs.readFileSync(targetMp4, 'utf8'), 'new-video',
+    'all staged media outputs are promoted together');
+  assert.equal(fs.readFileSync(targetSrt, 'utf8'), 'new-subtitles',
+    'subtitle output is promoted with its matching media');
+  assert.equal(fs.readdirSync(transactionDir).some((name) => name.includes('.backup-')), false,
+    'successful promotion removes temporary backups');
+
+  const nextMp4 = path.join(transactionDir, 'next.mp4');
+  fs.writeFileSync(nextMp4, 'next-video');
+  assert.throws(() => promoteFilesWithRollback([
+    { stagedPath: nextMp4, targetPath: targetMp4 },
+    { stagedPath: path.join(transactionDir, 'missing.srt'), targetPath: targetSrt },
+  ]), /Staged artifact is missing/,
+  'promotion rejects an incomplete staged artifact set before replacing existing files');
+  assert.equal(fs.readFileSync(targetMp4, 'utf8'), 'new-video',
+    'preflight failure preserves the current video');
+  assert.equal(fs.readFileSync(targetSrt, 'utf8'), 'new-subtitles',
+    'preflight failure preserves the current subtitles');
+} finally {
+  fs.rmSync(transactionDir, { recursive: true, force: true });
+}
 
 console.log('Full-video segment media integrity checks passed.');
