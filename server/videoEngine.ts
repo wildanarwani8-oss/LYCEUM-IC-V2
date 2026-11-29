@@ -688,11 +688,11 @@ export function validateSrtTimeline(
     return { valid: false, cueCount: 0, reason: 'Invalid media duration or tolerance.' };
   }
 
-  const blocks = srtContent.trim() ? srtContent.trim().split(/\\r?\\n\\s*\\r?\\n/) : [];
+  const blocks = srtContent.trim() ? srtContent.trim().split(/\r?\n\s*\r?\n/) : [];
   let previousEnd = 0;
   let cueCount = 0;
   const toSeconds = (stamp: string): number | null => {
-    const match = /^(\\d{2,}):(\\d{2}):(\\d{2}),(\\d{3})$/.exec(stamp);
+    const match = /^(\d{2,}):(\d{2}):(\d{2}),(\d{3})$/.exec(stamp);
     if (!match) return null;
     const hours = Number(match[1]);
     const minutes = Number(match[2]);
@@ -703,11 +703,11 @@ export function validateSrtTimeline(
   };
 
   for (const block of blocks) {
-    const lines = block.split(/\\r?\\n/);
-    if (lines.length < 3 || !/^\\d+$/.test(lines[0].trim())) {
+    const lines = block.split(/\r?\n/);
+    if (lines.length < 3 || !/^\d+$/.test(lines[0].trim())) {
       return { valid: false, cueCount, reason: 'Malformed SRT cue block.' };
     }
-    const timing = /^(\\d{2,}:\\d{2}:\\d{2},\\d{3})\\s+-->\\s+(\\d{2,}:\\d{2}:\\d{2},\\d{3})$/.exec(lines[1].trim());
+    const timing = /^(\d{2,}:\d{2}:\d{2},\d{3})\s+-->\s+(\d{2,}:\d{2}:\d{2},\d{3})$/.exec(lines[1].trim());
     if (!timing) return { valid: false, cueCount, reason: 'Malformed SRT timestamp.' };
     const start = toSeconds(timing[1]);
     const end = toSeconds(timing[2]);
