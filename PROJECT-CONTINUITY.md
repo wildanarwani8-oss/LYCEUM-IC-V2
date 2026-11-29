@@ -233,3 +233,18 @@ For a fresh chat, the CEO can use:
 - Runtime manifest and all 24 approved 900x1200 RGBA PNG layers remain absent; the PNG production-asset validator is therefore not yet executable against real Aidan assets.
 - No PSD master, final artwork, measured pivots, production manifest, merge, deployment, release, or paid activation is claimed.
 - Next: poll the current Actions run; then harden PNG validator with isolated generated fixtures (valid PNG, bad CRC, corrupt/truncated IDAT, invalid filter, fully transparent alpha) without adding dummy production artwork. Keep the mouth/facial-hair correction unless visual QC with approved final artwork demonstrates a different overlap is required.
+
+
+### 2026-11-30 — PNG validator fixture suite and CI integration
+
+- Re-fetched the branch and checkpoint before continuing. Starting HEAD was `f84dfc4664a6512ed2937182ee906603728f3fd2`; current branch remains `ainun/phase-2-integration`.
+- Extracted the production PNG integrity parser into `src/animation/pngIntegrity.ts` so the same validation logic can be exercised independently of the not-yet-created production artwork.
+- Updated `scripts/validate-raster-rig-assets.ts` to import the shared parser while retaining manifest checks, path containment, unique source-path checks, and per-layer production validation.
+- Added `scripts/test-png-integrity.ts` with six generated fixture scenarios: valid 900x1200 RGBA PNG, CRC mismatch, truncated IDAT/chunk data, corrupted compressed IDAT stream, unsupported scanline filter, and fully transparent alpha.
+- Registered `test:png-integrity` in `package.json` and added a dedicated **PNG integrity fixture tests** step to `.github/workflows/ci.yml`.
+- Intermediate refactor commits `39f7b5d`, `294edbc`, `ef6578d`, and `844a01c` failed TypeScript validation while imports/path tracking were being corrected. The final cleanup commit `13a0ba8` passed TypeScript validation. These intermediate failures are retained in history and were not reported as successes.
+- GitHub Actions run `46312302821` for commit `b9b6fdda327686aa6659a17d2461c762477a3cf4` showed TypeScript validation, all six PNG fixture tests, all existing validation steps, and production build completed successfully. At checkpoint time the overall job was still finishing post-job cleanup; fetch the final run conclusion before claiming the workflow itself completed successfully.
+- The fixture suite tests the parser with generated test buffers; it does not replace verification against real Aidan artwork.
+- Runtime manifest and all 24 approved 900x1200 RGBA PNG layers remain absent. The production asset-integrity gate therefore remains NOT VERIFIED.
+- No PSD master, final artwork, measured pivots, production manifest, merge, deployment, release, or paid activation was created or claimed.
+- Next: verify the latest workflow run's final conclusion, then proceed with real art separation and 24-layer export readiness. Do not author the production manifest until approved aligned PNGs and measured pivots exist.
