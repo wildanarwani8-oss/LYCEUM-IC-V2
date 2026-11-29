@@ -3,8 +3,6 @@ import path from 'node:path';
 
 const root = process.cwd();
 const mustExist = [
-  'public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg',
-  'public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg',
   'public/assets/presentation/backgrounds/science-lab.svg',
   'public/assets/presentation/backgrounds/history-gallery.svg',
   'public/assets/presentation/backgrounds/library-knowledge.svg',
@@ -41,23 +39,19 @@ function validateSvgLayers(rel: string, required: string[]) {
   }
   if (!/<svg\b[^>]*viewBox=/i.test(source)) throw new Error(`SVG viewBox missing: ${rel}`);
 }
-validateSvgLayers('public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg',
-  ['tail','body','hind-paws','head','stripes','face','headband','beads']);
-validateSvgLayers('public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg',
-  ['legs','arms','ribcage','tuxedo','skull','jaw','bowtie']);
 validateSvgLayers('public/assets/presentation/props/education-props-sprite.svg',
   ['prop-whiteboard','prop-open-book','prop-lightbulb','prop-atom','prop-magnifier','prop-timeline','prop-speech-bubble','prop-map']);
 const characterManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/characters/character-pack-manifest.json'), 'utf8'));
 for (const character of characterManifest.characters) {
-  if (character.id === 'pak-guru-aidan') {
-    if (character.sourceMasterFormat !== 'PSD' || character.runtimeAssetFormat !== 'PNG') {
-      throw new Error('Pak Guru Aidan must use a PSD master and PNG runtime assets');
-    }
-    if (character.frontViewAsset) throw new Error('Pak Guru Aidan must not point to a legacy SVG or a missing raster manifest');
-  } else {
-    if (!character.frontViewAsset) throw new Error(`Front view missing in manifest: ${character.id}`);
-    if (!fs.existsSync(path.join(root, character.frontViewAsset))) throw new Error(`Manifest asset missing: ${character.id}`);
+  if (character.sourceMasterFormat !== 'PSD' || character.runtimeAssetFormat !== 'PNG') {
+    throw new Error(`Character must declare PSD source and PNG runtime formats: ${character.id}`);
+  }
+  if (character.frontViewAsset) {
+    throw new Error(`Character manifest must not reference a legacy SVG/front-view asset: ${character.id}`);
+  }
+  if (character.id !== 'pak-guru-aidan' && character.artworkStatus !== 'legacy-svg-prototype-to-be-retired; PSD/PNG-production-pending') {
+    throw new Error(`Secondary character must remain explicitly marked as pending PSD/PNG migration: ${character.id}`);
   }
 }
 
-console.log('Presentation asset validation passed: PNG/PSD Aidan policy, remaining character layers, 3 backgrounds and prop sprite.');
+console.log('Presentation asset validation passed: PSD/PNG declarations for all characters, no legacy character SVG manifest references, 3 presentation backgrounds and prop sprite.');
