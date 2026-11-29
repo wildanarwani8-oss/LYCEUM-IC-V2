@@ -218,3 +218,18 @@ For a fresh chat, the CEO can use:
 - Remaining validator hardening opportunity: add isolated fixture tests for valid PNGs and malformed CRC/IDAT/filter/transparent-alpha cases; the current script validates production files directly and has no dedicated PNG fixture test suite.
 - No artwork, PSD, PNG exports, runtime manifest, merge, deployment, release, or paid service activation was created or claimed.
 - Next: add focused PNG parser fixtures or equivalent testable validation coverage, then re-check the worksheet/runtime compositing-order discrepancy before any manifest is authored. Keep all production acceptance gates NOT VERIFIED until real assets are inspected.
+
+
+### 2026-11-30 — Aidan facial compositing order correction
+
+- Re-verified branch `ainun/phase-2-integration`; the prior checkpoint HEAD was still current before this work.
+- Compared `src/animation/pakGuruAidanRasterRig.ts` with the worksheet and the pointing-pose layering brief.
+- Found a concrete order discrepancy: runtime layer order placed `facial-hair` before `mouth`, while the authoring worksheet assigns mouth rank 23 and facial-hair rank 24, and the layering brief specifies mouth below moustache/facial hair where they overlap.
+- Corrected the runtime order to `mouth` then `facial-hair` in commit `1b378ea8b02bdd1a8bea5f3c934a6fd19cc2da7b`.
+- Added a regression assertion to `scripts/validate-raster-rig.ts` enforcing that mouth precedes facial hair in commit `9beb44c6465411cc2810a1b8ab7141ceb216a123`.
+- Re-fetched both changed files from GitHub and verified the corrected sequence and assertion are present.
+- GitHub Actions run `46311994272` for HEAD `9beb44c6465411cc2810a1b8ab7141ceb216a123` was queued at the time of this checkpoint update; do not claim it passed until its completed result is fetched.
+- No local Bun test command was run in this session.
+- Runtime manifest and all 24 approved 900x1200 RGBA PNG layers remain absent; the PNG production-asset validator is therefore not yet executable against real Aidan assets.
+- No PSD master, final artwork, measured pivots, production manifest, merge, deployment, release, or paid activation is claimed.
+- Next: poll the current Actions run; then harden PNG validator with isolated generated fixtures (valid PNG, bad CRC, corrupt/truncated IDAT, invalid filter, fully transparent alpha) without adding dummy production artwork. Keep the mouth/facial-hair correction unless visual QC with approved final artwork demonstrates a different overlap is required.
