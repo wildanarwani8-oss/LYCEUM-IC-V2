@@ -65,4 +65,9 @@ The feature branch now includes a GitHub Actions workflow at `.github/workflows/
 - **Legacy:** keep `pak-guru-aidan-front.svg` and `pak-guru-aidan-rig-ready.svg` intact for reference and fallback while the raster path is developed. Do not delete them during migration.
 - **Final video:** MP4 H.264 preferred; H.265 or WebM may be supported after export validation.
 
-**Migration status:** the repository does not yet contain the layered PSD or a complete PNG-per-part master. The raster pipeline is a documented target, not an implemented or visually approved feature. The approved Phase 1 source image must be available at full resolution before faithful layer extraction and mesh preparation can be completed.
+**Migration status:** the approved Library source `Lembar Karakter Kelas Santai.png` has been located and inspected (1536 × 1024 px composite character sheet). It provides the official likeness, turnarounds, expressions and pose references, so it can now guide independent reconstruction without another upload. It is not a layered high-resolution master and does not contain clean isolated pixels for every body part. The repository still does not contain a layered PSD or complete transparent PNG-per-part master. The raster pipeline is prepared in code, but production artwork creation and visual approval remain outstanding.
+
+
+## Official source reference located
+
+The approved composite character sheet is available in the user's Library as `Lembar Karakter Kelas Santai.png`. Use its large Pak Guru Aidan hero artwork as the primary likeness reference and the turnaround, expression, action-pose and palette panels as supporting references. Do not treat small panel art as high-resolution source pixels or stretch the whole sheet into the character rig. Any reconstructed parts must preserve the approved face, glasses, hair, facial hair and black-suit/vest/white-shirt identity. Hidden anatomy and joint overlaps require deliberate reconstruction and visual review.
