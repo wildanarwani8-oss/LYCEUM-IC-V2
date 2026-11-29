@@ -1,61 +1,93 @@
 import assert from 'node:assert/strict';
-import { validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
+import { PAK_GURU_AIDAN_LAYER_ORDER, validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
 
-const layerIds = [
-  'leg-left', 'leg-right', 'torso', 'shirt', 'vest', 'jacket-back',
-  'arm-left-upper', 'arm-right-upper', 'arm-left-fore', 'arm-right-fore',
-  'hand-left', 'hand-right', 'hand-left-open', 'hand-right-open', 'hand-right-point',
-  'neck', 'head-base', 'hair', 'eyebrows', 'eyes', 'glasses', 'nose', 'mouth', 'facial-hair',
-] as const;
-
-const layers = Object.fromEntries(layerIds.map((id) => [
+const layers = Object.fromEntries(PAK_GURU_AIDAN_LAYER_ORDER.map((id, order) => [
   id,
-  `/assets/characters/pak-guru-aidan/${id}.png`,
+  {
+    path: `/assets/characters/pak-guru-aidan/${id}.png`,
+    order,
+    pivot: { x: 450, y: 600 },
+    dependsOn: [],
+  },
 ]));
 
 const validManifest = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   characterId: 'pak-guru-aidan',
   canvas: { width: 900, height: 1200 },
   layers,
 };
 
 assert.equal(validatePakGuruAidanRasterManifest(validManifest), true,
-  'complete raster manifest with same-origin PNG layers is accepted');
+  'complete manifest with aligned PNG layers, pivots, order and dependencies is accepted');
 
 const missingLayer = { ...validManifest, layers: { ...layers, 'hand-right-point': undefined } };
 assert.equal(validatePakGuruAidanRasterManifest(missingLayer), false,
-  'manifest missing a required independently animated layer is rejected');
+  'manifest missing an independently animated layer is rejected');
 
 const wrongCanvas = { ...validManifest, canvas: { width: 1024, height: 1024 } };
 assert.equal(validatePakGuruAidanRasterManifest(wrongCanvas), false,
-  'manifest with dimensions incompatible with the current stage coordinate system is rejected');
+  'manifest with dimensions incompatible with the stage coordinate system is rejected');
 
 const externalPath = {
   ...validManifest,
-  layers: { ...layers, eyes: 'https://example.com/eyes.png' },
+  layers: { ...layers, eyes: { ...layers.eyes, path: 'https://example.com/eyes.png' } },
 };
 assert.equal(validatePakGuruAidanRasterManifest(externalPath), false,
   'external image URLs are rejected');
 
 const traversalPath = {
   ...validManifest,
-  layers: { ...layers, eyes: '/assets/characters/pak-guru-aidan/../eyes.png' },
+  layers: { ...layers, eyes: { ...layers.eyes, path: '/assets/characters/pak-guru-aidan/../eyes.png' } },
 };
 assert.equal(validatePakGuruAidanRasterManifest(traversalPath), false,
   'path traversal is rejected');
 
-
 const duplicateLayer = {
   ...validManifest,
-  layers: { ...layers, eyes: layers.mouth },
+  layers: { ...layers, eyes: { ...layers.eyes, path: layers.mouth.path } },
 };
 assert.equal(validatePakGuruAidanRasterManifest(duplicateLayer), false,
   'independently animated layers cannot reuse the same PNG source');
 
+const duplicateOrder = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, order: layers.mouth.order } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(duplicateOrder), false,
+  'every layer must have a unique compositing order');
+
+const missingPivot = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, pivot: undefined } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(missingPivot), false,
+  'layers without pivot metadata are rejected');
+
+const outOfBoundsPivot = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, pivot: { x: 901, y: 600 } } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(outOfBoundsPivot), false,
+  'pivot coordinates outside the shared canvas are rejected');
+
+const invalidDependency = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, dependsOn: ['unknown-layer'] } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(invalidDependency), false,
+  'dependencies must reference known rig layer IDs');
+
+const selfDependency = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, dependsOn: ['eyes'] } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(selfDependency), false,
+  'a layer cannot depend on itself');
+
 const queryPath = {
   ...validManifest,
-  layers: { ...layers, eyes: '/assets/characters/pak-guru-aidan/eyes.png?raw=1' },
+  layers: { ...layers, eyes: { ...layers.eyes, path: '/assets/characters/pak-guru-aidan/eyes.png?raw=1' } },
 };
 assert.equal(validatePakGuruAidanRasterManifest(queryPath), false,
   'asset paths cannot contain query strings or alternate URL forms');
