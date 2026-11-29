@@ -410,16 +410,31 @@ async function startServer() {
       fs.mkdirSync(audioDir, { recursive: true });
       const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
       const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
+      const stageId = `${Date.now()}`;
+      const stagedWav = resolveSafeSubpath(audioDir, `${segId}.staged_tts_${stageId}.wav`);
+      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_tts_master_${stageId}.wav`);
 
-      const { durationSec, energyEnvelope, analysis } = await generateGeminiTtsNarration({
-        text: segment.script,
-        language: project.videoLanguage,
-        voiceName: segment.voiceName,
-        expressionStyle: segment.animation.expression,
-        paceRate: segment.paceRate,
-        outputWavPath: wavPath,
-        masterWavPath,
-      });
+      let narration: Awaited<ReturnType<typeof generateGeminiTtsNarration>>;
+      try {
+        narration = await generateGeminiTtsNarration({
+          text: segment.script,
+          language: project.videoLanguage,
+          voiceName: segment.voiceName,
+          expressionStyle: segment.animation.expression,
+          paceRate: segment.paceRate,
+          outputWavPath: stagedWav,
+          masterWavPath: stagedMaster,
+        });
+        if (!fs.existsSync(stagedWav) || !fs.existsSync(stagedMaster)) {
+          throw new Error('TTS generation did not produce both validated WAV artifacts.');
+        }
+        fs.renameSync(stagedMaster, masterWavPath);
+        fs.renameSync(stagedWav, wavPath);
+      } finally {
+        if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
+        if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
+      }
+      const { durationSec, energyEnvelope, analysis } = narration;
 
       segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
       segment.audioSource = 'gemini_tts';
@@ -560,15 +575,26 @@ async function startServer() {
         return;
       }
 
-      if (!fs.existsSync(masterWavPath) && fs.existsSync(wavPath)) {
-        // Bootstrap _master.wav cleanly if project predates _master.wav
-        const inverse = 1 / Math.max(0.75, segment.paceRate);
-        await normalizeAudioToWav(wavPath, masterWavPath, inverse);
-      }
-
-      await normalizeAudioToWav(masterWavPath, wavPath, newPace);
-
-      const { durationSec, energyEnvelope, analysis } = extractWavAnalysis(wavPath, 24);
+      const stageId = `${Date.now()}`;
+      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_master_${stageId}.wav`);
+      const stagedWav = resolveSafeSubpath(audioDir, `${segId}.staged_pace_${stageId}.wav`);
+      try {
+        if (!fs.existsSync(masterWavPath) && fs.existsSync(wavPath)) {
+          // Bootstrap legacy master audio through a temporary file before promotion.
+          const inverse = 1 / Math.max(0.75, segment.paceRate);
+          await normalizeAudioToWav(wavPath, stagedMaster, inverse);
+          fs.renameSync(stagedMaster, masterWavPath);
+        }
+        if (!fs.existsSync(masterWavPath)) {
+          throw new Error('Master narration audio is missing; regenerate or upload narration first.');
+        }
+        await normalizeAudioToWav(masterWavPath, stagedWav, newPace);
+        const stagedAnalysis = extractWavAnalysis(stagedWav, 24);
+        if (!stagedAnalysis.analysis.isSpeechLike) {
+          throw new Error(stagedAnalysis.analysis.rejectionReason || 'Paced audio failed speech validation.');
+        }
+        fs.renameSync(stagedWav, wavPath);
+        const { durationSec, energyEnvelope, analysis } = stagedAnalysis;
       segment.paceRate = Number(newPace.toFixed(2));
       segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
       segment.audioAnalysis = analysis;
@@ -588,6 +614,10 @@ async function startServer() {
 
       saveProject(project);
       res.json({ project });
+      } finally {
+        if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
+        if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
+      }
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to adjust audio pacing.' });
     }
