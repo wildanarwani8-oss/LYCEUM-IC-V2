@@ -378,10 +378,14 @@ async function startServer() {
         project.subtitleLanguage,
         segment.energyEnvelope,
       );
-      if (segment.render.mp4Url) {
+      if (segment.render.mp4Url || segment.render.threeGpUrl || segment.render.verified) {
         segment.render.verified = false;
-        segment.render.stale = true;
+        segment.render.stale = Boolean(segment.render.mp4Url || segment.render.threeGpUrl);
+        segment.render.encodingStatus = segment.render.stale ? 'stale' : 'not_rendered';
+        segment.render.encodingError = null;
         project.fullRender.verified = false;
+        project.fullRender.encodingStatus =
+          project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
       }
       saveProject(project);
       res.json({ project, script });
