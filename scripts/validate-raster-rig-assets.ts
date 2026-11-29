@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
+import { validatePng } from '../src/animation/pngIntegrity';
 import {
   PAK_GURU_AIDAN_LAYER_ORDER,
   validatePakGuruAidanRasterManifest,
