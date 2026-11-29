@@ -1,6 +1,6 @@
 # LYCEUM | IX — Project Continuity Checkpoint
 
-> Last verified: 2026-11-30 03:51 WIB (Asia/Jakarta)
+> Last verified: 2026-11-30 (Asia/Jakarta)
 > Purpose: durable handoff for new ChatGPT sessions. Re-check repository state before acting; this document is a checkpoint, not proof that unverified work passed.
 
 ## Resume protocol
@@ -122,3 +122,68 @@ Suggested experiment schedule (adjust only with evidence):
 - Confirmed latest known commit status endpoint returned no statuses; CI is not certified passed.
 - No art generation, PSD production, PNG exports, merge, deployment, or paid service activation is claimed in this checkpoint.
 - Next: verify the newly committed checkpoint and continue Aidan artwork work.
+
+
+## Continuous Production System — permanent operating standard
+
+**Status:** Adopted by CEO on 2026-11-30. This section is a standing project rule, not a temporary suggestion.
+
+### 1. Source of truth and continuity
+
+- GitHub repository state on the active approved work branch is the durable source of truth for project code, specifications, decisions, and verified deliverables.
+- Chat sessions are coordination workspaces, not the sole storage location for project knowledge or assets.
+- At the start of every resumed session, read this checkpoint from the repository, verify the exact branch and HEAD SHA, inspect relevant files, and reconcile this document against actual repository state before making changes.
+- Never assume a prior chat summary, remembered SHA, local temporary file, or generated preview is current or committed.
+- If a session ends unexpectedly, resume from this checkpoint and the latest verified commit. Do not restart completed work or claim uncommitted local work survived.
+- Keep canonical references and project decisions discoverable; do not ask the CEO to re-upload materials already available in the project/library context.
+
+### 2. Image-generation quota and tool availability
+
+- Image-generation quota exhaustion blocks only tasks that require image generation; it does not pause the entire project.
+- When image generation is unavailable, continue with non-image work: repository audits, specifications, layer plans, manifests/schema design, code, validators, documentation, test preparation, reference review, and QC planning.
+- Record each quota block with the date, affected task, actual impact, and next available action when known. Do not invent a reset time or promise that a new chat restores quota.
+- A new chat session does **not** imply that account-level image quota or usage limits reset.
+- Resume image generation only when the tool is available again. Until then, preserve the intended art brief and continue productive non-image tasks.
+- Treat each generated flattened image as a visual candidate only unless the output itself demonstrably contains the required editable/layered production structure. Image generation alone does not establish a PSD, separated transparent PNG layers, measured pivots, or rig readiness.
+- If an image tool or another service is unavailable, do not substitute an unapproved paid service or claim an output was created.
+
+### 3. FREE-FIRST and spending controls
+
+- Default operating mode is **FREE-FIRST**: prefer currently available free capabilities, local workflows, and open-source tools.
+- Upgrade spend target remains **Rp0** unless the CEO explicitly changes it.
+- No paid subscription, quota purchase, API usage, hosted service, or other charge may be activated without explicit prior CEO approval.
+- Never pressure the CEO to upgrade based on assumptions. If a paid option is ever considered, state the concrete limitation, free alternatives, cost, and measurable expected benefit first; wait for explicit approval.
+- Do not infer that a paid plan guarantees better correctness, artwork quality, or successful QC.
+- Maintain the seven-day experiment window and evaluation criteria already recorded above; report observed throughput and actual blocked time rather than speculation.
+
+### 4. Checkpoint and evidence obligations
+
+- Update this file after every meaningful milestone, material decision, newly verified artifact, test result, blocker, or change to the next action plan.
+- Before ending or handing off a substantial work session, write a concise session log entry with date, branch, commit, changed paths, verification performed, results, and remaining blockers.
+- Record exact commit SHA and canonical GitHub links for committed deliverables. For tests, record the actual command and outcome.
+- Distinguish clearly between **PLANNED**, **IN PROGRESS**, **LOCAL / UNCOMMITTED**, **COMMITTED**, **VERIFIED**, **NOT VERIFIED**, and **BLOCKED**.
+- Never call CI passed when no checks were reported; an empty status list means no status checks were reported.
+- Never describe provisional artwork, mockups, guides, flattened cutouts, or draft PSDs as production-ready or rig-ready.
+- If no meaningful change has occurred, do not create a misleading progress entry or a documentation-only commit merely to simulate activity.
+
+### 5. Approval boundaries
+
+- Work only on the approved working branch unless the CEO explicitly authorizes a different branch.
+- No merge to the default branch, no deployment, no release, and no paid activation without explicit CEO approval.
+- Do not rewrite branch history or force-push as part of ordinary continuity work.
+- Keep all production claims tied to retrievable repository evidence or inspected artifacts.
+
+### 6. Session recovery command
+
+For a fresh chat, the CEO can use:
+
+> AINUN, lanjutkan proyek LYCEUM | IX dari repository GitHub dan PROJECT-CONTINUITY.md. Audit branch, HEAD, checkpoint, dan file terkait terlebih dahulu. Jangan mengulang pekerjaan yang sudah selesai. Lanjutkan dari milestone terakhir yang benar-benar terverifikasi. Terapkan Continuous Production System dan FREE-FIRST. Jika kuota gambar tidak tersedia, kerjakan tugas non-gambar yang paling berguna. Jangan merge, deploy, atau mengaktifkan layanan berbayar tanpa persetujuanku.
+
+### 2026-11-30 — Continuous Production System adoption
+
+- CEO approved this system as the permanent operating standard for LYCEUM | IX.
+- Audited branch `ainun/phase-2-integration`; branch HEAD before this update was `9ddd50c8da5b7cc7f3c3a9d878e607173d627618`.
+- Re-fetched `PROJECT-CONTINUITY.md` from the target branch; existing blob SHA was `1539dcb8d091e2fba8cfd78df983322704663367`.
+- Fetched metadata for the audited HEAD commit. Its combined status endpoint returned an empty statuses array; CI is therefore not certified passed.
+- Added durable rules for session recovery, image-quota handling, FREE-FIRST/spending controls, checkpoint/evidence duties, and approval boundaries.
+- No application code, artwork, PSD, PNG layer assets, runtime manifest, merge, deployment, or paid service was changed or claimed in this checkpoint update.
