@@ -50,7 +50,6 @@
         "black vest",
         "white open-collar shirt"
       ],
-      "frontViewAsset": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
       "referenceViews": [
         "front",
         "three-quarter",
@@ -73,7 +72,10 @@
         "torso-acting",
         "independent-arm-and-hand-gestures",
         "dialogue-timed-emotional-transitions"
-      ]
+      ],
+      "sourceMasterFormat": "PSD",
+      "runtimeAssetFormat": "PNG",
+      "runtimeManifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json"
     },
     {
       "id": "kristoper-asnawi",
