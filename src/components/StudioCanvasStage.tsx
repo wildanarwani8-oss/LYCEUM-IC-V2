@@ -2,7 +2,7 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose, expressionSmileAmount } from '../animation/characterMotion';
-import { estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
+import { applyExpressionToViseme, estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
 import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
 import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
 import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
@@ -200,7 +200,7 @@ export function renderStudioFrame(params: {
   const visemeCues = segment.visemeCues?.length
     ? segment.visemeCues
     : estimateVisemeCuesFromText(segment.script, segment.actualAudioDurationSec ?? durationSec);
-  const mouthPose = sampleViseme(timeSec, visemeCues, mouthEnergy);
+  const sampledMouthPose = sampleViseme(timeSec, visemeCues, mouthEnergy);
 
   const expr = segment.animation.expression;
   const characterExpression =
@@ -215,6 +215,7 @@ export function renderStudioFrame(params: {
             : expr === 'welcoming' || expr === 'encouraging'
               ? 'happy'
               : 'neutral';
+  const mouthPose = applyExpressionToViseme(sampledMouthPose, characterExpression, mouthEnergy);
   // Deterministic acting beats: speech remains independently driven by the audio clock,
   // while body/arm motion changes with the selected teaching expression.
   const isSpeaking = mouthEnergy > 0.06;
