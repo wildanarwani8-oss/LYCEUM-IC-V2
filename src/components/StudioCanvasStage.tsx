@@ -4,7 +4,7 @@ import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose, expressionSmileAmount } from '../animation/characterMotion';
 import { applyExpressionToViseme, estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
 import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
-import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanSvgRig';
+import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanRasterRig';
 import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
 import {
   BackdropPreset,
