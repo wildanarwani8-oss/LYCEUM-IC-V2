@@ -98,6 +98,28 @@ export function hasSegmentRenderInputsChanged(
   );
 }
 
+/** Confirm the container and both independently probed media streams match the expected timeline. */
+export function isProbeDurationSynchronized(
+  probe: ProbeInfo,
+  expectedDurationSec: number,
+  toleranceSec: number,
+): boolean {
+  return (
+    probe.exists &&
+    probe.decodeClean &&
+    Number.isFinite(expectedDurationSec) &&
+    expectedDurationSec > 0 &&
+    Number.isFinite(toleranceSec) &&
+    toleranceSec >= 0 &&
+    probe.durationSec > 0 &&
+    probe.videoDurationSec !== null &&
+    probe.audioDurationSec !== null &&
+    Math.abs(probe.durationSec - expectedDurationSec) <= toleranceSec &&
+    Math.abs(probe.videoDurationSec - expectedDurationSec) <= toleranceSec &&
+    Math.abs(probe.audioDurationSec - expectedDurationSec) <= toleranceSec
+  );
+}
+
 export function getMeasuredStreamDuration(stream: { duration?: string | number } | undefined): number | null {
   if (!stream || stream.duration === undefined || stream.duration === null || stream.duration === '') return null;
   const duration = Number(stream.duration);
@@ -1289,11 +1311,12 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     decodeFailedFiles.length === 0 &&
     staleSegs.length === 0;
   const expectedFullDuration = segResults.reduce((acc, s) => acc + s.mp4Probe.durationSec, 0);
+  const expectedFullThreeGpDuration = segResults.reduce((acc, s) => acc + s.threeGpProbe.durationSec, 0);
   const fullDurationSynced =
-    fullMp4Probe.exists &&
-    fullMp4Probe.decodeClean &&
     expectedFullDuration > 1 &&
-    Math.abs(fullMp4Probe.durationSec - expectedFullDuration) <= 0.75;
+    expectedFullThreeGpDuration > 1 &&
+    isProbeDurationSynchronized(fullMp4Probe, expectedFullDuration, 0.75) &&
+    isProbeDurationSynchronized(fullThreeGpProbe, expectedFullThreeGpDuration, 0.9);
 
   // 7. Frame Completeness
   checks.push({
