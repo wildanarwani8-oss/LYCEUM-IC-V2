@@ -76,7 +76,18 @@
       "sourceMasterFormat": "PSD",
       "runtimeAssetFormat": "PNG",
       "runtimeManifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
-      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only"
+      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only",
+      "productionStatus": "stage-2-provisional-front-turnaround-extraction-created; not production-ready",
+      "currentMilestone": "Canonical reference inspected; provisional transparent full-character turnaround PNG and two-layer PSD extraction master created outside repository for visual review.",
+      "sourceResolution": "115x325 pixels for selected full-body front turnaround within the canonical 1536x1024 sheet; upscaled 900x1200 PNG is a staging proof only and fails final sharpness gate.",
+      "pendingAcceptance": [
+        "high-resolution cleanup",
+        "true editable PSD with independent body-part layers",
+        "transparent PNG export per body part",
+        "rig-raster-manifest and pivots/order",
+        "raster rig integration",
+        "visual and playback QC"
+      ]
     },
     {
       "id": "kristoper-asnawi",
@@ -236,7 +247,8 @@
     "PERMANENT CHARACTER ASSET POLICY: every character uses a layered PSD master and transparent PNG-per-part runtime assets. SVG is prohibited for character source, runtime, fallback and delivery. This rule applies to Aidan, Kristoper and Asep.",
     "Do not mark raster artwork complete until each PSD master and its exported PNG layers exist, have been visually compared with the locked reference, and pass runtime and export QC.",
     "OFFICIAL REFERENCE PACKAGE LOCKED 2026-11-30: five uploaded images registered under approvedReferenceSet.referencePackage with file IDs, SHA-256 checksums, dimensions and explicit authority hierarchy. The 1536x1024 canonical model sheet is the primary character construction authority.",
-    "PERMANENT FORMAT LOCK: PSD editable masters + transparent PNG-per-part runtime assets only. SVG is prohibited for all character artwork, including legacy prototype assets; legacy SVG retirement and PSD/PNG replacement must be completed before the trio can pass production acceptance."
+    "PERMANENT FORMAT LOCK: PSD editable masters + transparent PNG-per-part runtime assets only. SVG is prohibited for all character artwork, including legacy prototype assets; legacy SVG retirement and PSD/PNG replacement must be completed before the trio can pass production acceptance.",
+    "PAK GURU AIDAN PRODUCTION STATUS: Stage 2 provisional extraction started 2026-11-30. Source is composite and selected front turnaround is only 115x325 px. A provisional PSD with separate canonical-sheet and extracted-character layers plus one aligned transparent PNG proof were generated for review, but are not yet committed as production assets. Not an editable per-part master; not animation-ready; do not mark complete."
   ],
   "presentationAssets": {
     "backgrounds": [
