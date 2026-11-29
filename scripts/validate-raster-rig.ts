@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { PAK_GURU_AIDAN_LAYER_ORDER, validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
 
+assert.ok(PAK_GURU_AIDAN_LAYER_ORDER.indexOf('mouth') < PAK_GURU_AIDAN_LAYER_ORDER.indexOf('facial-hair'),
+  'mouth visemes must composite beneath the moustache and beard where they overlap');
+
 const layers = Object.fromEntries(PAK_GURU_AIDAN_LAYER_ORDER.map((id, order) => [
   id,
   {
