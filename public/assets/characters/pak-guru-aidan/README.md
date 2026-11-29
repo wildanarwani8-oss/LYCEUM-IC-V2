@@ -1,6 +1,6 @@
 # Pak Guru Aidan — PSD / PNG Character Asset Pack
 
-Status: **Raster migration in progress — approved V1 likeness is locked**
+Status: **Stage 2 — provisional front-turnaround extraction created; final character production NOT complete.**
 
 ## Permanent source format
 - Editable master: layered PSD, with one clearly named layer per independently animated part.
@@ -9,18 +9,31 @@ Status: **Raster migration in progress — approved V1 likeness is locked**
 - Keep the PSD as the editable source of truth; regenerate PNG layers from it whenever artwork changes.
 
 ## Visual authority
-Canonical reference (locked): `Lembar Karakter Kelas Santai.png`, Library file ID `file_00000000729882118e52c75699eae2d2`, 1536×1024 RGBA, SHA-256 `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d`. This exact sheet is the visual authority. Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, white open-collar shirt, proportions, expressions and pose language. Do not redesign or substitute the identity. The permanent PSD-master / transparent-PNG runtime rule is defined in `public/assets/characters/CHARACTER-ASSET-POLICY.md` and applies to the entire trio. Preserve the approved face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, and white open-collar shirt. Do not redesign or substitute the identity.
+Primary canonical reference: `Lembar Karakter Kelas Santai(2).png`, Library file ID `file_000000009fac8211ae52fe10aab15d56`, 1536×1024. Five locked references and their authority hierarchy are recorded in `character-pack-manifest.json`. The canonical model sheet governs identity and construction. Supporting posters guide approved poses, expressions and presentation; they do not authorize redesign.
+
+Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, white open-collar shirt, proportions, expressions and pose language. Do not redesign or substitute the identity without CEO approval.
+
+## Current extraction checkpoint (not final)
+A provisional two-layer PSD was generated:
+- locked canonical model sheet as a separate reference layer;
+- extracted front-facing standing turnaround as a separate provisional character layer.
+
+A transparent 900×1200 PNG whole-character proof was also generated. The selected front-turnaround figure occupies only approximately 115×325 pixels in the source sheet. The upscaled proof is therefore not accepted for final production sharpness. These provisional files are review artifacts and are not yet committed as production runtime assets.
+
+This checkpoint is **not** the final editable character PSD. It does not yet contain independently editable head, hair, eyes, glasses, mouth, torso, jacket, arms, hands, legs and shoes layers. The whole-character PNG is not a per-part export pack. No rig or animation QC can pass on this checkpoint.
 
 ## Required independently exported PNG layers
 leg-left, leg-right, torso, shirt, vest, jacket-back, arm-left-upper, arm-right-upper, arm-left-fore, arm-right-fore, hand-left, hand-right, hand-left-open, hand-right-open, hand-right-point, neck, head-base, hair, eyebrows, eyes, glasses, nose, mouth, facial-hair.
 
 Every PNG must have identical dimensions and alignment. Transparent padding is intentional; do not crop parts independently. The PSD must retain corresponding named layers and useful groups.
 
-## Production gates
-1. Create and inspect the layered PSD against the approved reference.
-2. Export every required transparent PNG layer from the PSD.
-3. Add rig-raster-manifest.json with validated paths, canvas dimensions, pivots and layer order.
-4. Run raster-manifest tests and inspect assembled stills for gaps, overlaps and likeness drift.
-5. Validate blink, expressions, Indonesian visemes, body motion, preview/export parity, 16:9 and 9:16 output.
+## Remaining production gates
+1. Reconstruct/clean a high-resolution front master against the locked official references.
+2. Create the true layered PSD with independently editable/animated body parts, including overlap/occlusion reconstruction.
+3. Export all required aligned transparent PNG parts with pivot and layer-order metadata.
+4. Add and validate `rig-raster-manifest.json`.
+5. Integrate the completed PNG pack into the raster rig; remove the Aidan placeholder/no-rig state.
+6. Verify blink, expressions, Indonesian visemes, gestures, body motion, preview/export parity, 16:9 and 9:16.
+7. Complete visual QC and CI before marking production-ready.
 
-Important: the complete PSD and PNG layer pack are not yet present. Until they are created and reviewed, the PNG-only loader intentionally returns no rig. Do not restore SVG fallback or claim the character rig is production-ready.
+**No SVG character asset or fallback is permitted.** Until every acceptance gate passes, do not claim the Pak Guru Aidan character or rig is complete.
