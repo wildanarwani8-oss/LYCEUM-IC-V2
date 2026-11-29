@@ -695,9 +695,17 @@ async function startServer() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Segment render failed.';
       if (project && segId) {
-        project.segments[segId].render.verified = false;
-        project.segments[segId].render.encodingStatus = 'failed';
-        project.segments[segId].render.encodingError = msg;
+        const failedSegmentRender = project.segments[segId].render;
+        failedSegmentRender.verified = false;
+        failedSegmentRender.stale = Boolean(failedSegmentRender.mp4Url || failedSegmentRender.threeGpUrl);
+        failedSegmentRender.encodingStatus = 'failed';
+        failedSegmentRender.encodingError = msg;
+
+        // A failed segment render cannot leave an earlier Full Video marked as current.
+        project.fullRender.verified = false;
+        project.fullRender.encodingStatus =
+          project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
+
         project.qualityReport = await runQualityControl(project).catch(() => project!.qualityReport);
         saveProject(project);
       }
