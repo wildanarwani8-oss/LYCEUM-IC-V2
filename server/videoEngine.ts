@@ -671,6 +671,58 @@ export async function renderSegmentVideos(params: {
   }
 }
 
+export interface SrtTimelineValidation {
+  valid: boolean;
+  cueCount: number;
+  reason?: string;
+}
+
+/** Validate timestamps read back from the persisted SRT, not only in-memory subtitle cues. */
+export function validateSrtTimeline(
+  srtContent: string,
+  mediaDurationSec: number,
+  toleranceSec = 0.35,
+): SrtTimelineValidation {
+  if (!Number.isFinite(mediaDurationSec) || mediaDurationSec <= 0 ||
+      !Number.isFinite(toleranceSec) || toleranceSec < 0) {
+    return { valid: false, cueCount: 0, reason: 'Invalid media duration or tolerance.' };
+  }
+
+  const blocks = srtContent.trim() ? srtContent.trim().split(/\\r?\\n\\s*\\r?\\n/) : [];
+  let previousEnd = 0;
+  let cueCount = 0;
+  const toSeconds = (stamp: string): number | null => {
+    const match = /^(\\d{2,}):(\\d{2}):(\\d{2}),(\\d{3})$/.exec(stamp);
+    if (!match) return null;
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const seconds = Number(match[3]);
+    const millis = Number(match[4]);
+    if (minutes > 59 || seconds > 59) return null;
+    return hours * 3600 + minutes * 60 + seconds + millis / 1000;
+  };
+
+  for (const block of blocks) {
+    const lines = block.split(/\\r?\\n/);
+    if (lines.length < 3 || !/^\\d+$/.test(lines[0].trim())) {
+      return { valid: false, cueCount, reason: 'Malformed SRT cue block.' };
+    }
+    const timing = /^(\\d{2,}:\\d{2}:\\d{2},\\d{3})\\s+-->\\s+(\\d{2,}:\\d{2}:\\d{2},\\d{3})$/.exec(lines[1].trim());
+    if (!timing) return { valid: false, cueCount, reason: 'Malformed SRT timestamp.' };
+    const start = toSeconds(timing[1]);
+    const end = toSeconds(timing[2]);
+    if (start === null || end === null || end <= start || start < previousEnd - 0.05) {
+      return { valid: false, cueCount, reason: 'SRT cues are invalid or overlap.' };
+    }
+    if (end > mediaDurationSec + toleranceSec) {
+      return { valid: false, cueCount, reason: 'SRT cue extends beyond final media duration.' };
+    }
+    previousEnd = end;
+    cueCount += 1;
+  }
+  return { valid: true, cueCount };
+}
+
 export interface SegmentSubtitleInput {
   segmentId: SegmentId;
   durationSec: number;
@@ -1273,6 +1325,16 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     inspectMediaFile(fullThreeGpPath),
   ]);
   const fullSrtExists = fs.existsSync(fullSrtPath) && fs.statSync(fullSrtPath).size > 0;
+  const fullSrtContent = fullSrtExists ? fs.readFileSync(fullSrtPath, 'utf-8') : '';
+  const fullMediaDuration = Math.min(
+    fullMp4Probe.videoDurationSec ?? 0,
+    fullMp4Probe.audioDurationSec ?? 0,
+    fullThreeGpProbe.videoDurationSec ?? 0,
+    fullThreeGpProbe.audioDurationSec ?? 0,
+  );
+  const fullSrtTimeline = fullSrtExists
+    ? validateSrtTimeline(fullSrtContent, fullMediaDuration)
+    : { valid: false, cueCount: 0, reason: 'Full SRT is missing or empty.' };
 
   if (fullMp4Probe.exists) {
     if (fullMp4Probe.fileSizeBytes <= 1000 || fullMp4Probe.durationSec < 1) {
@@ -1317,6 +1379,19 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     expectedFullThreeGpDuration > 1 &&
     isProbeDurationSynchronized(fullMp4Probe, expectedFullDuration, 0.75) &&
     isProbeDurationSynchronized(fullThreeGpProbe, expectedFullThreeGpDuration, 0.9);
+
+  checks.push({
+    id: 'qc-sub-full',
+    category: 'subtitle_timing',
+    scope: 'full',
+    status: !fullSrtExists ? 'NOT_VERIFIED' : fullSrtTimeline.valid ? 'PASS' : 'FAIL',
+    measuredValue: fullSrtExists
+      ? `${fullSrtTimeline.cueCount} full-timeline cues`
+      : 'Full SRT unavailable',
+    detail: fullSrtTimeline.valid
+      ? 'Persisted full.srt is sequential and every cue ends within the shortest measured final media stream.'
+      : fullSrtTimeline.reason ?? 'Full SRT timeline validation failed.',
+  });
 
   // 7. Frame Completeness
   checks.push({
@@ -1509,7 +1584,8 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
           fullThreeGpProbe.audioDurationSec === null ||
           (fullMp4Probe.audioMaxVolumeDb !== null && fullMp4Probe.audioMaxVolumeDb <= -65) ||
           (fullThreeGpProbe.audioMaxVolumeDb !== null && fullThreeGpProbe.audioMaxVolumeDb <= -65) ||
-          !fullDurationSynced
+          !fullDurationSynced ||
+          !fullSrtTimeline.valid
         ? 'FAIL'
         : !allThreeSegmentsRenderedClean || !project.fullRender.verified
           ? 'WARNING'
