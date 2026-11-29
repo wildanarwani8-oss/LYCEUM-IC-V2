@@ -24,6 +24,10 @@ A transparent 900×1200 PNG whole-character proof was also generated. The select
 
 This checkpoint is **not** the final editable character PSD. It does not yet contain independently editable head, hair, eyes, glasses, mouth, torso, jacket, arms, hands, legs and shoes layers. The whole-character PNG is not a per-part export pack. No rig or animation QC can pass on this checkpoint.
 
+
+### Anatomy segmentation planning checkpoint (2026-11-30)
+A non-runtime planning guide was prepared for the pointing-pose review image. It identifies five broad work zones: head/neck, pointing arm/hand, torso/jacket, hanging arm/watch, and lower body/shoes. These are overlapping rectangular work areas only—not pixel-accurate masks, independent PNG layers, pivots, or occlusion reconstruction. The visual guide and JSON planning data remain working-session artifacts and are not yet stored as binary assets in this repository. Do not interpret the zones as approved rig parts.
+
 ## Required independently exported PNG layers
 leg-left, leg-right, torso, shirt, vest, jacket-back, arm-left-upper, arm-right-upper, arm-left-fore, arm-right-fore, hand-left, hand-right, hand-left-open, hand-right-open, hand-right-point, neck, head-base, hair, eyebrows, eyes, glasses, nose, mouth, facial-hair.
 
