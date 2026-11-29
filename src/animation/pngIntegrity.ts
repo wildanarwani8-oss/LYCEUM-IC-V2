@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { inflateSync } from 'node:zlib';
 
 const signature = Buffer.from([137,  80, 78, 71, 13, 10, 26, 10]);
-const seenPaths = new Set<string>();
 const crcTable = new Uint32Array(256);
 for (let n = 0; n < 256; n++) {
   let c = n;
