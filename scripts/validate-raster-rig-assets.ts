@@ -18,7 +18,7 @@ const seenPaths = new Set<string>();
 
 for (const id of PAK_GURU_AIDAN_LAYER_ORDER) {
   const relativeUrl = layers[id].path;
-  const relativePath = relativeUrl.replace(/^\\/assets\\//, '');
+  const relativePath = relativeUrl.startsWith('/') ? relativeUrl.slice(1) : relativeUrl;
   const filePath = resolve('public', relativePath);
   assert.ok(filePath.startsWith(resolve('public') + sep), `${id}: path must stay inside public assets`);
   assert.ok(!seenPaths.has(filePath), `${id}: PNG source must be unique`);
