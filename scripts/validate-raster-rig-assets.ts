@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { inflateSync } from 'node:zlib';
 import { resolve, sep } from 'node:path';
 import {
   PAK_GURU_AIDAN_LAYER_ORDER,
@@ -14,7 +13,7 @@ assert.equal(validatePakGuruAidanRasterManifest(manifest), true,
   'runtime manifest must declare all 24 approved layers and measured pivots');
 
 const layers = (manifest as { layers: Record<string, { path: string }> }).layers;
-import { validatePng } from '../src/animation/pngIntegrity';
+const seenPaths = new Set<string>();
 
 for (const id of PAK_GURU_AIDAN_LAYER_ORDER) {
   const relativeUrl = layers[id].path;
