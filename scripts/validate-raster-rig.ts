@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanSvgRig';
+import { validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
 
 const layerIds = [
   'leg-left', 'leg-right', 'torso', 'shirt', 'vest', 'jacket-back',
