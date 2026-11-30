@@ -318,7 +318,8 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
 
   app.delete('/api/ainun/voice/nodes/:nodeId', requireLocalRole('admin'), (req, res) => {
     if (!localAuthEnabled) return res.status(503).json({ error: 'Node revocation is unavailable while authentication is disabled.' });
-    res.status(revokeVoiceNode(req.params.nodeId) ? 200 : 404).json({ revoked: true });
+    const revoked = revokeVoiceNode(req.params.nodeId);
+    res.status(revoked ? 200 : 404).json({ revoked });
   });
 
   // Worker routes bypass browser sessions but derive identity exclusively from an individual node credential.
