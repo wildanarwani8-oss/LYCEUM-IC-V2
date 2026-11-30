@@ -160,5 +160,80 @@
       "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
       "role": "unchanged archived supporting reference; no longer active canonical authority"
     }
+  },
+  "psd_draft_binary_audit": {
+    "status": "four_library_psd_drafts_materialized_and_binary_inspected; no production_master_found",
+    "inspection_method": "Original PSD bytes materialized from Library and parsed from PSD v1 layer records; byte lengths and SHA-256 computed locally.",
+    "files": [
+      {
+        "name": "Pak-Guru-Aidan-Pointing-Cleaned-PSD-Draft.psd",
+        "bytes": 2833581,
+        "sha256": "f0c8e51a227aaaea59cac8ff27e5d83ce605ca35b10b909bada8b0cd895633b8",
+        "canvas_px": [
+          900,
+          1200
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 4,
+        "layer_record_count": 1,
+        "layer_names": [
+          "01 - OFFICIAL MODEL SHEET - REFERENCE ONLY"
+        ],
+        "classification": "single-layer reference draft"
+      },
+      {
+        "name": "Pak-Guru-Aidan-Pointing-Pose-PSD-Draft.psd",
+        "bytes": 2706057,
+        "sha256": "ea3eea5b633bd28d8ebaa09d3391101def0c132732cc556ae25c66b71ebd1150",
+        "canvas_px": [
+          900,
+          1200
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 4,
+        "layer_record_count": 1,
+        "layer_names": [
+          "01 - OFFICIAL REFERENCE (REFERENCE ONLY)"
+        ],
+        "classification": "single-layer reference draft"
+      },
+      {
+        "name": "Pak-Guru-Aidan-Provisional-2Layer-PSD.psd",
+        "bytes": 2034594,
+        "sha256": "cbb4f1da7d0e67847651c5905d7baf18ec77f2c7edcbc0266ac41313b89de93a",
+        "canvas_px": [
+          900,
+          1200
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 4,
+        "layer_record_count": 1,
+        "layer_names": [
+          "01 - CANONICAL REFERENCE (LOCKED)"
+        ],
+        "classification": "single-layer reference draft; filename is not evidence of two layers"
+      },
+      {
+        "name": "Pak-Guru-Aidan-Working-Master.psd",
+        "bytes": 4380499,
+        "sha256": "7eff8512438d1c8438bd7004156faa2f0805489c312c72ff4dc27ee9c98e7d7d",
+        "canvas_px": [
+          1536,
+          1024
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 3,
+        "layer_record_count": 1,
+        "layer_names": [
+          "PAK GURU AIDAN - FRONT TURNAROUND EXTRACTION - PROVISIONAL"
+        ],
+        "classification": "single-layer provisional working master"
+      }
+    ],
+    "acceptance": "All four files are valid PSD v1 containers, but each contains exactly one layer record. None satisfies the 24 genuine content layers plus five group folders production requirement."
   }
 }
