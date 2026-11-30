@@ -56,6 +56,21 @@ async function drive(url: string, init: RequestInit = {}) {
   return response;
 }
 
+function sessionCookieValue() {
+  const issued = String(Date.now());
+  const signature = crypto.createHmac('sha256', key()).update(issued).digest('hex');
+  return issued + '.' + signature;
+}
+function validSession(req: import('express').Request) {
+  const raw = String(req.headers.cookie ?? '').split(';').map((part) => part.trim()).find((part) => part.startsWith('lyceum_drive_session='));
+  if (!raw) return false;
+  const value = decodeURIComponent(raw.slice('lyceum_drive_session='.length));
+  const [issued, signature] = value.split('.');
+  if (!issued || !signature || Date.now() - Number(issued) > 8 * 60 * 60 * 1000 || Number(issued) > Date.now() + 60000) return false;
+  const expected = crypto.createHmac('sha256', key()).update(issued).digest('hex');
+  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+}
+
 export const googleDriveRouter = Router();
 googleDriveRouter.get('/status', (_req, res) => res.json({
   configured: ready(), connected: ready() && fs.existsSync(TOKEN_FILE),
@@ -98,6 +113,10 @@ googleDriveRouter.get('/auth/callback', async (req, res) => {
     saveTokens(result);
     res.redirect('/?drive=connected');
   } catch { res.redirect('/?drive=error'); }
+});
+googleDriveRouter.use((req, res, next) => {
+  if (!validSession(req)) { res.status(401).json({ error: 'Connect Google Drive again to authorize this session.' }); return; }
+  next();
 });
 googleDriveRouter.post('/disconnect', (_req, res) => {
   if (fs.existsSync(TOKEN_FILE)) fs.unlinkSync(TOKEN_FILE);
