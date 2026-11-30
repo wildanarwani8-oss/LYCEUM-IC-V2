@@ -43,7 +43,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setDriveBusy(true); setDriveMessage('');
     try {
       const picked = await openGoogleDrivePicker();
-      setDriveMessage(picked?.id ? 'Dipilih: ' + (picked.name ?? picked.id) : 'Pemilihan file dibatalkan.');
+      if (picked?.id) { setDriveFiles([{ id: picked.id, name: picked.name ?? picked.id, mimeType: picked.mimeType ?? 'application/octet-stream' }]); setDriveMessage('File dipilih. Kamu bisa membukanya dari daftar arsip di bawah.'); }\n      else setDriveMessage('Pemilihan file dibatalkan.');
     } catch (error) { setDriveMessage(error instanceof Error ? error.message : 'Google Picker gagal dibuka.'); }
     finally { setDriveBusy(false); }
   };
