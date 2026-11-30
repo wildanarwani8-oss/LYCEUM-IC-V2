@@ -116,3 +116,14 @@ Only after all gates pass may the production pivot report and `rig-raster-manife
 - Both new GitHub files were fetched back from `ainun/phase-2-integration` after writing to verify persistence.
 - The PNG binary is safely archived in the user's Library; GitHub currently contains the provenance/usage note, not the binary image.
 - Production gate remains unchanged: no accepted 24-layer PSD, aligned PNG pack, reconstructed production masks, measured pivots or final QC are claimed.
+
+
+## 10. Provisional raster reconstruction — 2026-12-01
+
+Two provisional transparent raster files have been archived in the user's Library:
+- `/LYCEUM IX/Character References/Pak Guru Aidan - Provisional Raster Master 1800x2400 2026-12-01.png` — RGBA 1800×2400; SHA-256 `b32b1ad5d1697268891e7b8593c6c9528140418833da712b30b9818c7a6aa92e`.
+- `/LYCEUM IX/Character References/Pak Guru Aidan - Provisional Runtime Preview 900x1200 2026-12-01.png` — RGBA 900×1200; SHA-256 `8b6bca480ffb1f5a3c836e522f81963989acdce74a88e500c56d795b28091392`.
+
+The cutout was segmented from a generated checkerboard-style RGB image and placed on a transparent canvas. This is a provisional flattened reconstruction study only. It is not a pixel-faithful edit of the canonical poster pair; both canonical image files were not directly supplied to the generator during this pass. Direct side-by-side likeness/costume review and alpha-edge cleanup remain mandatory. It does not contain separate parts or reconstructed hidden anatomy and is not a PSD or rig.
+
+Checkpoint details: `docs/PAK-GURU-AIDAN-PROVISIONAL-RASTER-RECONSTRUCTION-2026-12-01.md`.
