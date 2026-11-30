@@ -114,3 +114,14 @@ Five PSD folders remain required by the authoring specification. All runtime PNG
 - Keep canonical source files immutable.
 - Continue only on `ainun/phase-2-integration`.
 - Do not merge to `main`, deploy, publish, or activate paid tools without explicit owner approval.
+
+
+## 9. Pose-side convention confirmed from the inspected pointing cutout
+
+In the 900×1200 pointing cutout, the extended pointing arm is on the viewer's left, which corresponds to the character's anatomical right in a front-facing view. The opposite arm, on the viewer's right, carries the wristwatch and corresponds to the character's anatomical left. This is consistent with the approved identity note specifying a watch on the left wrist.
+
+Use this as the provisional side assignment when tracing the pointing pose:
+- `arm-right-upper` / `arm-right-fore` / `hand-right-point`: viewer-left pointing arm.
+- `arm-left-upper` / `arm-left-fore` / `hand-left`: viewer-right hanging/watch arm.
+
+This resolves only the pose-side naming. It does not establish joint coordinates, contours, masks, or hidden anatomy.
