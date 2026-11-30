@@ -1,6 +1,9 @@
 const coordinatorUrl = (process.env.AINUN_VOICE_NODE_URL ?? '').replace(/\/$/, '');
 const token = process.env.AINUN_VOICE_NODE_TOKEN ?? '';
 const runtimeUrl = (process.env.AINUN_LOCAL_TTS_URL ?? '').replace(/\/$/, '');
+const kokoroUrl = (process.env.AINUN_KOKORO_URL ?? '').replace(/\/$/, '');
+const piperUrl = (process.env.AINUN_PIPER_URL ?? '').replace(/\/$/, '');
+const localTtsProtocol = process.env.AINUN_LOCAL_TTS_PROTOCOL ?? '';
 const pollMs = Math.max(2_000, Number(process.env.AINUN_VOICE_POLL_MS) || 5_000);
 const heartbeatMs = Math.max(10_000, Number(process.env.AINUN_VOICE_HEARTBEAT_MS) || 30_000);
 
@@ -10,10 +13,17 @@ if (coordinator.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].in
   throw new Error('AINUN_VOICE_NODE_URL wajib HTTPS di luar loopback lokal.');
 }
 if (token.length < 32) throw new Error('AINUN_VOICE_NODE_TOKEN wajib minimal 32 karakter.');
-if (!runtimeUrl) throw new Error('AINUN_LOCAL_TTS_URL wajib menunjuk local inference service.');
-const runtime = new URL(runtimeUrl);
-if (runtime.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(runtime.hostname)) {
-  throw new Error('AINUN_LOCAL_TTS_URL wajib HTTPS kecuali inference service loopback lokal.');
+if (!runtimeUrl && !kokoroUrl && !piperUrl) {
+  throw new Error('Set AINUN_KOKORO_URL, AINUN_PIPER_URL, atau AINUN_LOCAL_TTS_URL untuk bridge fixture yang eksplisit.');
+}
+if (runtimeUrl) {
+  const runtime = new URL(runtimeUrl);
+  if (runtime.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(runtime.hostname)) {
+    throw new Error('AINUN_LOCAL_TTS_URL wajib HTTPS kecuali inference service loopback lokal.');
+  }
+  if (localTtsProtocol !== 'project-json-v1') {
+    throw new Error('AINUN_LOCAL_TTS_URL hanya boleh digunakan dengan AINUN_LOCAL_TTS_PROTOCOL=project-json-v1.');
+  }
 }
 
 const headers = { 'content-type': 'application/json', 'x-ainun-node-token': token };
@@ -38,6 +48,59 @@ async function heartbeat(): Promise<{ id: string; name: string; maxConcurrency: 
   return result.node;
 }
 
+type SynthesizedSample = {
+  audioBase64: string;
+  format: 'wav';
+  sampleRate?: number;
+  channels?: number;
+  durationSec?: number;
+  voiceId?: string;
+  modelVersion?: string;
+};
+
+async function synthesizeJob(job: {
+  providerId: string; text: string; language: string;
+  voiceId: string | null; paceRate: number; expressionStyle: string;
+}): Promise<SynthesizedSample> {
+  const nativeJob = {
+    text: job.text, language: job.language, voiceId: job.voiceId,
+    paceRate: job.paceRate, expressionStyle: job.expressionStyle,
+  };
+  if (job.providerId === 'kokoro-tts' && kokoroUrl) {
+    const sample = await synthesizeKokoro(kokoroUrl, nativeJob, fetch, process.env.AINUN_KOKORO_API_KEY);
+    return {
+      audioBase64: sample.audio.toString('base64'), format: 'wav',
+      sampleRate: sample.sampleRate, channels: sample.channels,
+      durationSec: sample.durationSec, voiceId: sample.voiceId, modelVersion: 'kokoro-native-http',
+    };
+  }
+  if (job.providerId === 'piper-tts' && piperUrl) {
+    const sample = await synthesizePiper(piperUrl, nativeJob);
+    return {
+      audioBase64: sample.audio.toString('base64'), format: 'wav',
+      sampleRate: sample.sampleRate, channels: sample.channels,
+      durationSec: sample.durationSec, voiceId: sample.voiceId, modelVersion: 'piper-native-http',
+    };
+  }
+  if (runtimeUrl && localTtsProtocol === 'project-json-v1') {
+    const synthResponse = await fetch(`${runtimeUrl}/synthesize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        providerId: job.providerId, ...nativeJob, format: 'wav',
+      }),
+      signal: AbortSignal.timeout(10 * 60_000),
+    });
+    if (!synthResponse.ok) throw new Error(`Project local TTS bridge returned HTTP ${synthResponse.status}`);
+    const sample = await synthResponse.json() as SynthesizedSample;
+    if (sample.format !== 'wav' || !sample.audioBase64) {
+      throw new Error('Project local TTS bridge must return audioBase64 and format="wav".');
+    }
+    return sample;
+  }
+  throw new Error(`No explicitly configured local runtime for provider "${job.providerId}".`);
+}
+
 async function executeOneJob(): Promise<boolean> {
   const claimed = await request<{ job: null | {
     id: string; providerId: string; text: string; language: string;
@@ -51,30 +114,9 @@ async function executeOneJob(): Promise<boolean> {
       .catch((error) => console.error('[voice-worker] lease renewal failed:', error instanceof Error ? error.message : error));
   }, 60_000);
   try {
-    // The local inference service is an explicit boundary: this agent never downloads model weights
-    // or runs arbitrary shell commands. It only calls the configured local service.
-    const synthResponse = await fetch(`${runtimeUrl}/synthesize`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        providerId: job.providerId,
-        text: job.text,
-        language: job.language,
-        voiceId: job.voiceId,
-        paceRate: job.paceRate,
-        expressionStyle: job.expressionStyle,
-        format: 'wav',
-      }),
-      signal: AbortSignal.timeout(10 * 60_000),
-    });
-    if (!synthResponse.ok) throw new Error(`Local TTS runtime returned HTTP ${synthResponse.status}`);
-    const sample = await synthResponse.json() as {
-      audioBase64?: string; format?: string; sampleRate?: number; channels?: number;
-      durationSec?: number; voiceId?: string; modelVersion?: string;
-    };
-    if (sample.format !== 'wav' || !sample.audioBase64) {
-      throw new Error('Local runtime must return audioBase64 and format="wav".');
-    }
+    // Native provider adapters only call explicitly configured HTTP endpoints. No model is downloaded
+    // and no local runtime is launched by this worker.
+    const sample = await synthesizeJob(job);
     const completed = await request<{ job: unknown }>(
       `${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`,
       {
