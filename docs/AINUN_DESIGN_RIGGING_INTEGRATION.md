@@ -41,7 +41,7 @@ Every format workflow must be tested against a copy of an actual project asset b
 
 ## Delivery phases
 
-1. **Contract and status API (current):** expose an honest disconnected/not-implemented state and document the security boundary. A pure PSD v1 header preflight is available for metadata sanity checks only; it is not a native PSD adapter.
+1. **Contract and status API (current):** expose an honest disconnected/not-implemented state and document the security boundary. A pure PSD v1 header and top-level section preflight is available for structural sanity checks only; it is not a native PSD adapter.
 2. **Local companion MVP:** Windows-first discovery and installer plan, loopback-only service, pairing/revocation, health check; no file operations initially.
 3. **Read-only application discovery:** detect explicitly approved installed applications without launching them or scanning unrelated directories.
 4. **Approved task adapters:** one adapter at a time, starting with a narrowly scoped export/preview workflow.
