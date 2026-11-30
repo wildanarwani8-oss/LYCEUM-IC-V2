@@ -67,8 +67,41 @@
       "format": "PNG RGB 8-bit",
       "sha256": "ac3ae0e0c5d8615cf21c75ff11cbf84fa9eb4ff92c16e9c84190bf4d91f5baa4",
       "production_status": "reference_crop_preserved"
+    },
+    {
+      "filename": "Pak Guru Aidan - Provisional Runtime Preview 900x1200 2026-12-01.png",
+      "role": "provisional_runtime_preview_candidate_A",
+      "library_file_id": "file_000000002670821198369b90c5054d1f",
+      "library_path": "/LYCEUM | IX",
+      "size_bytes": 457641,
+      "dimensions": "900x1200",
+      "format": "PNG RGBA 8-bit",
+      "sha256": "8b6bca480ffb1f5a3c836e522f81963989acdce74a88e500c56d795b28091392",
+      "production_status": "review_preview_not_approved"
+    },
+    {
+      "filename": "Pak Guru Aidan - Likeness Revision Provisional Preview 900x1200 2026-12-01.png",
+      "role": "provisional_runtime_preview_candidate_B",
+      "library_file_id": "file_00000000e5dc8211af04cfe4eb895991",
+      "library_path": "/LYCEUM | IX",
+      "size_bytes": 463614,
+      "dimensions": "900x1200",
+      "format": "PNG RGBA 8-bit",
+      "sha256": "3e31aa8888be1a6e7e701f5dce9522bd99e8e77ed45ca45542a3723584235663",
+      "production_status": "review_preview_not_approved"
+    },
+    {
+      "filename": "Pak Guru Aidan - Pointing Pose Reconstruction Study 2026-12-01.png",
+      "role": "pointing_pose_reconstruction_study",
+      "library_file_id": "file_00000000ca7c8207abe3625b35ac7d1a",
+      "library_path": "/LYCEUM | IX",
+      "size_bytes": 1277278,
+      "dimensions": "1024x1536",
+      "format": "PNG RGB 8-bit",
+      "sha256": "a570801559ab8d2fd915f15efc8d24e6c749c13b5d9f6847831b514d54205855",
+      "production_status": "white_background_study_not_alpha_master"
     }
   ],
-  "binary_transfer_note": "The five source PNGs were materialized from Library and their SHA-256 hashes verified locally on 2026-12-01. The current GitHub connector supports text file creation and Git blob upload via Base64, but this execution path cannot stream local binary files directly into a Git blob. Therefore the PNG binaries are NOT yet present in the repository. Do not mark them archived until each binary path, Git blob SHA, and commit are verified. Original Library files remain intact.",
-  "next_action": "Transfer the five exact PNG binaries to the same branch using a binary-capable upload path, then verify GitHub blob content and hashes."
+  "binary_transfer_note": "The eight listed source PNGs were materialized from Library and their SHA-256 hashes verified locally on 2026-12-01. The current execution path has not transferred these binary bytes into GitHub. Therefore the PNG binaries are NOT yet present in the repository. Do not mark them archived until each binary path, Git blob SHA, and commit are verified. Original Library files remain intact.",
+  "next_action": "Transfer all eight exact PNG binaries to the same branch using a binary-capable upload path, then verify GitHub blob content and hashes."
 }
