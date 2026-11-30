@@ -169,6 +169,7 @@ try {
       AINUN_VOICE_NODE_URL: coordinatorUrl,
       AINUN_VOICE_NODE_TOKEN: provisioned.token,
       AINUN_LOCAL_TTS_URL: runtimeUrl,
+      AINUN_LOCAL_TTS_PROTOCOL: 'project-json-v1',
       AINUN_VOICE_POLL_MS: '2000',
       AINUN_VOICE_HEARTBEAT_MS: '10000',
     },
