@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import express from 'express';
 import {
   allowAuthAttempt,
@@ -118,7 +119,7 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
   markFullRenderStale(project);
 }
 
-async function startServer() {
+export async function createApp(options: { attachFrontend?: boolean } = {}) {
   ensureStorageDirs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
@@ -1090,26 +1091,35 @@ async function startServer() {
     }
   });
 
-  if (process.env.NODE_ENV === 'production') {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
-    });
-  } else {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
+  if (options.attachFrontend) {
+    if (process.env.NODE_ENV === 'production') {
+      const distDir = path.resolve(process.cwd(), 'dist');
+      app.use(express.static(distDir));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.resolve(distDir, 'index.html'));
+      });
+    } else {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    }
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = await createApp({ attachFrontend: true });
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start LYCEUM | IX V2 server:', err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  startServer().catch((err) => {
+    console.error('Failed to start LYCEUM | IX V2 server:', err);
+    process.exit(1);
+  });
+}
