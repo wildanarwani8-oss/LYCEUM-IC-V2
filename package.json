@@ -41,7 +41,8 @@
     "test:native-local-tts": "bun run scripts/test-native-local-tts-adapters.ts",
     "validate:ainun-tts-license-gate": "node scripts/validate-ainun-tts-license-gate.mjs",
     "test:ainun-tts-license-gate": "node scripts/test-ainun-tts-license-gate.mjs",
-    "test:ainun-tts-provider-selection": "node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts"
+    "test:ainun-tts-provider-selection": "node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts",
+    "test:ainun-tts-dispatch-audit": "node --experimental-strip-types scripts/test-ainun-tts-dispatch-audit.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
