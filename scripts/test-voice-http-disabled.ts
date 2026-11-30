@@ -24,6 +24,7 @@ try {
 
   const protectedPaths = [
     ['GET', '/api/ainun/voice/benchmarks'],
+    ['POST', '/api/ainun/voice/jobs'],
     ['GET', '/api/ainun/voice/benchmarks/export.csv'],
     ['POST', '/api/ainun/voice/benchmarks'],
     ['GET', '/api/ainun/voice/benchmarks/audio/vjob-00000000-0000-0000-0000-000000000000.wav'],
