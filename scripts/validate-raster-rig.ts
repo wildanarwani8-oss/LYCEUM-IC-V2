@@ -5,11 +5,26 @@ import { PAK_GURU_AIDAN_LAYER_ORDER, validatePakGuruAidanRasterManifest } from '
 assert.ok(PAK_GURU_AIDAN_LAYER_ORDER.indexOf('mouth') < PAK_GURU_AIDAN_LAYER_ORDER.indexOf('facial-hair'),
   'mouth visemes must composite beneath the moustache and beard where they overlap');
 
-const rigSpec = JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/rig-spec.json', 'utf8')) as {
-  renderStackBackToFront?: unknown;
-};
-assert.deepEqual(rigSpec.renderStackBackToFront, PAK_GURU_AIDAN_LAYER_ORDER,
+const [rigSpec, worksheet, layeringBrief] = await Promise.all([
+  readFile('public/assets/characters/pak-guru-aidan/rig-spec.json', 'utf8'),
+  readFile('public/assets/characters/pak-guru-aidan/authoring-layer-worksheet.json', 'utf8'),
+  readFile('public/assets/characters/pak-guru-aidan/pointing-pose-layering-brief.json', 'utf8'),
+]);
+assert.deepEqual((JSON.parse(rigSpec) as { renderStackBackToFront?: unknown }).renderStackBackToFront,
+  PAK_GURU_AIDAN_LAYER_ORDER,
   'authoring rig blueprint draw order must match the runtime raster layer order');
+
+const worksheetLayers = (JSON.parse(worksheet) as {
+  layer_entries: { id: string; proposed_stack_rank: number }[];
+}).layer_entries;
+assert.deepEqual([...worksheetLayers]
+  .sort((a, b) => a.proposed_stack_rank - b.proposed_stack_rank)
+  .map(layer => layer.id), PAK_GURU_AIDAN_LAYER_ORDER,
+  'authoring worksheet layer ranks must match the runtime raster layer order');
+
+const briefLayers = (JSON.parse(layeringBrief) as { parts: { id: string }[] }).parts;
+assert.deepEqual(briefLayers.map(layer => layer.id), PAK_GURU_AIDAN_LAYER_ORDER,
+  'pointing-pose layering brief must match the runtime raster layer order');
 
 const layers = Object.fromEntries(PAK_GURU_AIDAN_LAYER_ORDER.map((id, order) => [
   id,
