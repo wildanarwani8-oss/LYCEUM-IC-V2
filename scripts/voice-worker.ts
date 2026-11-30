@@ -28,7 +28,6 @@ if (capabilities.length === 0) throw new Error('AINUN_VOICE_CAPABILITIES wajib m
 
 const headers = { 'content-type': 'application/json', 'x-ainun-node-token': token };
 let stopping = false;
-let lastHeartbeat = 0;
 
 async function request<T>(url: string, body?: unknown): Promise<T> {
   const response = await fetch(url, {
@@ -46,7 +45,6 @@ async function heartbeat(): Promise<void> {
   await request(`${coordinatorUrl}/api/ainun/voice/nodes/heartbeat`, {
     id: nodeId, name: nodeName, capabilities, maxConcurrency,
   });
-  lastHeartbeat = Date.now();
 }
 
 async function executeOneJob(): Promise<boolean> {
