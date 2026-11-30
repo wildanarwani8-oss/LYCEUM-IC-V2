@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { deflateSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { validatePsd } from './validate-aidan-psd-binary';
 
@@ -10,7 +11,7 @@ const text=(s:string)=>Buffer.from(s,'latin1');
 function block(key:string,payload:Buffer) {
   return Buffer.concat([text('8BIM'),text(key),be32(payload.length),payload,payload.length%2?Buffer.from([0]):Buffer.alloc(0)]);
 }
-function layerRecord(name:string,divider:number|null) {
+function layerRecord(name:string,divider:number|null,compression=0,corrupt=false) {
   const isContent=divider===null;
   const bounds=Buffer.concat([be32(0),be32(0),be32(isContent?1:0),be32(isContent?1:0)]);
   const channels=isContent?Buffer.concat([be16(0),be32(3),be16(1),be32(3),be16(2),be32(3)]):Buffer.alloc(0);
@@ -22,16 +23,24 @@ function layerRecord(name:string,divider:number|null) {
   if(divider!==null) blocks.push(block('lsct',be32(divider)));
   const extra=Buffer.concat([be32(0),be32(0),pascalPadded,...blocks]);
   const fixed=Buffer.concat([bounds,channelCount,channels,text('8BIM'),text('norm'),Buffer.from([255,0,0,0]),be32(extra.length),extra]);
-  return {record:fixed,payload:isContent?Buffer.from([0,0,127,0,0,127,0,0,127]):Buffer.alloc(0)};
+  const channelPayload=()=> {
+    if(corrupt) return Buffer.from([0,0]);
+    if(compression===0) return Buffer.from([0,0,127]);
+    if(compression===1) return Buffer.from([0,1,0,1,0,127]);
+    if(compression===2) return Buffer.concat([be16(2),deflateSync(Buffer.from([127]))]);
+    if(compression===3) return Buffer.concat([be16(3),deflateSync(Buffer.from([127]))]);
+    throw new Error('Unknown fixture compression');
+  };
+  return {record:fixed,payload:isContent?Buffer.concat([channelPayload(),channelPayload(),channelPayload()]):Buffer.alloc(0)};
 }
-function buildFixture(misplacedLayerId?:string) {
+function buildFixture(misplacedLayerId?:string,compression=0,corrupt=false) {
   const records:{record:Buffer;payload:Buffer}[]=[];
   for(let groupIndex=0;groupIndex<spec.layer_contract.groups.length;groupIndex++) {
     const group=spec.layer_contract.groups[groupIndex];
     records.push(layerRecord(group.name,1));
     const members=group.members.filter((id:string)=>id!==misplacedLayerId);
     if(groupIndex===1 && misplacedLayerId) members.push(misplacedLayerId);
-    for(const id of members) records.push(layerRecord(id,null));
+    for(const id of members) records.push(layerRecord(id,null,compression,corrupt));
     records.push(layerRecord(group.name,3));
   }
   const recordBytes=Buffer.concat(records.map(r=>r.record));
@@ -48,6 +57,14 @@ assert.equal(accepted.summary.contentLayerCount,24);
 assert.equal(accepted.summary.folderCount,5);
 assert.equal(accepted.summary.boundingDividerCount,5);
 assert.equal(accepted.summary.recordCount,34);
+
+for(const compression of [1,2,3]) {
+  const compressed=validatePsd(buildFixture(undefined,compression),expected);
+  assert.equal(compressed.ok,true,`compression ${compression}: ${compressed.errors.join('\\n')}`);
+}
+const corruptChannel=validatePsd(buildFixture(undefined,0,true),expected);
+assert.equal(corruptChannel.ok,false);
+assert.ok(corruptChannel.errors.some(e=>e.includes('raw channel has 0 bytes; expected 1')));
 
 const wrongMembership=validatePsd(buildFixture('leg-left'),expected);
 assert.equal(wrongMembership.ok,false);
@@ -91,4 +108,4 @@ const wrongFolderName=validatePsd(fixture,{...expected,folderNames:expected.fold
 assert.ok(wrongFolderName.errors.some(e=>e.includes('Missing PSD folders')));
 assert.ok(wrongFolderName.errors.some(e=>e.includes('Unexpected PSD folders')));
 
-console.log('PSD binary parser regression fixtures passed: header, RGB/8-bit, canvas, 24 named content layers, exactly 5 named folders, 5 bounding dividers, Unicode names, layer-to-folder membership, and malformed/rejection cases. Fixtures are in-memory test bytes only; no PSD file is written.');
+console.log('PSD binary parser regression fixtures passed: header, RGB/8-bit, canvas, 24 named content layers, exactly 5 named folders, 5 bounding dividers, Unicode names, layer-to-folder membership, and malformed/rejection cases. Fixtures are in-memory test bytes only; no PSD file is written. Channel payload tests cover raw, PackBits RLE, ZIP, ZIP prediction, and truncated raw payload rejection.');
