@@ -18,6 +18,9 @@ export interface AinunProviderCandidate {
   requiresCredential: boolean;
   licenseVerified: boolean;
   privacyReviewed: boolean;
+  /** Evaluated by the TTS License Gate; absent is never approval. */
+  ttsLicenseDecision?: 'ALLOW' | 'DENY' | 'REVIEW_REQUIRED';
+  ttsLicenseReasonCodes?: string[];
 }
 
 export interface AinunRoutingPolicy {
@@ -44,16 +47,26 @@ const availabilityScore = (value: AinunProviderCandidate['availability']) =>
 const costScore = (value: AinunProviderCandidate['costClass']) =>
   value === 'free' ? 1 : value === 'self-host-compute' ? 0.85 : value === 'free-tier' ? 0.7 : 0;
 
+export interface AinunRoutingContext {
+  /** Monetized speech-generation jobs require an explicit License Gate ALLOW. */
+  monetizedJob?: boolean;
+}
+
 export function rankAinunProviders(
   task: AinunTaskKind,
   candidates: AinunProviderCandidate[],
   policy: AinunRoutingPolicy = AINUN_DEFAULT_ROUTING_POLICY,
+  context: AinunRoutingContext = {},
 ): Array<{ provider: AinunProviderCandidate; score: number }> {
   return candidates
     .filter((provider) => provider.capabilities.includes(task))
     .filter((provider) => provider.availability === 'ready' || provider.availability === 'degraded')
     .filter((provider) => policy.allowPaid || provider.costClass !== 'paid')
     .filter((provider) => !policy.requireLicenseAndPrivacyReview || (provider.licenseVerified && provider.privacyReviewed))
+    // This is deliberately independent of licenseVerified: a generic boolean cannot
+    // substitute for a per-voice manifest decision on monetized TTS jobs.
+    .filter((provider) => !(task === 'speech-generation' && context.monetizedJob === true)
+      || provider.ttsLicenseDecision === 'ALLOW')
     .filter((provider) => !provider.requiresCredential || provider.costClass !== 'paid' || policy.allowPaid)
     .map((provider) => {
       const quality = Math.max(0, Math.min(1, provider.qualityScore));
@@ -72,8 +85,9 @@ export function selectAinunProviders(
   candidates: AinunProviderCandidate[],
   policy: AinunRoutingPolicy = AINUN_DEFAULT_ROUTING_POLICY,
   parallel = false,
+  context: AinunRoutingContext = {},
 ): AinunProviderCandidate[] {
-  const ranked = rankAinunProviders(task, candidates, policy);
+  const ranked = rankAinunProviders(task, candidates, policy, context);
   const count = parallel ? policy.maxParallelWorkers : 1;
   return ranked.slice(0, count).map((item) => item.provider);
 }
