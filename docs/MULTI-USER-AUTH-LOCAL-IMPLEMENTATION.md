@@ -21,7 +21,7 @@ Unsafe API methods require a same-origin Origin header. This is a local-developm
 
 ## Authorization and project isolation
 
-All API routes except authentication, health, and the public voice-provider catalogue require a local session when local mode is enabled. Project subroutes additionally check ownership. Administrators can access all projects; members can access only projects assigned to their user ID. The first administrator claims legacy projects that have no owner record. New projects are assigned to their creator.
+All API routes except authentication, health, and the public voice-provider catalogue require a local session when local mode is enabled. Project subroutes additionally check ownership. Administrators can access all projects; members can access only projects assigned to their user ID. The ownership rule is centralized in a shared authorization helper and covered by member/admin/unauthenticated tests. The AINUN voice-provider catalogue remains intentionally public because it exposes only the free-first provider catalogue and no credentials or job data. The first administrator claims legacy projects that have no owner record. New projects are assigned to their creator.
 
 Ownership metadata and account/session records are stored under the ignored storage directory. Project JSON formats are not modified.
 
