@@ -32,7 +32,7 @@ Reference: upstream `piper-tts` `docs/API_HTTP.md`.
 
 - Installable HTTP extra and server command are documented upstream, but installation/download is outside this change and requires CEO approval.
 - Default server port shown: `5000`.
-- Synthesis: `POST /` with JSON `text` (required), optional `voice`, `speaker`, `speaker_id`, `length_scale`, `noise_scale`, and `noise_w_scale`.
+- Synthesis: `POST /synthesize` with JSON `text` (required), optional `voice`, `speaker`, `speaker_id`, `length_scale`, `noise_scale`, and `noise_w_scale` (current OHF-Voice HTTP server).
 - Response is raw WAV bytes, not JSON base64.
 - Voice inventory: `GET /voices`.
 - The configured voice/model determines available language; verify the selected voice against the installed server's inventory.
@@ -40,8 +40,18 @@ Reference: upstream `piper-tts` `docs/API_HTTP.md`.
 Proposed adapter mapping:
 - `text` → `text`
 - `voiceId` → `voice` (optional only if the server has an explicitly configured default)
-- `paceRate` → `length_scale` only after confirming the installed Piper version's direction/range in its own documentation and tests; do not assume it is equivalent to Kokoro speed.
+- `paceRate` → `length_scale = 1 / paceRate`. Piper's length scale controls phoneme duration (larger means longer/slower); the inverse mapping is fixture-tested. The worker's existing pace bounds remain 0.75–1.5.
 - Response bytes must be treated as WAV and validated before upload.
+
+## Implemented adapter contract (fixture-tested)
+
+- `scripts/native-local-tts-adapters.ts` provides independent Kokoro and Piper HTTP adapters.
+- Kokoro: `GET /tts/voices`, then `POST /v1/audio/speech` with `model`, `input`, `voice`, `speed`, `response_format: wav`; response must be raw WAV bytes.
+- Piper: `GET /voices`, then `POST /synthesize` with `text`, `voice`, and reciprocal `length_scale`; response must be raw WAV bytes.
+- Both adapters require an explicit `voiceId`, verify the selected voice's advertised language against the job language, reject unknown/mismatched/undocumented language metadata, and accept only `expressionStyle=neutral` because no expressive style mapping is implemented.
+- Both enforce loopback-or-HTTPS URLs, bounded requests, 15 MB response limit, raw audio content type, and structurally valid PCM16 WAV.
+- Worker routing uses `AINUN_KOKORO_URL` and `AINUN_PIPER_URL`; Kokoro may use a separate optional `AINUN_KOKORO_API_KEY`. Coordinator node credentials are never forwarded to either runtime. The legacy project mock bridge is only available with explicit `AINUN_LOCAL_TTS_PROTOCOL=project-json-v1`.
+- Fixture suite: `bun run test:native-local-tts` (no runtime, model, download, or external network required).
 
 ## Shared acceptance requirements
 
@@ -57,7 +67,7 @@ Proposed adapter mapping:
 ## Current status
 
 - Project-owned mock bridge: verified in CI, including language/voice/pace/style forwarding.
-- Native KokoroTTS adapter: protocol documented; implementation and real local compatibility not verified.
-- Native Piper adapter: protocol documented; implementation and real local compatibility not verified.
+- Native KokoroTTS adapter: implemented and fixture-tested; real local compatibility, voice catalogue metadata and language coverage remain not verified.
+- Native Piper adapter: implemented and fixture-tested; real local compatibility, installed voice inventory and language coverage remain not verified.
 - Indonesian/Sundanese voice availability: not verified for either installed runtime.
 - Production TTS remains the existing validated Gemini adapter; no fallback is enabled by this research.
