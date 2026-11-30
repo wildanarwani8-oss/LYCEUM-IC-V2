@@ -188,7 +188,7 @@ Coordinate space is the 900 × 1200 runtime export, origin top-left. Never infer
 
 ### Visual QC minimum checks
 
-- Identity/costume match canonical model sheet.
+- Identity/costume match both co-equal canonical poster references.
 - Full-body silhouette complete, centered, and uncropped.
 - Every one of 24 layers contains meaningful independent artwork.
 - Hidden anatomy reconstructed behind overlaps.
@@ -313,7 +313,7 @@ No design changes, new details, or guessed pivots are authorized by this plan.
 
 A machine-readable cut-area map is now maintained at `public/assets/characters/pak-guru-aidan/24-layer-cut-area-map.json` on `ainun/phase-2-integration`. It assigns all 24 layer IDs to semantic visual regions, specifies the intended cut/overlap logic, and records the checks required before pixel-level tracing.
 
-**Important inspection limitation:** the canonical PNG path and Git blob identity were verified, but the current GitHub file-content response did not provide readable image bytes. Consequently, this pass does not claim a completed visual/pixel inspection. The map deliberately contains no guessed bounding boxes, contour coordinates, pivots, or canvas approval. Its state is `semantic_cut_area_map_draft_pixel_inspection_pending`.
+**Important inspection limitation:** both canonical poster paths and Git blob identities were verified, but the current GitHub file-content response did not provide readable image bytes. Consequently, this pass does not claim a completed visual/pixel inspection. The map deliberately contains no guessed bounding boxes, contour coordinates, pivots, or canvas approval. Its state is `semantic_cut_area_map_draft_pixel_inspection_pending`.
 
 ### Next visual gate
 
