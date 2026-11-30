@@ -386,3 +386,14 @@ For a fresh chat, the CEO can use:
 - CI for these commits is pending verification; do not report the change as passed until a completed successful run for the latest head is fetched.
 - Remaining engineering risks: JSON credential/orchestration stores have no cross-process locking or multi-instance coordination; worker agent has not yet been run against a mock or real local inference runtime. Next safe step: build an isolated mock local TTS HTTP runtime and exercise the worker end-to-end (heartbeat, claim, renew, WAV completion, failure path, revocation, and shutdown) without downloading models or invoking paid/cloud services. Document operational setup only after the mock contract is verified.
 - No live worker, model download, paid API, cloud benchmark, merge, deployment, or release was performed. FREE-FIRST and CEO approval gates remain in force.
+
+
+### 2026-12-01 — Mock local voice-worker integration
+
+- Reconfirmed PR #11 remains Draft/open/unmerged and the revoked-node status hardening CI completed successfully on HEAD `bbc6b9292e554fc1e3c68250940cb984a7454dfe` (run `46471070447`).
+- Added `scripts/test-voice-worker-mock.ts`: starts the real Express coordinator with isolated local auth/storage, provisions a per-node credential, runs the real worker process under Bun, and serves a loopback-only mock TTS runtime. The test covers heartbeat, job claim, local WAV synthesis, coordinator completion and WAV persistence, worker-reported runtime failure, immediate credential revocation preventing further job claims, and process shutdown.
+- Added package script `test:voice-worker-mock` and CI step to run it. No model weights or cloud endpoints are used.
+- During integration-test design, found that worker polling waits were not promptly interruptible: SIGTERM could wait for the full heartbeat interval (10 seconds). Updated worker wait to check the stop flag in <=250ms slices, allowing loops to exit promptly. Commit `43cd2c154c8a56d3f6aa70624e80c835dc215085`.
+- Related commits: `d3cd2970770f783778ceb640f76cbb857103a148` (mock integration fixture), `a382b24f734c5c59393027de88b9331574c396a3` (package script), `3aab7b224b0cdf911333cb127367e3ebd8209505` (CI step), `0cf1290d323eee67d0d24fae7ec22906d464ceb6` (runtime failure-path assertion).
+- CI for this new end-to-end test is pending; do not report it as passing until the latest branch HEAD has a completed successful run. If it fails, inspect the exact job log and repair the test/worker contract.
+- No real inference runtime, model download, paid API, cloud benchmark, merge, deployment, or release was performed. FREE-FIRST and CEO approval gates remain in force.
