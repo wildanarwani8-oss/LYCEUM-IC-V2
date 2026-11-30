@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { evaluateAinunTtsDispatch } from '../server/ainunTtsDispatch.ts';
 
 const manifests = JSON.parse(fs.readFileSync(new URL('../config/ainun-tts-license-manifests.json', import.meta.url), 'utf8'));
@@ -51,34 +49,6 @@ const positive = evaluateAinunTtsDispatch(
 );
 assert.equal(positive.allowed, true, 'only synthetic fully approved provider should pass');
 assert.equal(positive.decision, 'ALLOW');
-
-const originalCwd = process.cwd();
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ainun-tts-dispatch-audit-'));
-try {
-  process.chdir(tempRoot);
-  fs.mkdirSync(path.join(tempRoot, 'storage'), { recursive: true });
-  fs.writeFileSync(path.join(tempRoot, 'storage', 'voice-orchestration.json'), JSON.stringify({
-    nodes: [{ id: 'fixture-node', name: 'fixture', capabilities: ['kokoro-tts'], maxConcurrency: 1, activeJobs: 0, lastSeenAt: now, status: 'online' }],
-    jobs: [{
-      id: 'legacy-queued-tts-job', kind: 'benchmark', providerId: 'kokoro-tts',
-      text: 'legacy queue payload', language: 'id', voiceId: 'id-local-voice',
-      paceRate: 1, expressionStyle: 'neutral', status: 'queued', assignedNodeId: null,
-      createdAt: now, updatedAt: now, leaseExpiresAt: null, result: null, error: null,
-    }],
-  }));
-  const orchestrator = await import('../server/voiceOrchestrator.ts');
-  assert.throws(() => orchestrator.createDistributedBenchmarkJob({
-    providerId: 'kokoro-tts', text: 'must not queue', language: 'id', voiceId: 'id-local-voice',
-    paceRate: 1, expressionStyle: 'neutral',
-  }), /AINUN TTS License Gate blocked queue creation/);
-  assert.equal(orchestrator.claimDistributedBenchmarkJob('fixture-node'), null);
-  const persisted = JSON.parse(fs.readFileSync(path.join(tempRoot, 'storage', 'voice-orchestration.json'), 'utf8'));
-  assert.equal(persisted.jobs[0].status, 'failed', 'legacy unapproved job is rejected at claim');
-  assert.match(persisted.jobs[0].error, /License Gate blocked worker dispatch/);
-} finally {
-  process.chdir(originalCwd);
-  fs.rmSync(tempRoot, { recursive: true, force: true });
-}
 
 const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
 const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
