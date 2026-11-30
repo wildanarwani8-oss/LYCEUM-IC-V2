@@ -13,7 +13,7 @@ Whenever an image or other visual asset is created, edited, or prepared specific
 - Keep the PSD as the editable source of truth; regenerate PNG layers from it whenever artwork changes.
 
 ## Visual authority
-Owner-approved canonical visual references (2026-11-30): the two visually identical Pak Guru Aidan Kelas Santai posters are co-equal canonical references: `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png` (Git blob `a8032288b98c7193dfcf4de54c2152ba3f779fb3`) and `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png` (Git blob `6511b6ab434dfcfe7422a8983a3ba47438cac123`) on `main`. The owner confirmed both share the same face likeness and visual design style; use them together as the canonical authority for identity and artwork. The former `Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` is retained unchanged as an archived supporting reference, not the active canonical authority. Do not overwrite or delete any source image. Binary SHA-256 and native pixel inspection remain pending until image-capable binary access is available.
+Owner-approved canonical visual references (2026-11-30): the two visually identical Pak Guru Aidan Kelas Santai posters are co-equal canonical references: `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png` (Git blob `a8032288b98c7193dfcf4de54c2152ba3f779fb3`) and `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png` (Git blob `6511b6ab434dfcfe7422a8983a3ba47438cac123`) on `main`. The owner confirmed both share the same face likeness and visual design style; use them together as the canonical authority for identity and artwork. The former `Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` is retained unchanged as an archived supporting reference, not the active canonical authority. Do not overwrite or delete any source image. Both canonical source files have been materialized, SHA-256 verified, and visually inspected at native resolution. Their composite layouts still do not expose pixel-accurate contours or concealed anatomy.
 
 Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, white open-collar shirt, proportions, expressions and pose language. Do not redesign or substitute the identity without CEO approval.
 
@@ -44,6 +44,12 @@ A non-runtime planning guide was prepared for the pointing-pose review image. It
 leg-left, leg-right, torso, shirt, vest, jacket-back, arm-left-upper, arm-right-upper, arm-left-fore, arm-right-fore, hand-left, hand-right, hand-left-open, hand-right-open, hand-right-point, neck, head-base, hair, eyebrows, eyes, glasses, nose, mouth, facial-hair.
 
 Every PNG must have identical dimensions and alignment. Transparent padding is intentional; do not crop parts independently. The PSD must retain corresponding named layers and useful groups.
+
+## Current production handoff (2026-12-01)
+
+The artist/editor-ready production brief is [`docs/PAK_GURU_AIDAN_PSD_PRODUCTION_HANDOFF.md`](../../../docs/PAK_GURU_AIDAN_PSD_PRODUCTION_HANDOFF.md). The machine-readable acceptance tracker is [`docs/templates/PAK_GURU_AIDAN_PSD_ACCEPTANCE_TRACKER.json`](../../../docs/templates/PAK_GURU_AIDAN_PSD_ACCEPTANCE_TRACKER.json). The handoff consolidates the co-equal canonical sources, the five-folder / 24-layer contract, reconstruction requirements, PSD round-trip, PNG export, QC and pivot gates. All production gates remain pending until real artwork and evidence are delivered.
+
+See also [`docs/PAK_GURU_AIDAN_PSD_SOURCE_AUDIT_2026-12-01.md`](../../../docs/PAK_GURU_AIDAN_PSD_SOURCE_AUDIT_2026-12-01.md) for the four-file PSD binary audit and [`docs/ASSET_ARCHIVE_POLICY.md`](../../../docs/ASSET_ARCHIVE_POLICY.md) for the shared visual asset archive convention.
 
 ## Remaining production gates
 0. Upload the reviewed provisional PNG/PSD/QA artifacts to this directory as explicitly named draft/review files; verify each Git blob and commit before reporting them as repository-stored. Do not overwrite canonical artwork or runtime assets with a provisional draft.
