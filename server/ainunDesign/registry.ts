@@ -12,7 +12,7 @@ export interface DesignEngineCandidate {
   capabilities: string[];
   sourceUrl: string;
   costPolicy: 'free_or_open_source_candidate';
-  status: 'catalogued_not_connected';
+  status: 'catalogued_not_connected' | 'connected';
   licenseReview: 'required_before_commercial_use';
 }
 
@@ -75,7 +75,7 @@ export function getDesignRegistry() {
   return {
     totalCandidates: DESIGN_RIGGING_ENGINES.length,
     connected: DESIGN_RIGGING_ENGINES.filter((item) => item.status === 'connected').length,
-    cataloguedNotConnected: DESIGN_RIGGING_ENGINES.length,
+    cataloguedNotConnected: DESIGN_RIGGING_ENGINES.filter((item) => item.status === 'catalogued_not_connected').length,
     freeFirst: true,
     paidEnginesEnabled: false,
     engines: DESIGN_RIGGING_ENGINES,
