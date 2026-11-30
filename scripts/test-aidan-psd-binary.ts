@@ -70,15 +70,15 @@ assert.ok(validatePsd(wrongDocumentChannels,expected).errors.some(e=>e.includes(
 
 const missingLayer=validatePsd(fixture,{...expected,layerNames:expected.layerNames.slice(1)});
 assert.ok(missingLayer.errors.some(e=>e.includes('Expected exactly 23 content layer records')));
-assert.ok(missingLayer.errors.some(e=>e.includes('Missing content layers')));
+assert.ok(missingLayer.errors.some(e=>e.includes('Unexpected content layers')));
 
 const unexpectedLayer=validatePsd(fixture,{...expected,layerNames:[...expected.layerNames,'invented-layer']});
 assert.ok(unexpectedLayer.errors.some(e=>e.includes('Expected exactly 25 content layer records')));
-assert.ok(unexpectedLayer.errors.some(e=>e.includes('Unexpected content layers')));
+assert.ok(unexpectedLayer.errors.some(e=>e.includes('Missing content layers')));
 
 const missingFolder=validatePsd(fixture,{...expected,folderNames:expected.folderNames.slice(1)});
 assert.ok(missingFolder.errors.some(e=>e.includes('Expected 4 folder records')));
-assert.ok(missingFolder.errors.some(e=>e.includes('Missing PSD folders')));
+assert.ok(missingFolder.errors.some(e=>e.includes('Unexpected PSD folders')));
 
 const wrongFolderName=validatePsd(fixture,{...expected,folderNames:expected.folderNames.map((name:string,index:number)=>index===0?'unexpected-folder':name)});
 assert.ok(wrongFolderName.errors.some(e=>e.includes('Missing PSD folders')));
