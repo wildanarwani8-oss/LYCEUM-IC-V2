@@ -126,7 +126,7 @@ const piperResult = routeAinunTtsTask({
   now,
 });
 assert.equal(piperResult.selected.length, 0, 'Piper NC-SA voice cannot route to monetized jobs');
-assert.equal(piperResult.evaluations[0]?.decision, 'DENY');
+assert.equal(piperResult.evaluations[0]?.decision, 'REVIEW_REQUIRED', 'unknown Piper News voice-license provenance remains blocked pending review');
 
 // Direct task-router calls cannot bypass the gate with a stale licenseVerified=true flag.
 const bypassAttempt: AinunProviderCandidate = {
