@@ -587,3 +587,7 @@ For a fresh chat, the CEO can use:
 - GitHub Actions run `46482247277` completed successfully. Static manifest/registry validation, policy fixtures, and the new provider-selection/task-router integration fixture all passed.
 - No provider invocation, audio synthesis, model download, dependency installation, runtime/service activation, paid API, merge, deployment or release. Branch remains `ainun/voice-orchestrator-tests`; PR #11 remains open/Draft and unmerged.
 - Current production posture: Laras/Qwen remain non-routable (license review + runtime disabled); Piper News TTS remains denied for monetized output. Only the synthetic mock fixture demonstrates the ALLOW path.
+
+
+- Fail-closed default hardening after the first integration CI: generic `rankAinunProviders()` / `selectAinunProviders()` now require `ttsLicenseDecision === 'ALLOW'` for `speech-generation` even when the caller omits routing context. Only an explicit `monetizedJob: false` opts out of the monetized default. Added assertions for omitted context and direct selection calls.
+- Updated `docs/AINUN-TTS-ROUTING-INTEGRATION.md` to document this stricter default. GitHub Actions run `46482521349` for integration test commit `47e2f635c485a164609fb2efc236b6e6f42bb120` completed successfully; manifest validation, policy fixtures and provider-selection/task-router integration steps all succeeded. The final subsequent change was documentation-only.
