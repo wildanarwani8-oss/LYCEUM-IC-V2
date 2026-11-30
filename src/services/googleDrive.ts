@@ -36,6 +36,7 @@ export const googleDrive = {
         body: JSON.stringify({ name: safeName, mimeType, base64 }) },
     );
   },
+  listGeneratedImages: () => request<{ files: GoogleDriveFile[] }>('/api/google-drive/generated-images'),
   downloadUrl: (fileId: string) => '/api/google-drive/download/' + encodeURIComponent(fileId),
   upload: async (file: File, folderId: string, confirmed: boolean) => {
     if (!confirmed) throw new Error('Confirm the archive action before uploading.');
