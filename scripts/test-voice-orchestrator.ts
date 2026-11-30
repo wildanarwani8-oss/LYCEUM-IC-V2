@@ -29,7 +29,7 @@ try {
   orchestrator.heartbeatVoiceNode({
     id: 'node-local-01',
     name: 'Local test node',
-    capabilities: ['kokoro-tts'],
+    capabilities: ['kokoro-tts', 'piper-tts'],
     maxConcurrency: 1,
   });
 
