@@ -181,3 +181,196 @@ export function inspectPsdStructure(input: Uint8Array): PsdStructurePreflight | 
     fileWrite: false,
   };
 }
+
+
+export interface PsdLayerSummary {
+  index: number;
+  name: string;
+  bounds: { top: number; left: number; bottom: number; right: number };
+  blendMode: string;
+  opacity: number;
+  channels: Array<{ id: number; byteLength: number; compression: PsdCompression }>;
+}
+
+export interface PsdLayerInspection {
+  valid: true;
+  format: 'PSD';
+  declaredLayerCount: number;
+  layers: PsdLayerSummary[];
+  layerContentsInspected: false;
+  pixelDataDecoded: false;
+  fileWrite: false;
+}
+
+const readAscii = (input: Uint8Array, offset: number, length: number) =>
+  String.fromCharCode(...input.subarray(offset, offset + length));
+
+/**
+ * Read-only PSD v1 layer-record metadata inspection.
+ * It validates record and channel-data boundaries, but does not decode pixels,
+ * masks, effects, smart objects, or Unicode layer-name tagged blocks.
+ */
+export function inspectPsdLayers(input: Uint8Array): PsdLayerInspection | PsdPreflightFailure {
+  const structure = inspectPsdStructure(input);
+  if (!structure.valid) return structure;
+
+  const layerSection = structure.sections.layerAndMask;
+  const outerStart = layerSection.offset;
+  const outerEnd = outerStart + layerSection.length;
+  const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+
+  if (outerStart + 4 > outerEnd) {
+    return { valid: false, reason: 'PSD layer and mask section is missing its layer-info length.' };
+  }
+
+  const layerInfoLength = view.getUint32(outerStart, false);
+  const layerInfoStart = outerStart + 4;
+  const layerInfoEnd = layerInfoStart + layerInfoLength;
+  if (layerInfoEnd > outerEnd) {
+    return { valid: false, reason: 'PSD layer-info section exceeds its enclosing section.' };
+  }
+
+  const layers: PsdLayerSummary[] = [];
+  const pendingChannels: Array<Array<{ id: number; byteLength: number }>> = [];
+  let cursor = layerInfoStart;
+  let declaredLayerCount = 0;
+
+  if (layerInfoLength > 0) {
+    if (cursor + 2 > layerInfoEnd) {
+      return { valid: false, reason: 'PSD layer count is truncated.' };
+    }
+    const signedLayerCount = view.getInt16(cursor, false);
+    declaredLayerCount = Math.abs(signedLayerCount);
+    cursor += 2;
+
+    for (let index = 0; index < declaredLayerCount; index += 1) {
+      if (cursor + 18 > layerInfoEnd) {
+        return { valid: false, reason: `PSD layer record ${index + 1} is truncated.` };
+      }
+
+      const top = view.getInt32(cursor, false);
+      const left = view.getInt32(cursor + 4, false);
+      const bottom = view.getInt32(cursor + 8, false);
+      const right = view.getInt32(cursor + 12, false);
+      cursor += 16;
+      if (bottom < top || right < left) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has invalid bounds.` };
+      }
+
+      const channelCount = view.getUint16(cursor, false);
+      cursor += 2;
+      const channelInfos: Array<{ id: number; byteLength: number }> = [];
+      for (let channel = 0; channel < channelCount; channel += 1) {
+        if (cursor + 6 > layerInfoEnd) {
+          return { valid: false, reason: `PSD layer record ${index + 1} has truncated channel metadata.` };
+        }
+        channelInfos.push({
+          id: view.getInt16(cursor, false),
+          byteLength: view.getUint32(cursor + 2, false),
+        });
+        cursor += 6;
+      }
+
+      if (cursor + 16 > layerInfoEnd) {
+        return { valid: false, reason: `PSD layer record ${index + 1} is missing blend metadata.` };
+      }
+      const blendSignature = readAscii(input, cursor, 4);
+      const blendMode = readAscii(input, cursor + 4, 4);
+      if (blendSignature !== '8BIM') {
+        return { valid: false, reason: `PSD layer record ${index + 1} has an invalid blend signature.` };
+      }
+      const opacity = input[cursor + 8];
+      cursor += 12; // signature, blend key, opacity, clipping, flags, filler
+
+      const extraLength = view.getUint32(cursor, false);
+      cursor += 4;
+      const extraStart = cursor;
+      const extraEnd = extraStart + extraLength;
+      if (extraEnd > layerInfoEnd || extraLength < 12) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has invalid extra-data bounds.` };
+      }
+
+      let extraCursor = extraStart;
+      const maskLength = view.getUint32(extraCursor, false);
+      extraCursor += 4;
+      if (maskLength > extraEnd - extraCursor) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has truncated mask data.` };
+      }
+      extraCursor += maskLength;
+
+      if (extraCursor + 4 > extraEnd) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has truncated blending-range metadata.` };
+      }
+      const blendingRangesLength = view.getUint32(extraCursor, false);
+      extraCursor += 4;
+      if (blendingRangesLength > extraEnd - extraCursor) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has truncated blending ranges.` };
+      }
+      extraCursor += blendingRangesLength;
+
+      if (extraCursor + 1 > extraEnd) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has no Pascal layer name.` };
+      }
+      const nameLength = input[extraCursor];
+      const paddedNameLength = Math.ceil((nameLength + 1) / 4) * 4;
+      if (paddedNameLength > extraEnd - extraCursor) {
+        return { valid: false, reason: `PSD layer record ${index + 1} has a truncated Pascal layer name.` };
+      }
+      const name = readAscii(input, extraCursor + 1, nameLength);
+      cursor = extraEnd;
+
+      layers.push({
+        index,
+        name,
+        bounds: { top, left, bottom, right },
+        blendMode,
+        opacity,
+        channels: [],
+      });
+      pendingChannels.push(channelInfos);
+    }
+  }
+
+  for (let layerIndex = 0; layerIndex < pendingChannels.length; layerIndex += 1) {
+    for (const channel of pendingChannels[layerIndex]) {
+      if (channel.byteLength < 2 || channel.byteLength > layerInfoEnd - cursor) {
+        return { valid: false, reason: `PSD layer ${layerIndex + 1} channel data is truncated or out of bounds.` };
+      }
+      const compressionValue = view.getUint16(cursor, false);
+      const compressionByValue: Record<number, PsdCompression> = {
+        0: 'raw',
+        1: 'rle',
+        2: 'zip',
+        3: 'zip_prediction',
+      };
+      const compression = compressionByValue[compressionValue];
+      if (!compression) {
+        return { valid: false, reason: `PSD layer ${layerIndex + 1} uses an unsupported channel compression value.` };
+      }
+      layers[layerIndex].channels.push({
+        id: channel.id,
+        byteLength: channel.byteLength,
+        compression,
+      });
+      cursor += channel.byteLength;
+    }
+  }
+
+  if (cursor > layerInfoEnd || layerInfoEnd + 4 > outerEnd) {
+    return { valid: false, reason: 'PSD layer-info data overlaps or omits the global layer-mask length.' };
+  }
+  const globalMaskLength = view.getUint32(layerInfoEnd, false);
+  if (globalMaskLength > outerEnd - (layerInfoEnd + 4)) {
+    return { valid: false, reason: 'PSD global layer-mask data exceeds the enclosing section.' };
+  }
+
+  return {
+    valid: true,
+    format: 'PSD',
+    declaredLayerCount,
+    layers,
+    layerContentsInspected: false,
+    pixelDataDecoded: false,
+    fileWrite: false,
+  };
+}
