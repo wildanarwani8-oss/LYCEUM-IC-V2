@@ -105,3 +105,14 @@ Only after all gates pass may the production pivot report and `rig-raster-manife
 - Do not merge to `main`, deploy, publish or release without explicit owner approval.
 - FREE-FIRST: no paid tool, subscription or service may be activated without explicit approval.
 - Keep original canonical references immutable and retain hashes/provenance for every derived production asset.
+
+
+## 9. New checkpoint — 2026-12-01
+
+- Archived a new full-body pointing-pose reconstruction study in the user's Library at `/LYCEUM IX/Character References/Pak Guru Aidan - Pointing Pose Reconstruction Study 2026-12-01.png`.
+- The study is 1024×1536 RGB with a white background. It is a flattened generated study, not transparent artwork, not a PSD, and not a layer source. Its identity and design must be checked against both canonical posters before acceptance.
+- GitHub note: `docs/PAK-GURU-AIDAN-POINTING-POSE-RECONSTRUCTION-STUDY-2026-12-01.md`.
+- Added `scripts/validate_pak_guru_aidan_png_pack.py` to check the future 24-file export pack for exact filenames, 900×1200 dimensions, RGBA mode, non-empty alpha, duplicate files and unexpected PNGs. Python syntax check passed; the validator has not yet been run against a production pack because that pack does not exist.
+- Both new GitHub files were fetched back from `ainun/phase-2-integration` after writing to verify persistence.
+- The PNG binary is safely archived in the user's Library; GitHub currently contains the provenance/usage note, not the binary image.
+- Production gate remains unchanged: no accepted 24-layer PSD, aligned PNG pack, reconstructed production masks, measured pivots or final QC are claimed.
