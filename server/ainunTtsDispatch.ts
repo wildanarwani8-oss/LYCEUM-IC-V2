@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { routeAinunTtsTask } from '../src/ai/ainunTtsProviderSelection.ts';
+import { routeAinunTtsTask, type AinunTaskKind } from '../src/ai/ainunOrchestration.ts';
 
 type Manifest = Record<string, any>;
 type ProviderCapability = Record<string, any>;
@@ -91,7 +91,7 @@ export function evaluateAinunTtsDispatch(
   const candidate = {
     id: canonicalProviderId,
     name: String(provider.displayName ?? canonicalProviderId),
-    capabilities: ['speech-generation'],
+    capabilities: ['speech-generation'] as AinunTaskKind[],
     availability: runtimeReady ? 'ready' as const : 'offline' as const,
     costClass: 'self-host-compute' as const,
     qualityScore: 0.5,
