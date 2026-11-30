@@ -55,4 +55,33 @@ corrupted.write('NOPE',0,'latin1');
 assert.throws(()=>validatePsd(corrupted,expected),/8BPS/);
 assert.throws(()=>validatePsd(fixture.subarray(0,40),expected),/Truncated|invalid PSD/);
 
+
+const wrongDepth=Buffer.from(fixture);
+wrongDepth.writeUInt16BE(16,22);
+assert.ok(validatePsd(wrongDepth,expected).errors.some(e=>e.includes('8 bits/channel')));
+
+const wrongColorMode=Buffer.from(fixture);
+wrongColorMode.writeUInt16BE(4,24);
+assert.ok(validatePsd(wrongColorMode,expected).errors.some(e=>e.includes('RGB color mode')));
+
+const wrongDocumentChannels=Buffer.from(fixture);
+wrongDocumentChannels.writeUInt16BE(2,12);
+assert.ok(validatePsd(wrongDocumentChannels,expected).errors.some(e=>e.includes('3 or 4 channels')));
+
+const missingLayer=validatePsd(fixture,{...expected,layerNames:expected.layerNames.slice(1)});
+assert.ok(missingLayer.errors.some(e=>e.includes('Expected exactly 23 content layer records')));
+assert.ok(missingLayer.errors.some(e=>e.includes('Missing content layers')));
+
+const unexpectedLayer=validatePsd(fixture,{...expected,layerNames:[...expected.layerNames,'invented-layer']});
+assert.ok(unexpectedLayer.errors.some(e=>e.includes('Expected exactly 25 content layer records')));
+assert.ok(unexpectedLayer.errors.some(e=>e.includes('Unexpected content layers')));
+
+const missingFolder=validatePsd(fixture,{...expected,folderNames:expected.folderNames.slice(1)});
+assert.ok(missingFolder.errors.some(e=>e.includes('Expected 4 folder records')));
+assert.ok(missingFolder.errors.some(e=>e.includes('Missing PSD folders')));
+
+const wrongFolderName=validatePsd(fixture,{...expected,folderNames:expected.folderNames.map((name:string,index:number)=>index===0?'unexpected-folder':name)});
+assert.ok(wrongFolderName.errors.some(e=>e.includes('Missing PSD folders')));
+assert.ok(wrongFolderName.errors.some(e=>e.includes('Unexpected PSD folders')));
+
 console.log('PSD binary parser fixtures passed: header, RGB/8-bit, canvas, layer records, 24 named content layers, 5 folder markers, 5 bounding dividers, Unicode names, and rejection cases. Fixtures are in-memory test bytes only; no PSD file is written.');
