@@ -18,6 +18,7 @@ import { SegmentEditor } from './components/SegmentEditor';
 import { SettingsView } from './components/SettingsModal';
 import { StudioCanvasHandle, StudioCanvasStage } from './components/StudioCanvasStage';
 import { TimelineOverview } from './components/TimelineOverview';
+import { VoiceIntelligencePanel } from './components/VoiceIntelligencePanel';
 import { getTimelineSegmentDuration } from './utils/segmentTimeline';
 import { TRANSLATIONS } from './i18n/translations';
 import {
@@ -32,7 +33,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'profile' | 'settings';
+type ActiveTab = 'studio' | 'timeline' | 'qc' | 'profile' | 'settings' | 'voice';
 
 function rebuildClientSubtitles(
   script: string,
@@ -620,6 +621,7 @@ function StudioApp() {
               { id: 'qc', label: t.navQc },
               { id: 'profile', label: t.navProfile },
               { id: 'settings', label: t.navSettings },
+              { id: 'voice', label: 'Voice Lab' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
             <button
@@ -658,6 +660,7 @@ function StudioApp() {
             { id: 'qc', label: t.navQc },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
+              { id: 'voice', label: 'Voice Lab' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
@@ -1068,6 +1071,8 @@ function StudioApp() {
                   }}
                 />
               )}
+
+              {activeTab === 'voice' && <VoiceIntelligencePanel />}
 
               {activeTab === 'settings' && (
                 <SettingsView
