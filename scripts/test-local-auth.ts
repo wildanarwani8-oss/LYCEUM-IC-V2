@@ -27,6 +27,10 @@ try {
   assert.equal(auth.getProjectOwnerId('legacy-project'), admin.id);
   auth.setProjectOwner('member-project', member.id);
   assert.equal(auth.getProjectOwnerId('member-project'), member.id);
+  assert.equal(auth.canAccessProject(member, 'member-project'), true, 'members must access their own project');
+  assert.equal(auth.canAccessProject(member, 'legacy-project'), false, 'members must not access another owner project');
+  assert.equal(auth.canAccessProject(admin, 'legacy-project'), true, 'administrators must access all projects');
+  assert.equal(auth.canAccessProject(undefined, 'member-project'), false, 'unauthenticated users must not access projects');
 
   let deniedStatus = 0;
   let deniedBody: unknown;
