@@ -350,3 +350,17 @@ For a fresh chat, the CEO can use:
 - Early test commits `6cbfa39...` and `6920a27...` failed TypeScript due to an invalid test server type declaration; corrected in `2e62e45...`. The final CI run includes the corrected files and passed all steps.
 - Security design before replacing shared worker token: admin-authenticated node provisioning should issue a high-entropy one-time credential; persist only its SHA-256 digest; derive node identity from the credential rather than accepting `nodeId` from request bodies; bind heartbeat, claim, renew, and completion to that authenticated identity; support admin revocation/rotation; never let heartbeat self-assign privileged capabilities. Keep HTTPS mandatory off loopback. Shared token must remain limited to trusted local development and be disabled for any untrusted worker deployment.
 - Current PR #11 remains Draft/open and unmerged. No deployment, release, paid service, live worker, or cloud benchmark.
+
+
+### 2026-11-30 — Per-node voice worker credentials implemented
+
+- Added `server/voiceNodeAuth.ts`: admin-provisioned credentials use a random 32-byte secret (`lvn_` prefix), store only SHA-256 digests, compare digests with `timingSafeEqual`, and support listing/revocation. Raw tokens are returned only once during provisioning; list responses omit both token and digest.
+- Added admin-only endpoints under local auth: `GET/POST /api/ainun/voice/nodes` and `DELETE /api/ainun/voice/nodes/:nodeId`. Node provisioning only permits FREE-FIRST local providers (`kokoro-tts`, `piper-tts`) and caps concurrency at four.
+- Worker endpoints now authenticate the per-node token and derive node identity, display name, capabilities and concurrency from the provisioned credential. Request-body `nodeId`/name/capabilities can no longer spoof or elevate node identity. Claim, renew and completion ownership use the authenticated node ID.
+- Updated `scripts/voice-worker.ts`: worker no longer sends self-asserted node identity or capabilities; it receives its ID/config from the authenticated heartbeat and uses token-only claim/renew/complete requests.
+- Removed legacy shared `AINUN_VOICE_NODE_TOKEN` verifier helpers from the orchestrator. The worker environment variable remains the secret transport name, but its value must now be the one-time `lvn_` credential issued by the admin node-provisioning endpoint.
+- HTTP integration tests now cover digest-only persistence, token not present in storage, identity spoof resistance, capability/concurrency binding, separate node lease ownership, immediate revocation, admin-only provisioning, and unauthenticated rejection.
+- CI run `46469445360` on commit `b575675191d799147de46040bc3b89b219ecaa46`: **SUCCESS**. TypeScript, auth, audio, orchestrator, both HTTP suites, all existing validators and production build passed.
+- Earlier intermediate commits had expected test failures while the migration and assertions were being reconciled; the final commit above is the verified head.
+- Limitations remain: credential registry is a local JSON file and shares the project's single-process storage constraints; no concurrency lock or multi-instance coordination. Worker runtime has not been launched against a live inference service. Credentials can be provisioned only when local browser auth is enabled and an admin session exists; production remains fail-closed with local auth disabled.
+- PR #11 remains Draft/open/unmerged. No deployment, release, paid API, cloud benchmark, or real worker execution.
