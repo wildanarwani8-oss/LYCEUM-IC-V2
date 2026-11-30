@@ -235,5 +235,17 @@
       "status": "not_created_waiting_for_canonical_pixel_inspection",
       "required_format": "PNG RGBA transparent, shared aligned canvas"
     }
-  ]
+  ],
+  "export_validation_contract": {
+    "path": "public/assets/characters/pak-guru-aidan/head-face-export-validation-v1.json",
+    "status": "created_and_readback_verified",
+    "branch": "ainun/phase-2-integration",
+    "blob_sha": "26896349850c5ef43aa4ab7007b3a01d0cd99d8d"
+  },
+  "last_continuation_checkpoint": {
+    "date": "2026-11-30",
+    "completed": "Added a formal nine-layer PNG export validation contract; GitHub read-back matched exact content.",
+    "unchanged_blocker": "Canonical poster PNG binary remains unavailable through the current GitHub connector, so pixel-level contour inspection and final exports remain pending.",
+    "next_step": "Obtain byte-readable access to either exact canonical poster blob, then inspect pixels, trace true contours, export nine aligned transparent RGBA PNGs, and verify each committed file."
+  }
 }
