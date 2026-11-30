@@ -63,6 +63,12 @@ bun run validate:aidan-pivots -- --report path/to/pivot-measurement-report.json 
 
 The report validator checks relative paths, file hashes, PSD/PNG validation reports, all 24 source PNG hashes, two distinct measurers, measurement agreement, coordinate bounds, arithmetic-mean derivation, layer bindings and motion-test evidence.
 
+## Runtime manifest provenance (schema v3)
+
+A future `rig-raster-manifest.json` must include `pivotAcceptance` with `schemaVersion: 1`, `status: accepted`, the SHA-256 of the accepted measurement report, the SHA-256 of the exact source PSD, acceptance timestamp, reviewer, `rootPivotJoint: hip`, and all eight accepted joint coordinates. Every layer must carry both `pivotJointId` and `pivot`; the validator enforces the prescribed 24-layer-to-eight-joint mapping and exact equality between each layer pivot and its accepted joint coordinate. Schema v2 manifests without this provenance are rejected by the runtime loader.
+
+The runtime schema check validates attestation shape and internal coordinate consistency; it does not independently re-hash the report or PSD in the browser. The production asset/evidence acceptance step remains responsible for validating the report, PSD, PNG pack, and evidence file hashes before the manifest is generated or committed. A report hash string alone is not proof of acceptance.
+
 ## Release boundary
 
 Passing the structural validator does not replace human visual approval. Do not populate runtime pivots or create `rig-raster-manifest.json` until the final PSD, all 24 exports, visual QC, pivot report and all eight joint motion tests pass. No production coordinates or fake artwork are included in this protocol.
