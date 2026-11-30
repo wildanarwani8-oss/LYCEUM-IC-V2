@@ -89,6 +89,45 @@ try {
     /WAV tidak valid/i,
   );
 
+  const missingFormatWav = Buffer.from(wav);
+  missingFormatWav.write('JUNK', 12);
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+      status: 'completed',
+      result: { format: 'wav', audioBase64: missingFormatWav.toString('base64') },
+    }),
+    /WAV tidak valid/i,
+  );
+
+  const missingDataWav = Buffer.from(wav);
+  missingDataWav.write('JUNK', 36);
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+      status: 'completed',
+      result: { format: 'wav', audioBase64: missingDataWav.toString('base64') },
+    }),
+    /WAV tidak valid/i,
+  );
+
+  const incompleteChunkHeaderWav = Buffer.concat([wav, Buffer.from([0x41])]);
+  incompleteChunkHeaderWav.writeUInt32LE(39, 4);
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+      status: 'completed',
+      result: { format: 'wav', audioBase64: incompleteChunkHeaderWav.toString('base64') },
+    }),
+    /WAV tidak valid/i,
+  );
+
+  const trailingBytesWav = Buffer.concat([wav, Buffer.from([0x00, 0x00])]);
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+      status: 'completed',
+      result: { format: 'wav', audioBase64: trailingBytesWav.toString('base64') },
+    }),
+    /WAV tidak valid/i,
+  );
+
   const completed = orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
     status: 'completed',
     result: {
