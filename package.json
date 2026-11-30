@@ -24,7 +24,8 @@
     "test:png-integrity": "bun run scripts/test-png-integrity.ts",
     "validate:aidan-psd-spec": "bun run scripts/validate-aidan-psd-authoring-spec.ts",
     "validate:aidan-psd-binary": "bun run scripts/validate-aidan-psd-binary.ts",
-    "test:aidan-psd-binary": "bun run scripts/test-aidan-psd-binary.ts"
+    "test:aidan-psd-binary": "bun run scripts/test-aidan-psd-binary.ts",
+    "validate:aidan-psd-visual-qc": "bun run scripts/validate-aidan-psd-visual-qc.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
