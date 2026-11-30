@@ -4,6 +4,7 @@ export interface PsdLayerRecord {
   name: string;
   bounds: { top: number; left: number; bottom: number; right: number };
   channelCount: number;
+  channelDataLengths: number[];
   sectionDivider: number | null;
 }
 export interface PsdInspection {
