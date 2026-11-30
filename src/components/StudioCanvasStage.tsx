@@ -298,10 +298,10 @@ export function renderStudioFrame(params: {
   if (hasRig && rigLayers) {
     const sx = pWidth / 900;
     const sy = pHeight / 1200;
-    const drawRigLayer = (id: keyof PakGuruRigImages, _legacyPivotX = 450, _legacyPivotY = 600, angle = 0, offsetX = 0, offsetY = 0) => {
+    const drawRigLayer = (id: keyof PakGuruRigImages, angle = 0, offsetX = 0, offsetY = 0) => {
       const layer = rigLayers[id];
       // The manifest's evidence-backed joint coordinate is the sole runtime pivot source.
-      // Legacy call-site coordinates are intentionally ignored; missing metadata fails closed.
+      // Missing pivot metadata fails closed; no renderer-side coordinate fallback is permitted.
       const pivot = rigLayers.layerPivots[id];
       if (!layer || !pivot) return;
       const px = pX + pivot.x * sx;
@@ -313,16 +313,16 @@ export function renderStudioFrame(params: {
       ctx.drawImage(layer, pX + offsetX, pY + offsetY, pWidth, pHeight);
       ctx.restore();
     };
-    drawRigLayer('leg-left', 385, 930, Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
-    drawRigLayer('leg-right', 515, 930, -Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
-    drawRigLayer('torso', 450, 700, 0);
-    drawRigLayer('shirt', 450, 700, 0);
-    drawRigLayer('vest', 450, 700, 0);
-    drawRigLayer('jacket-back', 450, 700, 0);
-    drawRigLayer('arm-left-upper', 290, 510, -armGesture * 0.10 + characterPose.armLeftUpper);
-    drawRigLayer('arm-right-upper', 610, 510, armGesture * 0.10 + characterPose.armRightUpper);
-    drawRigLayer('arm-left-fore', 210, 760, -armGesture * 0.14 + characterPose.armLeftFore);
-    drawRigLayer('arm-right-fore', 690, 760, armGesture * 0.14 + characterPose.armRightFore);
+    drawRigLayer('leg-left', Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
+    drawRigLayer('leg-right', -Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
+    drawRigLayer('torso', 0);
+    drawRigLayer('shirt', 0);
+    drawRigLayer('vest', 0);
+    drawRigLayer('jacket-back', 0);
+    drawRigLayer('arm-left-upper', -armGesture * 0.10 + characterPose.armLeftUpper);
+    drawRigLayer('arm-right-upper', armGesture * 0.10 + characterPose.armRightUpper);
+    drawRigLayer('arm-left-fore', -armGesture * 0.14 + characterPose.armLeftFore);
+    drawRigLayer('arm-right-fore', armGesture * 0.14 + characterPose.armRightFore);
     // Blend neutral, open-palm and pointing variants around the same wrist pivot.
     // The pointing pose is reserved for the right hand's explicit point motion.
     const pointBlend = characterPose.handPoint;
@@ -330,27 +330,27 @@ export function renderStudioFrame(params: {
     const neutralBlend = 1 - openBlend - pointBlend;
     ctx.save();
     ctx.globalAlpha = neutralBlend;
-    drawRigLayer('hand-left', 230, 935, -armGesture * 0.08 + characterPose.handLeftRotation);
-    drawRigLayer('hand-right', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
+    drawRigLayer('hand-left', -armGesture * 0.08 + characterPose.handLeftRotation);
+    drawRigLayer('hand-right', armGesture * 0.08 + characterPose.handRightRotation);
     ctx.restore();
     if (openBlend > 0) {
       ctx.save();
       ctx.globalAlpha = openBlend;
-      drawRigLayer('hand-left-open', 230, 935, -armGesture * 0.08 + characterPose.handLeftRotation);
-      drawRigLayer('hand-right-open', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
+      drawRigLayer('hand-left-open', -armGesture * 0.08 + characterPose.handLeftRotation);
+      drawRigLayer('hand-right-open', armGesture * 0.08 + characterPose.handRightRotation);
       ctx.restore();
     }
     if (pointBlend > 0) {
       ctx.save();
       ctx.globalAlpha = pointBlend;
-      drawRigLayer('hand-right-point', 670, 935, armGesture * 0.08 + characterPose.handRightRotation);
+      drawRigLayer('hand-right-point', armGesture * 0.08 + characterPose.handRightRotation);
       ctx.restore();
     }
-    drawRigLayer('neck', 450, 455, 0);
+    drawRigLayer('neck', 0);
     const headAngle = exprTiltOffset + characterPose.rotationRadians * 0.35;
-    drawRigLayer('head-base', 450, 405, headAngle);
-    drawRigLayer('hair', 450, 405, headAngle);
-    drawRigLayer('eyebrows', 450, 405, headAngle);
+    drawRigLayer('head-base', headAngle);
+    drawRigLayer('hair', headAngle);
+    drawRigLayer('eyebrows', headAngle);
     // Expression acting overlay: subtle brow articulation layered over the approved
     // V1 artwork, without replacing its facial identity or glasses silhouette.
     const expressionBrowLift = expr === 'surprised' ? -7 : expr === 'thinking' ? -3 : 0;
@@ -383,9 +383,9 @@ export function renderStudioFrame(params: {
     ctx.stroke();
     ctx.restore();
     const smileAmount = expressionSmileAmount(characterExpression);
-    drawRigLayer('eyes', 450, 405, headAngle, characterPose.gazeX, characterPose.gazeY);
-    drawRigLayer('nose', 450, 405, headAngle);
-    drawRigLayer('facial-hair', 450, 405, headAngle);
+    drawRigLayer('eyes', headAngle, characterPose.gazeX, characterPose.gazeY);
+    drawRigLayer('nose', headAngle);
+    drawRigLayer('facial-hair', headAngle);
     // Mouth artwork is rendered by the timed viseme painter below. Do not draw
     // the static SVG mouth underneath it or the two silhouettes will double.
     // A restrained cheek lift and soft eye-smile reinforce happy/laughing poses.
@@ -440,7 +440,7 @@ export function renderStudioFrame(params: {
       drawEyelid(pX + pWidth * (390 / 900), characterPose.blinkLeft);
       drawEyelid(pX + pWidth * (510 / 900), characterPose.blinkRight);
     }
-    drawRigLayer('glasses', 450, 405, headAngle);
+    drawRigLayer('glasses', headAngle);
     // Speech visemes reshape the mouth silhouette, not just its vertical opening.
     // Coordinates stay anchored to the approved V1 mouth landmark and scale with the rig.
     {
