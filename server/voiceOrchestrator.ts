@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STORAGE_ROOT } from './storage.ts';
 import { VOICE_PROVIDERS } from './voiceProviders.ts';
-import { hasActiveVoiceNodeCredentials } from './voiceNodeAuth.ts';
+import { hasActiveVoiceNodeCredentials, listProvisionedVoiceNodes } from './voiceNodeAuth.ts';
 
 export type VoiceNode = {
   id: string;
@@ -117,9 +117,11 @@ export function getVoiceOrchestrationStatus() {
     cloudProvidersEnabled: false,
     freeFirst: true,
     distributedWorkersEnabled: hasActiveVoiceNodeCredentials(),
-    nodes: state.nodes.map(({ id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status }) => ({
-      id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status,
-    })),
+    nodes: state.nodes
+      .filter((node) => listProvisionedVoiceNodes().some((credential) => credential.id === node.id && !credential.revokedAt))
+      .map(({ id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status }) => ({
+        id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status,
+      })),
     // Never expose benchmark text or inline audio metadata on the unauthenticated status endpoint.
     jobs: state.jobs.slice(-50).reverse().map((job) => ({
       id: job.id, kind: job.kind, providerId: job.providerId, status: job.status,
