@@ -345,9 +345,8 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
     }
   });
 
-  app.post('/api/ainun/voice/jobs', (req, res) => {
-    const worker = authenticateWorker(req, res);
-    if (!worker) return;
+  app.post('/api/ainun/voice/jobs', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Benchmark job creation is unavailable while authentication is disabled.' });
     try { res.status(201).json({ job: createDistributedBenchmarkJob(req.body) }); }
     catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat benchmark job.' }); }
   });
