@@ -15,14 +15,13 @@ Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangu
 
 ## Current extraction checkpoint (not final)
 
-Latest review checkpoint: **pointing-pose cutout + cleaned-alpha draft generated on 2026-11-30 in the ChatGPT working session.** It is a whole-character PNG and a two-layer PSD review draft, not a production layer pack. The generated binary files are currently conversation/working-session artifacts; they have **not** been committed to this repository yet. Do not treat this README entry as proof of binary upload.
-A provisional two-layer PSD was generated:
-- locked canonical model sheet as a separate reference layer;
-- extracted front-facing standing turnaround as a separate provisional character layer.
+Latest review checkpoint: **pointing-pose cutout + cleaned-alpha PNG draft generated on 2026-11-30.** The 900×1200 RGBA PNG is a flattened whole-character review asset, not a production layer pack. It is stored in the user's Library but has **not** been committed to this repository.
 
-A transparent 900×1200 PNG whole-character proof was also generated. The selected front-turnaround figure occupies only approximately 115×325 pixels in the source sheet. The upscaled proof is therefore not accepted for final production sharpness. These provisional files are review artifacts and are not yet committed as production runtime assets.
+The current Library contains four PSD drafts: `Pak-Guru-Aidan-Working-Master.psd`, `Pak-Guru-Aidan-Provisional-2Layer-PSD.psd`, `Pak-Guru-Aidan-Pointing-Pose-PSD-Draft.psd`, and `Pak-Guru-Aidan-Pointing-Cleaned-PSD-Draft.psd`. A binary layer-record audit on 2026-11-30 found **one layer in each file**. In particular, the file named `Provisional-2Layer` does not contain two layer records. These are reference/provisional drafts, not an editable two-layer master and not the final production PSD. None is committed to this repository.
 
-This checkpoint is **not** the final editable character PSD. It does not yet contain independently editable head, hair, eyes, glasses, mouth, torso, jacket, arms, hands, legs and shoes layers. The whole-character PNG is not a per-part export pack. No rig or animation QC can pass on this checkpoint.
+The cleaned pointing cutout PNG was checked against `pointing-cutout-qa.json`: 900×1200 RGBA, alpha counts of 841,831 fully transparent, 134,682 fully opaque and 103,487 partially transparent pixels; its SHA-256 matches the QA record. Its nontransparent bounding box is (234, 40)–(666, 1160). It remains a single flattened character image, not 24 independently editable body parts.
+
+This checkpoint is **not** the final editable character PSD. It does not contain independently editable head, hair, eyes, glasses, mouth, torso, jacket, arms, hands, legs and shoes layers. The whole-character PNG is not a per-part export pack. No rig or animation QC can pass on this checkpoint.
 
 
 ### Pointing-pose layering brief (2026-11-30)
