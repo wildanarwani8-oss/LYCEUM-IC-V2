@@ -110,6 +110,9 @@ function refreshState(state: OrchestrationState): OrchestrationState {
 export function getVoiceOrchestrationStatus() {
   const state = refreshState(readState());
   writeState(state);
+  const activeNodeIds = new Set(listProvisionedVoiceNodes()
+    .filter((credential) => !credential.revokedAt)
+    .map((credential) => credential.id));
   return {
     strategy: 'hybrid_auto_and_distributed_parallel',
     productionProvider: 'gemini',
@@ -118,7 +121,7 @@ export function getVoiceOrchestrationStatus() {
     freeFirst: true,
     distributedWorkersEnabled: hasActiveVoiceNodeCredentials(),
     nodes: state.nodes
-      .filter((node) => listProvisionedVoiceNodes().some((credential) => credential.id === node.id && !credential.revokedAt))
+      .filter((node) => activeNodeIds.has(node.id))
       .map(({ id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status }) => ({
         id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status,
       })),
