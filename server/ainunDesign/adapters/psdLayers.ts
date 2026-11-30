@@ -68,7 +68,10 @@ export function inspectPsdLayers(input: Uint8Array): PsdLayerInspection | PsdPre
   if (layerInfoLength > section.length - 4) {
     return failure('PSD layer-info section exceeds the enclosing layer-and-mask section.');
   }
-  if (layerInfoLength === 0) {\n    return { valid: true, format: 'PSD', version: 1, layerCount: 0, mergedTransparency: false, layers: [], layerPixelsDecoded: false, compositePixelsDecoded: false, fileWrite: false };\n  }\n  if (layerInfoLength < 2) return failure('PSD layer-info section is too short to contain the layer count.');
+  if (layerInfoLength === 0) {
+    return { valid: true, format: 'PSD', version: 1, layerCount: 0, mergedTransparency: false, layers: [], layerPixelsDecoded: false, compositePixelsDecoded: false, fileWrite: false };
+  }
+  if (layerInfoLength < 2) return failure('PSD layer-info section is too short to contain the layer count.');
 
   const layerInfoStart = sectionStart + 4;
   const layerInfoEnd = layerInfoStart + layerInfoLength;
