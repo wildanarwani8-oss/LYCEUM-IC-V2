@@ -30,7 +30,10 @@
     "test:aidan-png-pack": "bun run scripts/test-aidan-png-pack.ts",
     "validate:aidan-pivots": "bun run scripts/validate-aidan-pivot-measurements.ts",
     "test:aidan-pivots": "bun run scripts/test-aidan-pivot-measurements.ts",
-    "test:auth": "bun run scripts/test-local-auth.ts"
+    "test:auth": "bun run scripts/test-local-auth.ts",
+    "worker:voice": "tsx scripts/voice-worker.ts",
+    "voice:queue": "tsx scripts/queue-voice-benchmark.ts",
+    "test:audio": "tsx --test tests/audioEngine.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
