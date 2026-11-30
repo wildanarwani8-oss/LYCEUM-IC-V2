@@ -233,6 +233,11 @@ async function startServer() {
   });
 
   app.get('/api/ainun/voice/benchmarks', (_req, res) => {
+    // Benchmark labels and evaluator notes may contain project-specific information.
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Benchmark results are unavailable while authentication is disabled.' });
+      return;
+    }
     try {
       res.set('Cache-Control', 'no-store');
       res.json({ results: listBenchmarkResults() });
