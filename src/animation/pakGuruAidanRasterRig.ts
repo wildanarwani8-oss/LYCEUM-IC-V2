@@ -12,7 +12,10 @@ export type PakGuruRigJointId =
   | 'hip' | 'neck' | 'shoulder-left' | 'elbow-left' | 'wrist-left'
   | 'shoulder-right' | 'elbow-right' | 'wrist-right';
 
-export type PakGuruRigImages = Partial<Record<PakGuruRigLayerId, HTMLImageElement>>;
+export interface PakGuruRigImages extends Partial<Record<PakGuruRigLayerId, HTMLImageElement>> {
+  /** Accepted full-canvas pivots copied from the attested runtime manifest. */
+  layerPivots: Record<PakGuruRigLayerId, { x: number; y: number }>;
+}
 
 export const PAK_GURU_AIDAN_LAYER_ORDER: PakGuruRigLayerId[] = [
   'leg-left', 'leg-right', 'torso', 'shirt', 'vest', 'jacket-back',
@@ -165,7 +168,10 @@ async function loadPakGuruAidanRasterRig(): Promise<PakGuruRigImages | null> {
   if (!validatePakGuruAidanRasterManifest(manifest)) {
     throw new Error('Pak Guru Aidan raster manifest is invalid, lacks accepted pivot provenance, or is incomplete.');
   }
-  const images: PakGuruRigImages = {};
+  const layerPivots = Object.fromEntries(
+    PAK_GURU_AIDAN_LAYER_ORDER.map((id) => [id, manifest.layers[id].pivot]),
+  ) as Record<PakGuruRigLayerId, { x: number; y: number }>;
+  const images: PakGuruRigImages = { layerPivots };
   await Promise.all(PAK_GURU_AIDAN_LAYER_ORDER.map(async (id) => {
     const path = manifest.layers[id].path;
     const image = await imageFromRasterUrl(path);
