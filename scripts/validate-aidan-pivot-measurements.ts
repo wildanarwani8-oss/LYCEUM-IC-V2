@@ -78,7 +78,9 @@ async function verifyFile(root:string,record:any,label:string){
  if(!isRecord(record)||!safeRelative(record.path)) throw new Error(`${label}: unsafe or missing relative path`);
  const full=path.resolve(root,record.path);
  if(!full.startsWith(root+path.sep)) throw new Error(`${label}: path escapes evidence root`);
- const resolved=await realpath(full);\n if(!resolved.startsWith(root+path.sep)) throw new Error(`${label}: evidence symlink escapes evidence root`);\n const bytes=await readFile(resolved);
+ const resolved=await realpath(full);
+ if(!resolved.startsWith(root+path.sep)) throw new Error(`${label}: evidence symlink escapes evidence root`);
+ const bytes=await readFile(resolved);
  if(sha256(bytes)!==record.sha256) throw new Error(`${label}: SHA-256 mismatch for ${record.path}`);
  return bytes;
 }
@@ -112,7 +114,9 @@ async function main(){
  const rig=JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/rig-spec.json','utf8'));
  if(contract.required_joints.length!==8||Object.keys(contract.layer_pivot_binding).length!==24) throw new Error('Pivot contract must define exactly 8 joints and 24 layer bindings');
  const specIds=spec.layer_contract.entries.map((e:any)=>e.id).sort();
- if(JSON.stringify(Object.keys(contract.layer_pivot_binding).sort())!==JSON.stringify(specIds)) throw new Error('Pivot layer bindings do not match the 24-layer PSD authoring spec');\n const specFilenames=Object.fromEntries(spec.layer_contract.entries.map((e:any)=>[e.id,e.runtime_export_filename]));\n if(JSON.stringify(contract.layer_export_filename)!==JSON.stringify(specFilenames)) throw new Error('Pivot contract export filenames do not exactly match the PSD authoring spec');
+ if(JSON.stringify(Object.keys(contract.layer_pivot_binding).sort())!==JSON.stringify(specIds)) throw new Error('Pivot layer bindings do not match the 24-layer PSD authoring spec');
+ const specFilenames=Object.fromEntries(spec.layer_contract.entries.map((e:any)=>[e.id,e.runtime_export_filename]));
+ if(JSON.stringify(contract.layer_export_filename)!==JSON.stringify(specFilenames)) throw new Error('Pivot contract export filenames do not exactly match the PSD authoring spec');
  if(rig.root.pivot!==null||rig.joints.some((j:any)=>j.pivot!==null)) throw new Error('Unmeasured rig-spec pivots must remain null until an accepted measurement report exists');
  if(reportIndex<0){
   console.log(JSON.stringify({ok:true,mode:'contract-only',status:contract.status,joints:contract.required_joints.length,layerBindings:Object.keys(contract.layer_pivot_binding).length,coordinatesPresent:false,message:'Contract validated. No pivot coordinates have been measured or accepted.'},null,2));return;
