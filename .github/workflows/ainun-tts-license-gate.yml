@@ -25,6 +25,8 @@ jobs:
         run: node scripts/validate-ainun-tts-license-gate.mjs
       - name: Run synthetic policy fixtures
         run: node scripts/test-ainun-tts-license-gate.mjs
+      - name: Audit Gemini, Kokoro and Piper catalog/provenance records
+        run: node scripts/test-ainun-tts-provider-catalog-audit.mjs
       - name: Run provider-selection and task-router integration fixtures
         run: node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts
       - name: Audit all TTS enqueue, narration and worker dispatch paths
