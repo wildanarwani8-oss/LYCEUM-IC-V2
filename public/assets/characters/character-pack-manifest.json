@@ -76,7 +76,7 @@
       "sourceMasterFormat": "PSD",
       "runtimeAssetFormat": "PNG",
       "runtimeManifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
-      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only",
+      "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
       "productionStatus": "stage-2-provisional-front-turnaround-extraction-created; not production-ready",
       "currentMilestone": "Canonical reference inspected; provisional transparent full-character turnaround PNG and two-layer PSD extraction master created outside repository for visual review.",
       "sourceResolution": "115x325 pixels for selected full-body front turnaround within the canonical 1536x1024 sheet; upscaled 900x1200 PNG is a staging proof only and fails final sharpness gate.",
@@ -87,7 +87,9 @@
         "rig-raster-manifest and pivots/order",
         "raster rig integration",
         "visual and playback QC"
-      ]
+      ],
+      "vectorMasterFormat": "CDR",
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime"
     },
     {
       "id": "kristoper-asnawi",
@@ -156,7 +158,9 @@
       ],
       "sourceMasterFormat": "PSD",
       "runtimeAssetFormat": "PNG",
-      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only"
+      "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
+      "vectorMasterFormat": "CDR",
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime"
     },
     {
       "id": "asep-sekelekton",
@@ -224,7 +228,9 @@
       ],
       "sourceMasterFormat": "PSD",
       "runtimeAssetFormat": "PNG",
-      "assetMigrationPolicy": "PSD-master-and-transparent-PNG-only"
+      "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
+      "vectorMasterFormat": "CDR",
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime"
     }
   ],
   "acceptanceGates": [
@@ -248,7 +254,8 @@
     "Do not mark raster artwork complete until each PSD master and its exported PNG layers exist, have been visually compared with the locked reference, and pass runtime and export QC.",
     "OFFICIAL REFERENCE PACKAGE LOCKED 2026-11-30: five uploaded images registered under approvedReferenceSet.referencePackage with file IDs, SHA-256 checksums, dimensions and explicit authority hierarchy. The 1536x1024 canonical model sheet is the primary character construction authority.",
     "PERMANENT FORMAT LOCK: PSD editable masters + transparent PNG-per-part runtime assets only. SVG is prohibited for all character artwork, including legacy prototype assets; legacy SVG retirement and PSD/PNG replacement must be completed before the trio can pass production acceptance.",
-    "PAK GURU AIDAN PRODUCTION STATUS: Stage 2 provisional extraction started 2026-11-30. Source is composite and selected front turnaround is only 115x325 px. A provisional PSD with separate canonical-sheet and extracted-character layers plus one aligned transparent PNG proof were generated for review, but are not yet committed as production assets. Not an editable per-part master; not animation-ready; do not mark complete."
+    "PAK GURU AIDAN PRODUCTION STATUS: Stage 2 provisional extraction started 2026-11-30. Source is composite and selected front turnaround is only 115x325 px. A provisional PSD with separate canonical-sheet and extracted-character layers plus one aligned transparent PNG proof were generated for review, but are not yet committed as production assets. Not an editable per-part master; not animation-ready; do not mark complete.",
+    "CEO FORMAT DECISION CONFIRMED 2026-11-30: all existing and future LYCEUM | IX characters use PSD as editable raster master, transparent RGBA PNG as production/runtime exports, and CDR as editable companion master for vector-native artwork where applicable. CDR does not replace PSD or PNG and raster artwork must not be auto-traced merely to create CDR. SVG remains prohibited for character artwork."
   ],
   "presentationAssets": {
     "backgrounds": [
@@ -342,7 +349,10 @@
     "runtimeTransparency": "RGBA transparent PNG",
     "scope": "all character artwork in LYCEUM | IX, including Pak Guru Aidan, Kristoper Asnawi and Asep Sekelekton",
     "prohibitedFormat": "SVG",
-    "rule": "PSD is the only editable character master. PNG is the only raster runtime/export format. SVG is prohibited for all character source, master, runtime, fallback, preview substitute, dependencies and delivery.",
-    "referenceAuthority": "Use the locked five-image reference package. Canonical model sheet governs identity and construction; supporting references govern approved pose/expression/presentation details. Preserve identity and obtain CEO approval for any redesign."
+    "rule": "PSD is the editable raster character master; transparent RGBA PNG is the production/runtime export; CDR is the editable companion master for vector-native artwork where applicable. SVG is prohibited for all character artwork, including source, master, runtime, fallback, preview substitute, dependency and delivery.",
+    "referenceAuthority": "Use the locked five-image reference package. Canonical model sheet governs identity and construction; supporting references govern approved pose/expression/presentation details. Preserve identity and obtain CEO approval for any redesign.",
+    "vectorMasterFormat": "CDR",
+    "vectorMasterRole": "Editable companion source for vector-native character elements; complements PSD and is not used for raster anatomy, rig runtime, or PNG replacement.",
+    "cdrApplicability": "Create CDR files for approved vector-native character elements; explicitly record not-applicable when a character has no separate vector-native artwork. Never auto-trace raster character art just to create a CDR."
   }
 }
