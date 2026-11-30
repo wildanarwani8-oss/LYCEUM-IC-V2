@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "characterId": "pak-guru-aidan",
   "sourceArtwork": "layered PSD master + transparent PNG layers",
-  "status": "raster-rig-blueprint-draft",
+  "status": "raster-rig-blueprint_pending_measured_pivots",
   "coordinateSystem": {
     "units": "png-canvas-pixels",
     "origin": "top-left",
@@ -14,41 +14,34 @@
   "principle": "Preserve approved V1 raster artwork and silhouette. Animate exported transparent PNG layers sourced from the layered PSD; do not use SVG character artwork.",
   "root": {
     "id": "root",
-    "pivot": [
-      450,
-      1080
-    ],
+    "pivot": null,
     "children": [
       "torso",
       "leg-left",
       "leg-right",
       "arm-left-upper",
       "arm-right-upper"
-    ]
+    ],
+    "pivotStatus": "not_measured"
   },
   "joints": [
     {
       "id": "hip",
       "parent": "root",
-      "pivot": [
-        450,
-        900
-      ],
+      "pivot": null,
       "controls": [
         "legs"
       ],
       "rotationDeg": [
         -8,
         8
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "neck",
       "parent": "torso",
-      "pivot": [
-        450,
-        405
-      ],
+      "pivot": null,
       "controls": [
         "neck",
         "head-base",
@@ -63,97 +56,86 @@
       "rotationDeg": [
         -12,
         12
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "shoulder-left",
       "parent": "torso",
-      "pivot": [
-        330,
-        520
-      ],
+      "pivot": null,
       "controls": [
         "arm-left-upper"
       ],
       "rotationDeg": [
         -55,
         65
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "elbow-left",
       "parent": "arm-left-upper",
-      "pivot": [
-        255,
-        745
-      ],
+      "pivot": null,
       "controls": [
         "arm-left-fore"
       ],
       "rotationDeg": [
         0,
         125
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "wrist-left",
       "parent": "arm-left-fore",
-      "pivot": [
-        235,
-        935
-      ],
+      "pivot": null,
       "controls": [
         "hands"
       ],
       "rotationDeg": [
         -35,
         35
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "shoulder-right",
       "parent": "torso",
-      "pivot": [
-        570,
-        520
-      ],
+      "pivot": null,
       "controls": [
         "arm-right-upper"
       ],
       "rotationDeg": [
         -65,
         55
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "elbow-right",
       "parent": "arm-right-upper",
-      "pivot": [
-        645,
-        745
-      ],
+      "pivot": null,
       "controls": [
         "arm-right-fore"
       ],
       "rotationDeg": [
         -125,
         0
-      ]
+      ],
+      "pivotStatus": "not_measured"
     },
     {
       "id": "wrist-right",
       "parent": "arm-right-fore",
-      "pivot": [
-        665,
-        935
-      ],
+      "pivot": null,
       "controls": [
         "hands"
       ],
       "rotationDeg": [
         -35,
         35
-      ]
+      ],
+      "pivotStatus": "not_measured"
     }
   ],
   "renderStackBackToFront": [
@@ -276,5 +258,13 @@
     ],
     "orderingRule": "renderStackBackToFront must contain every raster loader layer ID exactly once; no grouped aliases such as legs or hands.",
     "pivotRule": "Joint pivots are authored in the 900x1200 canvas coordinate system. Per-layer PNG exports must preserve the full canvas and must not be cropped independently."
+  },
+  "pivotPolicy": {
+    "sourceOfTruth": "public/assets/characters/pak-guru-aidan/pivot-measurement-contract.json",
+    "rule": "All previous numeric pivot placeholders have been invalidated. Runtime pivot values may only be populated from an accepted measurement report bound by SHA-256 to the final approved artwork and aligned 900x1200 PNG exports.",
+    "coordinateUnits": "runtime-export-canvas-pixels",
+    "coordinateOrigin": "top-left",
+    "guessedOrInterpolatedValuesAllowed": false,
+    "releaseGate": "Do not create or update rig-raster-manifest.json until pivot measurement report is accepted and all visual joint tests pass."
   }
 }
