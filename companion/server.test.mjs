@@ -126,6 +126,19 @@ test('local companion enforces origin, pairing, authentication, and revocation',
   assert.equal(paired.body.executionEnabled, false);
   assert.match(paired.body.accessToken, /^[a-f0-9]{64}$/);
 
+  const pairedHealth = await requestJson(`${base}/health`, { origin });
+  assert.equal(pairedHealth.status, 200);
+  assert.equal(pairedHealth.body.state, 'paired');
+  assert.equal(Object.hasOwn(pairedHealth.body, 'accessToken'), false);
+  assert.equal(Object.hasOwn(pairedHealth.body, 'pairingCode'), false);
+
+  const reusedPairingCode = await requestJson(`${base}/v1/pair`, {
+    origin,
+    method: 'POST',
+    body: { code: pairingCode },
+  });
+  assert.equal(reusedPairingCode.status, 410);
+
   const unauthorized = await requestJson(`${base}/v1/status`, { origin });
   assert.equal(unauthorized.status, 401);
 
