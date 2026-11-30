@@ -66,7 +66,7 @@ const taskMap: Record<string, DesignCapability[]> = {
   vector_art: ['vector_design'],
   pose_estimation: ['pose_estimation'],
   character_rigging: ['character_rigging', '2d_animation'],
-  2d_animation: ['2d_animation', 'character_rigging', 'compositing'],
+  '2d_animation': ['2d_animation', 'character_rigging', 'compositing'],
   compositing: ['compositing', 'image_editing'],
   character_creation: ['character_creation', 'character_rigging'],
 };
