@@ -10,9 +10,10 @@
     "dimensions_px": null,
     "mode": null,
     "sha256": null,
-    "role": "Owner-confirmed primary visual source for Pak Guru Aidan rig; preserve original unchanged.",
+    "role": "Former canonical reference; archived unchanged after owner-approved poster pair superseded it on 2026-11-30.",
     "approval_date": "2026-11-30",
-    "binary_fingerprint_status": "pending_binary_access_in_active_library; repository Git blob identity is recorded"
+    "binary_fingerprint_status": "pending_binary_access_in_active_library; repository Git blob identity is recorded",
+    "status": "archived_supporting_reference"
   },
   "stage_2a_reference_package": {
     "filename": "Pak-Guru-Aidan-Stage-2A-Reference-QC.zip",
@@ -68,6 +69,7 @@
     "production_asset_integrity": "NOT_VERIFIED"
   },
   "next_gate": [
+    "Use both owner-approved Kelas Santai posters as co-equal canonical visual authority for all subsequent artwork and layer extraction; do not alter either source.",
     "Create a high-resolution neutral/front master from the locked canonical references; do not upscale the tiny turnaround crop as final art.",
     "Build 24 meaningful named PSD layers in the approved draw order.",
     "Reconstruct concealed anatomy at shoulders, elbows, wrists, neck/collar, torso/jacket, hips and trouser overlaps.",
@@ -121,6 +123,31 @@
         ],
         "production_use": "neutral full-body alignment reference only; use the owner-confirmed canonical model sheet and its approved pose references for pose-specific construction"
       }
+    }
+  },
+  "canonical_references": {
+    "status": "owner_approved_coequal_canonical_pair",
+    "approval_date": "2026-11-30",
+    "owner_confirmation": "Both Kelas Santai posters are identical in face likeness and visual design style; owner approves both as the active canonical references.",
+    "references": [
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "git_branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal canonical poster reference"
+      },
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "git_branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "git_branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; no longer active canonical authority"
     }
   }
 }
