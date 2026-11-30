@@ -27,7 +27,9 @@
     "test:aidan-psd-binary": "bun run scripts/test-aidan-psd-binary.ts",
     "validate:aidan-psd-visual-qc": "bun run scripts/validate-aidan-psd-visual-qc.ts",
     "validate:aidan-png-pack": "bun run scripts/validate-aidan-png-pack.ts",
-    "test:aidan-png-pack": "bun run scripts/test-aidan-png-pack.ts"
+    "test:aidan-png-pack": "bun run scripts/test-aidan-png-pack.ts",
+    "validate:aidan-pivots": "bun run scripts/validate-aidan-pivot-measurements.ts",
+    "test:aidan-pivots": "bun run scripts/test-aidan-pivot-measurements.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
