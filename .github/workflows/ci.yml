@@ -50,6 +50,8 @@ jobs:
         run: bun run test:aidan-psd-binary
       - name: Pak Guru Aidan PSD visual QC contract validation
         run: bun run validate:aidan-psd-visual-qc
+      - name: Pak Guru Aidan PSD visual QC evidence regression tests
+        run: bun run test:aidan-psd-visual-qc
       - name: Pak Guru Aidan PNG pack regression tests
         run: bun run test:aidan-png-pack
       - name: Pak Guru Aidan pivot measurement contract validation
