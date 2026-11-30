@@ -79,6 +79,16 @@ try {
     /harus WAV/i,
   );
 
+  const malformedWav = Buffer.from(wav);
+  malformedWav.writeUInt32LE(100, 16);
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+      status: 'completed',
+      result: { format: 'wav', audioBase64: malformedWav.toString('base64') },
+    }),
+    /WAV tidak valid/i,
+  );
+
   const completed = orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
     status: 'completed',
     result: {
