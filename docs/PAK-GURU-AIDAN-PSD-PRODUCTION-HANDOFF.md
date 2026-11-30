@@ -180,3 +180,8 @@ The 24 layer records retain their existing semantic `group` tags (for example, `
 5. `05-head-and-face` — 9 layers
 
 The PSD authoring specification, worksheet and planning validator now cross-check all 24 mappings against the five folder membership lists. This is a schema/contract improvement only; it does not create artwork, PSD groups, hidden anatomy or exports.
+
+
+## 15. Full Library PSD inventory re-check — 2026-12-01
+
+A recursive Library inventory found four Pak Guru Aidan PSD drafts. Each was materialized and parsed from original bytes. All four contain exactly one PSD layer record, including the file whose name says “2Layer”. No accepted editable 24-layer/five-folder PSD exists in the checked Library inventory or current production branch.
