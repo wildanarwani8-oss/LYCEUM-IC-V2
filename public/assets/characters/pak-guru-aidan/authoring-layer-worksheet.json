@@ -22,7 +22,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "rear leg silhouette; hidden thigh and knee under jacket"
+      "notes": "rear leg silhouette; hidden thigh and knee under jacket",
+      "psd_folder": "01-lower-body"
     },
     {
       "id": "leg-right",
@@ -33,7 +34,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "front leg silhouette; reconstruct upper thigh behind jacket hem"
+      "notes": "front leg silhouette; reconstruct upper thigh behind jacket hem",
+      "psd_folder": "01-lower-body"
     },
     {
       "id": "torso",
@@ -44,7 +46,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "body silhouette beneath shirt, vest and jacket"
+      "notes": "body silhouette beneath shirt, vest and jacket",
+      "psd_folder": "02-body-core"
     },
     {
       "id": "shirt",
@@ -55,7 +58,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "collar, placket and visible shirt panels"
+      "notes": "collar, placket and visible shirt panels",
+      "psd_folder": "02-body-core"
     },
     {
       "id": "vest",
@@ -66,7 +70,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "vest front, buttons and lower hem"
+      "notes": "vest front, buttons and lower hem",
+      "psd_folder": "02-body-core"
     },
     {
       "id": "jacket-back",
@@ -77,7 +82,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "shoulder and rear jacket mass behind torso and sleeves"
+      "notes": "shoulder and rear jacket mass behind torso and sleeves",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-left-upper",
@@ -88,7 +94,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "upper sleeve behind forearm; reconstruct shoulder under jacket"
+      "notes": "upper sleeve behind forearm; reconstruct shoulder under jacket",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-right-upper",
@@ -99,7 +106,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hanging sleeve from shoulder to elbow"
+      "notes": "hanging sleeve from shoulder to elbow",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-left-fore",
@@ -110,7 +118,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "pointing sleeve/forearm; preserve overlap with torso"
+      "notes": "pointing sleeve/forearm; preserve overlap with torso",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-right-fore",
@@ -121,7 +130,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hanging sleeve and cuff; watch sits over cuff edge"
+      "notes": "hanging sleeve and cuff; watch sits over cuff edge",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "hand-left",
@@ -132,7 +142,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "pointing palm and finger base; separate pointing pose detail"
+      "notes": "pointing palm and finger base; separate pointing pose detail",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-right",
@@ -143,7 +154,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hanging hand and fingers"
+      "notes": "hanging hand and fingers",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-left-open",
@@ -154,7 +166,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "alternate open hand; pose variant, not simultaneous"
+      "notes": "alternate open hand; pose variant, not simultaneous",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-right-open",
@@ -165,7 +178,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "alternate open hand; pose variant, not simultaneous"
+      "notes": "alternate open hand; pose variant, not simultaneous",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-right-point",
@@ -176,7 +190,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "alternate pointing hand; verify side naming against final pose"
+      "notes": "alternate pointing hand; verify side naming against final pose",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "neck",
@@ -187,7 +202,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "neck under jaw and collar; extend beneath collar for head turns"
+      "notes": "neck under jaw and collar; extend beneath collar for head turns",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "head-base",
@@ -198,7 +214,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "face and ears; reconstruct behind hair, glasses and facial features"
+      "notes": "face and ears; reconstruct behind hair, glasses and facial features",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "hair",
@@ -209,7 +226,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hair silhouette and internal fringe; extend under head edge"
+      "notes": "hair silhouette and internal fringe; extend under head edge",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "eyebrows",
@@ -220,7 +238,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "left/right brows; keep independent if expressions need it"
+      "notes": "left/right brows; keep independent if expressions need it",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "eyes",
@@ -231,7 +250,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "eye whites, irises and lids; support blink/visemes"
+      "notes": "eye whites, irises and lids; support blink/visemes",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "glasses",
@@ -242,7 +262,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "frame and temples; maintain alignment with eyes"
+      "notes": "frame and temples; maintain alignment with eyes",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "nose",
@@ -253,7 +274,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "nose shading/shape"
+      "notes": "nose shading/shape",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "mouth",
@@ -264,7 +286,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "mouth shapes; viseme-ready variants required later"
+      "notes": "mouth shapes; viseme-ready variants required later",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "facial-hair",
@@ -275,7 +298,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "moustache and beard; maintain identity across expressions"
+      "notes": "moustache and beard; maintain identity across expressions",
+      "psd_folder": "05-head-and-face"
     }
   ],
   "authoring_rules": [
