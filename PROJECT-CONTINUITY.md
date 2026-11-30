@@ -423,3 +423,11 @@ For a fresh chat, the CEO can use:
 - This is a provider-neutral bridge contract, **not** a claim that Kokoro and Piper share native APIs or that a real voice ID is available. Runtime adapters still need to translate these fields to each engine's actual installed API and verify supported languages/voices.
 - CI for this code commit is pending; do not report success until a completed successful workflow run for the new HEAD is fetched.
 - No model download, real runtime activation, cloud service, paid API, merge, deployment or release. FREE-FIRST and CEO approval gates remain active.
+### 2026-12-01 — Local synthesis option forwarding verified in mock CI
+
+- Distributed benchmark job schema now supports bounded language (`id`, `su`, `en`, `ar`, `ja`, `ko`, `ru`), optional `voiceId` (≤100 chars), pace rate (0.75–1.5), and expression style (≤160 chars). Defaults are Indonesian, no selected voice, pace 1.0, neutral style.
+- The worker forwards those fields to the configured local `/synthesize` bridge. The mock integration now asserts the queued job values, authenticated worker claim values, and the actual runtime request values, including Sundanese, voice ID, pace 1.1 and `warm educational` style.
+- Early CI attempts caught test-fixture problems (runtime handler assertions caused an unhandled request and a claim probe ran before the node was registered) plus a strict TypeScript narrowing issue in the captured request. The fixture was corrected to register before direct claim, capture the request safely, and assert values after synthesis.
+- Final verification: CI run `46475434250` on commit `051b195da60abb50dcc3332743e22e271992d362` completed **SUCCESS**. TypeScript, voice orchestrator tests, HTTP tests, mock worker integration, AINUN orchestration validation, all subsequent asset/timeline checks and production build passed.
+- The mock proves option forwarding through the coordinator and worker; it does not establish actual Kokoro/Piper native API compatibility, installed voices, pronunciation quality, or real synthesis performance. Provider-specific runtime adapters and real local smoke tests remain outstanding.
+- No real runtime was activated, no model was downloaded, no cloud or paid API was used, and no merge/deployment/release occurred. PR #11 remains Draft/open/unmerged; FREE-FIRST and CEO approval gates remain active.
