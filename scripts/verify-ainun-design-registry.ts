@@ -1,8 +1,8 @@
 import { getDesignRegistry, routeDesignTask } from '../server/ainunDesign/registry';
 
-const assert = (condition: unknown, message: string): asserts condition => {
+function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`AINUN Design Registry check failed: ${message}`);
-};
+}
 
 const registry = getDesignRegistry();
 assert(registry.totalCandidates === 30, `expected 30 candidates, received ${registry.totalCandidates}`);
