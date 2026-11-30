@@ -105,7 +105,13 @@
         1190
       ],
       "visual_role": "Full-body frontal alignment/review proof; may guide canvas framing and preliminary art planning only. It is not the owner-confirmed canonical identity source and is not a separated layer pack.",
-      "status": "review_reference_only"
+      "status": "review_reference_only",
+      "framing_assessment": {
+        "horizontal_centering": "approximately centered; transparent side margins are about 223 px each",
+        "vertical_clearance": "very tight; nontransparent artwork begins at y=1 and ends at y=1189",
+        "decision": "do_not_lock_master_canvas_or_scale_from_this_proof_alone",
+        "required_before_canvas_lock": "Inspect the owner-confirmed canonical model sheet and approve a full-body production master with intentional head, shoe, and motion-safe margins."
+      }
     }
   }
 }
