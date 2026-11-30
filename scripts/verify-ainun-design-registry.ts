@@ -1,6 +1,6 @@
 import { getDesignRegistry, routeDesignTask } from '../server/ainunDesign/registry';
 import { getLocalDesignBridgeStatus } from '../server/ainunDesign/localBridge';
-import { inspectPsdHeader } from '../server/ainunDesign/adapters/psdPreflight';
+import { inspectPsdHeader, inspectPsdStructure } from '../server/ainunDesign/adapters/psdPreflight';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`AINUN Design Registry check failed: ${message}`);
@@ -73,3 +73,28 @@ const psbHeader = psdHeader.slice();
 new DataView(psbHeader.buffer).setUint16(4, 2, false);
 assert(!inspectPsdHeader(psbHeader).valid, 'PSB must not be mislabeled as supported PSD');
 console.log('AINUN PSD preflight checks passed: valid header, invalid signature, truncation, PSB rejection, read-only boundary.');
+
+const psdFileFixture = new Uint8Array(40);
+psdFileFixture.set(psdHeader);
+const fixtureView = new DataView(psdFileFixture.buffer);
+fixtureView.setUint32(26, 0, false); // color mode data length
+fixtureView.setUint32(30, 0, false); // image resources length
+fixtureView.setUint32(34, 0, false); // layer and mask length
+fixtureView.setUint16(38, 2, false); // ZIP compression
+const validStructure = inspectPsdStructure(psdFileFixture);
+assert(validStructure.valid, 'PSD with bounded empty sections and ZIP image data should pass structure preflight');
+if (validStructure.valid) {
+  assert(validStructure.sections.imageData.offset === 40, 'PSD image data offset must follow all declared sections and compression');
+  assert(validStructure.sections.imageData.compression === 'zip', 'PSD compression code must be decoded');
+  assert(validStructure.layerContentsInspected === false && validStructure.pixelDataDecoded === false && validStructure.fileWrite === false, 'structure preflight must not inspect layers, decode pixels, or write files');
+}
+const oversizedSectionFixture = psdFileFixture.slice();
+new DataView(oversizedSectionFixture.buffer).setUint32(26, 0xffffffff, false);
+assert(!inspectPsdStructure(oversizedSectionFixture).valid, 'PSD section lengths exceeding available bytes must be rejected');
+const truncatedSectionFixture = psdFileFixture.slice(0, 29);
+assert(!inspectPsdStructure(truncatedSectionFixture).valid, 'truncated PSD section length fields must be rejected');
+const invalidCompressionFixture = psdFileFixture.slice();
+new DataView(invalidCompressionFixture.buffer).setUint16(38, 99, false);
+assert(!inspectPsdStructure(invalidCompressionFixture).valid, 'unknown PSD image compression values must be rejected');
+console.log('AINUN PSD structure checks passed: bounded sections, compression, oversized/truncated sections, read-only boundary.');
+
