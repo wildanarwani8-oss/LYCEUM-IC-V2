@@ -285,8 +285,6 @@ export const OFFICIAL_ASSETS = {
     sky_studio: '/src/assets/images/studio_backdrop_sky_1795771325556.jpg',
     navy_academic: '/src/assets/images/studio_backdrop_navy_1795771326947.jpg',
     frost_classroom: '/src/assets/images/studio_backdrop_light_1795771327553.jpg',
-    science_lab: '/assets/presentation/backgrounds/science-lab.svg',
-    history_gallery: '/assets/presentation/backgrounds/history-gallery.svg',
     library_knowledge: '/assets/presentation/backgrounds/library-knowledge.svg',
   } as Record<BackdropPreset, string>,
 } as const;
