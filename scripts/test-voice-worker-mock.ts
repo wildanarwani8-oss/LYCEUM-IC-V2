@@ -68,6 +68,10 @@ try {
   const coordinatorUrl = `http://127.0.0.1:${coordinatorAddress.port}`;
 
   const runtimeWav = makeWav();
+  let receivedSynthesisRequest: {
+    providerId: string; text: string; format: string; language: string;
+    voiceId: string | null; paceRate: number; expressionStyle: string;
+  } | null = null;
   runtimeServer = createServer(async (req, res) => {
     if (req.method !== 'POST' || req.url !== '/synthesize') {
       res.writeHead(404).end();
@@ -75,17 +79,11 @@ try {
     }
     let body = '';
     for await (const chunk of req) body += chunk;
-    const input = JSON.parse(body) as {
+    receivedSynthesisRequest = JSON.parse(body) as {
       providerId: string; text: string; format: string; language: string;
       voiceId: string | null; paceRate: number; expressionStyle: string;
     };
-    assert.equal(input.providerId, 'kokoro-tts');
-    assert.equal(input.format, 'wav');
-    assert.equal(input.language, 'su');
-    assert.equal(input.voiceId, 'id-local-voice-01');
-    assert.equal(input.paceRate, 1.1);
-    assert.equal(input.expressionStyle, 'warm educational');
-    assert.ok(input.text.length > 0);
+    const input = receivedSynthesisRequest;
     if (input.text.includes('simulate runtime failure')) {
       res.writeHead(503, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'mock inference unavailable' }));
       return;
@@ -181,6 +179,13 @@ try {
     return job?.status === 'completed' ? job : null;
   });
   assert.equal(completed.result?.audioBytes, runtimeWav.length);
+  assert.ok(receivedSynthesisRequest, 'Worker must call the configured local runtime.');
+  assert.equal(receivedSynthesisRequest.providerId, 'kokoro-tts');
+  assert.equal(receivedSynthesisRequest.format, 'wav');
+  assert.equal(receivedSynthesisRequest.language, 'su');
+  assert.equal(receivedSynthesisRequest.voiceId, 'id-local-voice-01');
+  assert.equal(receivedSynthesisRequest.paceRate, 1.1);
+  assert.equal(receivedSynthesisRequest.expressionStyle, 'warm educational');
   const storedAudio = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${firstJob.id}.wav`);
   assert.deepEqual(fs.readFileSync(storedAudio), runtimeWav);
 
