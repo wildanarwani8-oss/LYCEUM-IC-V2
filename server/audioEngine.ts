@@ -69,40 +69,70 @@ export function extractWavAnalysis(wavPath: string, fps = 24): {
   analysis: AudioSpeechAnalysis;
 } {
   const buffer = fs.readFileSync(wavPath);
-  if (buffer.length < 44 || buffer.toString('ascii', 0, 4) !== 'RIFF') {
-    throw new Error('Audio file is not a valid RIFF WAV container.');
+  if (
+    buffer.length < 44 ||
+    buffer.toString('ascii', 0, 4) !== 'RIFF' ||
+    buffer.toString('ascii', 8, 12) !== 'WAVE'
+  ) {
+    throw new Error('Audio file is not a valid RIFF/WAVE container.');
+  }
+  if (!Number.isFinite(fps) || fps <= 0 || fps > 120) {
+    throw new Error('Audio analysis FPS must be between 0 and 120.');
   }
 
   let offset = 12;
-  let sampleRate = 24000;
-  let numChannels = 1;
-  let bitsPerSample = 16;
-  let dataOffset = 44;
-  let dataSize = buffer.length - 44;
+  let sampleRate = 0;
+  let numChannels = 0;
+  let bitsPerSample = 0;
+  let audioFormat = 0;
+  let blockAlign = 0;
+  let dataOffset = -1;
+  let dataSize = 0;
 
   while (offset + 8 <= buffer.length) {
     const chunkId = buffer.toString('ascii', offset, offset + 4);
     const chunkSize = buffer.readUInt32LE(offset + 4);
-    if (chunkId === 'fmt ') {
-      numChannels = buffer.readUInt16LE(offset + 10);
-      sampleRate = buffer.readUInt32LE(offset + 12);
-      bitsPerSample = buffer.readUInt16LE(offset + 22);
-    } else if (chunkId === 'data') {
-      dataOffset = offset + 8;
-      dataSize = Math.min(chunkSize, buffer.length - dataOffset);
-      break;
+    const chunkDataOffset = offset + 8;
+    if (chunkDataOffset + chunkSize > buffer.length) {
+      throw new Error(`WAV chunk "${chunkId}" extends beyond the file boundary.`);
     }
-    offset += 8 + chunkSize + (chunkSize % 2);
+
+    if (chunkId === 'fmt ') {
+      if (chunkSize < 16) throw new Error('WAV fmt chunk is incomplete.');
+      audioFormat = buffer.readUInt16LE(chunkDataOffset);
+      numChannels = buffer.readUInt16LE(chunkDataOffset + 2);
+      sampleRate = buffer.readUInt32LE(chunkDataOffset + 4);
+      blockAlign = buffer.readUInt16LE(chunkDataOffset + 12);
+      bitsPerSample = buffer.readUInt16LE(chunkDataOffset + 14);
+    } else if (chunkId === 'data') {
+      dataOffset = chunkDataOffset;
+      dataSize = chunkSize;
+    }
+
+    offset = chunkDataOffset + chunkSize + (chunkSize % 2);
   }
 
-  const bytesPerSample = Math.max(1, Math.floor(bitsPerSample / 8));
-  const totalSamples = Math.floor(dataSize / (bytesPerSample * numChannels));
-  const durationSec = Number((totalSamples / sampleRate).toFixed(3));
+  if (audioFormat !== 1) {
+    throw new Error('WAV audio must use uncompressed integer PCM encoding.');
+  }
+  if (!Number.isInteger(numChannels) || numChannels < 1 || numChannels > 8) {
+    throw new Error('WAV channel count is invalid or unsupported.');
+  }
+  if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000) {
+    throw new Error('WAV sample rate is invalid or unsupported.');
+  }
+  if (bitsPerSample !== 16 || blockAlign !== numChannels * 2) {
+    throw new Error('WAV audio must use correctly aligned 16-bit PCM samples.');
+  }
+  if (dataOffset < 0 || dataSize < blockAlign || dataSize % blockAlign !== 0) {
+    throw new Error('WAV data chunk is missing, empty, or misaligned.');
+  }
 
+  const totalSamples = dataSize / blockAlign;
+  const durationSec = Number((totalSamples / sampleRate).toFixed(3));
   const samplesPerFrame = Math.max(1, Math.floor(sampleRate / fps));
   const totalFrames = Math.max(1, Math.ceil(durationSec * fps));
   const envelope: number[] = [];
-
   let peakRms = 0.001;
   let peakAmplitude = 0;
   const rawRms: number[] = [];
@@ -113,12 +143,15 @@ export function extractWavAnalysis(wavPath: string, fps = 24): {
     let sumSq = 0;
     let count = 0;
     for (let s = startSample; s < endSample; s++) {
-      const bytePos = dataOffset + s * numChannels * bytesPerSample;
-      if (bytePos + 1 >= buffer.length) break;
-      const sampleVal = buffer.readInt16LE(bytePos) / 32768;
-      const absVal = Math.abs(sampleVal);
-      if (absVal > peakAmplitude) peakAmplitude = absVal;
-      sumSq += sampleVal * sampleVal;
+      let frameSumSq = 0;
+      for (let channel = 0; channel < numChannels; channel++) {
+        const bytePos = dataOffset + s * blockAlign + channel * 2;
+        const sampleVal = buffer.readInt16LE(bytePos) / 32768;
+        const absVal = Math.abs(sampleVal);
+        if (absVal > peakAmplitude) peakAmplitude = absVal;
+        frameSumSq += sampleVal * sampleVal;
+      }
+      sumSq += frameSumSq / numChannels;
       count++;
     }
     const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
@@ -126,7 +159,7 @@ export function extractWavAnalysis(wavPath: string, fps = 24): {
     if (rms > peakRms) peakRms = rms;
   }
 
-  // Normalize smoothly to 0..1 with slight noise floor gate
+  // Normalize smoothly to 0..1 with slight noise floor gate.
   const scale = Math.max(peakRms, 0.05);
   let activeFrames = 0;
   let rmsSum = 0;
