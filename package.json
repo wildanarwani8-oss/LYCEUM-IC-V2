@@ -36,7 +36,8 @@
     "test:audio": "tsx --test tests/audioEngine.test.ts",
     "test:voice-orchestrator": "tsx scripts/test-voice-orchestrator.ts",
     "test:voice-http-disabled": "tsx scripts/test-voice-http-disabled.ts",
-    "test:voice-http-local-auth": "tsx scripts/test-voice-http-local-auth.ts"
+    "test:voice-http-local-auth": "tsx scripts/test-voice-http-local-auth.ts",
+    "test:voice-worker-mock": "bun run scripts/test-voice-worker-mock.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
