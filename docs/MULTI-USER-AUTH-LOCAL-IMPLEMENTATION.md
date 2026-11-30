@@ -7,7 +7,7 @@ This change adds an opt-in local-development authentication mode. It is not a pr
 ## Runtime mode
 
 - Non-production defaults to AUTH_MODE=local.
-- Production defaults to AUTH_MODE=disabled. Production must not be exposed as a multi-user service until a separately reviewed production identity and persistent-storage design is approved.
+- Production defaults to AUTH_MODE=disabled. Invalid AUTH_MODE values fail startup, and AUTH_MODE=local is explicitly rejected in production. Production must not be exposed as a multi-user service until a separately reviewed production identity and persistent-storage design is approved.
 - Set AUTH_MODE=local explicitly to enable the local authentication implementation.
 - AUTH_ALLOW_REGISTRATION=true permits local member registration. The first account is always the local administrator; subsequent accounts are members.
 - AUTH_SESSION_TTL_DAYS controls session lifetime (1–30 days, default 7).
@@ -17,7 +17,7 @@ This change adds an opt-in local-development authentication mode. It is not a pr
 
 Passwords are salted and derived with Node.js scrypt. Raw passwords are never persisted. Sessions use random opaque bearer secrets in HttpOnly, SameSite=Strict cookies; only SHA-256 digests are stored. Session records expire and can be revoked on logout. Cookies use Secure in production mode.
 
-Unsafe API methods require a same-origin Origin header. This is a local-development CSRF baseline, not a substitute for a reviewed production CSRF and reverse-proxy configuration.
+The session-introspection endpoint sends Cache-Control: no-store. Unsafe API methods require a same-origin Origin header. This is a local-development CSRF baseline, not a substitute for a reviewed production CSRF and reverse-proxy configuration.
 
 ## Authorization and project isolation
 
