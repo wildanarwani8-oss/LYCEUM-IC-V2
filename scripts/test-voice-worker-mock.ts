@@ -122,12 +122,19 @@ try {
       body: JSON.stringify({ providerId: 'kokoro-tts', text, ...options }),
     });
     assert.equal(response.status, 201);
-    return (await response.json() as { job: { id: string; status: string } }).job;
+    return (await response.json() as { job: {
+      id: string; status: string; language: string; voiceId: string | null;
+      paceRate: number; expressionStyle: string;
+    } }).job;
   };
 
   const firstJob = await enqueue('End-to-end mock TTS WAV success.', {
     language: 'su', voiceId: 'id-local-voice-01', paceRate: 1.1, expressionStyle: 'warm educational',
   });
+  assert.equal(firstJob.language, 'su', 'Coordinator must persist requested language on queued job.');
+  assert.equal(firstJob.voiceId, 'id-local-voice-01');
+  assert.equal(firstJob.paceRate, 1.1);
+  assert.equal(firstJob.expressionStyle, 'warm educational');
   worker = spawn(process.execPath, ['scripts/voice-worker.ts'], {
     cwd: originalCwd,
     env: {
