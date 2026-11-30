@@ -3,15 +3,28 @@
   "character": "Pak Guru Aidan",
   "status": "construction_plan_only_no_artwork_created_no_design_changes",
   "authority": {
-    "canonical_model_sheet": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
-    "canonical_git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
-    "source_rule": "Preserve the owner-confirmed source unchanged. No redesign, pose invention, face alteration, costume alteration, proportion change, or color change.",
-    "contracts": [
-      "psd-master-authoring-spec.json",
-      "rig-spec.json",
-      "pivot-measurement-contract.json",
-      "authoring-layer-worksheet.json"
-    ]
+    "canonical_references": [
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal owner-approved canonical poster reference"
+      },
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal owner-approved canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; no longer active canonical authority"
+    },
+    "owner_confirmation": "Both Kelas Santai posters have identical face likeness and visual design style and are approved together as co-equal canonical visual authority.",
+    "source_rule": "Preserve all three source files unchanged. Use the approved poster pair for identity and artwork decisions; use the archived sheet only as supporting historical reference. No redesign, pose invention, face alteration, costume alteration, proportion change, or color change."
   },
   "fixed_output": {
     "content_layers": 24,
