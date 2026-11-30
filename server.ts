@@ -242,6 +242,10 @@ async function startServer() {
   });
 
   app.get('/api/ainun/voice/benchmarks/export.csv', requireLocalRole('admin'), (_req, res) => {
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Benchmark export is unavailable while authentication is disabled.' });
+      return;
+    }
     try {
       const csv = benchmarkResultsToCsv();
       res.status(200).setHeader('Cache-Control', 'no-store')
@@ -254,6 +258,10 @@ async function startServer() {
   });
 
   app.post('/api/ainun/voice/benchmarks', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Benchmark writes are unavailable while authentication is disabled.' });
+      return;
+    }
     try {
       res.status(201).json({ result: createBenchmarkResult(req.body) });
     } catch (err) {
