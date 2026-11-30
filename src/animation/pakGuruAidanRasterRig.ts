@@ -71,8 +71,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isPoint(value: unknown): value is { x: number; y: number } {
   if (!isRecord(value)) return false;
-  return typeof value.x === 'number' && Number.isFinite(value.x) && value.x >= 0 && value.x <= 900
-    && typeof value.y === 'number' && Number.isFinite(value.y) && value.y >= 0 && value.y <= 1200;
+  return typeof value.x === 'number' && Number.isFinite(value.x) && value.x >= 0 && value.x <= 899
+    && typeof value.y === 'number' && Number.isFinite(value.y) && value.y >= 0 && value.y <= 1199;
 }
 
 function samePoint(a: { x: number; y: number }, b: { x: number; y: number }): boolean {
