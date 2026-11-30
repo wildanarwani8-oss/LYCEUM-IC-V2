@@ -37,6 +37,7 @@ const categories = [
   { value: 'image_generation', label: 'Generative image' },
   { value: 'image_editing', label: 'Image editing' },
   { value: 'reference_guidance', label: 'Reference & matching' },
+  { value: 'segmentation', label: 'Segmentation & masks' },
   { value: 'background_removal', label: 'Background removal' },
   { value: 'upscaling', label: 'Upscaling' },
   { value: 'face_restoration', label: 'Face restoration' },
@@ -44,6 +45,8 @@ const categories = [
   { value: 'character_rigging', label: 'Character rigging' },
   { value: '2d_animation', label: '2D animation' },
   { value: 'vector_design', label: 'Vector design' },
+  { value: 'digital_painting', label: 'Digital painting' },
+  { value: 'character_creation', label: 'Character creation' },
   { value: 'compositing', label: 'Compositing' },
 ];
 
@@ -51,6 +54,7 @@ const taskKinds = [
   ['image_generation', 'Generate image'],
   ['image_editing', 'Edit image'],
   ['reference_matching', 'Match official reference'],
+  ['face_restoration', 'Restore face details'],
   ['background_removal', 'Remove background'],
   ['upscaling', 'Upscale artwork'],
   ['vector_art', 'Vector artwork'],
