@@ -66,9 +66,10 @@ async function piperFixture(jobOverride: Partial<NativeTtsJob> = {}, audio = wav
     if (url.endsWith('/voices')) {
       return response(JSON.stringify({
         'en-test-voice': { language: { code: 'en_US', name_english: 'English' } },
+        'id_ID-news_tts-medium': { language: { code: 'id_ID', name_english: 'Indonesian' } },
       }));
     }
-    if (url.endsWith('/synthesize')) return response(audio, contentType);
+    if (new URL(url).pathname === '/') return response(audio, contentType);
     return response('not found', 'text/plain', 404);
   };
   const result = await synthesizePiper('http://localhost:5000', { ...job, ...jobOverride }, fakeFetch);
@@ -94,11 +95,14 @@ assert.ok(metadata.durationSec > 0);
 }
 
 {
-  const { result, calls } = await piperFixture();
-  assert.deepEqual(calls.map((call) => new URL(call.url).pathname), ['/voices', '/synthesize']);
+  const { result, calls } = await piperFixture({
+    language: 'id', voiceId: 'id_ID-news_tts-medium',
+  }, validWav, 'text/html; charset=utf-8');
+  assert.deepEqual(calls.map((call) => new URL(call.url).pathname), ['/voices', '/']);
   const request = JSON.parse(String(calls[1].init?.body)) as Record<string, unknown>;
-  assert.deepEqual(request, { text: job.text, voice: job.voiceId, length_scale: 0.8 });
+  assert.deepEqual(request, { text: job.text, voice: 'id_ID-news_tts-medium', length_scale: 0.8 });
   assert.deepEqual(result.audio, validWav);
+  assert.equal(result.voiceId, 'id_ID-news_tts-medium');
 }
 
 await expectCode(() => synthesizeKokoro('http://example.com:7860', job, async () => {
@@ -114,8 +118,9 @@ await expectCode(() => synthesizePiper('http://localhost:5000', { ...job, expres
   throw new Error('unsupported style must fail before network');
 }), 'UNSUPPORTED_EXPRESSION_STYLE');
 await expectCode(() => kokoroFixture({ voiceId: 'missing-voice' }), 'VOICE_NOT_FOUND');
-await expectCode(() => piperFixture({ language: 'id' }), 'LANGUAGE_MISMATCH');
+await expectCode(() => piperFixture({ language: 'su', voiceId: 'id_ID-news_tts-medium' }), 'LANGUAGE_MISMATCH');
 await expectCode(() => kokoroFixture({ language: 'su' }), 'LANGUAGE_MISMATCH');
+await expectCode(() => kokoroFixture({ language: 'id' }), 'LANGUAGE_MISMATCH');
 await expectCode(() => kokoroFixture({}, Buffer.from('not wav')), 'INVALID_WAV');
 await expectCode(() => kokoroFixture({}, validWav, 'application/json'), 'INVALID_CONTENT_TYPE');
 
@@ -159,4 +164,4 @@ await expectCode(() => kokoroFixture({}, validWav, 'application/json'), 'INVALID
   await expectCode(() => synthesizeKokoro('http://localhost:7860', job, timeoutFetch), 'SYNTHESIS_NETWORK_ERROR');
 }
 
-console.log('Native Kokoro/Piper adapter fixtures passed: native routes and payloads, raw PCM16 WAV parsing, pace mapping, voice/language checks, unsupported styles, HTTP errors, content type and size limits.');
+console.log('Native Kokoro/Piper adapter fixtures passed: provider-native routes and payloads, Indonesian Piper voice metadata, unsupported Sundanese/Indonesian Kokoro routing, raw PCM16 WAV parsing, Piper raw-byte MIME compatibility, pace mapping, voice/language checks, unsupported styles, HTTP errors, content type and size limits.');
