@@ -11,7 +11,7 @@ process.env.AUTH_MODE = 'disabled';
 process.env.AINUN_VOICE_NODE_TOKEN = '';
 delete process.env.AUTH_STORE_PATH;
 
-let server: ReturnType<(await import('node:http')).Server.prototype['listen']> | undefined;
+let server: import('node:http').Server | undefined;
 try {
   const { createApp } = await import('../server.ts');
   const app = await createApp();
