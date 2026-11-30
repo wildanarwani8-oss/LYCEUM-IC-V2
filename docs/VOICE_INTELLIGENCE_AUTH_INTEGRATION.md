@@ -30,3 +30,7 @@ This branch ports the Voice Intelligence benchmark and distributed-worker founda
 4. Confirm CI on this Draft PR before any merge decision.
 
 No merge, deploy, paid provider activation, or billing change is authorized by this branch.
+
+
+## Additional security limitation
+The current worker fleet shares one server-side token. This is acceptable only for trusted local-development workers; any worker holding that token can present a node ID. Do not expose the worker endpoint to untrusted nodes. Before a distributed deployment, replace the shared token with per-node credentials and persist node identity/authorization durably.
