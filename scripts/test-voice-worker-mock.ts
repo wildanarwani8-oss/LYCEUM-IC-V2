@@ -143,8 +143,12 @@ try {
     headers: workerHeaders,
     body: '{}',
   });
-  assert.equal(directClaimResponse.status, 200);
-  const directClaim = (await directClaimResponse.json() as { job: typeof contractProbe }).job;
+  const directClaimPayload = await directClaimResponse.json() as {
+    job?: typeof contractProbe | null; error?: string;
+  };
+  assert.equal(directClaimResponse.status, 200, directClaimPayload.error ?? 'Direct worker claim failed.');
+  const directClaim = directClaimPayload.job;
+  assert.ok(directClaim, 'Coordinator should return the queued job to the registered worker.');
   assert.equal(directClaim.language, 'su', 'Coordinator claim endpoint must preserve requested language.');
   assert.equal(directClaim.voiceId, 'id-local-voice-01');
   assert.equal(directClaim.paceRate, 1.1);
