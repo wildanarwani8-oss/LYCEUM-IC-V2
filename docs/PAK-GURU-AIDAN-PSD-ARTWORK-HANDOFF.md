@@ -171,7 +171,7 @@ Coordinate space is the 900 × 1200 runtime export, origin top-left. Never infer
 
 | Gate | Required evidence / acceptance | Status |
 |---|---|---|
-| Canonical source | Owner confirmation recorded for `Lembar Karakter Kelas Santai(2).png`; exact source bytes/path/hash still to be verified | OWNER CONFIRMED / BINARY VERIFICATION PENDING |
+| Canonical source | Owner confirmation, exact repository path, and Git blob identity recorded for `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main`; raw-byte SHA-256, dimensions, and color mode remain pending | OWNER CONFIRMED / BINARY METADATA PENDING |
 | Identity review | Face, proportions, hair, glasses, facial hair, suit, vest, shirt match approved identity | PENDING |
 | Canvas decision | Confirm full-body framing/margins; owner resolves proposed 1800 × 2400 master size | PENDING |
 | Editable PSD | Opens, saves, closes, reopens in target editor; exactly 24 named content layers and five folders | PENDING |
@@ -218,9 +218,9 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ## 13. Intake checklist
 
-- [x] Canonical model sheet explicitly identified by project owner: `Lembar Karakter Kelas Santai(2).png`.
-- [ ] Original source file preserved unchanged.
-- [ ] Source filename, dimensions, byte size, and SHA-256 recorded.
+- [x] Canonical model sheet explicitly identified by project owner: `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`).
+- [x] Canonical repository path and Git blob identity recorded; preserve the source file unchanged.
+- [ ] Raw source bytes inspected and pixel dimensions, color mode, byte size, and SHA-256 recorded.
 - [ ] Any secondary references clearly labeled as supporting, not canonical.
 - [ ] Artist confirms the exact 24-layer map and five folders.
 - [ ] Canvas proposal reviewed without treating it as approved.
@@ -234,9 +234,9 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ## 14. Current blockers and next actions
 
-1. **Canonical source locked:** owner confirmed `Lembar Karakter Kelas Santai(2).png`. Do not substitute another sheet.
-2. **Asset intake:** locate/transfer the exact original PNG bytes, record repository path and SHA-256, and reconcile the `(2)` filename with the current inventory's no-suffix entry.
-3. **Artist/editor:** use this brief and the canonical source to create the real PSD and 24 real PNG parts.
+1. **Canonical source locked:** owner confirmed `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`). Do not substitute another sheet.
+2. **Binary metadata intake:** retrieve the exact PNG bytes from that repository path in the artist/editor workspace and record dimensions, color mode, byte size, and SHA-256. The active Library currently contains a separate full-body alignment proof, not the canonical sheet binary.
+3. **Artist/editor:** use the canonical repository source and this brief to create the real PSD and 24 real PNG parts. The existing `Aidan-FullBody-900x1200-Alignment-Proof.png` is supplementary framing evidence only.
 4. **Engineering:** after delivery, run the repository PSD/PNG validators and human QC workflow; measure pivots only after artwork acceptance.
 
 ## 15. Non-negotiable operating rules
