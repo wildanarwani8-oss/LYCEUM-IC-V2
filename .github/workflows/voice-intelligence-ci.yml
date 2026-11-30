@@ -2,9 +2,9 @@ name: Voice Intelligence CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/ainun-voice-intelligence]
   push:
-    branches: [feat/ainun-voice-intelligence]
+    branches: [feat/ainun-voice-intelligence, fix/openai-api-integration]
 
 jobs:
   verify:
