@@ -8,7 +8,6 @@ export interface PsdLayerRecord {
   channelIds: number[];
   channelDataLengths: number[];
   sectionDivider: number | null;
-  folderPath: string[];
 }
 export interface PsdInspection {
   version: number; width: number; height: number; channels: number;
