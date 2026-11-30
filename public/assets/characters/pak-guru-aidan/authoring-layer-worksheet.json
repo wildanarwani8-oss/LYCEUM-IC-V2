@@ -324,6 +324,6 @@
       "status": "not_started"
     }
   ],
-  "source_art_sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967",
-  "source_art_role": "CEO-approved primary visual source for Pak Guru Aidan rig; original source must remain unchanged."
+  "source_art_sha256": null,
+  "source_art_role": "Owner-confirmed primary visual source in public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png on main (Git blob c0ad04d3570a943811954b2cead8528e511ad820); preserve original unchanged. Binary SHA-256 remains pending until the selected source binary is accessible."
 }
