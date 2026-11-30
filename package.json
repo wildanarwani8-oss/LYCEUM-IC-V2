@@ -12,7 +12,8 @@
     "lint": "tsc --noEmit",
     "test:ainun-design": "tsx scripts/verify-ainun-design-registry.ts",
     "ainun:companion": "node companion/server.mjs",
-    "test:ainun-companion": "node --test companion/server.test.mjs"
+    "test:ainun-companion": "node --test companion/server.test.mjs",
+    "test:ainun-psd": "tsx --test server/ainunDesign/adapters/psdPreflight.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
@@ -37,4 +38,4 @@
     "typescript": "^7.0.2",
     "@types/express": "^4.17.21"
   }
-}
+}\n
