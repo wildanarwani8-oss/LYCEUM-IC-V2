@@ -267,3 +267,14 @@ For a fresh chat, the CEO can use:
 - The provisional PNG and PSD files remain Library artifacts and are not stored in the Git repository. No 24 independent production PNGs, final editable PSD master, measured pivots, or `rig-raster-manifest.json` exist. Production asset integrity remains NOT VERIFIED.
 - No SVG character artwork, merge, deployment, release, or paid activation was created or claimed.
 - Next: complete the documentation checkpoint and verify its CI. Then the actual art-production gate is to build a real editable PSD with 24 meaningful body-part layers and reconstructed occlusion from the locked canonical model sheet; export aligned transparent RGBA PNGs, measure pivots, create the manifest only after QC, and then integrate the rig. Do not fabricate missing art or placeholder layer files.
+
+
+### 2026-11-30 — Pak Guru Aidan source-artwork audit and PSD master gate
+
+- Resumed from verified HEAD `5c852e6ff45e35a9ac4687b562c80613d61f1294`; the CI run for that commit was `46335100558`, completed/success.
+- Re-opened the canonical Library source `Lembar Karakter Kelas Santai(2).png` (1536×1024 RGBA) and the Stage 2A Reference QC package. The canonical sheet remains the identity authority; the Stage 2A package contributes face, expression, gesture and turnaround reference crops only.
+- Extracted `Pak-Guru-Aidan-Stage-2A-Reference-QC.zip` and inspected the actual PSD binary header/layer-info section. The included `Pak-Guru-Aidan-Working-Master.psd` is 1536×1024 RGB/8-bit and contains exactly **one** layer record. This contradicts the bundled `PRODUCTION-STATUS.md` description of two separate layers. The binary was treated as authoritative; it is not an editable character master.
+- Recorded hashes, dimensions, binary layer count, discrepancy and remaining gates in `public/assets/characters/pak-guru-aidan/source-artwork-audit.json`; corrected the asset README to make the PSD status explicit.
+- The canonical model sheet is a composite reference, not source-separated art. The available 900×1200 pointing cutout is flattened and provisional; the reference turnaround crop is too small/soft to serve as final-resolution character artwork. No 24-part separation, hidden-anatomy reconstruction, measured pivots, production PNG pack or runtime manifest can honestly be produced from these files by simple extraction.
+- Existing 24-part worksheet and layering brief are internally aligned with runtime draw order; they specify the art tasks and overlap requirements but are planning documents only.
+- No PSD was fabricated from flattened artwork, no guessed anatomy or pivots were inserted, and no runtime assets were replaced. The next valid production step requires creating/reconstructing the high-resolution neutral/front character artwork against the locked references, then authoring the 24 real editable layers and exporting aligned PNGs after visual QC.
