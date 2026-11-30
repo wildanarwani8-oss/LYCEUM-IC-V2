@@ -151,7 +151,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Google Drive — Arsip LYCEUM | IX</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Izin minimum drive.file · gambar proyek otomatis diarsipkan tanpa konfirmasi satu per satu · file asli tidak ditimpa.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Izin minimum drive.file · kebijakan auto-arsip tanpa konfirmasi aktif setelah Drive terhubung dan generator gambar memakai integrasi ini · file asli tidak ditimpa.</p>
           </div>
           <span className={driveStatus?.connected ? 'text-xs font-semibold text-emerald-700' : 'text-xs font-semibold text-amber-700'}>
             {driveStatus?.connected ? 'Terhubung' : driveStatus?.configured ? 'Belum terhubung' : 'Belum dikonfigurasi'}
