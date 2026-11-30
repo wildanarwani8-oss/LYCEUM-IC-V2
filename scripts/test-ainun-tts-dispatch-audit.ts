@@ -81,5 +81,7 @@ assert.ok(workerGateAt >= 0 && workerSynthesisAt > workerGateAt, 'worker require
 
 const queueClientSource = fs.readFileSync(new URL('../scripts/queue-voice-benchmark.ts', import.meta.url), 'utf8');
 assert.ok(queueClientSource.includes('/api/ainun/voice/jobs'));
+assert.ok(queueClientSource.includes('const voiceId = process.argv[3]'), 'queue CLI requires an explicit voice ID');
+assert.ok(queueClientSource.includes('const language = process.argv[4]'), 'queue CLI requires an explicit language');
 assert.ok(!queueClientSource.includes('synthesizeKokoro') && !queueClientSource.includes('synthesizePiper'));
 console.log('AINUN TTS dispatch audit passed: direct narration, enqueue, legacy claim and worker dispatch fail closed; synthetic ALLOW control passes.');
