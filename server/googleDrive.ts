@@ -235,6 +235,24 @@ googleDriveRouter.post('/archive-generated', async (req, res) => {
   }
 });
 
+
+googleDriveRouter.get('/generated-images', async (_req, res) => {
+  try {
+    const root = await findOrCreateFolder('LYCEUM | IX');
+    const images = await findOrCreateFolder('Generated Images', root.id);
+    const params = new URLSearchParams({
+      q: "'" + images.id + "' in parents and trashed=false",
+      pageSize: '100',
+      orderBy: 'modifiedTime desc',
+      fields: 'files(id,name,mimeType,modifiedTime,webViewLink,size),nextPageToken',
+    });
+    const response = await drive('https://www.googleapis.com/drive/v3/files?' + params);
+    res.json({ folder: images, ...(await response.json() as object) });
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : 'Generated image retrieval failed.' });
+  }
+});
+
 googleDriveRouter.get('/download/:fileId', async (req, res) => {
   try {
     const id = String(req.params.fileId);
