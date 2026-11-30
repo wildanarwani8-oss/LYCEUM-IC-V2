@@ -64,7 +64,9 @@ function isValidWavContainer(audio: Buffer): boolean {
     || audio.toString('ascii', 8, 12) !== 'WAVE') return false;
 
   const declaredRiffSize = audio.readUInt32LE(4);
-  if (declaredRiffSize < 36 || declaredRiffSize + 8 > audio.length) return false;
+  // RIFF size describes the complete file after the 8-byte RIFF header.
+  // Reject both truncated containers and unexplained trailing bytes.
+  if (declaredRiffSize < 36 || declaredRiffSize + 8 !== audio.length) return false;
 
   const riffEnd = declaredRiffSize + 8;
   let offset = 12;
@@ -83,7 +85,8 @@ function isValidWavContainer(audio: Buffer): boolean {
     if (chunkId === 'data') hasData = true;
     offset = chunkEnd + (chunkSize % 2);
   }
-  return hasFormat && hasData && offset <= riffEnd;
+  // Every byte inside RIFF must belong to a complete chunk (including odd-byte padding).
+  return hasFormat && hasData && offset === riffEnd;
 }
 
 export function isVoiceNodeTokenConfigured(): boolean {
