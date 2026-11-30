@@ -30,7 +30,7 @@ The browser/server application cannot directly control native desktop applicatio
 
 ## File-format policy
 
-- **PSD:** preserve layer structure only where the chosen application and test fixture demonstrate reliable round-trip support. Never promise full Photoshop compatibility based only on opening a file.
+- **PSD:** preserve layer structure only where the chosen application and test fixture demonstrate reliable round-trip support. Never promise full Photoshop compatibility based only on opening a file. A read-only header preflight now validates PSD v1 signature, dimensions, channels, bit depth, and color mode from supplied bytes; it does **not** inspect layers, decode image data, support PSB, or modify files.
 - **CDR:** treat CorelDRAW's native format as application-specific. Do not claim Inkscape or another general vector editor can reliably round-trip CDR files.
 - **AI:** prefer a tested Illustrator-native workflow when native editability is required. PDF interchange may be useful for preview/print but can lose Illustrator-specific editability.
 - **PNG/JPG/WEBP:** suitable for raster previews and rendered exports; they do not preserve editable layer structures.
@@ -41,7 +41,7 @@ Every format workflow must be tested against a copy of an actual project asset b
 
 ## Delivery phases
 
-1. **Contract and status API (current):** expose an honest disconnected/not-implemented state and document the security boundary.
+1. **Contract and status API (current):** expose an honest disconnected/not-implemented state and document the security boundary. A pure PSD v1 header preflight is available for metadata sanity checks only; it is not a native PSD adapter.
 2. **Local companion MVP:** Windows-first discovery and installer plan, loopback-only service, pairing/revocation, health check; no file operations initially.
 3. **Read-only application discovery:** detect explicitly approved installed applications without launching them or scanning unrelated directories.
 4. **Approved task adapters:** one adapter at a time, starting with a narrowly scoped export/preview workflow.
