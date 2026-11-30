@@ -46,10 +46,18 @@ export function validatePng(png: Buffer, layerId: string): void {
     const dataEnd = dataStart + length;
     const chunkEnd = dataEnd + 4;
     assert.ok(chunkEnd <= png.length, `${layerId}: malformed PNG chunk ${type}`);
+    assert.match(type, /^[A-Za-z]{4}$/, `${layerId}: invalid PNG chunk type`);
     const chunkData = png.subarray(dataStart, dataEnd);
     const expectedCrc = png.readUInt32BE(dataEnd);
     assert.equal(crc32(png.subarray(offset + 4, dataEnd)), expectedCrc,
       `${layerId}: CRC mismatch in ${type} chunk`);
+
+    if (!sawHeader) {
+      assert.equal(type, 'IHDR', `${layerId}: IHDR must be the first chunk`);
+    } else if (type !== 'IHDR' && type !== 'IDAT' && type !== 'IEND' &&
+      (type.charCodeAt(0) & 0x20) === 0) {
+      assert.fail(`${layerId}: unsupported critical PNG chunk ${type}`);
+    }
 
     if (!sawHeader) {
       assert.equal(type, 'IHDR', `${layerId}: IHDR must be the first chunk`);
