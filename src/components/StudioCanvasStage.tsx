@@ -147,6 +147,7 @@ export function renderStudioFrame(params: {
       science_lab: [55, 355, 265, 220],
       history_gallery: [820, 390, 300, 150],
       library_knowledge: [430, 45, 350, 200],
+      knowledge_library: [430, 45, 350, 200],
     };
     const [sx, sy, sw, sh] = propCrop[segment.animation.backdrop];
     const propW = isVertical ? 104 : 112;
