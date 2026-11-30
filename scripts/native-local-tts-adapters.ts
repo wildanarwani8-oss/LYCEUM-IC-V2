@@ -43,7 +43,7 @@ function safeBaseUrl(baseUrl: string): URL {
   try { url = new URL(baseUrl); }
   catch { throw new NativeTtsError('Native TTS base URL is invalid.', 'INVALID_URL'); }
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  if (url.protocol !== 'https:' && !loopback) {
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
     throw new NativeTtsError('Native TTS URL must use HTTPS outside loopback.', 'INSECURE_URL');
   }
   if (url.username || url.password) {
