@@ -111,6 +111,15 @@
         "vertical_clearance": "very tight; nontransparent artwork begins at y=1 and ends at y=1189",
         "decision": "do_not_lock_master_canvas_or_scale_from_this_proof_alone",
         "required_before_canvas_lock": "Inspect the owner-confirmed canonical model sheet and approve a full-body production master with intentional head, shoe, and motion-safe margins."
+      },
+      "pose_assessment": {
+        "observed_pose": "neutral frontal stance with both arms hanging; hands relaxed at sides",
+        "not_evidenced_by_this_asset": [
+          "pointing arm pose",
+          "alternate open-hand poses",
+          "elbow/wrist articulation under rotation"
+        ],
+        "production_use": "neutral full-body alignment reference only; use the owner-confirmed canonical model sheet and its approved pose references for pose-specific construction"
       }
     }
   }
