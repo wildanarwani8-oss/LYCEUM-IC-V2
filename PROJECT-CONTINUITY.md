@@ -364,3 +364,13 @@ For a fresh chat, the CEO can use:
 - Earlier intermediate commits had expected test failures while the migration and assertions were being reconciled; the final commit above is the verified head.
 - Limitations remain: credential registry is a local JSON file and shares the project's single-process storage constraints; no concurrency lock or multi-instance coordination. Worker runtime has not been launched against a live inference service. Credentials can be provisioned only when local browser auth is enabled and an admin session exists; production remains fail-closed with local auth disabled.
 - PR #11 remains Draft/open/unmerged. No deployment, release, paid API, cloud benchmark, or real worker execution.
+
+
+### 2026-11-30 — Benchmark enqueue authorization tightened
+
+- Follow-up review found that authenticated worker credentials still had permission to create benchmark jobs. This was unnecessary privilege: workers should only heartbeat, claim, renew and complete jobs; only an administrator should enqueue work.
+- Removed the root `POST /api/ainun/voice/jobs` endpoint from the browser-auth bypass. It now requires a local admin session and explicitly fails closed with HTTP 503 when local auth is disabled.
+- Worker bypass now matches only the exact worker endpoints: heartbeat, claim, per-job renew and per-job complete.
+- HTTP integration coverage confirms workers cannot enqueue jobs, admins can enqueue jobs, members cannot provision nodes, and auth-disabled mode rejects job creation.
+- CI run `46469795945` on commit `2311a60b3cf8dabf1d35f8f172927b3a6f96e2f1`: **SUCCESS** across TypeScript, all tests/validators and production build.
+- A final exact-route anchoring adjustment followed this CI run; verify CI for the latest head before treating the branch head as fully green.
