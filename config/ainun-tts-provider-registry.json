@@ -182,7 +182,10 @@
       },
       "monetizedEligible": false,
       "licenseManifestProviderId": null,
-      "runtimeEnabled": false
+      "runtimeEnabled": false,
+      "modelRevision": "hexgrad/Kokoro-82M v1.0; published model SHA-256 496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4",
+      "voiceCatalogRevision": "hexgrad/Kokoro-82M/VOICES.md commit c3327e9",
+      "voicepackHashes": "VOICES.md publishes per-voice hash prefixes; no id/su voicepack is listed"
     },
     {
       "id": "piper",
@@ -216,7 +219,8 @@
       "monetizedEligible": false,
       "licenseManifestProviderId": "piper",
       "runtimeEnabled": false,
-      "notes": "id_ID-news_tts-medium MODEL_CARD links to Kaggle Indic TTS Malayalam Speech Corpus and says fine-tuned from U.S. English lessac; exact Indonesian training lineage and dataset rights unresolved. Indo Goreng license and dataset are not specified."
+      "notes": "id_ID-news_tts-medium MODEL_CARD links to Kaggle Indic TTS Malayalam Speech Corpus and says fine-tuned from U.S. English lessac; exact Indonesian training lineage and dataset rights unresolved. Indo Goreng license and dataset are not specified.",
+      "newsTtsMetadataRevision": "rhasspy/piper-voices MODEL_CARD commit 9f967d1; ONNX MD5 17de01db7ac654655436b6e509893c72"
     }
   ]
 }
