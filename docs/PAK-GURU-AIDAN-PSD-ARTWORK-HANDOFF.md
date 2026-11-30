@@ -10,7 +10,7 @@
 This brief consolidates the existing PSD authoring specification, raster export contract, pivot contract, and visual-QC gates into one artist/editor handoff. It does not supersede those source contracts.
 
 **Authority order**
-1. CEO-approved Pak Guru Aidan identity and canonical model sheet, once explicitly identified by the project owner.
+1. CEO-approved Pak Guru Aidan identity and canonical model sheet: `Lembar Karakter Kelas Santai(2).png` (confirmed by project owner on 2026-11-30).
 2. Existing code-side contracts in `public/assets/characters/pak-guru-aidan/`.
 3. This brief as a production checklist.
 
@@ -38,13 +38,13 @@ Preserve the approved Pak Guru Aidan identity:
 
 The approved visual direction may draw on both “Cinematic Classroom” and “Premium Character Poster”; neither is the sole final design.
 
-### Canonical visual source — PENDING OWNER CONFIRMATION
+### Canonical visual source — OWNER CONFIRMED
 
-The repository inventory records ten user-supplied PNG reference sheets. It classifies five as model-sheet candidates and five as poster/key-art candidates, but explicitly does not declare a CEO-approved canonical master.
+The project owner confirmed `Lembar Karakter Kelas Santai(2).png` as the canonical model sheet on 2026-11-30. This filename is also explicitly recorded in `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json` under `authority.canonical_model_sheet`.
 
-The actual ten source PNG bytes are not present in the repository tree at this checkpoint. The inventory document is metadata, not the images themselves.
+The asset inventory lists ten received PNGs but does not list this exact filename (it lists `Lembar Karakter Kelas Santai.png` without the `(2)` suffix). The inventory also states that the original PNG bytes were not committed to GitHub at that checkpoint. Preserve the owner's canonical filename and resolve the binary/path/hash match during asset intake; do not silently substitute a similarly named file.
 
-**Required owner action:** identify which supplied model sheet is the canonical source for production identity. Do not choose based on filename, apparent recency, or this brief. Poster/key-art compositions are not rig source artwork.
+Poster/key-art compositions remain supporting references only, not rig source artwork.
 
 ## 4. Document and canvas requirements
 
@@ -166,7 +166,7 @@ Coordinate space is the 900 × 1200 runtime export, origin top-left. Never infer
 
 | Gate | Required evidence / acceptance | Status |
 |---|---|---|
-| Canonical source | Owner identifies one canonical model sheet; exact source bytes and hash recorded | PENDING |
+| Canonical source | Owner confirmation recorded for `Lembar Karakter Kelas Santai(2).png`; exact source bytes/path/hash still to be verified | OWNER CONFIRMED / BINARY VERIFICATION PENDING |
 | Identity review | Face, proportions, hair, glasses, facial hair, suit, vest, shirt match approved identity | PENDING |
 | Canvas decision | Confirm full-body framing/margins; owner resolves proposed 1800 × 2400 master size | PENDING |
 | Editable PSD | Opens, saves, closes, reopens in target editor; exactly 24 named content layers and five folders | PENDING |
@@ -213,7 +213,7 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ## 13. Intake checklist
 
-- [ ] Canonical model sheet explicitly identified by project owner.
+- [x] Canonical model sheet explicitly identified by project owner: `Lembar Karakter Kelas Santai(2).png`.
 - [ ] Original source file preserved unchanged.
 - [ ] Source filename, dimensions, byte size, and SHA-256 recorded.
 - [ ] Any secondary references clearly labeled as supporting, not canonical.
@@ -229,9 +229,9 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ## 14. Current blockers and next actions
 
-1. **Owner decision:** confirm the canonical visual reference from the ten inventoried source sheets. This is the only decision in this brief that must not be inferred by the assistant or artist.
-2. **Asset transfer:** provide the original reference PNG bytes through an authorized binary-capable path; the committed inventory is not the binary assets.
-3. **Artist/editor:** use this brief to create the real PSD and 24 real PNG parts.
+1. **Canonical source locked:** owner confirmed `Lembar Karakter Kelas Santai(2).png`. Do not substitute another sheet.
+2. **Asset intake:** locate/transfer the exact original PNG bytes, record repository path and SHA-256, and reconcile the `(2)` filename with the current inventory's no-suffix entry.
+3. **Artist/editor:** use this brief and the canonical source to create the real PSD and 24 real PNG parts.
 4. **Engineering:** after delivery, run the repository PSD/PNG validators and human QC workflow; measure pivots only after artwork acceptance.
 
 ## 15. Non-negotiable operating rules
