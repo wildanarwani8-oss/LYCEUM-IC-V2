@@ -64,11 +64,16 @@ function sessionCookieValue() {
 function validSession(req: import('express').Request) {
   const raw = String(req.headers.cookie ?? '').split(';').map((part) => part.trim()).find((part) => part.startsWith('lyceum_drive_session='));
   if (!raw) return false;
-  const value = decodeURIComponent(raw.slice('lyceum_drive_session='.length));
+  let value: string;
+  try { value = decodeURIComponent(raw.slice('lyceum_drive_session='.length)); } catch { return false; }
   const [issued, signature] = value.split('.');
-  if (!issued || !signature || Date.now() - Number(issued) > 8 * 60 * 60 * 1000 || Number(issued) > Date.now() + 60000) return false;
-  const expected = crypto.createHmac('sha256', key()).update(issued).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  if (!issued || !/^\\d{13}$/.test(issued) || !signature || !/^[a-f0-9]{64}$/i.test(signature)) return false;
+  const age = Date.now() - Number(issued);
+  if (!Number.isFinite(age) || age > 8 * 60 * 60 * 1000 || age < -60000) return false;
+  const expected = Buffer.from(crypto.createHmac('sha256', key()).update(issued).digest('hex'), 'hex');
+  const actual = Buffer.from(signature, 'hex');
+  if (actual.length !== expected.length) return false;
+  return crypto.timingSafeEqual(actual, expected);
 }
 
 export const googleDriveRouter = Router();
@@ -76,12 +81,6 @@ googleDriveRouter.get('/status', (_req, res) => res.json({
   configured: ready(), connected: ready() && fs.existsSync(TOKEN_FILE),
   pickerReady: Boolean(cfg().pickerKey && cfg().appId), scope: SCOPE,
 }));
-googleDriveRouter.get('/picker-config', async (_req, res) => {
-  try {
-    if (!ready() || !cfg().pickerKey || !cfg().appId) { res.status(409).json({ error: 'Google Drive Picker is not configured.' }); return; }
-    res.json({ apiKey: cfg().pickerKey, appId: cfg().appId, accessToken: await token() });
-  } catch (error) { res.status(409).json({ error: error instanceof Error ? error.message : 'Picker unavailable.' }); }
-});
 googleDriveRouter.get('/auth/start', (_req, res) => {
   if (!ready()) { res.status(503).json({ error: 'Google OAuth environment is incomplete.' }); return; }
   const state = crypto.randomBytes(32).toString('hex');
@@ -111,6 +110,13 @@ googleDriveRouter.get('/auth/callback', async (req, res) => {
     if (!result.refresh_token && previous?.refresh_token) result.refresh_token = previous.refresh_token;
     result.expires_at = Date.now() + Number(result.expires_in ?? 3600) * 1000;
     saveTokens(result);
+    res.cookie('lyceum_drive_session', sessionCookieValue(), {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      maxAge: 8 * 60 * 60 * 1000,
+      path: '/api/google-drive',
+    });
     res.redirect('/?drive=connected');
   } catch { res.redirect('/?drive=error'); }
 });
@@ -118,8 +124,15 @@ googleDriveRouter.use((req, res, next) => {
   if (!validSession(req)) { res.status(401).json({ error: 'Connect Google Drive again to authorize this session.' }); return; }
   next();
 });
+googleDriveRouter.get('/picker-config', async (_req, res) => {
+  try {
+    if (!ready() || !cfg().pickerKey || !cfg().appId) { res.status(409).json({ error: 'Google Drive Picker is not configured.' }); return; }
+    res.json({ apiKey: cfg().pickerKey, appId: cfg().appId, accessToken: await token() });
+  } catch (error) { res.status(409).json({ error: error instanceof Error ? error.message : 'Picker unavailable.' }); }
+});
 googleDriveRouter.post('/disconnect', (_req, res) => {
   if (fs.existsSync(TOKEN_FILE)) fs.unlinkSync(TOKEN_FILE);
+  res.clearCookie('lyceum_drive_session', { httpOnly: true, secure: true, sameSite: 'strict', path: '/api/google-drive' });
   res.json({ disconnected: true });
 });
 googleDriveRouter.get('/files', async (req, res) => {
