@@ -1,3 +1,5 @@
+import { synthesizeKokoro, synthesizePiper } from './native-local-tts-adapters.ts';
+
 const coordinatorUrl = (process.env.AINUN_VOICE_NODE_URL ?? '').replace(/\/$/, '');
 const token = process.env.AINUN_VOICE_NODE_TOKEN ?? '';
 const runtimeUrl = (process.env.AINUN_LOCAL_TTS_URL ?? '').replace(/\/$/, '');
