@@ -10,7 +10,7 @@
 This brief consolidates the existing PSD authoring specification, raster export contract, pivot contract, and visual-QC gates into one artist/editor handoff. It does not supersede those source contracts.
 
 **Authority order**
-1. CEO-approved Pak Guru Aidan identity and canonical model sheet: `Lembar Karakter Kelas Santai(2).png` (confirmed by project owner on 2026-11-30).
+1. Owner-confirmed canonical model sheet in the repository: `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`; confirmed by project owner on 2026-11-30). Preserve this exact source unchanged.
 2. Existing code-side contracts in `public/assets/characters/pak-guru-aidan/`.
 3. This brief as a production checklist.
 
@@ -40,9 +40,13 @@ The approved visual direction may draw on both “Cinematic Classroom” and “
 
 ### Canonical visual source — OWNER CONFIRMED
 
-The project owner confirmed `Lembar Karakter Kelas Santai(2).png` as the canonical model sheet on 2026-11-30. This filename is also explicitly recorded in `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json` under `authority.canonical_model_sheet`.
+The project owner confirmed the repository image `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` as the canonical model sheet on 2026-11-30. Its Git blob is `c0ad04d3570a943811954b2cead8528e511ad820`. Preserve the original unchanged. The separate Library asset `Aidan-FullBody-900x1200-Alignment-Proof.png` is only a full-body alignment/review aid; it is not a replacement canonical reference.
 
 The project owner confirmed that the existing GitHub character sheet is the correct official reference. The selected canonical source is `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`). Preserve this file unchanged and use it as the primary visual authority for Pak Guru Aidan. Other character sheets remain supplementary only; posters are not rig source artwork. The historical SHA-256 `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d` is not assigned to this selected file because it came from a differently named inventory entry. Calculate the selected file's SHA-256 and dimensions when its binary is accessible; do not block artwork preparation on a mistaken filename mismatch.
+
+### Additional source audit checkpoint — 30 November 2026
+
+The active Library contains `Aidan-FullBody-900x1200-Alignment-Proof.png` (508,907 bytes; SHA-256 `01f1ee5ddf8f98aae165ea32f6f7fb09bd2042bac01ddcc7ed99e619122f51c8`). It is a 900×1200 RGBA image with alpha range 0–255 and nontransparent bounding box `(223, 1)–(677, 1190)` (exclusive right/bottom coordinates). Visual inspection confirms a full-body frontal character on transparency. It is a review/alignment proof only, is not committed to the repository, and does not replace the owner-confirmed canonical model sheet. The canonical repository image's binary SHA-256, pixel dimensions, and color mode remain pending because its raw bytes are not present in the active Library/runtime; its Git blob identity is already confirmed above.
 
 Poster/key-art compositions remain supporting references only, not rig source artwork.
 
