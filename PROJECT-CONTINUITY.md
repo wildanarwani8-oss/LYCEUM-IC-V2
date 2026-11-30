@@ -291,3 +291,14 @@ For a fresh chat, the CEO can use:
 - CI run `46336780839` was observed in progress immediately after commit; do not report it as passed until a completed success conclusion is observed. Combined commit status endpoint returned an empty statuses array at that moment.
 - Production status remains **NOT VERIFIED**: no approved high-resolution full-body master, editable 24-layer PSD, 24 independent PNG exports, reconstructed occlusion, measured pivots, or runtime manifest. No image generation was attempted in this session. No merge, deployment, release, or paid activation occurred.
 - Next: finish the approved high-resolution master artwork when image generation is available, then build the real 24-layer PSD and verify its binary layer records before PNG export and pivot measurement.
+
+
+### 2026-11-30 — PSD authoring contract automated preflight
+
+- Rechecked latest branch HEAD and CI before continuing: HEAD `1c6c064f310da490421a4b54af12bf7181b7ea37`; CI run `46336837975` completed with conclusion `success`.
+- Added `scripts/validate-aidan-psd-authoring-spec.ts`. It cross-checks all 24 PSD authoring entries against the runtime draw order, worksheet order, rig blueprint draw order, and pointing-pose brief; checks contiguous ranks, stable layer names/export filenames, five non-overlapping PSD folders, mutually exclusive hand-pose sets, canvas/export contract, and the prohibition on guessed pivots or fabricated masks.
+- Registered `validate:aidan-psd-spec` in `package.json` and added it to CI. This validator checks planning consistency only; it does not inspect or certify a PSD binary or artwork.
+- Corrected README: `character-pack-manifest.json` is not present in the repository directory at this checkpoint; the canonical model sheet hash/identity role is recorded in `source-artwork-audit.json`. Also clarified that numeric pivots in draft `rig-spec.json` are provisional blueprint values and must not be copied into production manifest.
+- PSD technical basis checked against Adobe's Photoshop File Formats specification: PSD structure includes a Layer and Mask Information section with a layer-info count and per-layer records. A true PSD acceptance check must inspect binary layer records and named layer/group structure, not infer editability from filenames or README descriptions. Reference: https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/.
+- No image/artwork generation, PSD fabrication, PNG export, pivot assignment, manifest creation, merge, deployment, release, or paid activation occurred.
+- Next: observe the CI result for the new validator, fix any contract drift it exposes, then prepare a binary PSD acceptance checklist/parser only when a real PSD source is available. Production remains **NOT VERIFIED** until real 24-layer artwork and exports pass QC.
