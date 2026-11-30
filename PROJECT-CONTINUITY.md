@@ -374,3 +374,15 @@ For a fresh chat, the CEO can use:
 - HTTP integration coverage confirms workers cannot enqueue jobs, admins can enqueue jobs, members cannot provision nodes, and auth-disabled mode rejects job creation.
 - CI run `46469795945` on commit `2311a60b3cf8dabf1d35f8f172927b3a6f96e2f1`: **SUCCESS** across TypeScript, all tests/validators and production build.
 - A final exact-route anchoring adjustment followed this CI run; verify CI for the latest head before treating the branch head as fully green.
+
+
+### 2026-12-01 — Revoked worker visibility and status privacy
+
+- Re-fetched PR #11, branch HEAD, CI history, and this checkpoint before continuing. PR #11 remains Draft/open/unmerged; branch was at `2779fdbf4a18685f128503dfd925400ea80aca88`, with CI run `46469914340` completed successfully.
+- Reviewed `server/voiceNodeAuth.ts`, `server/voiceOrchestrator.ts`, `server/localAuth.ts`, `server.ts`, `scripts/voice-worker.ts`, and the unit/HTTP regression suites.
+- Found a visibility inconsistency: revoking a node immediately invalidated its credential, but its last heartbeat record could remain visible in orchestration status until the 90-second stale timeout. Status now filters node records against currently active provisioned credentials; revocation therefore removes the node from status immediately. Active credential IDs are read once per status response.
+- Added HTTP local-auth regression coverage asserting a revoked node disappears from the operational status response immediately after revocation.
+- Implementation commits: `dc4f1dae513fb8407e70e4a2efecc022be632316` (filter revoked nodes), `4879e4d98d4454ed4667b5d72719efbc35c8274e` (HTTP regression), and `e4f681e00acd9a415b353b740fae2861506066fd` (single active-ID read per response).
+- CI for these commits is pending verification; do not report the change as passed until a completed successful run for the latest head is fetched.
+- Remaining engineering risks: JSON credential/orchestration stores have no cross-process locking or multi-instance coordination; worker agent has not yet been run against a mock or real local inference runtime. Next safe step: build an isolated mock local TTS HTTP runtime and exercise the worker end-to-end (heartbeat, claim, renew, WAV completion, failure path, revocation, and shutdown) without downloading models or invoking paid/cloud services. Document operational setup only after the mock contract is verified.
+- No live worker, model download, paid API, cloud benchmark, merge, deployment, or release was performed. FREE-FIRST and CEO approval gates remain in force.
