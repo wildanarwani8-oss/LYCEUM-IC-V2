@@ -34,6 +34,10 @@ check("language mismatch denied","DENY",approved,provider,{...request,language:"
 check("unsupported pace denied","DENY",approved,provider,{...request,paceRate:1.2});
 check("unsupported style denied","DENY",approved,provider,{...request,expressionStyle:"cheerful"});
 check("audio profile mismatch denied","DENY",approved,provider,{...request,output:{...request.output,sampleRateHz:16000}});
+const noAttribution=structuredClone(approved); delete noAttribution.attribution;
+check("missing attribution declaration requires review","REVIEW_REQUIRED",noAttribution);
+const noVoiceLicense=structuredClone(approved); delete noVoiceLicense.licenses.referenceVoice;
+check("missing reference voice license requires review","REVIEW_REQUIRED",noVoiceLicense);
 const expired=structuredClone(approved); expired.review.expiresAt="2026-11-30T23:59:59Z";
 check("expired legal review requires review","REVIEW_REQUIRED",expired);
 console.log(`AINUN TTS offline policy fixtures passed: ${cases.length} cases`);
