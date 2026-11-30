@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { PAK_GURU_AIDAN_LAYER_ORDER, validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
 
 assert.ok(PAK_GURU_AIDAN_LAYER_ORDER.indexOf('mouth') < PAK_GURU_AIDAN_LAYER_ORDER.indexOf('facial-hair'),
   'mouth visemes must composite beneath the moustache and beard where they overlap');
+
+const rigSpec = JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/rig-spec.json', 'utf8')) as {
+  renderStackBackToFront?: unknown;
+};
+assert.deepEqual(rigSpec.renderStackBackToFront, PAK_GURU_AIDAN_LAYER_ORDER,
+  'authoring rig blueprint draw order must match the runtime raster layer order');
 
 const layers = Object.fromEntries(PAK_GURU_AIDAN_LAYER_ORDER.map((id, order) => [
   id,
