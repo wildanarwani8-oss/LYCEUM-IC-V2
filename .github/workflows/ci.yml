@@ -29,5 +29,7 @@ jobs:
         run: npm run lint
       - name: AINUN design registry checks
         run: npm run test:ainun-design
+      - name: AINUN local companion security checks
+        run: npm run test:ainun-companion
       - name: Production build
         run: npm run build
