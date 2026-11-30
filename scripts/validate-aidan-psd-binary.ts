@@ -47,7 +47,7 @@ function parseExtra(data: Buffer, start: number, length: number, fallbackName: s
       const chars=b.u32('Unicode layer-name character count');
       if(chars>4096) throw new Error('Unreasonable Unicode layer-name length');
       b.need(chars*2,'Unicode layer name');
-      name=data.toString('utf16be' as BufferEncoding,b.offset,b.offset+chars*2);
+      name=Buffer.from(data.subarray(b.offset,b.offset+chars*2)).swap16().toString('utf16le');
     } else if(key==='lsct' || key==='lsdk') {
       if(size<4) throw new Error('Section-divider block is shorter than its type field');
       sectionDivider=data.readUInt32BE(blockStart);
@@ -133,6 +133,15 @@ export function validatePsd(data:Buffer, expected:{width:number;height:number;la
   if(missingFolders.length) errors.push(`Missing PSD folders: ${missingFolders.join(', ')}`);
   if(unexpectedFolders.length) errors.push(`Unexpected PSD folders: ${unexpectedFolders.join(', ')}`);
   if(folders.length===expected.folderNames.length && new Set(folderNames).size!==expected.folderNames.length) errors.push('PSD folder names must be unique');
+  const groupStack:string[]=[];
+  for(const record of psd.records) {
+    if(record.sectionDivider===1 || record.sectionDivider===2) groupStack.push(record.name);
+    else if(record.sectionDivider===3) {
+      if(groupStack.length===0) errors.push('Unmatched PSD bounding section divider');
+      else groupStack.pop();
+    }
+  }
+  if(groupStack.length) errors.push(`Unclosed PSD folder groups: ${groupStack.join(', ')}`);
   if(psd.records.some(r=>r.sectionDivider===null && r.bounds.right<r.bounds.left)) errors.push('A content layer has invalid horizontal bounds');
   if(psd.records.some(r=>r.sectionDivider===null && r.bounds.bottom<r.bounds.top)) errors.push('A content layer has invalid vertical bounds');
   return {ok:errors.length===0,errors,summary:{width:psd.width,height:psd.height,colorMode:psd.colorMode,depth:psd.depth,channels:psd.channels,contentLayerCount:content.length,folderCount:folders.length,boundingDividerCount:dividers.length,recordCount:psd.records.length}};
