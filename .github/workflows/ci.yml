@@ -44,6 +44,8 @@ jobs:
         run: bun run validate:assets
       - name: Raster rig manifest validation
         run: bun run validate:raster-rig
+      - name: Pak Guru Aidan PSD authoring contract validation
+        run: bun run validate:aidan-psd-spec
       - name: Segment render invalidation validation
         run: bun run validate:render-invalidation
       - name: Full-video segment media integrity validation
