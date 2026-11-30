@@ -309,6 +309,11 @@ export function localAuthMiddleware(req: Request, res: Response, next: NextFunct
   next();
 }
 
+export function canAccessProject(user: AuthUser | undefined, projectId: string): boolean {
+  if (!localAuthEnabled) return true;
+  return Boolean(user && (user.role === 'admin' || getProjectOwnerId(projectId) === user.id));
+}
+
 export function requireProjectAccess(req: Request, res: Response, next: NextFunction): void {
   if (!localAuthEnabled) {
     next();
@@ -319,7 +324,7 @@ export function requireProjectAccess(req: Request, res: Response, next: NextFunc
     res.status(401).json({ error: 'Authentication required.' });
     return;
   }
-  if (user.role === 'admin' || getProjectOwnerId(req.params.id) === user.id) {
+  if (canAccessProject(user, req.params.id)) {
     next();
     return;
   }
