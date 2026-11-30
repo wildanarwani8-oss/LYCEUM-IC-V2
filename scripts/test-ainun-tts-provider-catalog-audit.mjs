@@ -38,6 +38,7 @@ assert.ok(kokoro.unsupportedLanguages.includes("su"));
 assert.equal(manifests.some((item) => item.providerId === "kokoro-tts"), false);
 assert.equal(kokoro.monetizedEligible, false);
 assert.equal(kokoro.runtimeEnabled, false);
+assert.match(kokoro.modelRevision, /496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4/);
 assert.match(kokoro.dependencies.espeakNg, /GPL-3\\.0/);
 
 // Piper News TTS provenance correction: active MODEL_CARD points to Kaggle and
@@ -53,6 +54,7 @@ assert.ok(piperNews.dataset.sourceUrl.includes("kaggle.com"));
 assert.ok(!piperNews.evidence.some((item) => item.url.includes("s-sakti/data_indsp_news_tts")));
 assert.match(piperNews.review.notes, /not supported by the current MODEL_CARD/);
 assert.ok(indoGoreng);
+assert.equal(indoGoreng.modelId, "psilab/piper-tts-finetune");
 assert.equal(indoGoreng.commercialUseStatus, "unknown");
 assert.equal(indoGoreng.dataset.license, "unknown");
 assert.equal(indoGoreng.attribution.fulfilled, false);
