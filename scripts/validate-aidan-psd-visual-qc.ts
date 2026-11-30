@@ -31,7 +31,9 @@ function validateContract(contract:any,spec:any) {
   assert(contract.schema_version==='1.0.0','Unsupported visual QC contract schema');
   assert(contract.character==='Pak Guru Aidan','Wrong character contract');
   assert(contract.status==='acceptance_contract_only_not_qc_evidence','Contract must not be represented as completed QC');
-  assert(Array.isArray(contract.global_checks) && contract.global_checks.length>=1,'Global QC checks are missing');
+  assert(JSON.stringify(contract.authority.proposed_master_canvas_px)===JSON.stringify(spec.document.proposed_master_canvas_px),'Proposed master canvas must match the PSD authoring specification');
+  assert(JSON.stringify(contract.authority.runtime_export_canvas_px)===JSON.stringify(spec.document.runtime_export_canvas_px),'Runtime export canvas must match the PSD authoring specification');
+  assert(Array.isArray(contract.global_checks) && contract.global_checks.length===11,'Exactly 11 global visual/editor QC checks are required');
   assert(Array.isArray(contract.per_layer_checks) && contract.per_layer_checks.length===24,'Exactly 24 per-layer QC checks are required');
   assert(Array.isArray(contract.acceptance_rules) && contract.acceptance_rules.length>=1,'Acceptance rules are missing');
   const ids=[...contract.global_checks,...contract.per_layer_checks].map((x:any)=>x.id);
