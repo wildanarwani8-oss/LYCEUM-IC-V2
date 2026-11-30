@@ -17,7 +17,7 @@ Status: fail-closed enforcement added; no synthesis/runtime/service was executed
 - `server/ainunTtsDispatch.ts` is the shared dispatch guard. It maps provider aliases, requires an exact provider + language + voice manifest and matching capability registry entry, invokes `routeAinunTtsTask()`, and independently requires an approved, runtime-enabled provider.
 - The generic `rankAinunProviders()` and `selectAinunProviders()` APIs now hard-return an empty result for `speech-generation`, even if a caller forges `licenseVerified: true` and `ttsLicenseDecision: ALLOW`. The private ranking function is only called inside `routeAinunTtsTask()` after manifest evaluation. The public `ainunTtsProviderSelection.ts` module re-exports that single gated entry point.
 - Missing manifest, missing provider capability, unsupported language, unresolved license, blocked commercial rights, unsupported controls, or disabled runtime all fail closed.
-- The TTS benchmark queue requires an explicit voice ID. Implicit voice selection is not accepted.
+- The TTS benchmark queue and its CLI require an explicit voice ID and language. Implicit voice selection is not accepted.
 - Queue creation stores the gate decision only after the route returns a selected provider. Worker claim re-evaluates instead of trusting stale persisted state.
 - Worker dispatch performs a second guard on the returned ALLOW decision. A missing or changed decision is reported as a failed job and synthesis is skipped.
 - The direct Gemini video narration endpoint is gated too. Gemini currently has no exact manifest or provider capability in the License Gate registry, so narration generation is intentionally blocked until those records are reviewed and approved.
