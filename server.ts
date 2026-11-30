@@ -53,6 +53,7 @@ import {
 import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
+import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -425,6 +426,11 @@ async function startServer() {
       return;
     }
     res.json({ taskKind, matches, executionStarted: false, freeFirst: true });
+  });
+
+  // Local Design Bridge reports explicit status; it never probes or launches local software.
+  app.get('/api/ainun/design/bridge/status', (_req, res) => {
+    res.json(getLocalDesignBridgeStatus());
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
