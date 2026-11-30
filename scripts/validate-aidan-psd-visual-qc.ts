@@ -60,10 +60,18 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
   const source=await verifyFile(root,report.source_psd,'source_psd');
   const roundTrip=await verifyFile(root,report.round_trip_psd,'round_trip_psd');
   const binaryPath=await verifyFile(root,report.binary_validation,'binary_validation');
+  const roundTripBinaryPath=await verifyFile(root,report.round_trip_binary_validation,'round_trip_binary_validation');
   const binary=JSON.parse(await readFile(binaryPath,'utf8'));
-  assert(binary.ok===true,'Binary PSD validation must report ok=true');
-  assert(typeof binary.sha256==='string' && binary.sha256.toLowerCase()===report.source_psd.sha256.toLowerCase(),'Binary validation SHA-256 must match the exact source PSD');
-  assert(binary.file && typeof binary.file==='string','Binary validation report must identify the inspected PSD');
+  const roundTripBinary=JSON.parse(await readFile(roundTripBinaryPath,'utf8'));
+  assert(binary.ok===true,'Source PSD binary validation must report ok=true');
+  assert(roundTripBinary.ok===true,'Round-trip PSD binary validation must report ok=true');
+  assert(typeof binary.sha256==='string' && binary.sha256.toLowerCase()===report.source_psd.sha256.toLowerCase(),'Source binary validation SHA-256 must match the exact source PSD');
+  assert(typeof roundTripBinary.sha256==='string' && roundTripBinary.sha256.toLowerCase()===report.round_trip_psd.sha256.toLowerCase(),'Round-trip binary validation SHA-256 must match the exact round-trip PSD');
+  assert(binary.file && typeof binary.file==='string' && roundTripBinary.file && typeof roundTripBinary.file==='string','Both binary reports must identify their inspected PSD files');
+  const [expectedWidth,expectedHeight]=contract.authority.proposed_master_canvas_px;
+  for(const [label,result] of [['source',binary],['round-trip',roundTripBinary]] as const) {
+    assert(result.summary?.width===expectedWidth && result.summary?.height===expectedHeight, `${label} binary report dimensions do not match the current provisional master canvas`);
+  }
   const expectedIds=[...contract.global_checks,...contract.per_layer_checks].map((x:any)=>x.id);
   assert(Array.isArray(report.checks),'QC report checks array is required');
   const actualIds=report.checks.map((x:Check)=>x.id);
@@ -82,7 +90,7 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
       await verifyFile(root,ev,`${check.id} evidence #${i+1}`);
     }
   }
-  return {ok:true,globalCheckCount:contract.global_checks.length,perLayerCheckCount:contract.per_layer_checks.length,totalChecks:report.checks.length,sourcePsd:report.source_psd.path,roundTripPsd:report.round_trip_psd.path,binaryValidation:report.binary_validation.path,reviewer:report.review.reviewer};
+  return {ok:true,globalCheckCount:contract.global_checks.length,perLayerCheckCount:contract.per_layer_checks.length,totalChecks:report.checks.length,sourcePsd:report.source_psd.path,roundTripPsd:report.round_trip_psd.path,binaryValidation:report.binary_validation.path,roundTripBinaryValidation:report.round_trip_binary_validation.path,reviewer:report.review.reviewer};
 }
 async function main() {
   const contract=JSON.parse(await readFile(CONTRACT_PATH,'utf8'));
