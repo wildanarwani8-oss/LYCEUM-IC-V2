@@ -37,7 +37,9 @@ Never infer a license for weights from the repository's code license. Never trea
 |---|---|---|---|
 | Laras + selected Indonesian voice | `id` | conditional candidate | REVIEW_REQUIRED until the exact reference voice, speaker consent/rights, attribution and pinned code/weight evidence are recorded |
 | Qwen3-TTS community Sunda fine-tune | `su` | legal review | REVIEW_REQUIRED pending SLR44 CC-BY-SA 4.0 derivative/share-alike analysis and exact model/base/tokenizer provenance |
-| Piper `id_ID-news_tts-medium` | `id` | blocked | DENY: linked training dataset declares CC-BY-NC-SA 4.0 |
+| Gemini 3.8 Flash TTS / Flash-Lite | `id` | blocked for LYCEUM child-accessible product | REVIEW_REQUIRED: hosted API terms prohibit use in apps directed to or likely accessed by under-18s; exact voice and model-specific training provenance not established. Sunda is not listed. |
+| Kokoro-82M v1.0 | none for LYCEUM target languages | unsupported | No Indonesian/Sundanese voice in official catalogue; model weights Apache-2.0, but full training source manifest and per-voice provenance are incomplete. |
+| Piper `id_ID-news_tts-medium` | `id` | provenance review | REVIEW_REQUIRED: current MODEL_CARD points to Kaggle Indic TTS Malayalam corpus and says fine-tuned from U.S. English Lessac; dataset/weight rights and lineage unresolved. |
 | Piper Indo Goreng | `id` | unverified | REVIEW_REQUIRED: voice license and dataset provenance are not specified |
 
 These are evidence-based project gates, not legal advice. A qualified reviewer or rights holder must resolve open rights questions before a status can be changed.
@@ -48,7 +50,10 @@ Canonical registry: `config/ainun-tts-provider-registry.json`. It records provid
 
 - Laras: HTTP local provider contract; Indonesian only; WAV PCM16, 24 kHz mono; pace/style controls are not approved; voice IDs must map to configured server-side reference paths.
 - Qwen3-TTS Sunda: proposed local companion boundary only (not an upstream HTTP API); Sundanese only; exact sample rate must be read from engine output and normalized/validated; explicit Sunda language and `sunda_speaker`; no `auto` language or cloning.
-- Neither is currently monetization-enabled. The registry cannot override a license decision.
+- Gemini: hosted API, Indonesian listed but Sundanese not listed; API Additional Terms impose a restriction for applications directed to or likely accessed by under-18s. Unpaid quota may use prompts/responses for product improvement and human review; never submit sensitive, confidential or personal information. Exact voice ID and voice rights must be recorded.
+- Kokoro: official voice catalogue has no Indonesian or Sundanese; Apache-2.0 model weights, MIT inference code and GPL-3.0 espeak-ng dependency. No id/su manifest is created.
+- Piper: MIT engine code does not license voice weights. The News TTS model card points to Kaggle and Lessac; exact data lineage and license remain unknown. Indo Goreng has no specified voice license/dataset.
+- None of the above is currently monetization-enabled or runtime-enabled. The registry cannot override a license decision.
 
 ## Fixture strategy
 
@@ -56,7 +61,7 @@ Canonical registry: `config/ainun-tts-provider-registry.json`. It records provid
 1. hypothetical fully evidenced fixture license -> ALLOW (test harness only);
 2. Laras incomplete voice/attribution evidence -> REVIEW_REQUIRED;
 3. Qwen unresolved SLR44 ShareAlike review -> REVIEW_REQUIRED;
-4. Piper NC-SA -> DENY;
+4. Synthetic Piper NC-SA sample -> DENY; actual News TTS voice currently REVIEW_REQUIRED because its current model card does not establish that dataset lineage;
 5. unknown license -> REVIEW_REQUIRED;
 6. missing/invalid required manifest fields -> REVIEW_REQUIRED;
 7. language/format/control mismatch -> DENY;
@@ -77,7 +82,7 @@ No `bun install`, npm install, model download, external API, inference runtime, 
 
 ## Change control
 
-Changing `commercialUseStatus` to `approved` requires evidence links, exact immutable revisions, attribution fulfillment, and reviewer identity/date. Qwen Sunda additionally requires a documented resolution of SLR44 ShareAlike and training-data rights. Piper News TTS remains blocked unless separate written commercial rights are supplied. A registry edit alone cannot grant rights.
+Changing `commercialUseStatus` to `approved` requires evidence links, exact immutable revisions, attribution fulfillment, and reviewer identity/date. Qwen Sunda additionally requires a documented resolution of SLR44 ShareAlike and training-data rights. Piper News TTS remains REVIEW_REQUIRED until the current Kaggle/Lessac provenance chain and rights are resolved; do not use for monetized output meanwhile. The earlier INDspeech NC-SA association is withdrawn unless primary lineage evidence is produced. A registry edit alone cannot grant rights.
 
 ## Next gates (separate CEO approval required)
 
@@ -85,3 +90,8 @@ Changing `commercialUseStatus` to `approved` requires evidence links, exact immu
 2. Exact revisions and hardware profile.
 3. Human language-quality evaluation with fluent speakers.
 4. Only then propose a separately approved adapter/runtime implementation. No model or dependency activation is authorized by this policy milestone.
+
+
+## 2026-12-01 provider-specific rights audit
+
+See [GEMINI-KOKORO-PIPER-LICENSE-AUDIT.md](./GEMINI-KOKORO-PIPER-LICENSE-AUDIT.md) for the complete current evidence chain and required rights evidence. The key correction is that the current Piper `id_ID-news_tts-medium` MODEL_CARD links to a Kaggle Indic TTS Malayalam corpus and says fine-tuned from U.S. English Lessac. The earlier attribution to `s-sakti/data_indsp_news_tts` is not supported by that current card and has been withdrawn. The candidate is now UNKNOWN / REVIEW_REQUIRED, not marked NC-SA blocked. Gemini is blocked for embedding in LYCEUM's child-accessible product under the current Google API Additional Terms. Kokoro has no Indonesian or Sundanese voice in the official voice catalogue.
