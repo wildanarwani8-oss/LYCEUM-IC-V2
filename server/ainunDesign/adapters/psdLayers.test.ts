@@ -95,7 +95,7 @@ test('PSD layer parser handles an empty layer-and-mask section', () => {
 test('PSD layer parser accepts an empty layer-info section', () => {
   const bytes = makeLayeredPsd();
   // Layer-and-mask contains a zero-length layer-info block and a global mask length.
-  const compact = new Uint8Array(44);
+  const compact = new Uint8Array(46);
   compact.set(bytes.subarray(0, 34));
   const view = new DataView(compact.buffer);
   view.setUint32(34, 8, false); // enclosing layer-and-mask section
