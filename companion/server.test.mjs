@@ -116,6 +116,14 @@ test('local companion enforces origin, pairing, authentication, and revocation',
   });
   assert.equal(rejectedOrigin.status, 403);
 
+  const oversizedResponse = await fetch(`${base}/v1/pair`, {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: 'a'.repeat(5000) }),
+  });
+  assert.equal(oversizedResponse.status, 400);
+  assert.match((await oversizedResponse.json()).error, /too large/i);
+
   const paired = await requestJson(`${base}/v1/pair`, {
     origin,
     method: 'POST',
