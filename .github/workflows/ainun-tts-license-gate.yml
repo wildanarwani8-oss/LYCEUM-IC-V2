@@ -1,0 +1,27 @@
+name: AINUN TTS License Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches:
+      - "ainun/**"
+
+permissions:
+  contents: read
+
+jobs:
+  license-gate:
+    name: Offline license policy and registry fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate manifest and provider registry
+        run: node scripts/validate-ainun-tts-license-gate.mjs
+      - name: Run synthetic policy fixtures
+        run: node scripts/test-ainun-tts-license-gate.mjs
