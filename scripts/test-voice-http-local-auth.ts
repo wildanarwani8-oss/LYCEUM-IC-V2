@@ -42,7 +42,7 @@ try {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ id: 'local-node', name: 'Local node' }),
   });
-  assert.equal(tokenRequired.status, 503, 'worker route remains separately token-gated');
+  assert.equal(tokenRequired.status, 401, 'worker route requires an individual provisioned credential');
 
   const origin = base;
   const login = await fetch(base + '/api/auth/login', {
