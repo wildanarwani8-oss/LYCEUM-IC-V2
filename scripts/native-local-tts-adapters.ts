@@ -217,7 +217,7 @@ async function synthesize(
   const voiceId = selectVoice(voices, job, provider);
   const requestUrl = provider === 'kokoro'
     ? endpoint(base, '/v1/audio/speech')
-    : endpoint(base, '/synthesize');
+    : endpoint(base, '/');
   const body = provider === 'kokoro'
     ? { model: 'kokoro', input: job.text, voice: voiceId, speed: job.paceRate, response_format: 'wav' }
     : { text: job.text, voice: voiceId, length_scale: 1 / job.paceRate };
@@ -236,7 +236,10 @@ async function synthesize(
     throw new NativeTtsError(`${provider} synthesis returned HTTP ${response.status}${detail ? `: ${detail}` : ''}.`, 'SYNTHESIS_HTTP_ERROR');
   }
   const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
-  if (!contentType.includes('audio/wav') && !contentType.includes('audio/x-wav') && !contentType.includes('application/octet-stream')) {
+  // Upstream Piper returns raw bytes directly; Flask may label that response text/html.
+  // Accept that MIME only for Piper, then require strict PCM16 RIFF/WAVE validation below.
+  const piperRawBytesMime = provider === 'piper' && contentType.includes('text/html');
+  if (!contentType.includes('audio/wav') && !contentType.includes('audio/x-wav') && !contentType.includes('application/octet-stream') && !piperRawBytesMime) {
     throw new NativeTtsError(`${provider} must return raw WAV bytes; received content-type "${contentType || 'missing'}".`, 'INVALID_CONTENT_TYPE');
   }
   const audio = await readBounded(response, MAX_AUDIO_BYTES);
