@@ -24,7 +24,7 @@ const qwen = evaluateAinunTtsDispatch({ providerId: 'qwen3-sunda', language: 'su
 assert.equal(qwen.decision, 'DENY', 'explicit monetization-disabled registry flag denies monetized jobs');
 const gemini = evaluateAinunTtsDispatch({ providerId: 'gemini', language: 'id', voiceId: 'Kore', monetizedJob: true }, catalog, now);
 assert.ok(gemini.reasonCodes.includes('registry:exact_voice_manifest_missing'));
-assert.ok(gemini.reasonCodes.includes('registry:provider_capability_missing'));
+assert.ok(!gemini.allowed, 'Gemini remains blocked without an exact selected voice manifest');
 
 const syntheticManifest = {
   schemaVersion: 1, providerId: 'fixture-approved', modelId: 'fixture-model@sha256:fixture',
