@@ -111,6 +111,7 @@ async function startServer() {
   // Local-only multi-user authentication. Production remains disabled until a separate
   // identity provider and durable multi-instance storage design is reviewed.
   app.get('/api/auth/me', (req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (!localAuthEnabled) {
       res.json({ enabled: false, user: null, registrationAllowed: false });
       return;
