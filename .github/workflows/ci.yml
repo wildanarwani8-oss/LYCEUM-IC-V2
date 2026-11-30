@@ -28,6 +28,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: TypeScript validation
         run: bun run lint
+      - name: Local authentication tests
+        run: bun run test:auth
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
       - name: Character motion tests
