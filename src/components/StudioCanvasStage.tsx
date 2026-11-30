@@ -9,6 +9,8 @@ import {
   VideoProject,
   VideoSegment,
 } from '../types/studio';
+import { drawBackdrop2D } from '../animation/trio/drawBackdrop2D';
+import { renderTrioSceneFrame } from '../animation/trio/trioSceneRenderer';
 
 export interface StudioCanvasHandle {
   exportSegmentFrames: (
@@ -92,23 +94,35 @@ export function renderStudioFrame(params: {
   } = params;
 
   const isVertical = height > width;
+  if (!segment.trioScene || segment.trioScene.enabled) {
+    renderTrioSceneFrame({
+      ctx,
+      width,
+      height,
+      project,
+      segment,
+      timeSec,
+      durationSec,
+      backdropImg,
+      portraitImg,
+      aquilaImg,
+      liveEnergy,
+      showSafeArea,
+    });
+    return;
+  }
+
   ctx.clearRect(0, 0, width, height);
 
-  // 1. Studio Backdrop
-  if (backdropImg) {
-    const scale = Math.max(width / backdropImg.width, height / backdropImg.height);
-    const dw = backdropImg.width * scale;
-    const dh = backdropImg.height * scale;
-    ctx.drawImage(backdropImg, (width - dw) / 2, (height - dh) / 2, dw, dh);
-    ctx.fillStyle = 'rgba(11, 24, 46, 0.22)';
-    ctx.fillRect(0, 0, width, height);
-  } else {
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, '#e0f2fe');
-    grad.addColorStop(1, '#f8fafc');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-  }
+  // 1. Studio / Presentation Backdrop
+  drawBackdrop2D({
+    ctx,
+    width,
+    height,
+    backdrop: segment.animation.backdrop,
+    timeSec,
+    fallbackImg: backdropImg,
+  });
 
   // Entry transition progress (0..1 in first 0.45s)
   const transT = Math.min(1, Math.max(0, timeSec / 0.45));
@@ -118,7 +132,7 @@ export function renderStudioFrame(params: {
     slideOffsetX = (1 - easeOut) * 60;
   }
 
-  // 2. LIYCEUM | IX Aquila Header Crest + Official Slogan
+  // 2. LYCEUM | IX Aquila Header Crest + Official Slogan
   ctx.save();
   ctx.translate(isVertical ? 48 : 44, isVertical ? 42 : 28);
   const badgeW = isVertical ? 540 : 430;
@@ -148,7 +162,7 @@ export function renderStudioFrame(params: {
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = `700 ${isVertical ? 21 : 17}px "Plus Jakarta Sans", sans-serif`;
-  ctx.fillText('LIYCEUM | IX · Pak Guru Aidan', logoSize + 20, isVertical ? 33 : 27);
+  ctx.fillText('LYCEUM | IX · Pak Guru Aidan', logoSize + 20, isVertical ? 33 : 27);
   ctx.fillStyle = '#7dd3fc';
   ctx.font = `500 ${isVertical ? 14 : 12}px "DM Sans", sans-serif`;
   ctx.fillText(OFFICIAL_PERSONA.slogan, logoSize + 20, isVertical ? 55 : 45);
@@ -462,7 +476,9 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       (async () => {
         try {
           const [portrait, aquila, sky, navy, frost] = await Promise.all([
-            loadImage(project.referencePortraitUrl).catch(() => null),
+            loadImage(project.referencePortraitUrl).catch(() =>
+              loadImage(OFFICIAL_ASSETS.portraitFallback).catch(() => null),
+            ),
             loadImage(OFFICIAL_ASSETS.aquilaLogo).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.sky_studio).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.navy_academic).catch(() => null),
