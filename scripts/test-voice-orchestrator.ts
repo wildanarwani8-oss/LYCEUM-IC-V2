@@ -38,7 +38,10 @@ try {
     text: 'Halo, ini pengujian worker lokal.',
   });
   assert.equal(job.status, 'queued');
-  assert.equal(orchestrator.claimDistributedBenchmarkJob('unknown-node'), null);
+  assert.throws(
+    () => orchestrator.claimDistributedBenchmarkJob('unknown-node'),
+    /Node belum terdaftar/i,
+  );
 
   const claimed = orchestrator.claimDistributedBenchmarkJob('node-local-01');
   assert.equal(claimed?.id, job.id);
