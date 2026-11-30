@@ -86,3 +86,13 @@ Proposed adapter mapping:
   - Kokoro API/catalogue: https://github.com/hangry-labs/kokoroTTS/blob/main/kokorotts/README.md
   - Piper HTTP API and implementation: https://github.com/hawkhai/piper-tts/blob/main/docs/API_HTTP.md and https://github.com/hawkhai/piper-tts/blob/main/src/piper/http_server.py
   - Piper voice catalogue: https://github.com/hawkhai/piper-tts/blob/main/docs/VOICES.md
+
+
+## 2026-12-01 — Proposed Laras and Qwen Sunda adapter design
+
+See `docs/LOCAL-TTS-PROVIDER-ADAPTER-CONTRACTS.md` for the complete provider-neutral interface, Laras HTTP mapping, proposed Qwen local companion boundary, normalized errors, license manifest and deterministic mocked fixture matrix.
+
+- Laras is an Indonesian-only HTTP provider candidate: `GET /health`, `POST /tts`, explicit bounded `takes`, configured server-side voice path, 24 kHz mono PCM16 WAV. Arbitrary caller-supplied voice paths are forbidden. Streaming is deferred. Pace control is not documented and must reject non-default values.
+- Qwen Sunda does not document a native HTTP endpoint in the fine-tune card. The proposed boundary is an AINUN-owned local companion wrapper around a pinned Python engine API; this is a design, not an upstream protocol. Require explicit `su` and `sunda_speaker`, never `auto`; verify the actual API because the fine-tune sample points at an Indonesian repository ID.
+- Add a hard license manifest gate (`approved|blocked|unknown`) before provider registration. Piper official News TTS is blocked by linked CC-BY-NC-SA 4.0 dataset; Indo Goreng is unknown because no license is specified; Qwen Sunda requires legal review of SLR44 CC-BY-SA 4.0 vs declared Apache-2.0 fine-tune.
+- This is documentation and mocked fixture design only. No provider implementation, dependency installation, model loading, network request, local service or synthesis is part of this change.
