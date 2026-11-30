@@ -58,6 +58,34 @@ function writeState(state: OrchestrationState): void {
   fs.renameSync(temp, STATE_FILE);
 }
 
+function isValidWavContainer(audio: Buffer): boolean {
+  if (audio.length < 44 || audio.length > MAX_AUDIO_BYTES
+    || audio.toString('ascii', 0, 4) !== 'RIFF'
+    || audio.toString('ascii', 8, 12) !== 'WAVE') return false;
+
+  const declaredRiffSize = audio.readUInt32LE(4);
+  if (declaredRiffSize < 36 || declaredRiffSize + 8 > audio.length) return false;
+
+  const riffEnd = declaredRiffSize + 8;
+  let offset = 12;
+  let hasFormat = false;
+  let hasData = false;
+  while (offset + 8 <= riffEnd) {
+    const chunkId = audio.toString('ascii', offset, offset + 4);
+    const chunkSize = audio.readUInt32LE(offset + 4);
+    const chunkStart = offset + 8;
+    const chunkEnd = chunkStart + chunkSize;
+    if (chunkEnd > riffEnd) return false;
+    if (chunkId === 'fmt ') {
+      if (chunkSize < 16) return false;
+      hasFormat = true;
+    }
+    if (chunkId === 'data') hasData = true;
+    offset = chunkEnd + (chunkSize % 2);
+  }
+  return hasFormat && hasData && offset <= riffEnd;
+}
+
 export function isVoiceNodeTokenConfigured(): boolean {
   return Boolean(process.env.AINUN_VOICE_NODE_TOKEN && process.env.AINUN_VOICE_NODE_TOKEN.length >= 32);
 }
@@ -213,9 +241,7 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
         throw new Error('Audio benchmark harus WAV dan maksimal 15 MB.');
       }
       const audio = Buffer.from(audioBase64, 'base64');
-      if (audio.length < 44 || audio.length > MAX_AUDIO_BYTES
-        || audio.toString('ascii', 0, 4) !== 'RIFF'
-        || audio.toString('ascii', 8, 12) !== 'WAVE') {
+      if (!isValidWavContainer(audio)) {
         throw new Error('File audio WAV tidak valid atau melewati batas ukuran.');
       }
       fs.mkdirSync(AUDIO_DIR, { recursive: true });
