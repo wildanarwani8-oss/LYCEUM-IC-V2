@@ -46,7 +46,8 @@ assert.equal(accepted.summary.folderCount,5);
 assert.equal(accepted.summary.boundingDividerCount,5);
 assert.equal(accepted.summary.recordCount,34);
 
-const wrongMembership=validatePsd(buildFixture('leg-left'),expected);\nassert.equal(wrongMembership.ok,false);
+const wrongMembership=validatePsd(buildFixture('leg-left'),expected);
+assert.equal(wrongMembership.ok,false);
 assert.ok(wrongMembership.errors.some(e=>e.includes('leg-left') && e.includes('must be inside folder')));
 
 const wrongSize=validatePsd(fixture,{...expected,width:900});
