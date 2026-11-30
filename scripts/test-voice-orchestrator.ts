@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const originalCwd = process.cwd();
+const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-voice-orchestrator-'));
+const token = 'test-only-voice-node-token-0123456789abcdef';
+process.env.AINUN_VOICE_NODE_TOKEN = token;
+process.chdir(temporaryRoot);
+
+try {
+  const orchestrator = await import('../server/voiceOrchestrator.ts');
+
+  assert.equal(orchestrator.isVoiceNodeTokenConfigured(), true);
+  assert.equal(orchestrator.verifyVoiceNodeToken(token), true);
+  assert.equal(orchestrator.verifyVoiceNodeToken('incorrect-token'), false);
+  assert.equal(orchestrator.verifyVoiceNodeToken(undefined), false);
+
+  assert.throws(
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'gemini-tts', text: 'Uji suara.' }),
+    /FREE-FIRST/i,
+  );
+  assert.throws(
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: '   ' }),
+    /Teks benchmark wajib diisi/i,
+  );
+
+  orchestrator.heartbeatVoiceNode({
+    id: 'node-local-01',
+    name: 'Local test node',
+    capabilities: ['kokoro-tts'],
+    maxConcurrency: 1,
+  });
+
+  const job = orchestrator.createDistributedBenchmarkJob({
+    providerId: 'kokoro-tts',
+    text: 'Halo, ini pengujian worker lokal.',
+  });
+  assert.equal(job.status, 'queued');
+  assert.equal(orchestrator.claimDistributedBenchmarkJob('unknown-node'), null);
+
+  const claimed = orchestrator.claimDistributedBenchmarkJob('node-local-01');
+  assert.equal(claimed?.id, job.id);
+  assert.equal(claimed?.status, 'running');
+  assert.equal(claimed?.assignedNodeId, 'node-local-01');
+  assert.throws(
+    () => orchestrator.renewDistributedBenchmarkJobLease(job.id, 'other-node'),
+    /bukan milik node ini/i,
+  );
+
+  const wav = Buffer.alloc(46);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(38, 4);
+  wav.write('WAVE', 8);
+  wav.write('fmt ', 12);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(24000, 24);
+  wav.writeUInt32LE(48000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(2, 40);
+  wav.writeInt16LE(1200, 44);
+
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+      status: 'completed',
+      result: { format: 'mp3', audioBase64: wav.toString('base64') },
+    }),
+    /harus WAV/i,
+  );
+
+  const completed = orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+    status: 'completed',
+    result: {
+      format: 'wav',
+      audioBase64: wav.toString('base64'),
+      sampleRate: 24000,
+      channels: 1,
+      durationSec: 1 / 24000,
+      voiceId: 'local-test',
+      modelVersion: 'fixture-1',
+    },
+  });
+  assert.equal(completed.status, 'completed');
+  assert.equal(completed.result?.audioBytes, wav.length);
+  assert.equal(
+    completed.result?.audioUrl,
+    `/api/ainun/voice/benchmarks/audio/${job.id}.wav`,
+  );
+  const audioPath = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${job.id}.wav`);
+  assert.deepEqual(fs.readFileSync(audioPath), wav);
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', { status: 'completed' }),
+    /bukan milik node ini/i,
+  );
+
+  const status = orchestrator.getVoiceOrchestrationStatus();
+  assert.equal(status.freeFirst, true);
+  assert.equal(status.cloudProvidersEnabled, false);
+  assert.equal(status.jobs[0]?.id, job.id);
+  assert.equal('text' in status.jobs[0]!, false);
+  console.log('Voice orchestrator tests passed: FREE-FIRST queue, node claim/ownership, lease renewal guard, WAV persistence and status privacy.');
+} finally {
+  process.chdir(originalCwd);
+  fs.rmSync(temporaryRoot, { recursive: true, force: true });
+}
