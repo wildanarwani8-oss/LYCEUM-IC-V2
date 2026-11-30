@@ -42,6 +42,10 @@ function publicNode(node: StoredCredential): ProvisionedVoiceNode {
   return safe;
 }
 
+export function hasActiveVoiceNodeCredentials(): boolean {
+  return readStore().nodes.some((node) => !node.revokedAt);
+}
+
 export function listProvisionedVoiceNodes(): ProvisionedVoiceNode[] {
   return readStore().nodes.map(publicNode);
 }
