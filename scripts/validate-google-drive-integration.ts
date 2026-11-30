@@ -6,7 +6,8 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 const server = read('server/googleDrive.ts');
 const picker = read('src/services/googleDrivePicker.ts');
 const client = read('src/services/googleDrive.ts');
-const env = read('.env.example');\nconst settings = read('src/components/SettingsModal.tsx');
+const env = read('.env.example');
+const settings = read('src/components/SettingsModal.tsx');
 const checks: Array<[string, boolean]> = [
   ['least-privilege drive.file scope', server.includes('https://www.googleapis.com/auth/drive.file') && !server.includes('auth/drive"')],
   ['OAuth state is random and expires', server.includes('randomBytes(32)') && server.includes('600000')],
