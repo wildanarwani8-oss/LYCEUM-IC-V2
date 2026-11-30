@@ -159,6 +159,10 @@
   "renderStackBackToFront": [
     "leg-left",
     "leg-right",
+    "torso",
+    "shirt",
+    "vest",
+    "jacket-back",
     "arm-left-upper",
     "arm-right-upper",
     "arm-left-fore",
@@ -168,10 +172,6 @@
     "hand-left-open",
     "hand-right-open",
     "hand-right-point",
-    "torso",
-    "jacket-back",
-    "shirt",
-    "vest",
     "neck",
     "head-base",
     "hair",
@@ -179,8 +179,8 @@
     "eyes",
     "glasses",
     "nose",
-    "facial-hair",
-    "mouth"
+    "mouth",
+    "facial-hair"
   ],
   "face": {
     "neutral": "Use existing V1 face as the base pose.",
