@@ -10,7 +10,8 @@ The contract contains **11 global visual/editor checks** and **24 per-layer chec
 
 1. The actual editable PSD master, accepted by `validate:aidan-psd-binary`.
 2. A separate PSD copy saved by the target editor, closed, then reopened successfully (round-trip copy).
-3. Binary validation JSON reports for both the source PSD and the editor round-trip PSD; both must pass and hash their exact inspected files.\n4. A JSON report based on `docs/templates/pak-guru-aidan-psd-visual-qc-report.template.json`.
+3. Binary validation JSON reports for both the source PSD and the editor round-trip PSD; both must pass and hash their exact inspected files.
+4. A JSON report based on `docs/templates/pak-guru-aidan-psd-visual-qc-report.template.json`.
 5. Evidence files, such as editor screenshots, isolated-layer views, composite comparisons and motion-test captures. Every evidence item must have a SHA-256 digest.
 
 No example artwork, sample PSD, synthetic screenshots or fabricated evidence are included in this repository.
