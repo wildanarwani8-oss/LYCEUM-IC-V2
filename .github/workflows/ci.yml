@@ -31,5 +31,7 @@ jobs:
         run: npm run test:ainun-design
       - name: AINUN local companion security checks
         run: npm run test:ainun-companion
+      - name: AINUN PSD preflight tests
+        run: npm run test:ainun-psd
       - name: Production build
         run: npm run build
