@@ -21,6 +21,9 @@ The current Library contains four PSD drafts: `Pak-Guru-Aidan-Working-Master.psd
 
 The cleaned pointing cutout PNG was checked against `pointing-cutout-qa.json`: 900×1200 RGBA, alpha counts of 841,831 fully transparent, 134,682 fully opaque and 103,487 partially transparent pixels; its SHA-256 matches the QA record. Its nontransparent bounding box is (234, 40)–(666, 1160). It remains a single flattened character image, not 24 independently editable body parts.
 
+### Stage 2A binary source audit (2026-11-30)
+The Library package `Pak-Guru-Aidan-Stage-2A-Reference-QC.zip` was extracted and its `Pak-Guru-Aidan-Working-Master.psd` binary was inspected. Despite the package's `PRODUCTION-STATUS.md` describing a separate canonical-reference layer and extracted-character layer, the PSD's actual layer-info record count is **one**. The PSD is 1536×1024 RGB/8-bit and is therefore not a two-layer editable character master. The package also contains useful face, expression, gesture and turnaround reference crops, but no independent animation-part PNG exports. The machine-readable hashes, dimensions, layer count, and audit verdict are recorded in `source-artwork-audit.json`.
+
 This checkpoint is **not** the final editable character PSD. It does not contain independently editable head, hair, eyes, glasses, mouth, torso, jacket, arms, hands, legs and shoes layers. The whole-character PNG is not a per-part export pack. No rig or animation QC can pass on this checkpoint.
 
 
