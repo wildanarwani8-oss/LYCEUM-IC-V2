@@ -57,13 +57,14 @@ Poster/key-art compositions remain supporting references only, not rig source ar
 | Editable master format | APPROVED / LOCKED | Layered Adobe PSD (`.psd`) |
 | Content layers | CONTRACT-DEFINED | Exactly 24 real, named content layers |
 | Group folders | CONTRACT-DEFINED | Exactly five named folders below |
-| Master canvas | PROPOSED | 1800 × 2400 px (2× runtime); confirm framing/margins against final approved artwork before locking |
+| Master canvas | PROPOSED | 1800 × 2400 px (2× runtime); confirm framing/margins against final approved artwork before locking. The current 900×1200 alignment proof has only 1 px top and 10 px bottom clearance; it is not sufficient to lock this proposal. |
 | Runtime export canvas | APPROVED / LOCKED | 900 × 1200 px |
 | Aspect ratio | CONTRACT-DEFINED | 3:4 |
 | Color | CONTRACT-DEFINED | RGB, 8-bit, sRGB |
 | Background | CONTRACT-DEFINED | Transparent |
 | Registration | APPROVED / LOCKED | Every export retains identical full canvas and origin; no independent cropping |
-| Supporting editable vector formats | APPROVED / LOCKED | CorelDRAW (`.cdr`) and Adobe Illustrator native files (`.ai`) may be used as supporting/editable source assets where appropriate; they do not replace the layered PSD master or runtime PNG exports. |\n| Vector substitute | PROHIBITED | Do not use SVG as a production deliverable or substitute. The agreed production file set is PSD, PNG, CDR, and Adobe Illustrator native files. |
+| Supporting editable vector formats | APPROVED / LOCKED | CorelDRAW (`.cdr`) and Adobe Illustrator native files (`.ai`) may be used as supporting/editable source assets where appropriate; they do not replace the layered PSD master or runtime PNG exports. |
+| Vector substitute | PROHIBITED | Do not use SVG as a production deliverable or substitute. The agreed production file set is PSD, PNG, CDR, and Adobe Illustrator native files. |
 
 If the proposed 1800 × 2400 master canvas does not preserve the approved full-body framing and margins, stop and request owner confirmation before changing the proposal.
 
