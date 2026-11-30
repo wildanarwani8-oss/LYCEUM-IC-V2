@@ -135,9 +135,14 @@ try {
   assert.equal(contractProbe.voiceId, 'id-local-voice-01');
   assert.equal(contractProbe.paceRate, 1.1);
   assert.equal(contractProbe.expressionStyle, 'warm educational');
+  const workerHeaders = { 'content-type': 'application/json', 'x-ainun-node-token': provisioned.token };
+  const initialHeartbeat = await fetch(`${coordinatorUrl}/api/ainun/voice/nodes/heartbeat`, {
+    method: 'POST', headers: workerHeaders, body: '{}',
+  });
+  assert.equal(initialHeartbeat.status, 200);
   const directClaimResponse = await fetch(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-ainun-node-token': provisioned.token },
+    headers: workerHeaders,
     body: '{}',
   });
   assert.equal(directClaimResponse.status, 200);
