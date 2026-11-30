@@ -3,10 +3,10 @@
   "character": "Pak Guru Aidan",
   "status": "production_preparation_spec_only_not_artwork_or_psd",
   "authority": {
-    "canonical_model_sheet": "Lembar Karakter Pak Guru Aidan.png",
+    "canonical_model_sheet": "Lembar Karakter Kelas Santai(2).png",
     "rule": "Canonical model sheet and approved supporting references govern identity. Preserve face, side-combed black hair, dark rectangular glasses, subtle moustache/light beard, black suit and vest, white open-collar shirt, proportions and expression language. No redesign.",
-    "canonical_model_sheet_sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967",
-    "approval_note": "CEO-approved as the primary visual source for the Pak Guru Aidan rig on 2026-11-30. Preserve original bytes unchanged."
+    "canonical_model_sheet_sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+    "approval_note": "Owner-confirmed canonical model sheet on 2026-11-30: Lembar Karakter Kelas Santai(2).png. Prior source audit records 1536x1024 RGBA and the SHA-256 above; re-verify the exact original binary at intake and preserve its bytes unchanged."
   },
   "source_gate": {
     "approved_high_resolution_full_body_front_master_required": false,
