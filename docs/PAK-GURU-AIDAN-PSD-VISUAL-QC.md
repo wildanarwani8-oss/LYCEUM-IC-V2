@@ -10,8 +10,8 @@ The contract contains **11 global visual/editor checks** and **24 per-layer chec
 
 1. The actual editable PSD master, accepted by `validate:aidan-psd-binary`.
 2. A separate PSD copy saved by the target editor, closed, then reopened successfully (round-trip copy).
-3. A JSON report based on `docs/templates/pak-guru-aidan-psd-visual-qc-report.template.json`.
-4. Evidence files, such as editor screenshots, isolated-layer views, composite comparisons and motion-test captures. Every evidence item must have a SHA-256 digest.
+3. Binary validation JSON reports for both the source PSD and the editor round-trip PSD; both must pass and hash their exact inspected files.\n4. A JSON report based on `docs/templates/pak-guru-aidan-psd-visual-qc-report.template.json`.
+5. Evidence files, such as editor screenshots, isolated-layer views, composite comparisons and motion-test captures. Every evidence item must have a SHA-256 digest.
 
 No example artwork, sample PSD, synthetic screenshots or fabricated evidence are included in this repository.
 
@@ -55,7 +55,7 @@ evidence/
 
 The filenames above are illustrative only. They are not present or asserted to exist. Use the actual deliverables and evidence generated during review.
 
-Fill `source_psd`, `round_trip_psd`, and `binary_validation` with relative file paths and SHA-256 digests. The binary validation JSON must contain `ok: true` and a `sha256` matching the exact source PSD. Populate review metadata and all 35 checks. Every check must have status `pass`, at least one evidence item, a non-empty description, and an accurate SHA-256 digest.
+Fill `source_psd`, `round_trip_psd`, `binary_validation`, and `round_trip_binary_validation` with relative file paths and SHA-256 digests. Both binary validation JSON files must contain `ok: true`, and each `sha256` must match its corresponding exact PSD file. Populate review metadata and all 35 checks. Every check must have status `pass`, at least one evidence item, a non-empty description, and an accurate SHA-256 digest.
 
 Evidence paths are relative to the evidence root. Absolute paths and parent-directory traversal are rejected. The validator checks file existence and hashes, not the semantic truth of screenshots; the named reviewer remains accountable for visual judgement.
 
@@ -75,7 +75,7 @@ bun run validate:aidan-psd-visual-qc -- --report evidence/qc-report.json --evide
 
 The real-report mode fails unless:
 - source PSD, round-trip PSD and binary validation report exist and match their hashes;
-- binary validation reports `ok: true` and hashes the exact source PSD;
+- both binary validation reports say `ok: true`, hash their corresponding exact PSDs, and match the current provisional master canvas;
 - reviewer, timestamp, editor and editor version are supplied;
 - all 11 global checks and all 24 layer checks appear exactly once;
 - all 35 checks are marked pass and have existing, hash-verified evidence.
