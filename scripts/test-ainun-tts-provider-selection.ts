@@ -138,7 +138,8 @@ assert.equal(selectAinunProviders('speech-generation', [bypassAttempt]).length, 
 assert.equal(rankAinunProviders('speech-generation', [bypassAttempt], undefined, { monetizedJob: true }).length, 0);
 assert.equal(rankAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'REVIEW_REQUIRED' }], undefined, { monetizedJob: true }).length, 0);
 assert.equal(rankAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'DENY' }], undefined, { monetizedJob: true }).length, 0);
-assert.equal(rankAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'ALLOW' }], undefined, { monetizedJob: true }).length, 1);
+assert.equal(rankAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'ALLOW' }], undefined, { monetizedJob: true }).length, 0, 'generic router must reject even forged ALLOW labels; only routeAinunTtsTask may rank TTS');
+assert.equal(selectAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'ALLOW' }]).length, 0, 'generic selection API cannot bypass the manifest evaluator');
 
 const noFallback = routeAinunTtsTask({
   candidates: [candidate('laras', larasManifest, larasCapability)],
