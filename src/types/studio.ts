@@ -279,9 +279,9 @@ export const OFFICIAL_ASSETS = {
   portrait: '/assets/aistudio/Gemini_Generated_Image_xgo2xvxgo2xvxgo2_97d4fcfd.jpeg',
   portraitFallback: '/src/assets/images/pak_guru_aidan_portrait_1795771325045.jpg',
   backdrops: {
-    science_lab: '/src/assets/images/studio_backdrop_light_1795771327553.jpg',
-    history_gallery: '/src/assets/images/studio_backdrop_sky_1795771325556.jpg',
-    knowledge_library: '/src/assets/images/studio_backdrop_navy_1795771326947.jpg',
+    science_lab: '/assets/presentation/backgrounds/science-lab.svg',
+    history_gallery: '/assets/presentation/backgrounds/history-gallery.svg',
+    knowledge_library: '/assets/presentation/backgrounds/library-knowledge.svg',
     sky_studio: '/src/assets/images/studio_backdrop_sky_1795771325556.jpg',
     navy_academic: '/src/assets/images/studio_backdrop_navy_1795771326947.jpg',
     frost_classroom: '/src/assets/images/studio_backdrop_light_1795771327553.jpg',
