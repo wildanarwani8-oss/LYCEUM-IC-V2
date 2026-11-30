@@ -4,11 +4,29 @@
   "audit_date": "2026-11-30",
   "status": "repository_inventory_verified_visual_pixel_inspection_blocked",
   "canonical": {
-    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
-    "branch": "main",
-    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
-    "bytes": 2705593,
-    "authority": "owner-confirmed canonical; immutable"
+    "references": [
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "bytes": 2603293,
+        "authority": "owner-approved canonical poster reference; immutable"
+      },
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "bytes": 2575655,
+        "authority": "owner-approved co-equal canonical poster reference; immutable"
+      }
+    ],
+    "archived_former_reference": {
+      "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "bytes": 2705593,
+      "authority": "archived supporting reference; not current canonical authority"
+    }
   },
   "repository_inventory": [
     {
@@ -51,7 +69,7 @@
       "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
       "sha": "c0ad04d3570a943811954b2cead8528e511ad820",
       "bytes": 2705593,
-      "role": "canonical model sheet"
+      "role": "archived supporting reference; not current canonical authority"
     },
     {
       "path": "public/assets/aistudio/Lembar_Karakter_Master_Kelas_Santai_c7a1f68c.png",
@@ -75,13 +93,13 @@
       "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
       "sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
       "bytes": 2603293,
-      "role": "supporting poster reference; exact visual content pending"
+      "role": "co-equal canonical poster reference"
     },
     {
       "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
       "sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
       "bytes": 2575655,
-      "role": "supporting poster reference; exact visual content pending"
+      "role": "co-equal canonical poster reference"
     }
   ],
   "retrieval_test": {
@@ -100,7 +118,7 @@
     "master_canvas_approval": false,
     "reason": "No image pixels have been decoded or displayed. Exact cut geometry must not be fabricated."
   },
-  "required_next_action": "Provide the canonical PNG and approved supporting sheets as directly readable image attachments or through an image-capable repository/file connector. Then inspect at native resolution, assign character-facing left/right, annotate exact cut contours/bounds, and commit reviewed map assets to GitHub.",
+  "required_next_action": "Use the two co-equal approved poster references for identity comparison. Pixel-accurate extraction still requires actual readable image bytes through an image-capable path; then inspect native resolution, annotate reviewed contours, and commit assets. Do not invent pixel bounds, masks or pivots.",
   "rules": [
     "Canonical source remains unchanged.",
     "No guessed coordinates or pivots.",
