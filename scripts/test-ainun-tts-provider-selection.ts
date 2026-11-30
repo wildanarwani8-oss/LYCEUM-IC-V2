@@ -4,6 +4,7 @@ import {
   rankAinunProviders,
   selectAinunProviders,
   type AinunProviderCandidate,
+  type AinunTaskKind,
 } from '../src/ai/ainunOrchestration.ts';
 import { routeAinunTtsTask, type AinunTtsRouteCandidate } from '../src/ai/ainunTtsProviderSelection.ts';
 
@@ -13,7 +14,7 @@ const capabilityById = new Map(registry.providers.map((item: Record<string, any>
 
 const base = {
   name: 'synthetic TTS fixture',
-  capabilities: ['speech-generation'] as const,
+  capabilities: ['speech-generation'] as AinunTaskKind[],
   availability: 'ready' as const,
   costClass: 'self-host-compute' as const,
   qualityScore: 0.99,
