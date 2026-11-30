@@ -2,7 +2,10 @@
   "schema_version": "1.0.0",
   "character": "Pak Guru Aidan",
   "status": "authoring_plan_only_not_runtime_manifest",
-  "source_art": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+  "source_art": [
+    "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+    "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png"
+  ],
   "canvas": {
     "width": 900,
     "height": 1200,
@@ -325,5 +328,29 @@
     }
   ],
   "source_art_sha256": null,
-  "source_art_role": "Owner-confirmed primary visual source in public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png on main (Git blob c0ad04d3570a943811954b2cead8528e511ad820); preserve original unchanged. Binary SHA-256 remains pending until the selected source binary is accessible."
+  "source_art_role": "Both owner-approved Kelas Santai posters are co-equal canonical visual authorities; preserve both originals unchanged. Former Lembar Karakter source is archived supporting reference only.",
+  "canonical_references": {
+    "status": "owner_approved_coequal_canonical_pair",
+    "approval_date": "2026-11-30",
+    "references": [
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "git_branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal owner-approved canonical poster reference"
+      },
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "git_branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal owner-approved canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "git_branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; not active canonical authority"
+    }
+  }
 }
