@@ -14,7 +14,8 @@ function block(key:string,payload:Buffer) {
 function layerRecord(name:string,divider:number|null,compression=0,corrupt=false) {
   const isContent=divider===null;
   const bounds=Buffer.concat([be32(0),be32(0),be32(isContent?1:0),be32(isContent?1:0)]);
-  const channels=isContent?Buffer.concat([be16(0),be32(3),be16(1),be32(3),be16(2),be32(3)]):Buffer.alloc(0);
+  const channelLength=corrupt?2:compression===0?3:compression===1?6:2+deflateSync(Buffer.from([127])).length;
+  const channels=isContent?Buffer.concat([be16(0),be32(channelLength),be16(1),be32(channelLength),be16(2),be32(channelLength)]):Buffer.alloc(0);
   const channelCount=be16(isContent?3:0);
   const pascal=Buffer.concat([Buffer.from([Math.min(255,Buffer.byteLength(name))]),Buffer.from(name).subarray(0,255)]);
   const pascalPadded=Buffer.concat([pascal,Buffer.alloc((4-pascal.length%4)%4)]);
