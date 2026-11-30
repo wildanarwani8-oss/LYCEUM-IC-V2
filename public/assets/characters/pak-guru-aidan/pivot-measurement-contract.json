@@ -216,5 +216,31 @@
     "Reviewer confirms left/right naming and anatomy against canonical character-facing convention.",
     "No rig-raster-manifest.json is created or released until all gates pass."
   ],
-  "release_rule": "This file is a measurement protocol only. It contains no measured coordinates and is not a runtime rig manifest. Do not populate rig-spec pivots or generate rig-raster-manifest.json until a real report passes the validator and human visual QC."
+  "release_rule": "This file is a measurement protocol only. It contains no measured coordinates and is not a runtime rig manifest. Do not populate rig-spec pivots or generate rig-raster-manifest.json until a real report passes the validator and human visual QC.",
+  "layer_export_filename": {
+    "leg-left": "leg-left.png",
+    "leg-right": "leg-right.png",
+    "torso": "torso.png",
+    "shirt": "shirt.png",
+    "vest": "vest.png",
+    "jacket-back": "jacket-back.png",
+    "arm-left-upper": "arm-left-upper.png",
+    "arm-right-upper": "arm-right-upper.png",
+    "arm-left-fore": "arm-left-fore.png",
+    "arm-right-fore": "arm-right-fore.png",
+    "hand-left": "hand-left.png",
+    "hand-right": "hand-right.png",
+    "hand-left-open": "hand-left-open.png",
+    "hand-right-open": "hand-right-open.png",
+    "hand-right-point": "hand-right-point.png",
+    "neck": "neck.png",
+    "head-base": "head-base.png",
+    "hair": "hair.png",
+    "eyebrows": "eyebrows.png",
+    "eyes": "eyes.png",
+    "glasses": "glasses.png",
+    "nose": "nose.png",
+    "mouth": "mouth.png",
+    "facial-hair": "facial-hair.png"
+  }
 }
