@@ -148,6 +148,7 @@ function selectVoice(
 }
 
 function validateJob(job: NativeTtsJob, provider: 'kokoro' | 'piper'): void {
+  if (!job.voiceId?.trim()) throw new NativeTtsError(`${provider} requires an explicit voiceId; defaults are disabled.`, 'VOICE_REQUIRED');
   if (!job.text.trim()) throw new NativeTtsError('TTS text must not be empty.', 'EMPTY_TEXT');
   if (!Number.isFinite(job.paceRate) || job.paceRate < 0.75 || job.paceRate > 1.5) {
     throw new NativeTtsError('paceRate must be between 0.75 and 1.5.', 'INVALID_PACE');
