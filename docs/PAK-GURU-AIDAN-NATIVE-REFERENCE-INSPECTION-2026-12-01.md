@@ -125,3 +125,17 @@ Use this as the provisional side assignment when tracing the pointing pose:
 - `arm-left-upper` / `arm-left-fore` / `hand-left`: viewer-right hanging/watch arm.
 
 This resolves only the pose-side naming. It does not establish joint coordinates, contours, masks, or hidden anatomy.
+
+
+## 9. Additional Library PSD draft audit — 2026-12-01
+
+Four PSD files were materialized from the Library and parsed directly from their original bytes. All four are PSD v1 RGB 8-bit files, but each contains exactly **one actual layer record**:
+
+| File | Canvas | Layer records | SHA-256 |
+|---|---:|---:|---|
+| `Pak-Guru-Aidan-Pointing-Cleaned-PSD-Draft.psd` | 900×1200 | 1 | `f0c8e51a227aaaea59cac8ff27e5d83ce605ca35b10b909bada8b0cd895633b8` |
+| `Pak-Guru-Aidan-Pointing-Pose-PSD-Draft.psd` | 900×1200 | 1 | `ea3eea5b633bd28d8ebaa09d3391101def0c132732cc556ae25c66b71ebd1150` |
+| `Pak-Guru-Aidan-Provisional-2Layer-PSD.psd` | 900×1200 | 1 | `cbb4f1da7d0e67847651c5905d7baf18ec77f2c7edcbc0266ac41313b89de93a` |
+| `Pak-Guru-Aidan-Working-Master.psd` | 1536×1024 | 1 | `7eff8512438d1c8438bd7004156faa2f0805489c312c72ff4dc27ee9c98e7d7d` |
+
+The file named `Pak-Guru-Aidan-Provisional-2Layer-PSD.psd` is also a single-layer file; the filename must not be treated as layer-count evidence. These remain reference/provisional drafts and are not a 24-layer editable master.
