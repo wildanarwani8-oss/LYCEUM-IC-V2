@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-local-auth-'));
+process.env.AUTH_MODE = 'local';
+process.env.AUTH_ALLOW_REGISTRATION = 'true';
+process.env.AUTH_STORE_PATH = path.join(temporaryDirectory, 'identity.json');
+
+try {
+  const auth = await import('../server/localAuth.ts');
+  const admin = auth.createUser('admin@example.test', 'a-strong-password-123', 'Local Admin');
+  assert.equal(admin.role, 'admin', 'first account must become administrator');
+
+  const member = auth.createUser('member@example.test', 'another-strong-pass-456', 'Local Member');
+  assert.equal(member.role, 'member', 'subsequent accounts must be members');
+  assert.equal(auth.authenticateCredentials('member@example.test', 'another-strong-pass-456')?.id, member.id);
+  assert.equal(auth.authenticateCredentials('member@example.test', 'incorrect-password'), null);
+
+  const session = auth.createSession(member.id);
+  assert.equal(auth.getUserForSessionToken(session)?.id, member.id);
+  auth.revokeSessionToken(session);
+  assert.equal(auth.getUserForSessionToken(session), null);
+
+  auth.assignUnownedProjectsToUser(['legacy-project'], admin.id);
+  assert.equal(auth.getProjectOwnerId('legacy-project'), admin.id);
+  auth.setProjectOwner('member-project', member.id);
+  assert.equal(auth.getProjectOwnerId('member-project'), member.id);
+  auth.removeProjectOwner('member-project');
+  assert.equal(auth.getProjectOwnerId('member-project'), null);
+
+  console.log('Local authentication checks passed.');
+} finally {
+  fs.rmSync(temporaryDirectory, { recursive: true, force: true });
+}
