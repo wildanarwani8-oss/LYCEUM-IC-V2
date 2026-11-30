@@ -27,7 +27,7 @@ async function verifyFile(root:string,entry:{path:string;sha256:string},label:st
   assert(digest.toLowerCase()===entry.sha256.toLowerCase(),`${label}: SHA-256 mismatch for ${entry.path}`);
   return file;
 }
-function validateContract(contract:any) {
+function validateContract(contract:any,spec:any) {
   assert(contract.schema_version==='1.0.0','Unsupported visual QC contract schema');
   assert(contract.character==='Pak Guru Aidan','Wrong character contract');
   assert(contract.status==='acceptance_contract_only_not_qc_evidence','Contract must not be represented as completed QC');
@@ -43,6 +43,8 @@ function validateContract(contract:any) {
   }
   const layerIds=contract.per_layer_checks.map((x:any)=>x.layer_id);
   assert(new Set(layerIds).size===24,'Per-layer QC must cover 24 unique layer IDs');
+  const approved=spec.layer_contract.entries.map((entry:any)=>({id:entry.id,name:entry.psd_layer_name}));
+  assert(JSON.stringify(contract.per_layer_checks.map((entry:any)=>({id:entry.layer_id,name:entry.layer_name})))===JSON.stringify(approved),'Per-layer QC IDs and names must match the approved 24-layer authoring contract');
   const specNames=contract.per_layer_checks.map((x:any)=>x.layer_name);
   assert(specNames.every((x:any)=>typeof x==='string' && x.length>0),'Per-layer names must be non-empty');
   return {globalCheckCount:contract.global_checks.length,perLayerCheckCount:contract.per_layer_checks.length,totalChecks:ids.length};
@@ -84,7 +86,8 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
 }
 async function main() {
   const contract=JSON.parse(await readFile(CONTRACT_PATH,'utf8'));
-  const contractSummary=validateContract(contract);
+  const spec=JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json','utf8'));
+  const contractSummary=validateContract(contract,spec);
   const args=process.argv.slice(2);
   const reportIndex=args.indexOf('--report');
   if(reportIndex<0) {
