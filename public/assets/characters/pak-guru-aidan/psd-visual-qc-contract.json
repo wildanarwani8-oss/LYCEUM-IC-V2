@@ -23,7 +23,8 @@
       "round_trip_psd",
       "binary_validation",
       "review",
-      "checks"
+      "checks",
+      "round_trip_binary_validation"
     ],
     "report_status_must_be": "all_pass",
     "every_check_requires": [
@@ -44,7 +45,8 @@
     "required_files": [
       "source_psd.path",
       "round_trip_psd.path",
-      "binary_validation.path"
+      "binary_validation.path",
+      "round_trip_binary_validation.path"
     ],
     "reviewer_fields": [
       "reviewer",
