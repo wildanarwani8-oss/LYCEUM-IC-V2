@@ -12,6 +12,14 @@ type Engine = {
   licenseReview: string;
 };
 
+type LocalBridgeStatus = {
+  state: 'not_implemented' | 'disconnected' | 'connected';
+  available: boolean;
+  paired: boolean;
+  executionEnabled: false;
+  message: string;
+};
+
 type RegistryResponse = {
   totalCandidates: number;
   connected: number;
@@ -52,6 +60,7 @@ const taskKinds = [
 
 export function AinunDesignRiggingPanel() {
   const [registry, setRegistry] = useState<RegistryResponse | null>(null);
+  const [bridgeStatus, setBridgeStatus] = useState<LocalBridgeStatus | null>(null);
   const [category, setCategory] = useState('all');
   const [taskKind, setTaskKind] = useState('character_rigging');
   const [routeResults, setRouteResults] = useState<Engine[] | null>(null);
@@ -66,6 +75,14 @@ export function AinunDesignRiggingPanel() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Registry belum dapat dimuat.');
       setRegistry(data);
+      try {
+        const bridgeResponse = await fetch('/api/ainun/design/bridge/status');
+        const bridgeData = await bridgeResponse.json();
+        if (!bridgeResponse.ok) throw new Error(bridgeData.error || 'Status bridge gagal dimuat.');
+        setBridgeStatus(bridgeData);
+      } catch {
+        setBridgeStatus(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat registry.');
     } finally {
@@ -115,6 +132,19 @@ export function AinunDesignRiggingPanel() {
         <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-3"><div className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{registry?.connected ?? '—'}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Sudah terhubung</div></div>
         <div className="rounded-xl bg-amber-50 dark:bg-amber-950/25 p-3"><div className="text-xl font-bold text-amber-700 dark:text-amber-300">{registry?.cataloguedNotConnected ?? '—'}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Belum terhubung</div></div>
         <div className="rounded-xl bg-slate-100 dark:bg-[#172a43] p-3"><div className="flex items-center gap-1 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-emerald-600" /> FREE-FIRST</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Mesin berbayar nonaktif</div></div>
+      </div>
+
+      <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-3 space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-amber-900 dark:text-amber-200">Local Design Bridge</span>
+          <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-200">
+            {bridgeStatus?.state === 'connected' ? 'TERHUBUNG' : bridgeStatus?.state === 'disconnected' ? 'TERPUTUS' : 'BELUM DIPASANG'}
+          </span>
+        </div>
+        <p className="text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-100/80">
+          {bridgeStatus?.message ?? 'Status bridge belum dapat dibaca. Katalog tetap tersedia, tetapi eksekusi aplikasi desktop belum aktif.'}
+        </p>
+        <p className="text-[10px] text-amber-800/80 dark:text-amber-200/70">Pairing eksplisit dan persetujuan setiap tugas wajib dilakukan sebelum integrasi lokal diaktifkan.</p>
       </div>
 
       <div className="rounded-xl border border-sky-200 dark:border-[#29466c] p-3 space-y-3">
