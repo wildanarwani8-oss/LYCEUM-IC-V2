@@ -82,6 +82,9 @@ try {
   };
   assert.ok(provisioned.token.startsWith('lvn_'));
   assert.equal(provisioned.node.capabilities[0], 'kokoro-tts');
+  const credentialStore = fs.readFileSync(path.join(temporaryRoot, 'storage', 'voice-node-credentials.json'), 'utf8');
+  assert.equal(credentialStore.includes(provisioned.token), false, 'raw credential must never be persisted');
+  assert.match(credentialStore, /"tokenHash": "[a-f0-9]{64}"/, 'only a SHA-256 digest is persisted');
 
   const listNodes = await fetch(base + '/api/ainun/voice/nodes', { headers: { cookie } });
   assert.equal(listNodes.status, 200);
