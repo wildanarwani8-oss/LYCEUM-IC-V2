@@ -91,7 +91,7 @@ export function evaluateAinunTtsDispatch(
   const candidate = {
     id: canonicalProviderId,
     name: String(provider.displayName ?? canonicalProviderId),
-    capabilities: ['speech-generation'] as const,
+    capabilities: ['speech-generation'],
     availability: runtimeReady ? 'ready' as const : 'offline' as const,
     costClass: 'self-host-compute' as const,
     qualityScore: 0.5,
