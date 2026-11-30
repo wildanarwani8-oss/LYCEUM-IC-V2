@@ -609,3 +609,9 @@ For a fresh chat, the CEO can use:
 - CI for the final code and audit tests is pending verification; do not claim success until GitHub Actions reports it.
 - No model downloads, inference, audio synthesis, worker process, service, runtime activation, dependency installation by this task, paid API, deployment or merge. PR #11 remains Draft/open/unmerged.
 - Repository handling note: one audit test file was briefly created on the default branch because the create-file call omitted its branch argument; it was immediately deleted in a follow-up commit. The final default-branch tree does not contain that file, but the add/delete commits remain in main history. No PR merge occurred. All intended implementation files are on `ainun/voice-orchestrator-tests`.
+
+
+- Final dispatch-audit CI correction: run `46485476269` first exposed a literal newline syntax error in the audit fixture; run `46485592710` then exposed an expectation mismatch because explicit `monetizedEligible: false` correctly returns `DENY` for monetized jobs. Fixed the fixture expectations without changing policy behavior.
+- GitHub Actions run `46485710999` for code/test commit `fd7e0d8eeed75f3b14b17f6ce2a313ec9fe54d7a` completed `success`. All four steps passed: manifest/provider registry validation, 13 policy fixtures, provider-selection/task-router integration fixtures, and the complete TTS dispatch-path audit.
+- The dispatch audit now verifies a synthetic approved positive control, denies current Laras/Qwen/Gemini/Kokoro/Piper paths, rejects forged ALLOW flags in generic router APIs, checks gate-before-adapter/enqueue/claim/worker source ordering, and confirms queue CLI requires explicit voice and language.
+- PR #11 head is `fd7e0d8eeed75f3b14b17f6ce2a313ec9fe54d7a`, still Draft/open/unmerged. No merge action was performed. The transient test file created on main was removed; a fetch of that path on main returns NOT_FOUND, though the add/delete commits remain in its history.
