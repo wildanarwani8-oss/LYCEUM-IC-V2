@@ -231,5 +231,9 @@
       "evidence": [],
       "notes": ""
     }
-  ]
+  ],
+  "round_trip_binary_validation": {
+    "path": "",
+    "sha256": ""
+  }
 }
