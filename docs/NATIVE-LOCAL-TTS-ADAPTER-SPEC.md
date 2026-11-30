@@ -32,7 +32,7 @@ Reference: upstream `piper-tts` `docs/API_HTTP.md`.
 
 - Installable HTTP extra and server command are documented upstream, but installation/download is outside this change and requires CEO approval.
 - Default server port shown: `5000`.
-- Synthesis: `POST /synthesize` with JSON `text` (required), optional `voice`, `speaker`, `speaker_id`, `length_scale`, `noise_scale`, and `noise_w_scale` (current OHF-Voice HTTP server).
+- Synthesis: `POST /` with JSON `text` (required), optional `voice`, `speaker`, `speaker_id`, `length_scale`, `noise_scale`, and `noise_w_scale` (current `hawkhai/piper-tts` HTTP server).
 - Response is raw WAV bytes, not JSON base64.
 - Voice inventory: `GET /voices`.
 - The configured voice/model determines available language; verify the selected voice against the installed server's inventory.
@@ -71,3 +71,18 @@ Proposed adapter mapping:
 - Native Piper adapter: implemented and fixture-tested; real local compatibility, installed voice inventory and language coverage remain not verified.
 - Indonesian/Sundanese voice availability: not verified for either installed runtime.
 - Production TTS remains the existing validated Gemini adapter; no fallback is enabled by this research.
+
+
+## 2026-12-01 — Upstream protocol and language catalogue audit
+
+- Re-checked current upstream documentation and source:
+  - KokoroTTS documents `GET /tts/voices` and `POST /v1/audio/speech`; its currently listed 173 voices cover English, Japanese, Mandarin, Spanish, French, Hindi, Italian, Brazilian Portuguese, German and Vietnamese. Indonesian (`id`) and Sundanese (`su`) are not listed.
+  - Piper HTTP server source exposes `GET /voices` for locally downloaded voice configs and `POST /` for synthesis. The official voice catalogue lists Indonesian (`id_ID`) but not Sundanese. `/voices` is the installed/local inventory, not a promise that every catalogue entry exists on a user's machine.
+  - Piper's HTTP handler returns raw WAV bytes from a Flask route. Because it returns bytes directly, Flask may label the response `text/html`; adapter now tolerates this provider-specific MIME only after validating the payload as strict PCM16 RIFF/WAVE.
+- Corrected Piper native synthesis route from the previously incorrect `/synthesize` to `/`.
+- Expanded fixtures to model a realistic Piper voice config with `language.code = id_ID`, verify Indonesian language normalization/routing, reject Sundanese routing against an Indonesian-only installed inventory, and accept raw Piper WAV bytes with Flask's possible default MIME.
+- No live endpoint was queried; no runtime, model, package, service, or download was installed or activated. Fixture tests remain mocked HTTP tests.
+- Source references:
+  - Kokoro API/catalogue: https://github.com/hangry-labs/kokoroTTS/blob/main/kokorotts/README.md
+  - Piper HTTP API and implementation: https://github.com/hawkhai/piper-tts/blob/main/docs/API_HTTP.md and https://github.com/hawkhai/piper-tts/blob/main/src/piper/http_server.py
+  - Piper voice catalogue: https://github.com/hawkhai/piper-tts/blob/main/docs/VOICES.md
