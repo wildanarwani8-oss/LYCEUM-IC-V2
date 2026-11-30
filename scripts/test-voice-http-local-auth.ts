@@ -143,6 +143,7 @@ try {
   });
   assert.equal(revokedHeartbeat.status, 401, 'revoked credentials must stop authenticating immediately');
 
+  process.env.AUTH_ALLOW_REGISTRATION = 'true';
   const member = auth.createUser('http-member@example.test', 'test-password-654321', 'HTTP Member');
   const memberLogin = await fetch(base + '/api/auth/login', {
     method: 'POST', headers: { 'content-type': 'application/json', origin },
