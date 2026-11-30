@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectPsdHeader } from './psdPreflight';
+import { inspectPsdHeader, inspectPsdStructure } from './psdPreflight';
 
 function makeHeader({
   width = 1920,
@@ -77,4 +77,40 @@ test('PSD preflight rejects invalid channels, bit depth, and color mode', () => 
   assert.equal(inspectPsdHeader(makeHeader({ channels: 57 })).valid, false);
   assert.equal(inspectPsdHeader(makeHeader({ depth: 4 })).valid, false);
   assert.equal(inspectPsdHeader(makeHeader({ colorMode: 5 })).valid, false);
+});
+
+function makeMinimalStructure(compression = 0) {
+  const bytes = new Uint8Array(40);
+  bytes.set(makeHeader());
+  const view = new DataView(bytes.buffer);
+  view.setUint32(26, 0, false); // color mode data length
+  view.setUint32(30, 0, false); // image resources length
+  view.setUint32(34, 0, false); // layer and mask length
+  view.setUint16(38, compression, false);
+  return bytes;
+}
+
+test('PSD structure preflight validates top-level section boundaries without parsing layers', () => {
+  const result = inspectPsdStructure(makeMinimalStructure(2));
+  assert.equal(result.valid, true);
+  if (!result.valid) return;
+  assert.equal(result.sections.colorModeData.length, 0);
+  assert.equal(result.sections.imageResources.length, 0);
+  assert.equal(result.sections.layerAndMask.length, 0);
+  assert.equal(result.sections.imageData.compression, 'zip');
+  assert.equal(result.sections.imageData.offset, 40);
+  assert.equal(result.layerContentsInspected, false);
+  assert.equal(result.pixelDataDecoded, false);
+  assert.equal(result.fileWrite, false);
+});
+
+test('PSD structure preflight rejects truncated and out-of-bounds sections', () => {
+  assert.equal(inspectPsdStructure(makeHeader()).valid, false);
+  const malformed = makeMinimalStructure();
+  new DataView(malformed.buffer).setUint32(26, 10, false);
+  assert.equal(inspectPsdStructure(malformed).valid, false);
+});
+
+test('PSD structure preflight rejects unknown compression values', () => {
+  assert.equal(inspectPsdStructure(makeMinimalStructure(9)).valid, false);
 });
