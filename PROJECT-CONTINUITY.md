@@ -314,3 +314,14 @@ For a fresh chat, the CEO can use:
 - CI run `46466469515` for `a568f76...` completed with conclusion `success`; all steps passed, including TypeScript, local-auth tests, voice orchestration regressions, all validators, and production build. A subsequent checkpoint-only commit is being verified separately.
 - Current branch: `ainun/voice-orchestrator-tests`; PR #11 remains open and Draft, base `ainun/voice-intelligence-auth-reconcile`. No merge, deployment, release, paid API, live worker, or cloud benchmark was performed.
 - Remaining: verify CI run `46466469515`; add HTTP-level integration tests for session-protected audio and token-protected worker endpoints; design per-node credentials before implementation. Shared worker token remains limited to trusted local workers. JSON state remains single-process only. WAV container checks are structural and do not replace full codec/PCM validation.
+
+
+### 2026-11-30 — Fail-closed guards for benchmark administration
+
+- Re-fetched PR #11, branch head, server route definitions, local-auth middleware, package scripts, and existing auth test harness before continuing.
+- Found that `requireLocalRole('admin')` intentionally becomes a no-op when `AUTH_MODE=disabled`. Because production defaults to disabled, the benchmark CSV export and benchmark-result POST routes would otherwise be reachable without an authenticated admin. This is separate from the sanitized read-only benchmark/status endpoints.
+- Added explicit fail-closed `503` responses to benchmark CSV export and benchmark-result writes whenever local authentication is disabled. Existing admin-role middleware still applies when local authentication is enabled.
+- Commit: `e98b12a6ee5345ea16dea11a9c1fec42831ea2d3`.
+- CI run `46467126113` was in progress at checkpoint time (dependency installation); do not claim pass until fetched again.
+- HTTP-level route tests remain an explicit gap. Current server startup is coupled to Vite/storage initialization and fixed port, so do not claim integration coverage; next step is to extract an app factory or route-registration module with injectable config/storage, then test disabled/local-auth behavior without launching production services.
+- PR #11 remains Draft/open; no merge, deployment, release, paid service, or cloud benchmark.
