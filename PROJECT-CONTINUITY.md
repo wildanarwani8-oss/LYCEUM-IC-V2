@@ -248,3 +248,21 @@ For a fresh chat, the CEO can use:
 - Runtime manifest and all 24 approved 900x1200 RGBA PNG layers remain absent. The production asset-integrity gate therefore remains NOT VERIFIED.
 - No PSD master, final artwork, measured pivots, production manifest, merge, deployment, release, or paid activation was created or claimed.
 - Next: verify the latest workflow run's final conclusion, then proceed with real art separation and 24-layer export readiness. Do not author the production manifest until approved aligned PNGs and measured pivots exist.
+
+
+
+### 2026-11-30 — PNG parser hardening, rig-order sync, and artwork source audit
+
+- Verified checkpoint commit `447536583951b16dffab053a824da80e05794588`: workflow run `46312350103` completed with conclusion `success`; all job steps, including TypeScript, PNG fixture tests, existing validators, and production build, passed.
+- Hardened `src/animation/pngIntegrity.ts` to reject invalid chunk names, unsupported critical PNG chunks, and duplicate IHDR chunks, in addition to the existing CRC, dimensions, IDAT ordering, IEND, decompression, filter, and alpha checks.
+- Corrected the fixture suite so the truncated-IDAT case truncates inside the IDAT payload (rather than merely removing IEND), added an unsupported-critical-chunk case, and fixed the CRC fixture to mutate an actual CRC byte. Seven scenarios now run: valid PNG, bad CRC, truncated IDAT payload, unsupported critical chunk, corrupt compressed IDAT, invalid scanline filter, and fully transparent alpha.
+- CI run `46334680979` for intermediate commit `826ceb6` failed in the PNG fixture step because the old CRC test mutated the final IEND type byte; the new chunk-name validator correctly rejected that invalid type before CRC validation. This was a test-fixture defect, not a production parser regression. The fixture now corrupts the final CRC byte instead.
+- CI run `46334716771` for commit `59dc506bac13fb0da6bf551739007251c0f063a3` completed with conclusion `success`; all validation steps and production build passed.
+- Audited the four PSD files currently present in the user's Library by parsing their PSD layer records. Each contains exactly one layer record. The file named `Pak-Guru-Aidan-Provisional-2Layer-PSD.psd` is not a two-layer file; none of the four is the final editable multi-layer master. Corrected the asset README to avoid claiming a two-layer PSD exists.
+- Audited the Library's cleaned pointing cutout PNG against `pointing-cutout-qa.json`: 900×1200 RGBA; 841,831 transparent, 134,682 opaque, and 103,487 partially transparent pixels; SHA-256 matches the QA record; nontransparent bounds are (234,40)–(666,1160). It remains a flattened whole-character review image and is not a production rig layer.
+- Compared `rig-spec.json` against `PAK_GURU_AIDAN_LAYER_ORDER`. The planning spec had multiple stack-order differences, including facial hair above mouth. Updated `renderStackBackToFront` to exactly match runtime order and added a regression assertion in `scripts/validate-raster-rig.ts` so future drift fails CI.
+- CI run `46334783618` for commit `ef35ed754e2bcfa8a7f8bb21db9943877a12d851` completed with conclusion `success`, including the new rig-spec/runtime order assertion.
+- Follow-up documentation commit `96a5aaa23c88eeed797ac2ed47b4ac9d5cc15d4e` corrects the PSD/cutout audit status in the asset README. The latest checkpoint documentation update should be committed after this entry.
+- The provisional PNG and PSD files remain Library artifacts and are not stored in the Git repository. No 24 independent production PNGs, final editable PSD master, measured pivots, or `rig-raster-manifest.json` exist. Production asset integrity remains NOT VERIFIED.
+- No SVG character artwork, merge, deployment, release, or paid activation was created or claimed.
+- Next: complete the documentation checkpoint and verify its CI. Then the actual art-production gate is to build a real editable PSD with 24 meaningful body-part layers and reconstructed occlusion from the locked canonical model sheet; export aligned transparent RGBA PNGs, measure pivots, create the manifest only after QC, and then integrate the rig. Do not fabricate missing art or placeholder layer files.
