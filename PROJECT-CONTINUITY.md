@@ -504,3 +504,25 @@ For a fresh chat, the CEO can use:
 - Re-fetched branch after CI: HEAD remains `25a96eb7d0d2fe909b9a78ec18e9c691aa6bd142`; PR #11 remains open, Draft, and unmerged.
 - CI proves the deterministic fixture suite and build pass. It does not prove compatibility with an actual installed Piper/Kokoro server, actual installed Indonesian voices, speech quality, or Sundanese availability.
 - No model download, package installation for inference, runtime/service activation, live synthesis, merge, deployment, release, or paid API activation occurred.
+
+
+### 2026-12-01 — FREE-FIRST local TTS alternatives audit (Indonesian + Sundanese)
+
+- Completed public documentation/model-card audit only. No model weights fetched, dependencies installed, runtime started, or audio generated.
+- Added `docs/LOCAL-TTS-ALTERNATIVES-AUDIT.md` with candidate comparison, license gates, protocol/API notes, voice catalogue evidence, hardware benchmarks and a staged no-activation plan.
+- Indonesian findings:
+  - Piper catalogue lists two Indonesian voices (official rhasspy News TTS and community psilab Indo Goreng); no Sundanese voice listed. Each Piper voice requires its own MODEL_CARD/license review; a catalogue listing is not proof of installation or commercial rights.
+  - Laras + Pocket TTS Indonesian is the strongest CPU-first evaluation candidate found: local HTTP `POST /tts`, WAV 24 kHz mono PCM16, Rust/Python/ONNX stack, about 2.5 GB RAM documented with optional Whisper scoring. Published Xeon benchmark: 4 vCPU/8 GB, peak 2.1 GB, RTF 0.26; 2 vCPU/3.7 GB, peak 1.6 GB, RTF 0.60–1.09. Code MIT OR Apache-2.0; Pocket TTS and Indonesian weights CC-BY-4.0, requiring attribution, license link and change notice. It is Indonesian-only in the current documented profile, not a Sunda solution.
+- Sundanese findings:
+  - `facebook/mms-tts-sun` exists as a dedicated Sunda VITS checkpoint, but its CC-BY-NC-4.0 license blocks intended monetized LYCEUM use. MMS Indonesian checkpoint is similarly CC-BY-NC-4.0.
+  - `alkhrzmy/qwen3-tts-0.6b-sundanese` is a community fine-tune explicitly for Sunda, female voice only; model card lists Apache-2.0 and Qwen3-TTS 0.6B base. It reports 0.9B params/BF16 and provides Python `qwen_tts` usage, but no published human MOS, WER, real-time benchmark or minimum hardware. Model card example appears to reference an Indonesian model ID; verify documentation and OpenSLR SLR44/data derivative terms before any integration/commercial use.
+  - `souba67/voxcpm-sunda-lora-full` is another Sunda LoRA (Apache-2.0 on adapter card) over VoxCPM1.5; reports ASR-judge WER 47.86% on a small evaluation, no human MOS. Official VoxCPM1.5 guidance lists around 6 GB VRAM; base card warns against production/commercial use without rigorous evaluation. Research-only for now.
+  - Legacy TTS-Indonesia-Gratis offers Asep/Sunda samples, but README explicitly says its model must not be used commercially. App code license does not override model-weight restriction; exclude from monetized production.
+- Corrected stale Piper `/synthesize` wording in `docs/NATIVE-LOCAL-TTS-ADAPTER-SPEC.md`; current native protocol is `GET /voices`, `POST /`.
+- Commits:
+  - Alternatives audit: `62dff5d39067f08c2eec270bda7f26646f1a6960`
+  - Native adapter spec route reconciliation: `926334437caf810d563842a8a20a5f5c608fd429`
+- User hardware facts are absent from project records (no CPU/RAM/GPU/VRAM/OS/storage). Do not make a device compatibility claim until specs are provided and a benchmark is explicitly approved.
+- Recommendation: Laras is the leading Indonesian CPU-first candidate for later approved evaluation; Qwen3-TTS Sundanese is the most promising current license-positive Sunda lead but remains quality/hardware/legal-unverified. Keep Piper Indonesian as a parallel candidate subject to voice-specific license review. Do not integrate a new provider or enable any runtime as part of this audit.
+- No download, inference dependency installation, runtime/service activation, live synthesis, paid API, merge, deployment or release. PR #11 remains Draft/open/unmerged.
+- Next: verify docs/checkpoint CI; optionally perform additional static license/dataset provenance review. Runtime smoke tests require separate explicit CEO approval and only pre-existing local assets.
