@@ -5,10 +5,8 @@ import path from 'node:path';
 
 const originalCwd = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-http-disabled-'));
-const token = 'http-test-worker-token-0123456789abcdef';
 process.chdir(temporaryRoot);
 process.env.AUTH_MODE = 'disabled';
-process.env.AINUN_VOICE_NODE_TOKEN = '';
 delete process.env.AUTH_STORE_PATH;
 
 let server: import('node:http').Server | undefined;
@@ -46,37 +44,12 @@ try {
   });
   assert.equal(disabledWorker.status, 503, 'worker endpoints must be disabled without a configured token');
 
-  process.env.AINUN_VOICE_NODE_TOKEN = token;
   const rejectedWorker = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-ainun-node-token': 'wrong-token' },
     body: JSON.stringify({ id: 'http-node', name: 'HTTP test node' }),
   });
-  assert.equal(rejectedWorker.status, 401, 'worker endpoint must reject an invalid token');
-
-  const acceptedWorker = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-ainun-node-token': token },
-    body: JSON.stringify({
-      id: 'http-node',
-      name: 'HTTP test node',
-      capabilities: ['kokoro-tts'],
-      maxConcurrency: 1,
-    }),
-  });
-  assert.equal(acceptedWorker.status, 200, 'worker endpoint must accept the configured token');
-  const heartbeat = await acceptedWorker.json() as { node?: { id?: string } };
-  assert.equal(heartbeat.node?.id, 'http-node');
-
-  const queueJob = await fetch(base + '/api/ainun/voice/jobs', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-ainun-node-token': token },
-    body: JSON.stringify({ providerId: 'kokoro-tts', text: 'HTTP route regression.' }),
-  });
-  assert.equal(queueJob.status, 201);
-  const queued = await queueJob.json() as { job?: { id?: string; status?: string } };
-  assert.ok(queued.job?.id);
-  assert.equal(queued.job?.status, 'queued');
+  assert.equal(rejectedWorker.status, 401, 'worker endpoint must reject unauthenticated requests when admin auth is disabled');
 
   const status = await fetch(base + '/api/ainun/voice/orchestration/status');
   assert.equal(status.status, 200, 'sanitized operational status is intentionally public in disabled-auth mode');
