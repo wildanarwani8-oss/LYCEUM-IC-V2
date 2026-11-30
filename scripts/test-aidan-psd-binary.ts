@@ -26,9 +26,12 @@ function layerRecord(name:string,divider:number|null) {
 }
 function buildFixture(misplacedLayerId?:string) {
   const records:{record:Buffer;payload:Buffer}[]=[];
-  for(const group of spec.layer_contract.groups) {
+  for(let groupIndex=0;groupIndex<spec.layer_contract.groups.length;groupIndex++) {
+    const group=spec.layer_contract.groups[groupIndex];
     records.push(layerRecord(group.name,1));
-    for(const id of group.members) records.push(layerRecord(id,null));
+    const members=group.members.filter((id:string)=>id!==misplacedLayerId);
+    if(groupIndex===1 && misplacedLayerId) members.push(misplacedLayerId);
+    for(const id of members) records.push(layerRecord(id,null));
     records.push(layerRecord(group.name,3));
   }
   const recordBytes=Buffer.concat(records.map(r=>r.record));
