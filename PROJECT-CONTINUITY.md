@@ -566,3 +566,6 @@ For a fresh chat, the CEO can use:
 
 
 - CI audit: initial run `46480871254` failed at static validation because the four candidate records lacked their own required `schemaVersion` field (the catalogue had only a top-level version). Added `schemaVersion: 1` to each record in commit `7ddaae38a60ca7377e505be5466193ca294874a2`. This is a schema/data correction; no policy gate was relaxed. A new run must be checked before reporting success.
+
+
+- CI verification: GitHub Actions run `46481013544` for checkpoint `f6cb26752049b2a802489696b0144d6a6bf640cd` completed successfully. Both `Validate manifest and provider registry` and `Run synthetic policy fixtures` steps report `success`; final job conclusion is `success`. Run `46480976518` for manifest correction commit `7ddaae38a60ca7377e505be5466193ca294874a2` also completed successfully. This is offline schema/fixture validation only, not legal approval, live-provider compatibility, or audio-quality verification.
