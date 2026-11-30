@@ -44,7 +44,8 @@ const COLOR_MODES: Record<number, PsdColorMode> = {
   9: 'lab',
 };
 
-// PSD v1 is limited to 30,000 px per side. PSB uses a separate format/version.\nconst MAX_PSD_DIMENSION = 30_000;
+// PSD v1 is limited to 30,000 px per side. PSB uses a separate format/version.
+const MAX_PSD_DIMENSION = 30_000;
 
 export function inspectPsdHeader(input: Uint8Array): PsdPreflight | PsdPreflightFailure {
   if (!(input instanceof Uint8Array) || input.byteLength < 26) {
