@@ -1,0 +1,347 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { NextFunction, Request, Response } from 'express';
+
+export type AuthRole = 'admin' | 'member';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: AuthRole;
+  createdAt: string;
+}
+
+interface StoredUser extends AuthUser {
+  passwordSalt: string;
+  passwordHash: string;
+}
+
+interface StoredSession {
+  tokenHash: string;
+  userId: string;
+  expiresAt: number;
+}
+
+interface AuthStore {
+  users: StoredUser[];
+  sessions: StoredSession[];
+  projectOwners: Record<string, string>;
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      authUser?: AuthUser;
+    }
+  }
+}
+
+export class LocalAuthError extends Error {
+  statusCode: number;
+
+  constructor(message: string, statusCode: number) {
+    super(message);
+    this.name = 'LocalAuthError';
+    this.statusCode = statusCode;
+  }
+}
+
+const AUTH_MODE = process.env.AUTH_MODE ?? (process.env.NODE_ENV === 'production' ? 'disabled' : 'local');
+if (AUTH_MODE !== 'local' && AUTH_MODE !== 'disabled') {
+  throw new Error('AUTH_MODE must be either "local" or "disabled".');
+}
+if (process.env.NODE_ENV === 'production' && AUTH_MODE === 'local') {
+  throw new Error('Local JSON authentication cannot run in production. Use AUTH_MODE=disabled.');
+}
+export const localAuthEnabled = AUTH_MODE === 'local';
+const SESSION_COOKIE = 'lyceum_session';
+const configuredSessionTtl = Number(process.env.AUTH_SESSION_TTL_DAYS ?? 7);
+const SESSION_TTL_DAYS = Number.isFinite(configuredSessionTtl)
+  ? Math.min(30, Math.max(1, configuredSessionTtl))
+  : 7;
+const STORE_PATH = path.resolve(
+  process.env.AUTH_STORE_PATH ?? path.join(process.cwd(), 'storage', 'auth', 'identity.json'),
+);
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const RATE_LIMIT = 10;
+const authAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function emptyStore(): AuthStore {
+  return { users: [], sessions: [], projectOwners: {} };
+}
+
+function readStore(): AuthStore {
+  fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+  try {
+    const parsed = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8')) as Partial<AuthStore>;
+    return {
+      users: Array.isArray(parsed.users) ? parsed.users : [],
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      projectOwners: parsed.projectOwners && typeof parsed.projectOwners === 'object'
+        ? parsed.projectOwners
+        : {},
+    };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyStore();
+    throw error;
+  }
+}
+
+function writeStore(store: AuthStore): void {
+  fs.mkdirSync(path.dirname(STORE_PATH), { recursive: true });
+  const temporaryPath = STORE_PATH + '.' + process.pid + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
+  fs.writeFileSync(temporaryPath, JSON.stringify(store, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.renameSync(temporaryPath, STORE_PATH);
+}
+
+function publicUser(user: StoredUser): AuthUser {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+}
+
+function hashPassword(password: string, salt: string): string {
+  return crypto.scryptSync(password, salt, 64).toString('hex');
+}
+
+function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export function registrationAllowed(): boolean {
+  const store = readStore();
+  return localAuthEnabled && (store.users.length === 0 || process.env.AUTH_ALLOW_REGISTRATION === 'true');
+}
+
+export function createUser(emailInput: string, password: string, nameInput: string): AuthUser {
+  if (!localAuthEnabled) throw new LocalAuthError('Local authentication is disabled.', 404);
+  const email = String(emailInput ?? '').trim().toLowerCase();
+  const name = String(nameInput ?? '').trim().slice(0, 80);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new LocalAuthError('Enter a valid email address.', 400);
+  }
+  if (typeof password !== 'string' || password.length < 12 || password.length > 256) {
+    throw new LocalAuthError('Password must contain 12 to 256 characters.', 400);
+  }
+  if (!name) throw new LocalAuthError('Name is required.', 400);
+
+  const store = readStore();
+  if (store.users.length > 0 && process.env.AUTH_ALLOW_REGISTRATION !== 'true') {
+    throw new LocalAuthError('Registration is closed. Ask an administrator.', 403);
+  }
+  if (store.users.some((user) => user.email === email)) {
+    throw new LocalAuthError('Unable to create this account. Check the details or sign in.', 409);
+  }
+
+  const salt = crypto.randomBytes(16).toString('hex');
+  const user: StoredUser = {
+    id: 'usr-' + crypto.randomBytes(12).toString('hex'),
+    email,
+    name,
+    role: store.users.length === 0 ? 'admin' : 'member',
+    createdAt: new Date().toISOString(),
+    passwordSalt: salt,
+    passwordHash: hashPassword(password, salt),
+  };
+  store.users.push(user);
+  writeStore(store);
+  return publicUser(user);
+}
+
+export function authenticateCredentials(emailInput: string, password: string): AuthUser | null {
+  const email = String(emailInput ?? '').trim().toLowerCase();
+  const store = readStore();
+  const user = store.users.find((entry) => entry.email === email);
+  if (!user) {
+    hashPassword(typeof password === 'string' ? password : '', 'lyceum-local-auth-dummy-salt');
+    return null;
+  }
+  if (typeof password !== 'string' || password.length > 256) return null;
+  const actual = Buffer.from(hashPassword(password, user.passwordSalt), 'hex');
+  const expected = Buffer.from(user.passwordHash, 'hex');
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  return publicUser(user);
+}
+
+export function createSession(userId: string): string {
+  const store = readStore();
+  if (!store.users.some((user) => user.id === userId)) {
+    throw new LocalAuthError('Account not found.', 404);
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  const now = Date.now();
+  store.sessions = store.sessions.filter((session) => session.expiresAt > now);
+  store.sessions.push({
+    tokenHash: hashToken(token),
+    userId,
+    expiresAt: now + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
+  });
+  writeStore(store);
+  return token;
+}
+
+export function getUserForSessionToken(token: string | null | undefined): AuthUser | null {
+  if (!token) return null;
+  const store = readStore();
+  const digest = hashToken(token);
+  const session = store.sessions.find((entry) => entry.tokenHash === digest);
+  if (!session) return null;
+  if (session.expiresAt <= Date.now()) {
+    store.sessions = store.sessions.filter((entry) => entry.tokenHash !== digest);
+    writeStore(store);
+    return null;
+  }
+  const user = store.users.find((entry) => entry.id === session.userId);
+  return user ? publicUser(user) : null;
+}
+
+export function revokeSessionToken(token: string | null | undefined): void {
+  if (!token) return;
+  const digest = hashToken(token);
+  const store = readStore();
+  store.sessions = store.sessions.filter((entry) => entry.tokenHash !== digest);
+  writeStore(store);
+}
+
+export function sessionTokenFromRequest(req: Request): string | null {
+  const header = req.headers.cookie ?? '';
+  const cookie = header.split(';').map((part) => part.trim()).find((part) => part.startsWith(SESSION_COOKIE + '='));
+  if (!cookie) return null;
+  return cookie.slice(SESSION_COOKIE.length + 1);
+}
+
+export function setSessionCookie(res: Response, token: string): void {
+  res.cookie(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+    maxAge: SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
+  });
+}
+
+export function clearSessionCookie(res: Response): void {
+  res.clearCookie(SESSION_COOKIE, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+  });
+}
+
+export function authenticateRequest(req: Request): AuthUser | null {
+  return getUserForSessionToken(sessionTokenFromRequest(req));
+}
+
+export function isSameOriginRequest(req: Request): boolean {
+  const origin = req.get('origin');
+  const host = req.get('host');
+  if (!origin || !host) return false;
+  try {
+    const parsed = new URL(origin);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.host === host;
+  } catch {
+    return false;
+  }
+}
+
+export function allowAuthAttempt(req: Request, action: string): boolean {
+  const key = action + ':' + (req.ip || req.socket.remoteAddress || 'unknown');
+  const now = Date.now();
+  const entry = authAttempts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    authAttempts.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT) return false;
+  entry.count += 1;
+  return true;
+}
+
+export function clearAuthAttempts(req: Request, action: string): void {
+  const key = action + ':' + (req.ip || req.socket.remoteAddress || 'unknown');
+  authAttempts.delete(key);
+}
+
+export function setProjectOwner(projectId: string, userId: string): void {
+  const store = readStore();
+  store.projectOwners[projectId] = userId;
+  writeStore(store);
+}
+
+export function getProjectOwnerId(projectId: string): string | null {
+  return readStore().projectOwners[projectId] ?? null;
+}
+
+export function removeProjectOwner(projectId: string): void {
+  const store = readStore();
+  delete store.projectOwners[projectId];
+  writeStore(store);
+}
+
+export function assignUnownedProjectsToUser(projectIds: string[], userId: string): void {
+  const store = readStore();
+  let changed = false;
+  for (const projectId of projectIds) {
+    if (!store.projectOwners[projectId]) {
+      store.projectOwners[projectId] = userId;
+      changed = true;
+    }
+  }
+  if (changed) writeStore(store);
+}
+
+export function localAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
+  if (!localAuthEnabled || req.path === '/health' || req.path === '/ainun/voice/providers') {
+    next();
+    return;
+  }
+  const user = authenticateRequest(req);
+  if (!user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !isSameOriginRequest(req)) {
+    res.status(403).json({ error: 'Cross-origin request rejected.' });
+    return;
+  }
+  req.authUser = user;
+  next();
+}
+
+export function requireProjectAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!localAuthEnabled) {
+    next();
+    return;
+  }
+  const user = req.authUser;
+  if (!user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  if (user.role === 'admin' || getProjectOwnerId(req.params.id) === user.id) {
+    next();
+    return;
+  }
+  res.status(404).json({ error: 'Project not found.' });
+}
+
+export function requireLocalRole(role: AuthRole) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!localAuthEnabled) {
+      next();
+      return;
+    }
+    if (req.authUser?.role !== role) {
+      res.status(403).json({ error: 'Administrator permission required.' });
+      return;
+    }
+    next();
+  };
+}
