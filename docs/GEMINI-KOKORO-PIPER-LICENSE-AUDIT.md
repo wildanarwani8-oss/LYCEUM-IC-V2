@@ -58,7 +58,7 @@ The provider registry lists Indonesian, explicitly excludes Sunda, and records t
 
 ### Exact model, languages and voices
 
-The official `hexgrad/Kokoro-82M` model card declares Apache-2.0 weights and describes an 82M-parameter TTS model. The v1.0 release row gives model hash prefix `496dba11` and 54 voice packs. The official `VOICES.md` lists American English, British English, Japanese, Mandarin Chinese, Spanish, French, Hindi, Italian and Brazilian Portuguese. It does not list Indonesian or Sundanese.
+The official `hexgrad/Kokoro-82M` model card declares Apache-2.0 weights and describes an 82M-parameter TTS model. The v1.0 release is pinned by published full model SHA-256 `496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4` and lists 54 voice packs. The inspected VOICES.md metadata revision is `c3327e9`; individual voice rows publish only hash prefixes. The official `VOICES.md` lists American English, British English, Japanese, Mandarin Chinese, Spanish, French, Hindi, Italian and Brazilian Portuguese. It does not list Indonesian or Sundanese.
 
 Voice IDs are language-specific voicepack identifiers (for example `af_heart` for American English). Each selected pack must be pinned by its own published hash and exact repository revision. No Indonesian/Sunda voice ID is listed, so no Indonesian/Sunda Kokoro manifest is created. This is intentional: a manifest must not invent a language capability.
 
@@ -90,7 +90,7 @@ Current upstream MODEL_CARD states:
 - Dataset URL: Kaggle *Indic TTS Malayalam Speech Corpus*.
 - Training note: fine-tuned from U.S. English `lessac` (medium).
 
-The Kaggle page was not readable enough to verify its dataset license or terms in this audit. The card does not explain how a Malayalam corpus and English Lessac base relate to the Indonesian voice weights. This is a provenance inconsistency that must be resolved with the voice publisher before commercial use.
+The Kaggle page was not readable enough to verify its dataset license or terms in this audit. The inspected voice metadata commit is `9f967d1`; the inventory lists ONNX MD5 `17de01db7ac654655436b6e509893c72` (MD5 is recorded for identification only, not accepted as a cryptographic integrity substitute for SHA-256). The card does not explain how a Malayalam corpus and English Lessac base relate to the Indonesian voice weights. This is a provenance inconsistency that must be resolved with the voice publisher before commercial use.
 
 **Important correction:** a previous project note associated this voice with `s-sakti/data_indsp_news_tts` and marked it CC-BY-NC-SA-4.0. The current MODEL_CARD does not point to that repository. The INDspeech repository does declare CC-BY-NC-SA-4.0, but no evidence establishes that this Piper voice was trained from it. That license must therefore **not** be attributed to this voice on current evidence. The earlier DENY reason is withdrawn; the candidate remains REVIEW_REQUIRED because its actual dataset and weight rights are unknown.
 
