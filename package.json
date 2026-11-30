@@ -21,7 +21,8 @@
     "validate:render-integrity": "bun run scripts/validate-render-integrity.ts",
     "validate:timeline": "bun run scripts/validate-segment-timeline.ts",
     "validate:raster-rig-assets": "bun run scripts/validate-raster-rig-assets.ts",
-    "test:png-integrity": "bun run scripts/test-png-integrity.ts"
+    "test:png-integrity": "bun run scripts/test-png-integrity.ts",
+    "validate:aidan-psd-spec": "bun run scripts/validate-aidan-psd-authoring-spec.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
