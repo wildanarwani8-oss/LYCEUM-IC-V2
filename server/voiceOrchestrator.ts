@@ -223,14 +223,25 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
       const tempPath = `${audioPath}.tmp`;
       fs.writeFileSync(tempPath, audio, { mode: 0o600 });
       fs.renameSync(tempPath, audioPath);
-      const { audioBase64: _discarded, ...metadata } = result;
+      const metadata: Record<string, unknown> = {};
+      if (Number.isFinite(Number(result.sampleRate))) metadata.sampleRate = Number(result.sampleRate);
+      if (Number.isFinite(Number(result.channels))) metadata.channels = Number(result.channels);
+      if (Number.isFinite(Number(result.durationSec))) metadata.durationSec = Number(result.durationSec);
+      if (typeof result.voiceId === 'string') metadata.voiceId = result.voiceId.slice(0, 100);
+      if (typeof result.modelVersion === 'string') metadata.modelVersion = result.modelVersion.slice(0, 100);
       job.result = {
         ...metadata,
         audioUrl: `/api/ainun/voice/benchmarks/audio/${job.id}.wav`,
         audioBytes: audio.length,
       };
     } else {
-      job.result = result;
+      const metadata: Record<string, unknown> = {};
+      if (Number.isFinite(Number(result.sampleRate))) metadata.sampleRate = Number(result.sampleRate);
+      if (Number.isFinite(Number(result.channels))) metadata.channels = Number(result.channels);
+      if (Number.isFinite(Number(result.durationSec))) metadata.durationSec = Number(result.durationSec);
+      if (typeof result.voiceId === 'string') metadata.voiceId = result.voiceId.slice(0, 100);
+      if (typeof result.modelVersion === 'string') metadata.modelVersion = result.modelVersion.slice(0, 100);
+      job.result = metadata;
     }
   }
   job.error = status === 'failed' ? String(value.error ?? 'Worker reported failure.').slice(0, 1000) : null;
