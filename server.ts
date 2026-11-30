@@ -30,6 +30,7 @@ import {
 } from './server/localAuth.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
+import { getTtsProviderAdapter } from './server/ttsProvider.ts';
 import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
 import {
   claimDistributedBenchmarkJob,
@@ -651,7 +652,7 @@ async function startServer() {
 
       let narration: Awaited<ReturnType<typeof generateGeminiTtsNarration>>;
       try {
-        narration = await generateGeminiTtsNarration({
+        narration = await getTtsProviderAdapter('gemini').synthesize({
           text: segment.script,
           language: project.videoLanguage,
           voiceName: segment.voiceName,
