@@ -96,7 +96,7 @@ export function inspectPsd(data: Buffer): PsdInspection {
     c.need(extraLength,'layer extra data');
     const extra=parseExtra(data,extraStart,extraLength,`<unnamed-${i}>`);
     c.offset=extraStart+extraLength;
-    records.push({name:extra.name,bounds:{top,left,bottom,right},channelCount,sectionDivider:extra.sectionDivider});
+    records.push({name:extra.name,bounds:{top,left,bottom,right},channelCount,channelDataLengths:lengths,sectionDivider:extra.sectionDivider});
     channelDataLengths.push(lengths);
   }
   if(c.offset>layerInfoEnd) throw new Error('Layer records exceed declared layer-info section');
@@ -117,7 +117,7 @@ export function validatePsd(data:Buffer, expected:{width:number;height:number;la
   const content=psd.records.filter(r=>r.sectionDivider===null);
   const folders=psd.records.filter(r=>r.sectionDivider===1 || r.sectionDivider===2);
   const dividers=psd.records.filter(r=>r.sectionDivider===3);
-  if(content.length!==expected.layerNames.length) errors.push(`Expected exactly ${expected.layerNames.length} content layer records, found ${content.length}`);
+  if(content.some(r=>r.channelCount<3 || r.channelDataLengths.some(n=>n<=2))) errors.push('Every content layer must contain at least RGB channel records with non-empty channel payloads');\n  if(content.length!==expected.layerNames.length) errors.push(`Expected exactly ${expected.layerNames.length} content layer records, found ${content.length}`);
   const actualNames=content.map(r=>r.name);
   const duplicateNames=actualNames.filter((n,i)=>actualNames.indexOf(n)!==i);
   if(duplicateNames.length) errors.push(`Duplicate content layer names: ${[...new Set(duplicateNames)].join(', ')}`);
