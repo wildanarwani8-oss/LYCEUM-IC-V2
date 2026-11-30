@@ -172,6 +172,8 @@ try {
   assert.equal(status.cloudProvidersEnabled, false);
   assert.equal(status.jobs[0]?.id, failedJob.id);
   assert.equal('text' in status.jobs[0]!, false);
+  assert.equal(status.jobs[0]?.error, 'Worker reported failure.');
+  assert.notEqual(status.jobs[0]?.error, 'Local inference runtime unavailable.');
   assert.equal('audioBase64' in (status.jobs[1]?.result ?? {}), false);
   console.log('Voice orchestrator tests passed: FREE-FIRST queue, node claim/ownership, lease renewal, WAV persistence, worker failure reporting and status privacy.');
 } finally {
