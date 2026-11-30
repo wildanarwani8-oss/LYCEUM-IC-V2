@@ -40,7 +40,10 @@ assert.ok(worksheetEntries.every((entry: any) => entry.state === 'pending_artwor
 
 assert.deepEqual(rig.renderStackBackToFront, PAK_GURU_AIDAN_LAYER_ORDER,
   'rig blueprint draw order must match runtime draw order');
-assert.equal(rig.status, 'raster-rig-blueprint-draft');
+assert.equal(rig.status, 'raster-rig-blueprint_pending_measured_pivots');
+assert.equal(rig.root.pivot, null, 'root pivot must remain unmeasured until artwork-based acceptance');
+assert.ok(rig.joints.every((joint: any) => joint.pivot === null && joint.pivotStatus === 'not_measured'), 'all draft joint coordinates must remain unmeasured');
+assert.equal(rig.pivotPolicy.guessedOrInterpolatedValuesAllowed, false);
 assert.deepEqual([...rig.layerContract.layerIds].sort(), [...PAK_GURU_AIDAN_LAYER_ORDER].sort(),
   'rig blueprint layer ID set must match runtime layers');
 assert.deepEqual(brief.parts.map((part: any) => part.id), PAK_GURU_AIDAN_LAYER_ORDER,
