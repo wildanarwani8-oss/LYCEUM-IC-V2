@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "project": "LYCEUM IX – Pak Guru Aidan",
+  "revision": "head-face-internal-contour-review-v1",
+  "status": "annotated_review_bounds_created_artwork_separation_pending",
+  "canonical_reference": {
+    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+    "branch": "main",
+    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+    "authority": "owner-confirmed canonical; not modified"
+  },
+  "geometry_source": {
+    "file": "Gemini_Generated_Image_cfxhwecfxhwecfxh.jfif",
+    "view": "Master Character Sheet Ver. 1.2, front-facing full-body figure",
+    "dimensions_px": [1024, 1024],
+    "sha256": "c063b16ce6d0fe054342e97a6d87277b316bfdca3aa9ffdaaee14e1f9075636c",
+    "coordinate_system": "absolute pixel coordinates in 1024x1024 source image; bbox [left,top,right,bottom)",
+    "head_crop_xyxy": [118,164,194,273]
+  },
+  "annotation_asset": {
+    "path": "public/assets/characters/pak-guru-aidan/head-face-contour-review-v1.png",
+    "dimensions_px": [304,436],
+    "meaning": "Enlarged head/neck crop with colored rectangular review bounds; not cut masks or isolated artwork."
+  },
+  "layers": [
+    {"id":"neck","bbox_xyxy":[143,244,171,270],"status":"review_bounds_only","notes":"Visible between jaw/beard and open shirt collar; overlaps with head-base and shirt."},
+    {"id":"head-base","bbox_xyxy":[128,188,182,254],"status":"review_bounds_only","notes":"Face and ears base silhouette; exclude hair and separate facial features in final mask."},
+    {"id":"hair","bbox_xyxy":[126,171,184,224],"status":"review_bounds_only","notes":"Side-combed black hair mass; preserve hairline, parting and volume."},
+    {"id":"eyebrows","bbox_xyxy":[137,197,175,207],"status":"review_bounds_only","notes":"Both brows in one semantic layer, as required by the locked 24-layer contract."},
+    {"id":"eyes","bbox_xyxy":[137,205,175,220],"status":"review_bounds_only","notes":"Both eyes and visible eyelid/iris details; preserve glasses overlay."},
+    {"id":"glasses","bbox_xyxy":[132,204,180,226],"status":"review_bounds_only","notes":"Dark rectangular frames and bridge; preserve lens transparency and frame thickness."},
+    {"id":"nose","bbox_xyxy":[150,216,163,232],"status":"review_bounds_only","notes":"Nose contour and nostril shading; no reshaping."},
+    {"id":"mouth","bbox_xyxy":[144,229,170,241],"status":"review_bounds_only","notes":"Mouth/lips and smile line; resolve overlap with facial hair."},
+    {"id":"facial-hair","bbox_xyxy":[142,235,171,253],"status":"review_bounds_only","notes":"Moustache and short chin/jaw beard; preserve subtle density and placement."}
+  ],
+  "limitations": [
+    "Bounds are approximate rectangular review regions, not pixel-accurate contours.",
+    "No independent transparent artwork or alpha masks have been created yet.",
+    "The master character sheet is flattened and the front-view head is small; internal edges require manual tracing and pixel-level review.",
+    "Do not infer hidden anatomy or fill occluded regions without direct support from approved pose references.",
+    "The uploaded portrait poster is a comparison reference only and does not replace the canonical source."
+  ],
+  "next_steps": [
+    "Manually trace pixel contours for each of the nine semantic layers within the review bounds.",
+    "Create transparent PNG layer artwork on a shared aligned canvas after contour review.",
+    "Reassemble the head and compare against the canonical reference before marking any layer complete."
+  ]
+}
