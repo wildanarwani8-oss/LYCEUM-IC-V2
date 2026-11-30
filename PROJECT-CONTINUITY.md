@@ -431,3 +431,10 @@ For a fresh chat, the CEO can use:
 - Final verification: CI run `46475434250` on commit `051b195da60abb50dcc3332743e22e271992d362` completed **SUCCESS**. TypeScript, voice orchestrator tests, HTTP tests, mock worker integration, AINUN orchestration validation, all subsequent asset/timeline checks and production build passed.
 - The mock proves option forwarding through the coordinator and worker; it does not establish actual Kokoro/Piper native API compatibility, installed voices, pronunciation quality, or real synthesis performance. Provider-specific runtime adapters and real local smoke tests remain outstanding.
 - No real runtime was activated, no model was downloaded, no cloud or paid API was used, and no merge/deployment/release occurred. PR #11 remains Draft/open/unmerged; FREE-FIRST and CEO approval gates remain active.
+### 2026-12-01 — Native Kokoro/Piper protocol research
+
+- Added `docs/NATIVE-LOCAL-TTS-ADAPTER-SPEC.md` (commit `cb5c02f85df1edb1f42c932cd44796d77fccb849`) based on upstream protocol documentation.
+- KokoroTTS documents OpenAI-compatible `POST /v1/audio/speech` with `model`, `input`, `voice`, `speed`, `response_format`; its response is raw audio bytes. Its documented catalogue lists 173 voices across English, Japanese, Mandarin, Spanish, French, Hindi, Italian, Portuguese, German and Vietnamese; Indonesian/Sundanese are not listed.
+- Piper's documented HTTP API uses `POST /` with `text` and optional `voice`, `speaker`, `speaker_id`, `length_scale`, `noise_scale`, `noise_w_scale`; response is raw WAV bytes, with `GET /voices` for inventory.
+- The provider APIs are materially different from the project's mock `/synthesize` JSON/base64 bridge. The adapter spec prohibits treating the mock contract as native protocol, inventing voice defaults, silently dropping unsupported expression styles, or assuming language coverage.
+- No native adapter code, model download, dependency installation, runtime activation, or live synthesis was performed. Native protocol implementation remains next after approval-free fixture design; any model/runtime installation still requires CEO approval.
