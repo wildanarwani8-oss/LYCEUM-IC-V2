@@ -4,7 +4,7 @@ const ALLOWED_DECISIONS = new Set(["ALLOW", "DENY", "REVIEW_REQUIRED"]);
 export function validateManifestShape(manifest) {
   const errors = [];
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) return ["manifest:not_object"];
-  for (const key of ["schemaVersion", "providerId", "modelId", "voiceId", "language", "revisions", "licenses", "dataset", "commercialUseStatus", "review", "evidence"]) {
+  for (const key of ["schemaVersion", "providerId", "modelId", "voiceId", "language", "revisions", "licenses", "dataset", "commercialUseStatus", "attribution", "review", "evidence"]) {
     if (!(key in manifest)) errors.push(`manifest:missing_${key}`);
   }
   if (manifest.schemaVersion !== 1) errors.push("manifest:unsupported_schema_version");
@@ -13,8 +13,14 @@ export function validateManifestShape(manifest) {
   if (typeof manifest.voiceId !== "string" || !manifest.voiceId.trim()) errors.push("manifest:invalid_voice_id");
   if (!ALLOWED_LANGUAGES.has(manifest.language)) errors.push("manifest:unsupported_language");
   if (!["approved", "blocked", "unknown"].includes(manifest.commercialUseStatus)) errors.push("manifest:invalid_commercial_status");
-  if (!manifest.revisions || !manifest.licenses || !manifest.dataset || !manifest.review || !Array.isArray(manifest.evidence)) errors.push("manifest:invalid_nested_shape");
+  if (!manifest.revisions || !["model", "baseModel", "tokenizer"].every(key => key in manifest.revisions)) errors.push("manifest:invalid_revisions_shape");
+  if (!manifest.licenses || !["code", "weights", "tokenizer", "referenceVoice"].every(key => key in manifest.licenses)) errors.push("manifest:invalid_licenses_shape");
+  if (!manifest.dataset || !["name", "license", "sourceUrl", "provenanceStatus", "shareAlikeReview"].every(key => key in manifest.dataset)) errors.push("manifest:invalid_dataset_shape");
+  if (!manifest.review || !["status", "reviewer", "reviewedAt", "expiresAt", "notes"].every(key => key in manifest.review)) errors.push("manifest:invalid_review_shape");
+  if (!manifest.attribution || typeof manifest.attribution.required !== "boolean" || typeof manifest.attribution.fulfilled !== "boolean") errors.push("manifest:invalid_attribution_shape");
+  if (!Array.isArray(manifest.evidence)) errors.push("manifest:invalid_evidence_shape");
   if (manifest.dataset && !["verified", "partial", "unknown"].includes(manifest.dataset.provenanceStatus)) errors.push("manifest:invalid_provenance_status");
+  if (manifest.review && !["approved", "blocked", "pending"].includes(manifest.review.status)) errors.push("manifest:invalid_review_status");
   if (manifest.dataset && !["not_applicable", "cleared", "required", "unresolved"].includes(manifest.dataset.shareAlikeReview)) errors.push("manifest:invalid_sharealike_status");
   return errors;
 }
