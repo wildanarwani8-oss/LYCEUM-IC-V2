@@ -569,3 +569,8 @@ For a fresh chat, the CEO can use:
 
 
 - CI verification: GitHub Actions run `46481013544` for checkpoint `f6cb26752049b2a802489696b0144d6a6bf640cd` completed successfully. Both `Validate manifest and provider registry` and `Run synthetic policy fixtures` steps report `success`; final job conclusion is `success`. Run `46480976518` for manifest correction commit `7ddaae38a60ca7377e505be5466193ca294874a2` also completed successfully. This is offline schema/fixture validation only, not legal approval, live-provider compatibility, or audio-quality verification.
+
+
+- Hardening follow-up: evaluator now requires attribution declaration and complete nested revisions/licenses/dataset/review records; fixture tests cover missing attribution and missing reference-voice license. Manifest JSON Schema also makes attribution mandatory. Documentation fixture matrix now matches the implemented cases.
+- Final code/test CI verification: run `46481294581` for evaluator/test commit `11982bf6acd714d905bc3b3aed7458c7a5812558` completed with final job conclusion `success`; static registry validation and synthetic policy fixture steps both succeeded. Subsequent changes were schema/documentation-only (`d6397a0b...`, `0bcfac30...`); no evaluator/test code changed after the successful run.
+- Latest intended working branch remains `ainun/voice-orchestrator-tests`; keep PR #11 Draft/open and do not merge. Runtime and monetized provider eligibility remain disabled.
