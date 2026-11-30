@@ -27,5 +27,7 @@ jobs:
         run: npm install --no-package-lock --no-audit --no-fund
       - name: TypeScript check
         run: npm run lint
+      - name: AINUN design registry checks
+        run: npm run test:ainun-design
       - name: Production build
         run: npm run build
