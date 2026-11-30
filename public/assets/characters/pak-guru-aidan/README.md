@@ -5,11 +5,12 @@ Status: **Stage 2 — provisional front-turnaround extraction created; final cha
 ## Permanent source format
 - Editable master: layered PSD, with one clearly named layer per independently animated part.
 - Runtime assets: transparent PNG exports, one file per part, all exported on the same 900×1200 transparent canvas.
-- Runtime loader: PNG-only. SVG character artwork is not an accepted source, fallback, or delivery format.
+- Runtime assets: PNG only.
+- Approved project file formats: PSD, PNG, CDR, and native Adobe Illustrator (`.ai`). SVG is not used anywhere in this production workflow.
 - Keep the PSD as the editable source of truth; regenerate PNG layers from it whenever artwork changes.
 
 ## Visual authority
-Primary canonical reference: `Lembar Karakter Kelas Santai(2).png`, Library file ID `file_000000009fac8211ae52fe10aab15d56`, 1536×1024. Its hash, dimensions and identity-authority role are recorded in `source-artwork-audit.json`. A `character-pack-manifest.json` is not present in this repository checkpoint; do not rely on that filename as an existing source of reference metadata. The canonical model sheet governs identity and construction. Supporting reference crops in the Stage 2A package guide poses and expressions; they do not authorize redesign.
+Primary canonical reference (owner-confirmed 2026-11-30): `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`). Preserve the original file unchanged. Its binary SHA-256 and image dimensions still need to be measured when binary access is available; do not reuse a fingerprint belonging to a different image. Supporting reference crops guide poses and expressions; they do not authorize redesign.
 
 Preserve the approved Pak Guru Aidan face, side-combed black hair, dark rectangular glasses, thin moustache/light beard, black suit and vest, white open-collar shirt, proportions, expressions and pose language. Do not redesign or substitute the identity without CEO approval.
 
