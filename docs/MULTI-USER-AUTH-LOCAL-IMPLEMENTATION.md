@@ -23,7 +23,9 @@ This is an opt-in, local-development authentication layer. It is not a productio
 ## Authorization and data isolation
 
 - All API routes are protected in local mode except the auth endpoints, health endpoint, and public AINUN voice-provider catalogue.
-- Project-specific API routes enforce administrator-or-owner access.
+- Project-specific API routes and AINUN voice-job creation/status enforce administrator-or-owner access.
+- Global AINUN status, live benchmark, and regression endpoints are administrator-only because they expose shared job/benchmark data or trigger shared workloads.
+- Members can retrieve only voice jobs belonging to projects they own; administrators can inspect all jobs.
 - Members see only projects assigned to their user ID. Administrators can see all projects.
 - The first administrator claims legacy projects that do not yet have owner metadata.
 - New projects are assigned to their creator; deleting a project also removes its owner record.
