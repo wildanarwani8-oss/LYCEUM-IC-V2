@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { createServer, type Server } from 'node:http';
+
+assert.ok(process.versions.bun, 'Mock worker integration test must run under Bun.');
+
+const originalCwd = process.cwd();
+const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-worker-mock-'));
+process.chdir(temporaryRoot);
+process.env.AUTH_MODE = 'local';
+process.env.AUTH_ALLOW_REGISTRATION = 'false';
+process.env.AUTH_STORE_PATH = path.join(temporaryRoot, 'identity.json');
+process.env.AINUN_VOICE_NODE_TOKEN = '';
+
+let coordinatorServer: Server | undefined;
+let runtimeServer: Server | undefined;
+let worker: ChildProcess | undefined;
+
+function makeWav(): Buffer {
+  const wav = Buffer.alloc(46);
+  wav.write('RIFF', 0); wav.writeUInt32LE(38, 4); wav.write('WAVE', 8);
+  wav.write('fmt ', 12); wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(24000, 24); wav.writeUInt32LE(48000, 28);
+  wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(2, 40); wav.writeInt16LE(1200, 44);
+  return wav;
+}
+
+async function listen(server: Server): Promise<number> {
+  server.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  return address.port;
+}
+
+async function waitFor<T>(fn: () => Promise<T | null>, timeoutMs = 20_000): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const value = await fn();
+    if (value !== null) return value;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error('Timed out waiting for mock worker integration condition.');
+}
+
+try {
+  const auth = await import('../server/localAuth.ts');
+  const { createApp } = await import('../server.ts');
+  const admin = auth.createUser('worker-mock-admin@example.test', 'mock-password-123456', 'Worker Mock Admin');
+  assert.equal(admin.role, 'admin');
+
+  const app = await createApp();
+  coordinatorServer = app.listen(0, '127.0.0.1');
+  await new Promise<void>((resolve, reject) => {
+    coordinatorServer!.once('listening', resolve);
+    coordinatorServer!.once('error', reject);
+  });
+  const coordinatorAddress = coordinatorServer.address();
+  assert.ok(coordinatorAddress && typeof coordinatorAddress === 'object');
+  const coordinatorUrl = `http://127.0.0.1:${coordinatorAddress.port}`;
+
+  const runtimeWav = makeWav();
+  runtimeServer = createServer(async (req, res) => {
+    if (req.method !== 'POST' || req.url !== '/synthesize') {
+      res.writeHead(404).end();
+      return;
+    }
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const input = JSON.parse(body) as { providerId: string; text: string; format: string };
+    assert.equal(input.providerId, 'kokoro-tts');
+    assert.equal(input.format, 'wav');
+    assert.ok(input.text.length > 0);
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({
+      format: 'wav', audioBase64: runtimeWav.toString('base64'),
+      sampleRate: 24000, channels: 1, durationSec: 1 / 24000,
+      voiceId: 'mock-voice', modelVersion: 'mock-runtime-v1',
+    }));
+  });
+  const runtimePort = await listen(runtimeServer);
+  const runtimeUrl = `http://127.0.0.1:${runtimePort}`;
+
+  const login = await fetch(`${coordinatorUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: coordinatorUrl },
+    body: JSON.stringify({ email: admin.email, password: 'mock-password-123456' }),
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie')!.split(';', 1)[0];
+  const adminHeaders = { cookie, origin: coordinatorUrl, 'content-type': 'application/json' };
+
+  const provision = await fetch(`${coordinatorUrl}/api/ainun/voice/nodes`, {
+    method: 'POST', headers: adminHeaders,
+    body: JSON.stringify({ name: 'Mock Kokoro Worker', capabilities: ['kokoro-tts'], maxConcurrency: 1 }),
+  });
+  assert.equal(provision.status, 201);
+  const provisioned = await provision.json() as { node: { id: string }; token: string };
+
+  const enqueue = async (text: string) => {
+    const response = await fetch(`${coordinatorUrl}/api/ainun/voice/jobs`, {
+      method: 'POST', headers: adminHeaders,
+      body: JSON.stringify({ providerId: 'kokoro-tts', text }),
+    });
+    assert.equal(response.status, 201);
+    return (await response.json() as { job: { id: string; status: string } }).job;
+  };
+
+  const firstJob = await enqueue('End-to-end mock TTS WAV success.');
+  worker = spawn(process.execPath, ['scripts/voice-worker.ts'], {
+    cwd: originalCwd,
+    env: {
+      ...process.env,
+      AINUN_VOICE_NODE_URL: coordinatorUrl,
+      AINUN_VOICE_NODE_TOKEN: provisioned.token,
+      AINUN_LOCAL_TTS_URL: runtimeUrl,
+      AINUN_VOICE_POLL_MS: '2000',
+      AINUN_VOICE_HEARTBEAT_MS: '10000',
+    },
+    stdio: 'ignore',
+  });
+
+  const completed = await waitFor(async () => {
+    const response = await fetch(`${coordinatorUrl}/api/ainun/voice/orchestration/status`, { headers: { cookie } });
+    assert.equal(response.status, 200);
+    const status = await response.json() as { jobs: Array<{ id: string; status: string; result?: { audioBytes?: number } }> };
+    const job = status.jobs.find((item) => item.id === firstJob.id);
+    return job?.status === 'completed' ? job : null;
+  });
+  assert.equal(completed.result?.audioBytes, runtimeWav.length);
+  const storedAudio = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${firstJob.id}.wav`);
+  assert.deepEqual(fs.readFileSync(storedAudio), runtimeWav);
+
+  const secondJob = await enqueue('Revocation should prevent another claim.');
+  const revoke = await fetch(`${coordinatorUrl}/api/ainun/voice/nodes/${provisioned.node.id}`, {
+    method: 'DELETE', headers: { cookie, origin: coordinatorUrl },
+  });
+  assert.equal(revoke.status, 200);
+  const stillQueued = await waitFor(async () => {
+    const response = await fetch(`${coordinatorUrl}/api/ainun/voice/orchestration/status`, { headers: { cookie } });
+    const status = await response.json() as { jobs: Array<{ id: string; status: string }> };
+    const job = status.jobs.find((item) => item.id === secondJob.id);
+    return job?.status === 'queued' ? job : null;
+  });
+  assert.equal(stillQueued.status, 'queued');
+
+  worker.kill('SIGTERM');
+  await waitFor(async () => worker?.exitCode !== null ? worker.exitCode : null, 5_000);
+  worker = undefined;
+  console.log('Mock voice worker integration passed: authenticated heartbeat, claim, local WAV synthesis, completion/persistence, credential revocation and graceful shutdown.');
+} finally {
+  if (worker && worker.exitCode === null) worker.kill('SIGKILL');
+  if (runtimeServer) await new Promise<void>((resolve) => runtimeServer!.close(() => resolve()));
+  if (coordinatorServer) await new Promise<void>((resolve) => coordinatorServer!.close(() => resolve()));
+  process.chdir(originalCwd);
+  fs.rmSync(temporaryRoot, { recursive: true, force: true });
+}
