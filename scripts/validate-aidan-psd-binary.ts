@@ -8,6 +8,7 @@ export interface PsdLayerRecord {
   channelIds: number[];
   channelDataLengths: number[];
   sectionDivider: number | null;
+  folderPath: string[];
 }
 export interface PsdInspection {
   version: number; width: number; height: number; channels: number;
@@ -111,7 +112,7 @@ export function inspectPsd(data: Buffer): PsdInspection {
   c.skip(sectionEnd-c.offset,'global mask and document-level tagged blocks');
   return {version,width,height,channels,depth,colorMode,signedLayerCount,records};
 }
-export function validatePsd(data:Buffer, expected:{width:number;height:number;layerNames:string[];folderNames:string[]}) {
+export function validatePsd(data:Buffer, expected:{width:number;height:number;layerNames:string[];folderNames:string[];folderByLayer:Record<string,string>}) {
   const psd=inspectPsd(data), errors:string[]=[];
   if(psd.colorMode!==3) errors.push(`Expected RGB color mode 3, found ${psd.colorMode}`);
   if(psd.depth!==8) errors.push(`Expected 8 bits/channel, found ${psd.depth}`);
@@ -138,14 +139,26 @@ export function validatePsd(data:Buffer, expected:{width:number;height:number;la
   if(unexpectedFolders.length) errors.push(`Unexpected PSD folders: ${unexpectedFolders.join(', ')}`);
   if(folders.length===expected.folderNames.length && new Set(folderNames).size!==expected.folderNames.length) errors.push('PSD folder names must be unique');
   const groupStack:string[]=[];
+  const actualFolderByLayer=new Map<string,string>();
   for(const record of psd.records) {
-    if(record.sectionDivider===1 || record.sectionDivider===2) groupStack.push(record.name);
-    else if(record.sectionDivider===3) {
+    if(record.sectionDivider===1 || record.sectionDivider===2) {
+      if(record.channelCount!==0) errors.push(`PSD folder record "${record.name}" unexpectedly contains pixel channels`);
+      groupStack.push(record.name);
+    } else if(record.sectionDivider===3) {
       if(groupStack.length===0) errors.push('Unmatched PSD bounding section divider');
       else groupStack.pop();
+    } else {
+      const folder=groupStack[groupStack.length-1];
+      if(folder) actualFolderByLayer.set(record.name,folder);
+      else errors.push(`Content layer "${record.name}" is not inside one of the five required folders`);
     }
   }
   if(groupStack.length) errors.push(`Unclosed PSD folder groups: ${groupStack.join(', ')}`);
+  for(const layerName of expected.layerNames) {
+    const wanted=expected.folderByLayer[layerName];
+    const actual=actualFolderByLayer.get(layerName);
+    if(wanted && actual!==wanted) errors.push(`Layer "${layerName}" must be inside folder "${wanted}", found "${actual ?? 'none'}"`);
+  }
   if(psd.records.some(r=>r.sectionDivider===null && r.bounds.right<r.bounds.left)) errors.push('A content layer has invalid horizontal bounds');
   if(psd.records.some(r=>r.sectionDivider===null && r.bounds.bottom<r.bounds.top)) errors.push('A content layer has invalid vertical bounds');
   return {ok:errors.length===0,errors,summary:{width:psd.width,height:psd.height,colorMode:psd.colorMode,depth:psd.depth,channels:psd.channels,contentLayerCount:content.length,folderCount:folders.length,boundingDividerCount:dividers.length,recordCount:psd.records.length}};
@@ -154,7 +167,7 @@ async function main() {
   const path=process.argv[2];
   if(!path) throw new Error('Usage: bun run scripts/validate-aidan-psd-binary.ts <path-to-real-PSD>');
   const spec=JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json','utf8'));
-  const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name)};
+  const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name),folderByLayer:Object.fromEntries(spec.layer_contract.groups.flatMap((g:any)=>g.members.map((id:string)=>[id,g.name])))};
   const result=validatePsd(await readFile(path),expected);
   console.log(JSON.stringify({file:path,sha256:createHash('sha256').update(await readFile(path)).digest('hex'),...result},null,2));
   if(!result.ok) process.exitCode=1;
