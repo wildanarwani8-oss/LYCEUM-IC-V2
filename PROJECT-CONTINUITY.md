@@ -302,3 +302,15 @@ For a fresh chat, the CEO can use:
 - PSD technical basis checked against Adobe's Photoshop File Formats specification: PSD structure includes a Layer and Mask Information section with a layer-info count and per-layer records. A true PSD acceptance check must inspect binary layer records and named layer/group structure, not infer editability from filenames or README descriptions. Reference: https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/.
 - No image/artwork generation, PSD fabrication, PNG export, pivot assignment, manifest creation, merge, deployment, release, or paid activation occurred.
 - Next: observe the CI result for the new validator, fix any contract drift it exposes, then prepare a binary PSD acceptance checklist/parser only when a real PSD source is available. Production remains **NOT VERIFIED** until real 24-layer artwork and exports pass QC.
+
+
+### 2026-11-30 — Voice WAV parser hardening and benchmark-audio fail-closed guard
+
+- Resumed from PR #11 head `d34b6da4c7d5f70e5a1c092a20c99e0da2db5913`; re-fetched PR metadata, the continuity checkpoint, server routes, local-auth middleware, and voice orchestrator implementation before editing.
+- Confirmed workflow runs `46464810165` and `46464841997` both completed with conclusion `success`.
+- Extended `isValidWavContainer` to require the RIFF-declared file size to equal the complete byte length and to reject any incomplete/trailing bytes inside the RIFF chunk sequence. Commit: `b465641a3c9c385a75939adb11b5d8045cd770fb`.
+- Added malformed fixtures for missing `fmt ` chunk, missing `data` chunk, incomplete chunk header, and unexplained trailing bytes. Commit: `b65ccbb4d30b80ac24b7741247d2011118c1ef1e`. CI run `46466351448` completed successfully for this head.
+- Security review: `AUTH_MODE` defaults to `disabled` in production; when disabled, `localAuthMiddleware` intentionally bypasses session checks. The orchestration status endpoint is explicitly designed to expose sanitized metadata without a session. However, benchmark audio was not safe to expose in this mode. Added a fail-closed `503` response for benchmark audio whenever local authentication is disabled; when local authentication is enabled, the existing middleware still requires a valid user session. Commit: `a568f76dda28ecc2fe747bb80f3f0e34800f7acc`.
+- CI run `46466469515` for `a568f76...` was in progress at checkpoint update; TypeScript validation had passed and local-auth tests were running. Do not claim this run passed until its final conclusion is fetched.
+- Current branch: `ainun/voice-orchestrator-tests`; PR #11 remains open and Draft, base `ainun/voice-intelligence-auth-reconcile`. No merge, deployment, release, paid API, live worker, or cloud benchmark was performed.
+- Remaining: verify CI run `46466469515`; add HTTP-level integration tests for session-protected audio and token-protected worker endpoints; design per-node credentials before implementation. Shared worker token remains limited to trusted local workers. JSON state remains single-process only. WAV container checks are structural and do not replace full codec/PCM validation.
