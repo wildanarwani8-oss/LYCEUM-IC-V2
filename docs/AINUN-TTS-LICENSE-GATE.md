@@ -60,7 +60,10 @@ Canonical registry: `config/ainun-tts-provider-registry.json`. It records provid
 5. unknown license -> REVIEW_REQUIRED;
 6. missing/invalid required manifest fields -> REVIEW_REQUIRED;
 7. language/format/control mismatch -> DENY;
-8. non-monetized evaluation may proceed only where policy explicitly permits it, without changing commercial eligibility.
+8. missing attribution declaration -> REVIEW_REQUIRED;
+9. missing reference-voice license -> REVIEW_REQUIRED;
+10. expired legal review -> REVIEW_REQUIRED;
+11. unsupported capability requests -> DENY (language, pace, style and output profile).
 
 No real audio, real voice recordings, model weights, network fixtures, local files, or inference engines are used.
 
