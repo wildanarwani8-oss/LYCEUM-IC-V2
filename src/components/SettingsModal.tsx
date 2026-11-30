@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { googleDrive, type GoogleDriveFile, type GoogleDriveStatus } from '../services/googleDrive';
+import { openGoogleDrivePicker } from '../services/googleDrivePicker';
 import { CheckCircle2, Globe, Moon, Sun, XCircle } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { LANGUAGE_META, LanguageCode, SystemHealth } from '../types/studio';
@@ -21,6 +23,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onChangeTheme,
 }) => {
   const languages = Object.values(LANGUAGE_META);
+  const [driveStatus, setDriveStatus] = useState<GoogleDriveStatus | null>(null);
+  const [driveFiles, setDriveFiles] = useState<GoogleDriveFile[]>([]);
+  const [driveQuery, setDriveQuery] = useState('');
+  const [driveBusy, setDriveBusy] = useState(false);
+  const [driveMessage, setDriveMessage] = useState('');
+  const refreshDriveStatus = async () => {
+    try { setDriveStatus(await googleDrive.status()); }
+    catch (error) { setDriveMessage(error instanceof Error ? error.message : 'Drive status unavailable.'); }
+  };
+  useEffect(() => { void refreshDriveStatus(); }, []);
+  const searchDrive = async () => {
+    setDriveBusy(true); setDriveMessage('');
+    try { const result = await googleDrive.search(driveQuery); setDriveFiles(result.files ?? []); }
+    catch (error) { setDriveMessage(error instanceof Error ? error.message : 'Drive search failed.'); }
+    finally { setDriveBusy(false); }
+  };
+  const pickDriveFile = async () => {
+    setDriveBusy(true); setDriveMessage('');
+    try {
+      const picked = await openGoogleDrivePicker();
+      setDriveMessage(picked?.id ? 'Dipilih: ' + (picked.name ?? picked.id) : 'Pemilihan file dibatalkan.');
+    } catch (error) { setDriveMessage(error instanceof Error ? error.message : 'Google Picker gagal dibuka.'); }
+    finally { setDriveBusy(false); }
+  };
+  const archiveLocalFile = async (file?: File) => {
+    if (!file || !window.confirm('Arsipkan "' + file.name + '" ke Google Drive LYCEUM | IX?')) return;
+    setDriveBusy(true); setDriveMessage('');
+    try {
+      const { folder } = await googleDrive.ensureArchiveFolder();
+      const result = await googleDrive.upload(file, folder.id, true);
+      setDriveMessage('Berhasil diarsipkan: ' + result.file.name);
+    } catch (error) { setDriveMessage(error instanceof Error ? error.message : 'Upload arsip gagal.'); }
+    finally { setDriveBusy(false); }
+  };
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -101,6 +137,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span className="text-sm font-medium">{t.themeDark}</span>
           </button>
         </div>
+      </section>
+
+      {/* Google Drive archive and retrieval */}
+      <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Google Drive — Arsip LYCEUM | IX</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Izin minimum drive.file · file asli tidak ditimpa.</p>
+          </div>
+          <span className={driveStatus?.connected ? 'text-xs font-semibold text-emerald-700' : 'text-xs font-semibold text-amber-700'}>
+            {driveStatus?.connected ? 'Terhubung' : driveStatus?.configured ? 'Belum terhubung' : 'Belum dikonfigurasi'}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {!driveStatus?.connected ? (
+            <button type="button" disabled={!driveStatus?.configured || driveBusy} onClick={() => googleDrive.connect()} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Hubungkan Google Drive</button>
+          ) : <>
+            <button type="button" disabled={driveBusy || !driveStatus.pickerReady} onClick={() => void pickDriveFile()} className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Pilih file dari Drive</button>
+            <button type="button" disabled={driveBusy} onClick={() => void googleDrive.disconnect().then(() => refreshDriveStatus())} className="rounded-lg border px-4 py-2 text-sm">Putuskan</button>
+          </>}
+          <label className="rounded-lg border px-4 py-2 text-sm cursor-pointer">Arsipkan file lokal
+            <input type="file" className="sr-only" disabled={!driveStatus?.connected || driveBusy} onChange={(event) => { void archiveLocalFile(event.target.files?.[0]); event.currentTarget.value = ''; }} />
+          </label>
+        </div>
+        {driveStatus?.connected && <div className="flex flex-wrap gap-2">
+          <input value={driveQuery} onChange={(event) => setDriveQuery(event.target.value)} placeholder="Cari arsip di Google Drive..." className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2 text-sm" />
+          <button type="button" disabled={driveBusy} onClick={() => void searchDrive()} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">Cari</button>
+        </div>}
+        {driveFiles.map((file) => <div key={file.id} className="flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-2 text-sm">
+          <span className="min-w-0 truncate">{file.name}</span>
+          <a className="shrink-0 text-sky-700 underline" href={googleDrive.downloadUrl(file.id)} target="_blank" rel="noreferrer">Buka / unduh</a>
+        </div>)}
+        {driveMessage && <p role="status" className="text-xs text-slate-600 dark:text-slate-300">{driveMessage}</p>}
+        {!driveStatus?.configured && <p className="text-xs text-amber-700 dark:text-amber-300">Admin perlu mengatur OAuth Google di secret manager aplikasi sebelum tombol koneksi aktif.</p>}
       </section>
 
       {/* Server Engine Capabilities */}
