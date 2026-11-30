@@ -54,8 +54,9 @@ export function validatePng(png: Buffer, layerId: string): void {
 
     if (!sawHeader) {
       assert.equal(type, 'IHDR', `${layerId}: IHDR must be the first chunk`);
-    } else if (type !== 'IHDR' && type !== 'IDAT' && type !== 'IEND' &&
-      (type.charCodeAt(0) & 0x20) === 0) {
+    } else if (type === 'IHDR') {
+      assert.fail(`${layerId}: duplicate IHDR chunk`);
+    } else if (type !== 'IDAT' && type !== 'IEND' && (type.charCodeAt(0) & 0x20) === 0) {
       assert.fail(`${layerId}: unsupported critical PNG chunk ${type}`);
     }
 
