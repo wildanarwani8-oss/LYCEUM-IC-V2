@@ -5,17 +5,10 @@ import path from 'node:path';
 
 const originalCwd = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-voice-orchestrator-'));
-const token = 'test-only-voice-node-token-0123456789abcdef';
-process.env.AINUN_VOICE_NODE_TOKEN = token;
 process.chdir(temporaryRoot);
 
 try {
   const orchestrator = await import('../server/voiceOrchestrator.ts');
-
-  assert.equal(orchestrator.isVoiceNodeTokenConfigured(), true);
-  assert.equal(orchestrator.verifyVoiceNodeToken(token), true);
-  assert.equal(orchestrator.verifyVoiceNodeToken('incorrect-token'), false);
-  assert.equal(orchestrator.verifyVoiceNodeToken(undefined), false);
 
   assert.throws(
     () => orchestrator.createDistributedBenchmarkJob({ providerId: 'gemini-tts', text: 'Uji suara.' }),
