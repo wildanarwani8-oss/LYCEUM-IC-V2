@@ -170,7 +170,8 @@ export interface VideoProject {
 export interface SystemHealth {
   ffmpegAvailable: boolean;
   ffprobeAvailable: boolean;
-  openaiConfigured: boolean;
+  geminiConfigured: boolean;
+  openaiConfigured?: boolean;
   storageWritable: boolean;
   storageCheckPath?: string | null;
   runtime?: string;
