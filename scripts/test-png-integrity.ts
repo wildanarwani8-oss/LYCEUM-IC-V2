@@ -52,7 +52,19 @@ expectRejected('bad CRC', (() => {
   png[png.length - 5] ^= 0xff;
   return png;
 })(), /CRC mismatch/);
-expectRejected('truncated IDAT', fixture({ visible: true }).subarray(0, -8), /malformed PNG chunk|missing IEND/);
+const truncatedFixture = fixture({ visible: true });
+const idatChunkStart = 8 + 25;
+const idatLength = truncatedFixture.readUInt32BE(idatChunkStart);
+const truncatedIdat = truncatedFixture.subarray(0, idatChunkStart + 8 + Math.floor(idatLength / 2));
+expectRejected('truncated IDAT payload', truncatedIdat, /malformed PNG chunk IDAT/);
+const unsupportedCritical = fixture({ visible: true });
+const ihdrEnd = 8 + 25;
+const unknownCritical = chunk('ABCD', Buffer.from([1]));
+expectRejected('unsupported critical chunk', Buffer.concat([
+  unsupportedCritical.subarray(0, ihdrEnd),
+  unknownCritical,
+  unsupportedCritical.subarray(ihdrEnd),
+]), /unsupported critical PNG chunk ABCD/);
 expectRejected('corrupt IDAT stream', (() => {
   const png = fixture({ visible: true });
   const idatDataStart = 8 + 25 + 8;
@@ -65,4 +77,4 @@ expectRejected('corrupt IDAT stream', (() => {
 expectRejected('invalid filter', fixture({ visible: true, filter: 5 }), /unsupported PNG filter/);
 expectRejected('fully transparent alpha', fixture(), /entirely transparent/);
 
-console.log('PNG integrity fixture checks passed (valid, CRC, truncated IDAT, corrupt IDAT, filter, transparent alpha).');
+console.log('PNG integrity fixture checks passed (valid, CRC, truncated IDAT payload, unsupported critical chunk, corrupt IDAT, filter, transparent alpha).');
