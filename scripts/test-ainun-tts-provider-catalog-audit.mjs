@@ -38,7 +38,7 @@ assert.ok(kokoro.unsupportedLanguages.includes("su"));
 assert.equal(manifests.some((item) => item.providerId === "kokoro-tts"), false);
 assert.equal(kokoro.monetizedEligible, false);
 assert.equal(kokoro.runtimeEnabled, false);
-assert.match(kokoro.dependencies.espeakNg, /GPL-3\.0/);
+assert.match(kokoro.dependencies.espeakNg, /GPL-3\\.0/);
 
 // Piper News TTS provenance correction: active MODEL_CARD points to Kaggle and
 // says Lessac fine-tuning. The unrelated INDspeech NC-SA dataset is not attributed
@@ -47,7 +47,8 @@ assert.ok(piperNews);
 assert.equal(piperNews.commercialUseStatus, "unknown");
 assert.equal(piperNews.review.status, "pending");
 assert.equal(piperNews.dataset.provenanceStatus, "partial");
-assert.equal(piperNews.dataset.license, "unknown");
+assert.ok(piperNews.dataset.license.startsWith("unknown"));
+assert.ok(piperNews.dataset.license.includes("no readable license evidence"));
 assert.ok(piperNews.dataset.sourceUrl.includes("kaggle.com"));
 assert.ok(!piperNews.evidence.some((item) => item.url.includes("s-sakti/data_indsp_news_tts")));
 assert.match(piperNews.review.notes, /not supported by the current MODEL_CARD/);
