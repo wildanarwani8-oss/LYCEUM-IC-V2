@@ -128,13 +128,33 @@ try {
     } }).job;
   };
 
+  const contractProbe = await enqueue('Direct claim contract probe.', {
+    language: 'su', voiceId: 'id-local-voice-01', paceRate: 1.1, expressionStyle: 'warm educational',
+  });
+  assert.equal(contractProbe.language, 'su', 'Coordinator must persist requested language on queued job.');
+  assert.equal(contractProbe.voiceId, 'id-local-voice-01');
+  assert.equal(contractProbe.paceRate, 1.1);
+  assert.equal(contractProbe.expressionStyle, 'warm educational');
+  const directClaimResponse = await fetch(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-ainun-node-token': provisioned.token },
+    body: '{}',
+  });
+  assert.equal(directClaimResponse.status, 200);
+  const directClaim = (await directClaimResponse.json() as { job: typeof contractProbe }).job;
+  assert.equal(directClaim.language, 'su', 'Coordinator claim endpoint must preserve requested language.');
+  assert.equal(directClaim.voiceId, 'id-local-voice-01');
+  assert.equal(directClaim.paceRate, 1.1);
+  assert.equal(directClaim.expressionStyle, 'warm educational');
+  const releaseProbe = await fetch(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(contractProbe.id)}/complete`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-ainun-node-token': provisioned.token },
+    body: JSON.stringify({ status: 'failed', error: 'Contract probe complete.' }),
+  });
+  assert.equal(releaseProbe.status, 200);
   const firstJob = await enqueue('End-to-end mock TTS WAV success.', {
     language: 'su', voiceId: 'id-local-voice-01', paceRate: 1.1, expressionStyle: 'warm educational',
   });
-  assert.equal(firstJob.language, 'su', 'Coordinator must persist requested language on queued job.');
-  assert.equal(firstJob.voiceId, 'id-local-voice-01');
-  assert.equal(firstJob.paceRate, 1.1);
-  assert.equal(firstJob.expressionStyle, 'warm educational');
   worker = spawn(process.execPath, ['scripts/voice-worker.ts'], {
     cwd: originalCwd,
     env: {
