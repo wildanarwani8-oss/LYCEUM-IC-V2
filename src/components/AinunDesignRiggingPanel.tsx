@@ -156,7 +156,6 @@ export function AinunDesignRiggingPanel() {
 
   useEffect(() => {
     void loadRegistry();
-    void refreshCompanionStatus();
   }, []);
 
   const filtered = useMemo(
@@ -257,12 +256,17 @@ export function AinunDesignRiggingPanel() {
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold text-amber-900 dark:text-amber-200">Local Design Bridge</span>
           <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-200">
-            {bridgeStatus?.state === 'connected' ? 'TERHUBUNG' : bridgeStatus?.available ? 'MENUNGGU PAIRING' : 'OFFLINE'}
+            {bridgeStatus?.state === 'connected' ? 'TERHUBUNG' : bridgeStatus?.available ? 'MENUNGGU PAIRING' : bridgeStatus ? 'OFFLINE' : 'BELUM DIPERIKSA'}
           </span>
         </div>
         <p className="text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-100/80">
-          {bridgeStatus?.message ?? 'Memeriksa Local Companion di komputer ini…'}
+          {bridgeStatus?.message ?? 'Belum ada pemeriksaan koneksi. Tekan “Periksa koneksi” untuk menghubungi Local Companion di komputer ini.'}
         </p>
+        {!bridgeStatus?.paired && (
+          <button type="button" onClick={() => void refreshCompanionStatus()} disabled={pairingBusy} className="inline-flex items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-800 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 disabled:opacity-50">
+            <RefreshCw className="h-3.5 w-3.5" /> Periksa koneksi
+          </button>
+        )}
         {bridgeStatus?.paired ? (
           <button type="button" onClick={() => void unpairCompanion()} disabled={pairingBusy} className="inline-flex items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-800 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 disabled:opacity-50">
             <Unplug className="h-3.5 w-3.5" /> {pairingBusy ? 'Memproses…' : 'Putuskan pairing'}
