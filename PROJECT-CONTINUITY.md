@@ -546,3 +546,20 @@ For a fresh chat, the CEO can use:
 - This task changed documentation only. No source adapter implementation, fixture executable code, model weights, packages, runtime, local service, external inference request or audio synthesis. No model download, dependency install, merge, deployment or release.
 - CI status must be checked against the final docs checkpoint commit before claiming validation. PR #11 must remain Draft/open/unmerged.
 - Current decision: Laras is a conditional Indonesian candidate; both Indonesian Piper voices are blocked/unknown for monetization; Qwen Sunda is not approved until SLR44 ShareAlike/data provenance is legally clarified. Runtime and human audio-quality tests remain deferred to a separately approved phase.
+
+
+### 2026-12-01 — AINUN TTS License Gate and Provider Registry (offline-only)
+
+- Added `docs/AINUN-TTS-LICENSE-GATE.md` describing fail-closed ALLOW / DENY / REVIEW_REQUIRED policy, governance, provider eligibility and CI scope.
+- Added JSON Schema `docs/ainun-tts-license-manifest.schema.json` for per-model/per-voice code, weights, tokenizer, reference voice, dataset, provenance, attribution, revision pins, legal review and evidence.
+- Added `config/ainun-tts-license-manifests.json` with explicit per-candidate records:
+  - Laras Indonesian remains UNKNOWN / REVIEW_REQUIRED until exact revisions, selected reference voice rights, provenance and attribution evidence are pinned.
+  - Qwen3-TTS Sunda remains UNKNOWN / REVIEW_REQUIRED pending SLR44 CC-BY-SA-4.0 derivative/share-alike and data-provenance resolution.
+  - Piper official News TTS is BLOCKED for monetized output due linked CC-BY-NC-SA-4.0 dataset.
+  - Piper Indo Goreng remains UNKNOWN / REVIEW_REQUIRED because voice license and dataset provenance are unspecified.
+- Added `config/ainun-tts-provider-registry.json` describing transport, language, voice selection, audio profile, controls and runtime/monetization flags. Laras and Qwen3-Sunda remain runtime-disabled and monetization-disabled.
+- Added pure evaluator `scripts/ainun-tts-license-gate.mjs`, static validator `scripts/validate-ainun-tts-license-gate.mjs`, and synthetic policy suite `scripts/test-ainun-tts-license-gate.mjs`. The test suite includes a synthetic positive-only fixture and negative/review cases; it does not certify any real provider.
+- Added `.github/workflows/ainun-tts-license-gate.yml` using Node 22 built-ins only; no package installation step. Added package scripts `validate:ainun-tts-license-gate` and `test:ainun-tts-license-gate`.
+- CI execution is pending verification against the final commit; do not claim pass until GitHub Actions reports success.
+- No runtime adapters, local companion, model download, dependency installation, model load, network request, audio generation, service activation, paid service, merge, deployment or release. PR #11 remains Draft/open/unmerged.
+- Next: inspect the committed files, verify CI and PR head, fix any policy/test findings without relaxing fail-closed decisions. Any license promotion to approved requires new evidence and qualified review.
