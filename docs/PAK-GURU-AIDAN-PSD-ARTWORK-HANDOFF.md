@@ -42,7 +42,7 @@ The approved visual direction may draw on both “Cinematic Classroom” and “
 
 The project owner confirmed `Lembar Karakter Kelas Santai(2).png` as the canonical model sheet on 2026-11-30. This filename is also explicitly recorded in `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json` under `authority.canonical_model_sheet`.
 
-The asset inventory lists ten received PNGs but does not list this exact filename (it lists `Lembar Karakter Kelas Santai.png` without the `(2)` suffix). The inventory also states that the original PNG bytes were not committed to GitHub at that checkpoint. Preserve the owner's canonical filename and resolve the binary/path/hash match during asset intake; do not silently substitute a similarly named file.
+The canonical filename and its previously audited fingerprint are project-authoritative records. The repository search performed on 2026-11-30 did not return a matching asset path, and the earlier inventory noted that the original PNG bytes had not been committed at that checkpoint. This is a repository asset-location verification gap, not a request for the owner to re-approve the reference. Locate and use the exact approved binary from the repository/history or the project's established asset store; do not ask the owner to re-upload it unless repository access and history have been exhausted. Never substitute a similarly named file.
 
 Poster/key-art compositions remain supporting references only, not rig source artwork.
 
@@ -50,7 +50,7 @@ Poster/key-art compositions remain supporting references only, not rig source ar
 
 | Item | Status | Requirement |
 |---|---|---|
-| Editable master format | APPROVED / LOCKED | Layered Adobe PSD |
+| Editable master format | APPROVED / LOCKED | Layered Adobe PSD (`.psd`) |
 | Content layers | CONTRACT-DEFINED | Exactly 24 real, named content layers |
 | Group folders | CONTRACT-DEFINED | Exactly five named folders below |
 | Master canvas | PROPOSED | 1800 × 2400 px (2× runtime); confirm framing/margins against final approved artwork before locking |
@@ -59,7 +59,7 @@ Poster/key-art compositions remain supporting references only, not rig source ar
 | Color | CONTRACT-DEFINED | RGB, 8-bit, sRGB |
 | Background | CONTRACT-DEFINED | Transparent |
 | Registration | APPROVED / LOCKED | Every export retains identical full canvas and origin; no independent cropping |
-| Vector substitute | PROHIBITED | SVG is not an acceptable replacement for PSD or runtime PNGs |
+| Supporting editable vector formats | APPROVED / LOCKED | CorelDRAW (`.cdr`) and Adobe Illustrator native files (`.ai`) may be used as supporting/editable source assets where appropriate; they do not replace the layered PSD master or runtime PNG exports. |\n| Vector substitute | PROHIBITED | Do not use SVG as a production deliverable or substitute. The agreed production file set is PSD, PNG, CDR, and Adobe Illustrator native files. |
 
 If the proposed 1800 × 2400 master canvas does not preserve the approved full-body framing and margins, stop and request owner confirmation before changing the proposal.
 
