@@ -85,8 +85,10 @@ async function startServer() {
     } catch {
       ffprobeAvailable = false;
     }
-    const apiKey = process.env.OPENAI_API_KEY;
-    const openaiConfigured = Boolean(apiKey && apiKey !== 'YOUR_OPENAI_API_KEY');
+    const geminiKey = process.env.GEMINI_API_KEY;
+    const geminiConfigured = Boolean(geminiKey && geminiKey !== 'MY_GEMINI_API_KEY');
+    const openaiKey = process.env.OPENAI_API_KEY;
+    const openaiConfigured = Boolean(openaiKey && openaiKey !== 'YOUR_OPENAI_API_KEY');
     let storageWritable = false;
     let storageCheckPath: string | null = null;
     try {
@@ -103,11 +105,12 @@ async function startServer() {
     res.json({
       ffmpegAvailable,
       ffprobeAvailable,
+      geminiConfigured,
       openaiConfigured,
       storageWritable,
       storageCheckPath,
       runtime: 'node-express-vite',
-      readyForTts: openaiConfigured && storageWritable,
+      readyForTts: geminiConfigured && storageWritable,
       readyForVideoRender: ffmpegAvailable && ffprobeAvailable && storageWritable,
     });
   });
@@ -526,7 +529,7 @@ async function startServer() {
     }
   });
 
-  // Generate OpenAI TTS narration for a segment
+  // Generate validated Gemini production TTS narration for a segment
   app.post('/api/projects/:id/segments/:segId/tts', async (req, res) => {
     try {
       const project = getProject(req.params.id);
@@ -547,7 +550,7 @@ async function startServer() {
       const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
       const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
 
-      const { durationSec, energyEnvelope, analysis } = await getTtsProviderAdapter('openai').synthesize({
+      const { durationSec, energyEnvelope, analysis } = await getTtsProviderAdapter('gemini').synthesize({
         text: segment.script,
         language: project.videoLanguage,
         voiceName: segment.voiceName,
@@ -558,7 +561,7 @@ async function startServer() {
       });
 
       segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
-      segment.audioSource = 'openai_tts';
+      segment.audioSource = 'gemini_tts';
       segment.audioScriptHash = computeScriptAudioHash(
         segment.script,
         project.videoLanguage,
