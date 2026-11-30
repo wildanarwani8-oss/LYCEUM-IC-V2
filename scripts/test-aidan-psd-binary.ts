@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { validatePsd } from './validate-aidan-psd-binary';
 
 const spec=JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json','utf8'));
-const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name)};
+const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name),folderByLayer:Object.fromEntries(spec.layer_contract.groups.flatMap((g:any)=>g.members.map((id:string)=>[id,g.name])))};
 const be16=(n:number)=>{const b=Buffer.alloc(2);b.writeUInt16BE(n);return b;};
 const be32=(n:number)=>{const b=Buffer.alloc(4);b.writeUInt32BE(n);return b;};
 const text=(s:string)=>Buffer.from(s,'latin1');
@@ -24,7 +24,7 @@ function layerRecord(name:string,divider:number|null) {
   const fixed=Buffer.concat([bounds,channelCount,channels,text('8BIM'),text('norm'),Buffer.from([255,0,0,0]),be32(extra.length),extra]);
   return {record:fixed,payload:isContent?Buffer.from([0,0,127,0,0,127,0,0,127]):Buffer.alloc(0)};
 }
-function buildFixture() {
+function buildFixture(misplacedLayerId?:string) {
   const records:{record:Buffer;payload:Buffer}[]=[];
   for(const group of spec.layer_contract.groups) {
     records.push(layerRecord(group.name,1));
@@ -44,7 +44,7 @@ assert.equal(accepted.ok,true,accepted.errors.join('\n'));
 assert.equal(accepted.summary.contentLayerCount,24);
 assert.equal(accepted.summary.folderCount,5);
 assert.equal(accepted.summary.boundingDividerCount,5);
-assert.equal(accepted.summary.recordCount,34);
+assert.equal(accepted.summary.recordCount,34);\n\nconst wrongMembership=validatePsd(buildFixture('leg-left'),expected);\nassert.equal(wrongMembership.ok,false);\nassert.ok(wrongMembership.errors.some(e=>e.includes('leg-left') && e.includes('must be inside folder')));
 
 const wrongSize=validatePsd(fixture,{...expected,width:900});
 assert.equal(wrongSize.ok,false);
@@ -84,4 +84,4 @@ const wrongFolderName=validatePsd(fixture,{...expected,folderNames:expected.fold
 assert.ok(wrongFolderName.errors.some(e=>e.includes('Missing PSD folders')));
 assert.ok(wrongFolderName.errors.some(e=>e.includes('Unexpected PSD folders')));
 
-console.log('PSD binary parser fixtures passed: header, RGB/8-bit, canvas, layer records, 24 named content layers, 5 folder markers, 5 bounding dividers, Unicode names, and rejection cases. Fixtures are in-memory test bytes only; no PSD file is written.');
+console.log('PSD binary parser regression fixtures passed: header, RGB/8-bit, canvas, 24 named content layers, exactly 5 named folders, 5 bounding dividers, Unicode names, layer-to-folder membership, and malformed/rejection cases. Fixtures are in-memory test bytes only; no PSD file is written.');
