@@ -16,7 +16,8 @@ const checks: Array<[string, boolean]> = [
   ['upload requires explicit confirmation', server.includes("req.body?.confirmed !== true") && client.includes('if (!confirmed)')],
   ['file-size upload limit', server.includes('20000000') && client.includes('15 * 1024 * 1024')],
   ['Drive Picker uses server-issued access token behind session middleware', picker.includes('/api/google-drive/picker-config') && picker.includes('setOAuthToken') && server.indexOf('googleDriveRouter.use((req, res, next)') >= 0 && server.indexOf('googleDriveRouter.use((req, res, next)') < server.indexOf("googleDriveRouter.get('/picker-config'")],
-  ['search and download client helpers exist', client.includes('search:') && client.includes('downloadUrl:')],\n  ['Settings UI has explicit connect, Picker, search and archive controls', settings.includes('Hubungkan Google Drive') && settings.includes('openGoogleDrivePicker') && settings.includes('window.confirm') && settings.includes('searchDrive')],
+  ['search and download client helpers exist', client.includes('search:') && client.includes('downloadUrl:')],
+  ['Settings UI has explicit connect, Picker, search and archive controls', settings.includes('Hubungkan Google Drive') && settings.includes('openGoogleDrivePicker') && settings.includes('window.confirm') && settings.includes('searchDrive')],
   ['secrets are placeholders only', env.includes('GOOGLE_CLIENT_SECRET=""') && !/GOOGLE_CLIENT_SECRET=.{8,}/.test(env)],
 ];
 let failed = false;
