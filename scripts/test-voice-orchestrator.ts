@@ -51,6 +51,9 @@ try {
     () => orchestrator.renewDistributedBenchmarkJobLease(job.id, 'other-node'),
     /bukan milik node ini/i,
   );
+  const renewed = orchestrator.renewDistributedBenchmarkJobLease(job.id, 'node-local-01');
+  assert.equal(renewed.id, job.id);
+  assert.ok(renewed.leaseExpiresAt);
 
   const wav = Buffer.alloc(46);
   wav.write('RIFF', 0);
@@ -101,12 +104,27 @@ try {
     /bukan milik node ini/i,
   );
 
+  const failedJob = orchestrator.createDistributedBenchmarkJob({
+    providerId: 'piper-tts',
+    text: 'Pengujian pelaporan kegagalan worker.',
+  });
+  const failedClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01');
+  assert.equal(failedClaim?.id, failedJob.id);
+  const failed = orchestrator.completeDistributedBenchmarkJob(failedJob.id, 'node-local-01', {
+    status: 'failed',
+    error: 'Local inference runtime unavailable.',
+  });
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.error, 'Local inference runtime unavailable.');
+  assert.equal(failed.result, null);
+
   const status = orchestrator.getVoiceOrchestrationStatus();
   assert.equal(status.freeFirst, true);
   assert.equal(status.cloudProvidersEnabled, false);
-  assert.equal(status.jobs[0]?.id, job.id);
+  assert.equal(status.jobs[0]?.id, failedJob.id);
   assert.equal('text' in status.jobs[0]!, false);
-  console.log('Voice orchestrator tests passed: FREE-FIRST queue, node claim/ownership, lease renewal guard, WAV persistence and status privacy.');
+  assert.equal('audioBase64' in (status.jobs[1]?.result ?? {}), false);
+  console.log('Voice orchestrator tests passed: FREE-FIRST queue, node claim/ownership, lease renewal, WAV persistence, worker failure reporting and status privacy.');
 } finally {
   process.chdir(originalCwd);
   fs.rmSync(temporaryRoot, { recursive: true, force: true });
