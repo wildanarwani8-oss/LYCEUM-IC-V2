@@ -397,3 +397,5 @@ For a fresh chat, the CEO can use:
 - Related commits: `d3cd2970770f783778ceb640f76cbb857103a148` (mock integration fixture), `a382b24f734c5c59393027de88b9331574c396a3` (package script), `3aab7b224b0cdf911333cb127367e3ebd8209505` (CI step), `0cf1290d323eee67d0d24fae7ec22906d464ceb6` (runtime failure-path assertion).
 - CI for this new end-to-end test is pending; do not report it as passing until the latest branch HEAD has a completed successful run. If it fails, inspect the exact job log and repair the test/worker contract.
 - No real inference runtime, model download, paid API, cloud benchmark, merge, deployment, or release was performed. FREE-FIRST and CEO approval gates remain in force.
+
+- CI diagnostic for the first mock-worker commits found a TypeScript strict-nullability error in the test's child-process shutdown assertion (`worker` possibly undefined). Corrected by capturing and asserting the spawned process handle before using it; commit `baae52d98f401fb9868672ecb4fdfdf511af335f`. The earlier failed run was a test compile error, not a runtime or production worker failure. A fresh CI run for the corrected head is pending.
