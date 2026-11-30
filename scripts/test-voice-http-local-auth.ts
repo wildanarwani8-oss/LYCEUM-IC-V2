@@ -114,20 +114,22 @@ try {
   const queueJob = await fetch(base + '/api/ainun/voice/jobs', {
     method: 'POST',
     headers: { cookie, origin, 'content-type': 'application/json' },
-    body: JSON.stringify({ providerId: 'kokoro-tts', text: 'Per-node identity HTTP regression.' }),
+    body: JSON.stringify({
+      providerId: 'kokoro-tts', text: 'Per-node identity HTTP regression.',
+      language: 'id', voiceId: 'id-local-voice',
+    }),
   });
-  assert.equal(queueJob.status, 201, 'only an authenticated administrator can enqueue benchmark jobs');
-  const queued = await queueJob.json() as { job: { id: string; status: string } };
-  assert.equal(queued.job.status, 'queued');
+  assert.equal(queueJob.status, 403, 'authenticated admins still cannot enqueue a provider without an exact approved voice manifest');
+  const queueBlocked = await queueJob.json() as { error: string };
+  assert.match(queueBlocked.error, /License Gate blocked queue creation: REVIEW_REQUIRED/);
 
   const claim = await fetch(base + '/api/ainun/voice/jobs/claim', {
     method: 'POST', headers: workerHeaders,
     body: JSON.stringify({ nodeId: 'spoofed-node-id' }),
   });
   assert.equal(claim.status, 200);
-  const claimed = await claim.json() as { job: { id: string; assignedNodeId: string } };
-  assert.equal(claimed.job.id, queued.job.id);
-  assert.equal(claimed.job.assignedNodeId, provisioned.node.id, 'claim must use authenticated node identity');
+  const emptyClaim = await claim.json() as { job: null };
+  assert.equal(emptyClaim.job, null, 'a worker cannot claim a job rejected by the license gate');
 
   const secondProvision = await fetch(base + '/api/ainun/voice/nodes', {
     method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
@@ -136,10 +138,40 @@ try {
   assert.equal(secondProvision.status, 201);
   const secondNode = await secondProvision.json() as { node: { id: string }; token: string };
   const secondHeaders = { 'content-type': 'application/json', 'x-ainun-node-token': secondNode.token };
-  const wrongOwnerRenewal = await fetch(base + `/api/ainun/voice/jobs/${queued.job.id}/renew`, {
+  // Seed an isolated, synthetic running-job fixture to test lease ownership only.
+  // This is not an enqueued provider job and does not enable any TTS runtime.
+  const orchestrationPath = path.join(temporaryRoot, 'storage', 'voice-orchestration.json');
+  const orchestrationState = JSON.parse(fs.readFileSync(orchestrationPath, 'utf8')) as {
+    nodes: Array<Record<string, unknown>>;
+    jobs: Array<Record<string, unknown>>;
+  };
+  const syntheticJobId = 'vjob-00000000-0000-4000-8000-000000000001';
+  const fixtureNow = new Date().toISOString();
+  orchestrationState.jobs.push({
+    id: syntheticJobId, kind: 'benchmark', providerId: 'fixture-approved',
+    text: 'Synthetic lease ownership fixture', language: 'id', voiceId: 'fixture-voice',
+    paceRate: 1, expressionStyle: 'neutral', status: 'running',
+    assignedNodeId: provisioned.node.id, createdAt: fixtureNow, updatedAt: fixtureNow,
+    leaseExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+    result: null, error: null, licenseGateDecision: 'ALLOW', licenseGateReasonCodes: [],
+  });
+  fs.writeFileSync(orchestrationPath, JSON.stringify(orchestrationState, null, 2));
+
+  const wrongOwnerRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
     method: 'POST', headers: secondHeaders, body: JSON.stringify({ nodeId: provisioned.node.id }),
   });
   assert.equal(wrongOwnerRenewal.status, 409, 'another provisioned node cannot renew this node lease');
+
+  const rightfulRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
+    method: 'POST', headers: workerHeaders, body: JSON.stringify({}),
+  });
+  assert.equal(rightfulRenewal.status, 200, 'the credential owner can renew its own synthetic lease fixture');
+
+  const completeFixture = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/complete`, {
+    method: 'POST', headers: workerHeaders,
+    body: JSON.stringify({ status: 'completed', result: { voiceId: 'fixture-voice', modelVersion: 'fixture-only' } }),
+  });
+  assert.equal(completeFixture.status, 200, 'synthetic lease fixture can complete under its owner credential');
 
   const revoke = await fetch(base + `/api/ainun/voice/nodes/${provisioned.node.id}`, {
     method: 'DELETE', headers: { cookie, origin },
@@ -171,7 +203,7 @@ try {
   });
   assert.equal(forbiddenProvision.status, 403, 'members cannot provision worker credentials');
 
-  console.log('HTTP local-auth tests passed: session and admin gates, one-time credentials, digest-only listing, identity binding, lease ownership and revocation.');
+  console.log('HTTP local-auth tests passed: session/admin gates, one-time credentials, license-gated queue rejection, synthetic lease ownership and revocation.');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
