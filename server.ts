@@ -457,10 +457,6 @@ async function startServer() {
       });
     }
   });
-      const stageId = `${Date.now()}`;
-      const stagedWav = resolveSafeSubpath(audioDir, `${segId}.staged_tts_${stageId}.wav`);
-      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_tts_master_${stageId}.wav`);
-
   app.post('/api/ainun/jobs', async (req, res) => {
     try {
       const projectId = String(req.body?.projectId ?? '');
