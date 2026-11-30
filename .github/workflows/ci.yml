@@ -37,6 +37,10 @@ jobs:
         run: bun run test:audio
       - name: Voice orchestration worker regression tests
         run: bun run test:voice-orchestrator
+      - name: Voice HTTP fail-closed route tests
+        run: bun run test:voice-http-disabled
+      - name: Voice HTTP local-auth route tests
+        run: bun run test:voice-http-local-auth
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
       - name: Character motion tests
