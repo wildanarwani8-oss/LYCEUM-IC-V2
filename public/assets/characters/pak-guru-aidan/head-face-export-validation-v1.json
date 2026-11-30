@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "project": "LYCEUM IX – Pak Guru Aidan",
+  "document": "head-face-export-validation-v1",
+  "status": "ready_for_use_when_pixel_verified_artwork_exists",
+  "canonical_references": [
+    {
+      "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+      "branch": "main",
+      "blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+      "role": "immutable_canonical_visual_reference"
+    },
+    {
+      "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+      "branch": "main",
+      "blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+      "role": "immutable_canonical_visual_reference"
+    }
+  ],
+  "export_contract": {
+    "format": "PNG",
+    "color_mode": "RGBA",
+    "canvas": {
+      "width": 900,
+      "height": 1200,
+      "shared_origin": true,
+      "crop_to_content": false
+    },
+    "background": "transparent",
+    "alignment": "all_layers_must_share_identical_canvas_and_origin",
+    "file_naming": "public/assets/characters/pak-guru-aidan/head-face/{layer}.png",
+    "no_redesign": true,
+    "no_substitution": true,
+    "no_invented_geometry": true
+  },
+  "required_layers": [
+    "neck",
+    "head-base",
+    "hair",
+    "eyebrows",
+    "eyes",
+    "glasses",
+    "nose",
+    "mouth",
+    "facial-hair"
+  ],
+  "validation_gates": [
+    {
+      "id": "source",
+      "checks": [
+        "Source pixels were inspected at native resolution.",
+        "The source is one of the two approved canonical posters or a pixel-identical approved extraction.",
+        "No archived or historical image was silently substituted."
+      ],
+      "evidence_required": ["source_path", "source_blob_sha", "inspection_record"]
+    },
+    {
+      "id": "geometry",
+      "checks": [
+        "Contour and final bounds were measured from source pixels, not estimated from semantic regions.",
+        "No facial feature, hair edge, glasses edge, or neck contour was clipped.",
+        "Any hidden overlap anatomy required by compositing was handled without changing the visible canonical design."
+      ],
+      "evidence_required": ["pixel_contour_record", "final_bbox", "alpha_mask_record"]
+    },
+    {
+      "id": "raster",
+      "checks": [
+        "File decodes as PNG.",
+        "Dimensions are exactly 900 by 1200 pixels.",
+        "Color mode is RGBA.",
+        "At least one pixel has alpha greater than zero.",
+        "Transparent background exists where the layer has no artwork.",
+        "No unintended opaque background pixels exist."
+      ],
+      "evidence_required": ["file_sha256", "width", "height", "mode", "alpha_min", "alpha_max", "nontransparent_pixel_count"]
+    },
+    {
+      "id": "alignment",
+      "checks": [
+        "All nine layers use the same 900 by 1200 canvas.",
+        "All nine layers preserve the same coordinate origin.",
+        "No per-layer auto-cropping or independent repositioning occurred."
+      ],
+      "evidence_required": ["shared_canvas_check", "shared_origin_check"]
+    },
+    {
+      "id": "visual_quality",
+      "checks": [
+        "Each layer was visually reviewed over a checkerboard transparency preview.",
+        "Each layer was composited with the other relevant head and face layers.",
+        "The combined result preserves the canonical face likeness, hairstyle, glasses, expression, and facial hair."
+      ],
+      "evidence_required": ["transparent_preview", "composite_review", "review_status"]
+    },
+    {
+      "id": "repository",
+      "checks": [
+        "Each PNG was committed to the specified integration branch.",
+        "Each committed file was fetched again from GitHub.",
+        "The fetched bytes match the uploaded file hash."
+      ],
+      "evidence_required": ["branch", "commit_sha", "blob_sha", "readback_sha256", "readback_match"]
+    }
+  ],
+  "release_rule": {
+    "all_nine_layers_required": true,
+    "all_validation_gates_must_pass": true,
+    "no_partial_or_provisional_layer_may_be_marked_final": true,
+    "rig_manifest_must_wait_until_artwork_exports_and_pivot_evidence_are_complete": true
+  },
+  "current_blocker": {
+    "status": "canonical_png_binary_not_available_through_current_github_connector",
+    "impact": "native_pixel_inspection_contour_tracing_and_final_png_exports_cannot_be_truthfully_completed_yet",
+    "safe_next_action": "obtain_readable_binary_access_to_one_of_the_two_exact_canonical_png_blobs_then_inspect_pixels_and_trace_contours"
+  }
+}

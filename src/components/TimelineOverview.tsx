@@ -2,14 +2,18 @@ import React from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Download, Film } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
 import { SegmentId, VideoProject } from '../types/studio';
+import { downloadMedia } from '../utils/downloadMedia';
+import { getTimelineSegmentDuration } from '../utils/segmentTimeline';
 
 interface TimelineOverviewProps {
   project: VideoProject;
   t: TranslationBundle;
   busyAction: string | null;
+  renderProgress: number;
   onSelectSegment: (segId: SegmentId) => void;
   onRenderFullVideo: () => Promise<void>;
   onApplyTotalProductionDuration?: (totalSec: number) => void;
+  onRenderAllSegments: () => Promise<void>;
 }
 
 function formatTs(sec: number): string {
@@ -22,16 +26,18 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   project,
   t,
   busyAction,
+  renderProgress,
   onSelectSegment,
   onRenderFullVideo,
   onApplyTotalProductionDuration,
+  onRenderAllSegments,
 }) => {
   const order: SegmentId[] = ['opening', 'main', 'closing'];
 
   let cursor = 0;
   const rows = order.map((segId) => {
     const seg = project.segments[segId];
-    const effective = Math.max(seg.targetDurationSec, seg.actualAudioDurationSec ?? 0);
+    const effective = getTimelineSegmentDuration(seg);
     const startSec = cursor;
     const endSec = cursor + effective;
     cursor = endSec;
@@ -45,6 +51,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   const allSegmentsRendered = order.every(
     (id) => project.segments[id].render.verified && !project.segments[id].render.stale,
   );
+  const allSegmentsHaveAudio = order.every((id) => Boolean(project.segments[id].audioUrl));
   const fullStatus =
     busyAction === 'render:full'
       ? t.encodingStatuses.rendering
@@ -56,7 +63,6 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
             ? t.encodingStatuses.verified
             : t.encodingStatuses.not_rendered;
 
-  const appendDownload = (url: string) => `${url}${url.includes('?') ? '&' : '?'}download=1`;
 
   return (
     <div className="space-y-6">
@@ -98,7 +104,6 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
 
         <div className="w-full h-11 rounded-lg bg-[#eaf3fc] dark:bg-[#081121] border border-[#d6e6f5] dark:border-[#1f3659] flex overflow-hidden p-1 gap-1">
           {rows.map(({ segId, effective, startSec, endSec }) => {
-            const pct = totalDuration > 0 ? (effective / totalDuration) * 100 : 33.3;
             const bgClass =
               segId === 'opening'
                 ? 'bg-sky-600 text-white'
@@ -110,7 +115,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
                 key={segId}
                 type="button"
                 onClick={() => onSelectSegment(segId)}
-                style={{ width: `${Math.max(12, pct)}%` }}
+                style={{ flex: `${effective} 1 0%`, minWidth: 0 }}
                 className={`${bgClass} rounded-md px-2.5 flex items-center justify-between text-xs font-medium hover:opacity-95 transition-opacity overflow-hidden`}
               >
                 <span className="truncate">{t.segmentNames[segId]}</span>
@@ -238,16 +243,48 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={!allSegmentsRendered || busyAction !== null}
-            onClick={onRenderFullVideo}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors disabled:opacity-50 whitespace-nowrap"
-          >
-            <Film className="w-4 h-4" />
-            {busyAction === 'render:full' ? t.renderingProgressLabel : t.renderFullVideoBtn}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={busyAction !== null || !allSegmentsHaveAudio}
+              title={!allSegmentsHaveAudio ? 'Lengkapi audio narasi Opening, Materi Utama, dan Closing terlebih dahulu.' : undefined}
+              onClick={onRenderAllSegments}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Film className="w-4 h-4" />
+              {busyAction === 'render:all' ? 'Merender antrean segmen…' : 'Render Semua Segmen'}
+            </button>
+            <button
+              type="button"
+              disabled={!allSegmentsRendered || busyAction !== null}
+              onClick={onRenderFullVideo}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Film className="w-4 h-4" />
+              {busyAction === 'render:full' ? t.renderingProgressLabel : t.renderFullVideoBtn}
+            </button>
+          </div>
+          {!allSegmentsHaveAudio && (
+            <p className="text-xs text-amber-700 dark:text-amber-300">
+              Render antrean tersedia setelah audio narasi Opening, Materi Utama, dan Closing lengkap.
+            </p>
+          )}
         </div>
+
+        {busyAction === 'render:all' && (
+          <div className="space-y-1.5" aria-live="polite">
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span>Progres antrean render</span>
+              <span className="font-mono-num">{renderProgress}%</span>
+            </div>
+            <div className="h-2 rounded-full overflow-hidden bg-sky-100 dark:bg-[#142642]">
+              <div
+                className="h-full rounded-full bg-sky-600 transition-all duration-300"
+                style={{ width: `${renderProgress}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {project.fullRender.encodingError && (
           <p className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2 flex items-center gap-2">
@@ -267,31 +304,31 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={appendDownload(project.fullRender.mp4Url)}
-                  download={`${project.id}_full.mp4`}
+                <button
+                  type="button"
+                  onClick={() => void downloadMedia(project.fullRender.mp4Url!, `${project.id}_full.mp4`).catch((error) => window.alert(error instanceof Error ? error.message : 'MP4 download failed.'))}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t.downloadMp4Btn}
-                </a>
-                <a
-                  href={appendDownload(project.fullRender.threeGpUrl)}
-                  download={`${project.id}_full.3gp`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void downloadMedia(project.fullRender.threeGpUrl!, `${project.id}_full.3gp`).catch((error) => window.alert(error instanceof Error ? error.message : '3GP download failed.'))}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t.download3gpBtn}
-                </a>
+                </button>
                 {project.fullRender.srtUrl && (
-                  <a
-                    href={appendDownload(project.fullRender.srtUrl)}
-                    download={`${project.id}_full.srt`}
+                  <button
+                    type="button"
+                    onClick={() => void downloadMedia(project.fullRender.srtUrl!, `${project.id}_full.srt`).catch((error) => window.alert(error instanceof Error ? error.message : 'Subtitle download failed.'))}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
                   >
                     <Download className="w-3.5 h-3.5" />
                     {t.downloadFullSrtBtn}
-                  </a>
+                  </button>
                 )}
               </div>
             </div>

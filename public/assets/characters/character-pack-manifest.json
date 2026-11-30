@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 2,
+  "brand": "LYCEUM | IX",
+  "packId": "kelas-santai-pak-guru-aidan-trio",
+  "visualStyle": "2D cartoon vector / flat design with bold outlines and soft gradient accents",
+  "characters": [
+    {
+      "id": "pak-guru-aidan",
+      "name": "Pak Guru Aidan",
+      "role": "primary teacher and narrator",
+      "sourceOfTruth": "CEO-approved V1 character reference; layered PSD master and transparent PNG-per-part exports",
+      "artworkStatus": "approved-raster-master-pending",
+      "rigStatus": "PNG-only-loader-ready; PSD/PNG artwork pending",
+      "modelViews": [
+        "front"
+      ],
+      "requiredViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "expressions": [
+        "neutral",
+        "happy",
+        "laughing",
+        "thinking",
+        "surprised",
+        "confused",
+        "serious",
+        "speaking"
+      ],
+      "motion": [
+        "idle",
+        "breathing",
+        "blink",
+        "talk",
+        "gesture",
+        "point",
+        "wave",
+        "walk",
+        "laugh",
+        "react"
+      ],
+      "lockedDetails": [
+        "side-combed black hair",
+        "dark rectangular glasses",
+        "thin moustache and beard",
+        "black suit",
+        "black vest",
+        "white open-collar shirt"
+      ],
+      "referenceViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "referenceExpressionTargets": [
+        "neutral-smile",
+        "laughing-eyes-closed",
+        "surprised-open-mouth",
+        "serious",
+        "thinking",
+        "speaking"
+      ],
+      "actingTarget": [
+        "eye-direction-and-blinks",
+        "eyebrow-shapes",
+        "mouth-visemes-and-emotion-shapes",
+        "head-turn-and-tilt",
+        "torso-acting",
+        "independent-arm-and-hand-gestures",
+        "dialogue-timed-emotional-transitions"
+      ],
+      "sourceMasterFormat": "PSD",
+      "runtimeAssetFormat": "PNG",
+      "runtimeManifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
+      "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
+      "productionStatus": "stage-2-provisional-front-turnaround-extraction-created; not production-ready",
+      "currentMilestone": "Canonical reference inspected; provisional transparent full-character turnaround PNG and two-layer PSD extraction master created outside repository for visual review.",
+      "sourceResolution": "115x325 pixels for selected full-body front turnaround within the canonical 1536x1024 sheet; upscaled 900x1200 PNG is a staging proof only and fails final sharpness gate.",
+      "pendingAcceptance": [
+        "high-resolution cleanup",
+        "true editable PSD with independent body-part layers",
+        "transparent PNG export per body part",
+        "rig-raster-manifest and pivots/order",
+        "raster rig integration",
+        "visual and playback QC"
+      ],
+      "vectorMasterFormat": "CDR",
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime",
+      "repositoryAssetInventoryStatus": "authoring-specifications-only; no PSD, PNG-part export, or CDR production file in character folder at inventory checkpoint"
+    },
+    {
+      "id": "kristoper-asnawi",
+      "name": "Kristoper Asnawi",
+      "role": "mischievous tiger-cub companion",
+      "sourceOfTruth": "CEO-approved Phase 1 poster and Master Character Sheet in Library",
+      "artworkStatus": "legacy-svg-prototype-to-be-retired; PSD/PNG-production-pending",
+      "rigStatus": "PSD/PNG migration and full rig QC pending",
+      "requiredViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "expressions": [
+        "neutral",
+        "happy",
+        "laughing",
+        "thinking",
+        "surprised",
+        "confused",
+        "speaking"
+      ],
+      "motion": [
+        "idle",
+        "breathing",
+        "blink",
+        "talk",
+        "gesture",
+        "wave",
+        "hop",
+        "laugh",
+        "react"
+      ],
+      "lockedDetails": [
+        "orange tiger cub with bold dark stripes and cream muzzle",
+        "blue patterned headband",
+        "dark navy/black traditional-style outfit with blue patterning and gold accents",
+        "beaded necklace with round medallion",
+        "striped tail",
+        "large expressive amber/brown eyes"
+      ],
+      "modelViews": [
+        "front"
+      ],
+      "referenceViews": [
+        "front",
+        "side",
+        "back",
+        "three-quarter"
+      ],
+      "referenceExpressionTargets": [
+        "joyful-grin",
+        "wink",
+        "surprised-open-mouth",
+        "angry-shout",
+        "sleepy-content"
+      ],
+      "actingTarget": [
+        "independent-eye-and-brow-expression",
+        "mouth-shapes-and-lip-sync",
+        "ear-and-head-reaction",
+        "tail-follow-through",
+        "full-body-hop-run-and-cheer",
+        "dialogue-reactive-comedy-timing"
+      ],
+      "sourceMasterFormat": "PSD",
+      "runtimeAssetFormat": "PNG",
+      "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
+      "vectorMasterFormat": "CDR",
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime",
+      "legacySvgPrototypePath": "public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg",
+      "repositoryAssetInventoryStatus": "legacy SVG prototype present; no PSD, PNG-part export, or CDR production file in character folder at inventory checkpoint"
+    },
+    {
+      "id": "asep-sekelekton",
+      "name": "Asep Sekelekton",
+      "role": "living skeleton comic partner",
+      "sourceOfTruth": "CEO-approved Phase 1 poster and Master Character Sheet in Library",
+      "artworkStatus": "legacy-svg-prototype-to-be-retired; PSD/PNG-production-pending",
+      "rigStatus": "PSD/PNG migration and full rig QC pending",
+      "requiredViews": [
+        "front",
+        "three-quarter",
+        "side",
+        "back"
+      ],
+      "expressions": [
+        "neutral",
+        "happy",
+        "laughing",
+        "thinking",
+        "surprised",
+        "confused",
+        "speaking"
+      ],
+      "motion": [
+        "idle",
+        "blink",
+        "talk",
+        "gesture",
+        "point",
+        "wave",
+        "walk",
+        "laugh",
+        "react"
+      ],
+      "lockedDetails": [
+        "living mobile skeleton",
+        "recognizable skull silhouette and expressive jaw",
+        "black tuxedo with white shirt and black bow tie",
+        "clean bone-white palette with dark eye sockets",
+        "no Baduy styling"
+      ],
+      "modelViews": [
+        "front"
+      ],
+      "referenceViews": [
+        "front",
+        "side",
+        "back",
+        "three-quarter"
+      ],
+      "referenceExpressionTargets": [
+        "wide-grin",
+        "laughing",
+        "shocked-open-jaw",
+        "cool-sunglasses",
+        "thinking"
+      ],
+      "actingTarget": [
+        "independent-skull-and-jaw-acting",
+        "jaw-open-close-for-speech-and-comedy",
+        "eye-socket-expression-through-brows/eyelids-or-stylized-overlays",
+        "head-tilt-and-turn",
+        "independent-arm-and-hand-gestures",
+        "full-body-comedy-poses"
+      ],
+      "sourceMasterFormat": "PSD",
+      "runtimeAssetFormat": "PNG",
+      "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
+      "vectorMasterFormat": "CDR",
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime",
+      "legacySvgPrototypePath": "public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg",
+      "repositoryAssetInventoryStatus": "legacy SVG prototype present; no PSD, PNG-part export, or CDR production file in character folder at inventory checkpoint"
+    }
+  ],
+  "acceptanceGates": [
+    "approved model sheets",
+    "transparent independent rig layers",
+    "character-specific motion clips",
+    "speech visemes",
+    "browser preview QC",
+    "16:9 export QC",
+    "9:16 export QC",
+    "visual consistency QC"
+  ],
+  "status": "phase-2-raster-first-character-production",
+  "notes": [
+    "Three-quarter, side and back views remain outstanding.",
+    "Independent rig layers and renderer integration for Kristoper and Asep remain outstanding.",
+    "StudioCanvasStage preloads and stages Kristoper on Aidan's shoulder and Asep in the lower-right corner with deterministic secondary bob; they are not yet independently rigged.",
+    "Kristoper has independently rasterized tail/body/paws/head/stripes/face/headband/beads layers; Asep has legs/arms/ribcage/tuxedo/skull/jaw/bowtie layers. Motion is an initial deterministic preview, not a final character rig.",
+    "Official Phase 1 references were located in the user's Library: 'Poster Karakter Kelas Santai Pak Guru Aidan(1).png' and 'Lembar Karakter Kelas Santai.png'. They are not yet checked into this repository; do not claim repository-local reference files exist.",
+    "PERMANENT CHARACTER ASSET POLICY: every character uses a layered PSD master and transparent PNG-per-part runtime assets. SVG is prohibited for character source, runtime, fallback and delivery. This rule applies to Aidan, Kristoper and Asep.",
+    "Do not mark raster artwork complete until each PSD master and its exported PNG layers exist, have been visually compared with the locked reference, and pass runtime and export QC.",
+    "OFFICIAL REFERENCE PACKAGE LOCKED 2026-11-30: five uploaded images registered under approvedReferenceSet.referencePackage with file IDs, SHA-256 checksums, dimensions and explicit authority hierarchy. The 1536x1024 canonical model sheet is the primary character construction authority.",
+    "PERMANENT FORMAT LOCK: PSD editable masters + transparent PNG-per-part runtime assets only. SVG is prohibited for all character artwork, including legacy prototype assets; legacy SVG retirement and PSD/PNG replacement must be completed before the trio can pass production acceptance.",
+    "PAK GURU AIDAN PRODUCTION STATUS: Stage 2 provisional extraction started 2026-11-30. Source is composite and selected front turnaround is only 115x325 px. A provisional PSD with separate canonical-sheet and extracted-character layers plus one aligned transparent PNG proof were generated for review, but are not yet committed as production assets. Not an editable per-part master; not animation-ready; do not mark complete.",
+    "CEO FORMAT DECISION CONFIRMED 2026-11-30: all existing and future LYCEUM | IX characters use PSD as editable raster master, transparent RGBA PNG as production/runtime exports, and CDR as editable companion master for vector-native artwork where applicable. CDR does not replace PSD or PNG and raster artwork must not be auto-traced merely to create CDR. SVG remains prohibited for character artwork.",
+    "REPOSITORY ASSET INVENTORY VERIFIED 2026-11-30 on ainun/phase-2-integration: Pak Guru Aidan folder contains authoring/rig specifications but no production PSD/PNG-part/CDR files; Kristoper Asnawi and Asep Sekelekton each contain one legacy front SVG prototype and no PSD/PNG-part/CDR production files. Exact SVG paths are recorded on their character entries. No legacy files were deleted."
+  ],
+  "presentationAssets": {
+    "backgrounds": [
+      "public/assets/presentation/backgrounds/science-lab.svg",
+      "public/assets/presentation/backgrounds/history-gallery.svg",
+      "public/assets/presentation/backgrounds/library-knowledge.svg"
+    ],
+    "propSprite": "public/assets/presentation/props/education-props-sprite.svg"
+  },
+  "approvedReferenceSet": {
+    "authority": "LOCKED OFFICIAL REFERENCE PACKAGE — five CEO-uploaded visual references. The canonical model-sheet image remains the primary authority; supporting sheets and posters are secondary references for approved poses, expressions, compositions and branding.",
+    "canonicalFileName": "Lembar Karakter Kelas Santai(2).png",
+    "libraryFileId": "file_000000009fac8211ae52fe10aab15d56",
+    "uploadedCopyFileName": "Lembar Karakter Kelas Santai(2).png",
+    "mimeType": "image/png",
+    "dimensions": {
+      "width": 1536,
+      "height": 1024
+    },
+    "colorMode": "RGBA",
+    "sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+    "characters": [
+      "pak-guru-aidan",
+      "kristoper-asnawi",
+      "asep-sekelekton"
+    ],
+    "sheetSections": [
+      "official trio hero designs",
+      "front/side/back model turnarounds",
+      "facial expression sheets",
+      "signature action poses",
+      "main color palettes",
+      "LYCEUM | IX identity lockup"
+    ],
+    "changeControl": "All five references are locked as the approved visual reference package. The canonical model sheet is the primary source for character identity and construction. Secondary posters guide presentation and approved acting language, not redesign. Any change requires explicit CEO approval and a versioned replacement.",
+    "phaseBoundary": "Phase 1 approved design is locked. Phase 2 must separate the approved artwork into layered PSD masters and aligned transparent PNG parts, then rig and QC against this exact reference.",
+    "referencePackageVersion": "2026-11-30",
+    "referencePackage": [
+      {
+        "role": "canonical-model-sheet",
+        "fileName": "Lembar Karakter Kelas Santai(2).png",
+        "fileId": "file_000000009fac8211ae52fe10aab15d56",
+        "sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+        "dimensions": "1536x1024",
+        "authority": "PRIMARY — canonical trio model sheet; use for identity, costumes, turnarounds, expressions, signature poses, palette and logo."
+      },
+      {
+        "role": "supporting-model-sheet",
+        "fileName": "Lembar Karakter Trio Kelas Santai(1).png",
+        "fileId": "file_0000000010508211894e85a9779e43ec",
+        "sha256": "d0baf248f311280c41bbaf033c1c32d52a685d550013b55e48b13f06cea9231e",
+        "dimensions": "1536x1024",
+        "authority": "SECONDARY — supplementary trio model-sheet reference."
+      },
+      {
+        "role": "hero-poster",
+        "fileName": "Poster Karakter Kelas Santai Pak Guru Aidan(1)(1).png",
+        "fileId": "file_00000000ec1082118d35cd7fc0f39d80",
+        "sha256": "de18ba83c72d6aa9d99fe5f6ec9b1c9adbb76e5a1b4ebfd1f8b24124687e7178",
+        "dimensions": "1672x941",
+        "authority": "SECONDARY — hero composition, classroom setting and supporting character panels."
+      },
+      {
+        "role": "trio-master-poster",
+        "fileName": "Lembar Karakter Master Kelas Santai(1).png",
+        "fileId": "file_00000000b4808211ba711967ae2a07d4",
+        "sha256": "249c7ed01d4366c2d42f2face62ea52eb12f05baf65c06a8e1d47c354efae67f",
+        "dimensions": "1672x941",
+        "authority": "SECONDARY — trio hero arrangement, character roles and educational identity."
+      },
+      {
+        "role": "trio-promo-poster",
+        "fileName": "Poster Karakter Kelas Santai Pak Guru Aidan(2).png",
+        "fileId": "file_00000000312482118957121546302112",
+        "sha256": "c895004a77048e734ecef6e5b622ba9727cb49106b7f8c03f6e597f573ccbebf",
+        "dimensions": "1672x941",
+        "authority": "SECONDARY — trio hero pose, character supporting panels and series presentation."
+      }
+    ],
+    "hierarchy": [
+      "canonical-model-sheet",
+      "supporting-model-sheet",
+      "hero-poster",
+      "trio-master-poster",
+      "trio-promo-poster"
+    ]
+  },
+  "assetPolicy": {
+    "sourceMasterFormat": "PSD",
+    "runtimeAssetFormat": "PNG",
+    "runtimeTransparency": "RGBA transparent PNG",
+    "scope": "all character artwork in LYCEUM | IX, including Pak Guru Aidan, Kristoper Asnawi and Asep Sekelekton",
+    "prohibitedFormat": "SVG",
+    "rule": "PSD is the editable raster character master; transparent RGBA PNG is the production/runtime export; CDR is the editable companion master for vector-native artwork where applicable. SVG is prohibited for all character artwork, including source, master, runtime, fallback, preview substitute, dependency and delivery.",
+    "referenceAuthority": "Use the locked five-image reference package. Canonical model sheet governs identity and construction; supporting references govern approved pose/expression/presentation details. Preserve identity and obtain CEO approval for any redesign.",
+    "vectorMasterFormat": "CDR",
+    "vectorMasterRole": "Editable companion source for vector-native character elements; complements PSD and is not used for raster anatomy, rig runtime, or PNG replacement.",
+    "cdrApplicability": "Create CDR files for approved vector-native character elements; explicitly record not-applicable when a character has no separate vector-native artwork. Never auto-trace raster character art just to create a CDR."
+  }
+}

@@ -11,6 +11,7 @@ import {
   SegmentId,
   SubtitleCue,
   VideoAspectRatio,
+  BackdropPreset,
   VideoProject,
   VideoSegment,
 } from '../src/types/studio.ts';

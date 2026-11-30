@@ -1,0 +1,469 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "production_preparation_spec_only_not_artwork_or_psd",
+  "authority": {
+    "canonical_model_sheet": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png; public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+    "rule": "Canonical model sheet and approved supporting references govern identity. Preserve face, side-combed black hair, dark rectangular glasses, subtle moustache/light beard, black suit and vest, white open-collar shirt, proportions and expression language. No redesign.",
+    "canonical_model_sheet_sha256": null,
+    "approval_note": "Superseding owner approval 2026-11-30: the two Kelas Santai Pak Guru Aidan posters are co-equal canonical visual references because face likeness and design style match. Preserve both unchanged. Former Lembar Karakter Kelas Santai sheet is archived supporting material only; it is not current canonical authority.",
+    "canonical_model_sheet_git_blob_sha": [
+      "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+      "6511b6ab434dfcfe7422a8983a3ba47438cac123"
+    ],
+    "archived_former_reference": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png"
+  },
+  "source_gate": {
+    "approved_high_resolution_full_body_front_master_required": false,
+    "image_generation_performed_in_this_checkpoint": false,
+    "existing_psd_audit": "Available PSD drafts each contain one layer record; none is an editable character master.",
+    "flattened_cutout_usage": "Reference and alignment aid only; never auto-split or label it as 24 real parts.",
+    "canonical_reference_dimensions_px": null,
+    "canonical_reference_role": "Two co-equal owner-approved canonical poster references: public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png and public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png. Use both unchanged for identity and design. Former Lembar_Karakter_Kelas_Santai_9f4c7fc3.png is archived supporting material only. Do not use posters as pixel-layer sources without native-resolution inspection."
+  },
+  "document": {
+    "format": "PSD",
+    "proposed_master_canvas_px": [
+      1800,
+      2400
+    ],
+    "runtime_export_canvas_px": [
+      900,
+      1200
+    ],
+    "aspect_ratio": "3:4",
+    "color_mode": "RGB",
+    "bit_depth": 8,
+    "profile": "sRGB",
+    "background": "transparent",
+    "scaling_rule": "Create at 2x runtime dimensions; export each part downsampled to exactly 900x1200 without changing origin or independently cropping.",
+    "note": "Canvas proposal for production authoring; preserve full-body framing and confirm margins against the approved artwork before finalizing."
+  },
+  "layer_contract": {
+    "exact_content_layer_count": 24,
+    "group_folders_excluded_from_content_layer_count": true,
+    "order": "Back-to-front; exact order is copied from the approved runtime/worksheet contract.",
+    "entries": [
+      {
+        "id": "leg-left",
+        "group": "lower-body",
+        "stack_rank_back_to_front": 1,
+        "psd_layer_name": "leg-left",
+        "runtime_export_filename": "leg-left.png",
+        "authoring_task": "rear leg silhouette; hidden thigh and knee under jacket",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "01-lower-body"
+      },
+      {
+        "id": "leg-right",
+        "group": "lower-body",
+        "stack_rank_back_to_front": 2,
+        "psd_layer_name": "leg-right",
+        "runtime_export_filename": "leg-right.png",
+        "authoring_task": "front leg silhouette; reconstruct upper thigh behind jacket hem",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "01-lower-body"
+      },
+      {
+        "id": "torso",
+        "group": "body-core",
+        "stack_rank_back_to_front": 3,
+        "psd_layer_name": "torso",
+        "runtime_export_filename": "torso.png",
+        "authoring_task": "body silhouette beneath shirt, vest and jacket",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "02-body-core"
+      },
+      {
+        "id": "shirt",
+        "group": "body-core",
+        "stack_rank_back_to_front": 4,
+        "psd_layer_name": "shirt",
+        "runtime_export_filename": "shirt.png",
+        "authoring_task": "collar, placket and visible shirt panels",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "02-body-core"
+      },
+      {
+        "id": "vest",
+        "group": "body-core",
+        "stack_rank_back_to_front": 5,
+        "psd_layer_name": "vest",
+        "runtime_export_filename": "vest.png",
+        "authoring_task": "vest front, buttons and lower hem",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "02-body-core"
+      },
+      {
+        "id": "jacket-back",
+        "group": "jacket",
+        "stack_rank_back_to_front": 6,
+        "psd_layer_name": "jacket-back",
+        "runtime_export_filename": "jacket-back.png",
+        "authoring_task": "shoulder and rear jacket mass behind torso and sleeves",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "03-jacket-and-arms"
+      },
+      {
+        "id": "arm-left-upper",
+        "group": "arms",
+        "stack_rank_back_to_front": 7,
+        "psd_layer_name": "arm-left-upper",
+        "runtime_export_filename": "arm-left-upper.png",
+        "authoring_task": "upper sleeve behind forearm; reconstruct shoulder under jacket",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "03-jacket-and-arms"
+      },
+      {
+        "id": "arm-right-upper",
+        "group": "arms",
+        "stack_rank_back_to_front": 8,
+        "psd_layer_name": "arm-right-upper",
+        "runtime_export_filename": "arm-right-upper.png",
+        "authoring_task": "hanging sleeve from shoulder to elbow",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "03-jacket-and-arms"
+      },
+      {
+        "id": "arm-left-fore",
+        "group": "arms",
+        "stack_rank_back_to_front": 9,
+        "psd_layer_name": "arm-left-fore",
+        "runtime_export_filename": "arm-left-fore.png",
+        "authoring_task": "pointing sleeve/forearm; preserve overlap with torso",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "03-jacket-and-arms"
+      },
+      {
+        "id": "arm-right-fore",
+        "group": "arms",
+        "stack_rank_back_to_front": 10,
+        "psd_layer_name": "arm-right-fore",
+        "runtime_export_filename": "arm-right-fore.png",
+        "authoring_task": "hanging sleeve and cuff; watch sits over cuff edge",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "03-jacket-and-arms"
+      },
+      {
+        "id": "hand-left",
+        "group": "hands",
+        "stack_rank_back_to_front": 11,
+        "psd_layer_name": "hand-left",
+        "runtime_export_filename": "hand-left.png",
+        "authoring_task": "pointing palm and finger base; separate pointing pose detail",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "04-hands-and-poses"
+      },
+      {
+        "id": "hand-right",
+        "group": "hands",
+        "stack_rank_back_to_front": 12,
+        "psd_layer_name": "hand-right",
+        "runtime_export_filename": "hand-right.png",
+        "authoring_task": "hanging hand and fingers",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "04-hands-and-poses"
+      },
+      {
+        "id": "hand-left-open",
+        "group": "hands",
+        "stack_rank_back_to_front": 13,
+        "psd_layer_name": "hand-left-open",
+        "runtime_export_filename": "hand-left-open.png",
+        "authoring_task": "alternate open hand; pose variant, not simultaneous",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "04-hands-and-poses"
+      },
+      {
+        "id": "hand-right-open",
+        "group": "hands",
+        "stack_rank_back_to_front": 14,
+        "psd_layer_name": "hand-right-open",
+        "runtime_export_filename": "hand-right-open.png",
+        "authoring_task": "alternate open hand; pose variant, not simultaneous",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "04-hands-and-poses"
+      },
+      {
+        "id": "hand-right-point",
+        "group": "hands",
+        "stack_rank_back_to_front": 15,
+        "psd_layer_name": "hand-right-point",
+        "runtime_export_filename": "hand-right-point.png",
+        "authoring_task": "alternate pointing hand; verify side naming against final pose",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "04-hands-and-poses"
+      },
+      {
+        "id": "neck",
+        "group": "head",
+        "stack_rank_back_to_front": 16,
+        "psd_layer_name": "neck",
+        "runtime_export_filename": "neck.png",
+        "authoring_task": "neck under jaw and collar; extend beneath collar for head turns",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "head-base",
+        "group": "head",
+        "stack_rank_back_to_front": 17,
+        "psd_layer_name": "head-base",
+        "runtime_export_filename": "head-base.png",
+        "authoring_task": "face and ears; reconstruct behind hair, glasses and facial features",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "hair",
+        "group": "head",
+        "stack_rank_back_to_front": 18,
+        "psd_layer_name": "hair",
+        "runtime_export_filename": "hair.png",
+        "authoring_task": "hair silhouette and internal fringe; extend under head edge",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "eyebrows",
+        "group": "face-details",
+        "stack_rank_back_to_front": 19,
+        "psd_layer_name": "eyebrows",
+        "runtime_export_filename": "eyebrows.png",
+        "authoring_task": "left/right brows; keep independent if expressions need it",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "eyes",
+        "group": "face-details",
+        "stack_rank_back_to_front": 20,
+        "psd_layer_name": "eyes",
+        "runtime_export_filename": "eyes.png",
+        "authoring_task": "eye whites, irises and lids; support blink/visemes",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "glasses",
+        "group": "face-details",
+        "stack_rank_back_to_front": 21,
+        "psd_layer_name": "glasses",
+        "runtime_export_filename": "glasses.png",
+        "authoring_task": "frame and temples; maintain alignment with eyes",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "nose",
+        "group": "face-details",
+        "stack_rank_back_to_front": 22,
+        "psd_layer_name": "nose",
+        "runtime_export_filename": "nose.png",
+        "authoring_task": "nose shading/shape",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "mouth",
+        "group": "face-details",
+        "stack_rank_back_to_front": 23,
+        "psd_layer_name": "mouth",
+        "runtime_export_filename": "mouth.png",
+        "authoring_task": "mouth shapes; viseme-ready variants required later",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      },
+      {
+        "id": "facial-hair",
+        "group": "face-details",
+        "stack_rank_back_to_front": 24,
+        "psd_layer_name": "facial-hair",
+        "runtime_export_filename": "facial-hair.png",
+        "authoring_task": "moustache and beard; maintain identity across expressions",
+        "required_state": "pending_until_real_artwork_is_authored_and_reviewed",
+        "pivot_px": null,
+        "alpha_mask": null,
+        "psd_folder": "05-head-and-face"
+      }
+    ],
+    "groups": [
+      {
+        "id": "01-lower-body",
+        "name": "01 — Lower Body",
+        "members": [
+          "leg-left",
+          "leg-right"
+        ],
+        "purpose": "Separate legs with concealed upper-thigh coverage behind the jacket hem."
+      },
+      {
+        "id": "02-body-core",
+        "name": "02 — Body Core",
+        "members": [
+          "torso",
+          "shirt",
+          "vest"
+        ],
+        "purpose": "Continuous torso foundation, shirt and vest with reconstructed overlaps."
+      },
+      {
+        "id": "03-jacket-and-arms",
+        "name": "03 — Jacket & Arms",
+        "members": [
+          "jacket-back",
+          "arm-left-upper",
+          "arm-right-upper",
+          "arm-left-fore",
+          "arm-right-fore"
+        ],
+        "purpose": "Jacket rear mass and independently rotatable upper arms and forearms."
+      },
+      {
+        "id": "04-hands-and-poses",
+        "name": "04 — Hands & Pose Variants",
+        "members": [
+          "hand-left",
+          "hand-right",
+          "hand-left-open",
+          "hand-right-open",
+          "hand-right-point"
+        ],
+        "purpose": "Visibility-controlled hand alternatives; do not display mutually exclusive variants simultaneously."
+      },
+      {
+        "id": "05-head-and-face",
+        "name": "05 — Head & Face",
+        "members": [
+          "neck",
+          "head-base",
+          "hair",
+          "eyebrows",
+          "eyes",
+          "glasses",
+          "nose",
+          "mouth",
+          "facial-hair"
+        ],
+        "purpose": "Head construction and facial overlays; preserve mouth/facial-hair stacking."
+      }
+    ],
+    "mutually_exclusive_visibility_sets": [
+      {
+        "id": "left-hand-pose",
+        "members": [
+          "hand-left",
+          "hand-left-open"
+        ],
+        "rule": "Exactly one visible at a time."
+      },
+      {
+        "id": "right-hand-pose",
+        "members": [
+          "hand-right",
+          "hand-right-open",
+          "hand-right-point"
+        ],
+        "rule": "Exactly one visible at a time."
+      }
+    ],
+    "overlap_reconstruction": [
+      "Head base extends behind hair, ears and facial overlays.",
+      "Neck extends behind jaw and shirt collar.",
+      "Torso foundation extends behind shirt, vest, jacket and arms.",
+      "Jacket-back extends beneath shoulders and arm joints.",
+      "Upper arms extend beneath shoulder caps; forearms overlap upper arms at elbows.",
+      "Hands overlap sleeve cuffs at wrists without transparent gaps.",
+      "Trouser legs extend behind jacket hem and torso."
+    ]
+  },
+  "export_contract": {
+    "count": 24,
+    "format": "PNG",
+    "color_mode": "RGBA",
+    "dimensions_px": [
+      900,
+      1200
+    ],
+    "preserve_canvas_and_origin": true,
+    "unique_nonempty_art_per_layer": true,
+    "no_svg": true,
+    "no_independent_cropping": true,
+    "no_placeholder_or_duplicate_whole_character_layers": true
+  },
+  "pivot_contract": {
+    "source": "Measure from approved final artwork after layer separation.",
+    "units": "runtime export canvas pixels",
+    "guessed_values_allowed": false,
+    "required_joints": [
+      "hip",
+      "neck",
+      "shoulder-left",
+      "elbow-left",
+      "wrist-left",
+      "shoulder-right",
+      "elbow-right",
+      "wrist-right"
+    ],
+    "validation": "Overlay and rotate each connected part around its measured joint; reject gaps, detached cuffs, shoulder holes or silhouette tearing."
+  },
+  "quality_gates": [
+    "Identity and costume match the canonical model sheet.",
+    "Full-body silhouette is complete, centered and not cropped.",
+    "All 24 named content layers contain their own meaningful artwork.",
+    "Occluded anatomy is reconstructed behind overlaps.",
+    "Hand pose variants are visibility-controlled and mutually exclusive.",
+    "PSD reopens with exactly 24 intended content layers and named group folders.",
+    "24 PNG exports are RGBA, 900x1200, non-empty, unique and canvas-aligned.",
+    "Composite of exported layers visually matches the approved master.",
+    "Pivots are measured and joint rotation tests show no gaps or tearing.",
+    "Light/dark edge QC and 16:9 plus 9:16 framing QC pass."
+  ],
+  "release_rule": "Do not create or publish rig-raster-manifest.json and do not mark production-ready until every required artwork, export, pivot and QC gate has evidence."
+}

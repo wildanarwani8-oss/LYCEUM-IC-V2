@@ -1,0 +1,50 @@
+{
+  "project": "LYCEUM IX – Pak Guru Aidan",
+  "status": "reference_images_received_and_inspected_in_chat; binary_GitHub_upload_pending",
+  "repository": "wildanarwani8-oss/LYCEUM-IC-V2",
+  "target_branch": "ainun/phase-2-integration",
+  "canonical_policy": "Do not replace or modify the canonical source image.",
+  "files": [
+    {
+      "name": "Gemini_Generated_Image_cfxhwecfxhwecfxh.jfif",
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "bytes": 579933,
+      "sha256": "c063b16ce6d0fe054342e97a6d87277b316bfdca3aa9ffdaaee14e1f9075636c",
+      "role": "Master Character Sheet Ver. 1.2"
+    },
+    {
+      "name": "Gemini_Generated_Image_pemsibpemsibpems.jfif",
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "bytes": 496194,
+      "sha256": "23e7c8d504dd92c66f6acdc82bc33aed3a3a776395d786b802100a31f3885794",
+      "role": "Portrait poster"
+    },
+    {
+      "name": "Gemini_Generated_Image_cn50kucn50kucn50 (1).jfif",
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "bytes": 596023,
+      "sha256": "776cf49c1079c4c9cbffffb7c519b00d33d9c8be47f0231dfafa78322a92986c",
+      "role": "Pose and expression sheet"
+    },
+    {
+      "name": "Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "bytes": 3662557,
+      "sha256": "2b3ff815f56628377316ed3fa7a81dc2bbf86db85b6e541bbc5202b9c204db0a",
+      "role": "Canonical character sheet; upload as additional identical reference only after checking repo object"
+    }
+  ],
+  "upload_note": "Current GitHub connector exposes UTF-8 file creation and base64 blob creation but this execution path cannot transfer the mounted binary attachment bytes into the GitHub tool. No binary image upload is claimed. This inventory records exact local file hashes for a later binary-capable upload."
+}

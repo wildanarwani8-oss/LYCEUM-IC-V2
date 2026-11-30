@@ -18,6 +18,7 @@ import { SegmentEditor } from './components/SegmentEditor';
 import { SettingsView } from './components/SettingsModal';
 import { StudioCanvasHandle, StudioCanvasStage } from './components/StudioCanvasStage';
 import { TimelineOverview } from './components/TimelineOverview';
+import { getTimelineSegmentDuration } from './utils/segmentTimeline';
 import { TRANSLATIONS } from './i18n/translations';
 import {
   LandmarkCalibration,
@@ -196,7 +197,7 @@ export default function App() {
     setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
   };
 
-  const persistProjectPatch = async (project: VideoProject) => {
+  const persistProjectPatch = async (project: VideoProject): Promise<boolean> => {
     setSaveState('saving');
     try {
       const resp = await fetch(`/api/projects/${project.id}`, {
@@ -208,12 +209,14 @@ export default function App() {
       if (!resp.ok) throw new Error(data.error || 'Failed to save project.');
       replaceProjectInList(data.project);
       setSaveState('saved');
+      return true;
     } catch (err) {
       setSaveState('idle');
       setBanner({
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to save changes.',
       });
+      return false;
     }
   };
 
@@ -283,8 +286,8 @@ export default function App() {
   const handleGenerateTts = async (segmentId: SegmentId) => {
     if (!activeProject) return;
     setBanner(null);
-    // Ensure latest script/voice edits are persisted first
-    await persistProjectPatch(activeProject);
+    // Do not generate audio from stale server-side script/voice settings.
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`tts:${segmentId}`);
     try {
       const resp = await fetch(`/api/projects/${activeProject.id}/segments/${segmentId}/tts`, {
@@ -384,7 +387,8 @@ export default function App() {
   const handleRenderSegment = async (segmentId: SegmentId) => {
     if (!activeProject) return;
     setBanner(null);
-    await persistProjectPatch(activeProject);
+    // Do not render frames against a project snapshot the server failed to save.
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`render:${segmentId}`);
     setRenderProgress(5);
 
@@ -416,6 +420,95 @@ export default function App() {
     } finally {
       setBusyAction(null);
       setTimeout(() => setRenderProgress(0), 500);
+    }
+  };
+
+  const handleRenderAllSegments = async () => {
+    if (!activeProject) return;
+    const projectId = activeProject.id;
+    const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
+    const missingAudio = segmentOrder.filter((segmentId) => !activeProject.segments[segmentId].audioUrl);
+    if (missingAudio.length > 0) {
+      setBanner({
+        type: 'error',
+        message: `Audio narasi belum tersedia untuk: ${missingAudio.join(', ')}. Lengkapi audio ketiga segmen sebelum render antrean.`,
+      });
+      return;
+    }
+    setBanner(null);
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    setBusyAction('render:all');
+    setRenderProgress(0);
+
+    const failures: string[] = [];
+    try {
+      if (!stageRef.current) {
+        setActiveTab('studio');
+        for (let attempt = 0; attempt < 20 && !stageRef.current; attempt += 1) {
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+        }
+      }
+      if (!stageRef.current) {
+        throw new Error('Studio canvas belum siap. Buka tab Studio Video lalu coba lagi.');
+      }
+
+      const saveResp = await fetch(`/api/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activeProject),
+      });
+      const saveData = await saveResp.json();
+      if (!saveResp.ok) throw new Error(saveData.error || 'Failed to save project before rendering.');
+      if (saveData.project) replaceProjectInList(saveData.project);
+
+      for (const [index, segmentId] of segmentOrder.entries()) {
+        try {
+          let frameBatch: { batchId: string; fps: number } | null = null;
+          if (stageRef.current) {
+            frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) => {
+              setRenderProgress(Math.round(((index + pct / 100) / segmentOrder.length) * 100));
+            });
+          }
+
+          const resp = await fetch(`/api/projects/${projectId}/segments/${segmentId}/render`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(frameBatch ? { batchId: frameBatch.batchId, fps: frameBatch.fps } : {}),
+          });
+          const data = await resp.json();
+          if (data.project) replaceProjectInList(data.project);
+          if (!resp.ok) throw new Error(data.error || 'Segment rendering failed.');
+        } catch (error) {
+          failures.push(
+            `${segmentId}: ${error instanceof Error ? error.message : 'Unknown render error.'}`,
+          );
+        } finally {
+          setRenderProgress(Math.round(((index + 1) / segmentOrder.length) * 100));
+        }
+      }
+
+      if (failures.length > 0) {
+        setBanner({
+          type: 'error',
+          message: `Render antrean selesai, tetapi ${failures.length} segmen gagal: ${failures.join(' | ')}`,
+        });
+      } else {
+        setBanner({
+          type: 'info',
+          message: 'Opening, Materi Utama, dan Closing berhasil dirender. Kamu dapat melanjutkan ke Render Full Video.',
+        });
+      }
+    } catch (error) {
+      setBanner({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Render queue failed.',
+      });
+    } finally {
+      setBusyAction(null);
+      window.setTimeout(() => setRenderProgress(0), 900);
     }
   };
 
@@ -861,7 +954,7 @@ export default function App() {
                     >
                       <span className="truncate">{t.segmentNames[segId]}</span>
                       <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400 ml-2">
-                        {(seg.actualAudioDurationSec ?? seg.targetDurationSec).toFixed(0)}s
+                        {getTimelineSegmentDuration(seg).toFixed(0)}s
                       </span>
                     </button>
                   );
@@ -1024,6 +1117,7 @@ export default function App() {
                   project={activeProject}
                   t={t}
                   busyAction={busyAction}
+                  renderProgress={renderProgress}
                   onSelectSegment={(segId) => {
                     setActiveSegmentId(segId);
                     setActiveTab('studio');
@@ -1038,6 +1132,7 @@ export default function App() {
                       targetDurationSec: newMainDur,
                     }));
                   }}
+                  onRenderAllSegments={handleRenderAllSegments}
                 />
               )}
 

@@ -1,7 +1,13 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { TranslationBundle } from '../i18n/translations';
+import { evaluateCharacterPose, expressionSmileAmount } from '../animation/characterMotion';
+import { applyExpressionToViseme, estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
+import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
+import { loadPakGuruAidanRig, PakGuruRigImages, PakGuruRigLayerId } from '../animation/pakGuruAidanRasterRig';
+import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
 import {
+  BackdropPreset,
   OFFICIAL_ASSETS,
   OFFICIAL_PERSONA,
   SegmentId,
@@ -77,6 +83,10 @@ export function renderStudioFrame(params: {
   aquilaImg?: HTMLImageElement | null;
   liveEnergy?: number;
   showSafeArea?: boolean;
+  rigLayers?: PakGuruRigImages | null;
+  propSpriteImg?: HTMLImageElement | null;
+  kristoperRig?: CharacterLayerImages | null;
+  asepRig?: CharacterLayerImages | null;
 }) {
   const {
     ctx,
@@ -91,6 +101,10 @@ export function renderStudioFrame(params: {
     aquilaImg,
     liveEnergy,
     showSafeArea,
+    rigLayers,
+    propSpriteImg,
+    kristoperRig,
+    asepRig,
   } = params;
 
   const isVertical = height > width;
@@ -123,6 +137,25 @@ export function renderStudioFrame(params: {
     timeSec,
     fallbackImg: backdropImg,
   });
+
+  // Scene-specific educational prop accent from the reusable transparent sprite sheet.
+  if (propSpriteImg) {
+    const propCrop: Record<BackdropPreset, [number, number, number, number]> = {
+      sky_studio: [45, 40, 300, 228],
+      navy_academic: [820, 390, 300, 150],
+      frost_classroom: [430, 45, 350, 200],
+      science_lab: [55, 355, 265, 220],
+      history_gallery: [820, 390, 300, 150],
+      library_knowledge: [430, 45, 350, 200],
+    };
+    const [sx, sy, sw, sh] = propCrop[segment.animation.backdrop];
+    const propW = isVertical ? 104 : 112;
+    const propH = propW * (sh / sw);
+    ctx.save();
+    ctx.globalAlpha = 0.82;
+    ctx.drawImage(propSpriteImg, sx, sy, sw, sh, width - propW - (isVertical ? 42 : 52), isVertical ? 104 : 34, propW, propH);
+    ctx.restore();
+  }
 
   // Entry transition progress (0..1 in first 0.45s)
   const transT = Math.min(1, Math.max(0, timeSec / 0.45));
@@ -176,15 +209,62 @@ export function renderStudioFrame(params: {
   );
   const envelopeEnergy = segment.energyEnvelope[frameIndex] ?? 0;
   const mouthEnergy = liveEnergy !== undefined ? liveEnergy : envelopeEnergy;
+  // Prefer supplied dialogue-aligned cues; otherwise estimate Indonesian grapheme timing
+  // across the segment clock. This is a text heuristic, not acoustic phoneme alignment.
+  const visemeCues = segment.visemeCues?.length
+    ? segment.visemeCues
+    : estimateVisemeCuesFromText(segment.script, segment.actualAudioDurationSec ?? durationSec);
+  const sampledMouthPose = sampleViseme(timeSec, visemeCues, mouthEnergy);
 
   const expr = segment.animation.expression;
+  const characterExpression =
+    expr === 'thinking'
+      ? 'thinking'
+      : expr === 'surprised'
+        ? 'surprised'
+        : expr === 'humorous'
+          ? 'laughing'
+          : expr === 'authoritative'
+            ? 'serious'
+            : expr === 'welcoming' || expr === 'encouraging'
+              ? 'happy'
+              : 'neutral';
+  const mouthPose = applyExpressionToViseme(sampledMouthPose, characterExpression, mouthEnergy);
+  // Deterministic acting beats: speech remains independently driven by the audio clock,
+  // while body/arm motion changes with the selected teaching expression.
+  const isSpeaking = mouthEnergy > 0.06;
+  const isTeachingExpression =
+    expr === 'teaching' || expr === 'authoritative' ||
+    expr === 'welcoming' || expr === 'encouraging';
+  const actingMotion = !isSpeaking
+    ? 'idle'
+    : expr === 'humorous'
+      ? 'laugh'
+      : expr === 'surprised'
+        ? 'react'
+        : isTeachingExpression && Math.sin(timeSec * 1.25) > 0.12
+          ? 'gesture'
+          : 'talk';
+  const characterPose = evaluateCharacterPose({
+    characterId: 'pak-guru-aidan',
+    motion: actingMotion,
+    expression: characterExpression,
+    timeSeconds: timeSec,
+    intensity: segment.animation.gestureIntensity,
+    audioEnergy: mouthEnergy,
+  });
   const gestureAmp =
     segment.animation.gestureIntensity *
     (expr === 'humorous' ? 1.28 : expr === 'surprised' ? 1.15 : 1.0);
+  const armGesture =
+    Math.sin(timeSec * 2.8) * gestureAmp * (isSpeaking ? 0.42 : 0.24) +
+    characterPose.gesture * 0.58;
 
   const laughBounce =
     expr === 'humorous' ? Math.abs(Math.sin(timeSec * 8.2)) * 4.5 * gestureAmp : 0;
-  const breathY = Math.sin(timeSec * 2.1) * 3.5 * gestureAmp - laughBounce;
+  const breathY =
+    Math.sin(timeSec * 2.1) * 3.5 * gestureAmp -
+    laughBounce + characterPose.translateY;
   const exprTiltOffset =
     expr === 'welcoming'
       ? -0.006
@@ -228,7 +308,216 @@ export function renderStudioFrame(params: {
   ctx.save();
   ctx.clip();
 
-  if (portraitImg) {
+  const hasRig = Boolean(rigLayers?.torso && rigLayers?.['head-base']);
+  if (hasRig && rigLayers) {
+    const sx = pWidth / 900;
+    const sy = pHeight / 1200;
+    const drawRigLayer = (id: PakGuruRigLayerId, angle = 0, offsetX = 0, offsetY = 0) => {
+      const layer = rigLayers[id];
+      // The manifest's evidence-backed joint coordinate is the sole runtime pivot source.
+      // Missing pivot metadata fails closed; no renderer-side coordinate fallback is permitted.
+      const pivot = rigLayers.layerPivots[id];
+      if (!layer || !pivot) return;
+      const px = pX + pivot.x * sx;
+      const py = pY + pivot.y * sy;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.translate(-px, -py);
+      ctx.drawImage(layer, pX + offsetX, pY + offsetY, pWidth, pHeight);
+      ctx.restore();
+    };
+    drawRigLayer('leg-left', Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
+    drawRigLayer('leg-right', -Math.sin(timeSec * 2.2) * 0.012 * gestureAmp);
+    drawRigLayer('torso', 0);
+    drawRigLayer('shirt', 0);
+    drawRigLayer('vest', 0);
+    drawRigLayer('jacket-back', 0);
+    drawRigLayer('arm-left-upper', -armGesture * 0.10 + characterPose.armLeftUpper);
+    drawRigLayer('arm-right-upper', armGesture * 0.10 + characterPose.armRightUpper);
+    drawRigLayer('arm-left-fore', -armGesture * 0.14 + characterPose.armLeftFore);
+    drawRigLayer('arm-right-fore', armGesture * 0.14 + characterPose.armRightFore);
+    // Blend neutral, open-palm and pointing variants around the same wrist pivot.
+    // The pointing pose is reserved for the right hand's explicit point motion.
+    const pointBlend = characterPose.handPoint;
+    const openBlend = characterPose.handOpen * (1 - pointBlend);
+    const neutralBlend = 1 - openBlend - pointBlend;
+    ctx.save();
+    ctx.globalAlpha = neutralBlend;
+    drawRigLayer('hand-left', -armGesture * 0.08 + characterPose.handLeftRotation);
+    drawRigLayer('hand-right', armGesture * 0.08 + characterPose.handRightRotation);
+    ctx.restore();
+    if (openBlend > 0) {
+      ctx.save();
+      ctx.globalAlpha = openBlend;
+      drawRigLayer('hand-left-open', -armGesture * 0.08 + characterPose.handLeftRotation);
+      drawRigLayer('hand-right-open', armGesture * 0.08 + characterPose.handRightRotation);
+      ctx.restore();
+    }
+    if (pointBlend > 0) {
+      ctx.save();
+      ctx.globalAlpha = pointBlend;
+      drawRigLayer('hand-right-point', armGesture * 0.08 + characterPose.handRightRotation);
+      ctx.restore();
+    }
+    drawRigLayer('neck', 0);
+    const headAngle = exprTiltOffset + characterPose.rotationRadians * 0.35;
+    drawRigLayer('head-base', headAngle);
+    drawRigLayer('hair', headAngle);
+    drawRigLayer('eyebrows', headAngle);
+    // Expression acting overlay: subtle brow articulation layered over the approved
+    // V1 artwork, without replacing its facial identity or glasses silhouette.
+    const expressionBrowLift = expr === 'surprised' ? -7 : expr === 'thinking' ? -3 : 0;
+    const speechBrowLift = -characterPose.speechEmphasis * (isVertical ? 5.5 : 3.8);
+    const browLift = expressionBrowLift + speechBrowLift;
+    const browPress = expr === 'authoritative' ? 5 : expr === 'humorous' ? -1.5 : 0;
+    const browStroke = expr === 'authoritative' ? '#34231f' : '#3b2925';
+    ctx.save();
+    ctx.strokeStyle = browStroke;
+    ctx.lineWidth = Math.max(2.2, pWidth * 0.006);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const browY = pY + pHeight * (276 / 1200) + browLift + browPress;
+    const browSpan = pWidth * (48 / 900);
+    ctx.beginPath();
+    ctx.moveTo(pX + pWidth * (390 / 900) - browSpan / 2, browY + (expr === 'thinking' ? 1 : 0));
+    ctx.quadraticCurveTo(
+      pX + pWidth * (390 / 900),
+      browY - (expr === 'surprised' ? 7 : expr === 'welcoming' || expr === 'encouraging' ? 3 : 1),
+      pX + pWidth * (390 / 900) + browSpan / 2,
+      browY + (expr === 'authoritative' ? 3 : 0),
+    );
+    ctx.moveTo(pX + pWidth * (510 / 900) - browSpan / 2, browY + (expr === 'authoritative' ? 3 : 0));
+    ctx.quadraticCurveTo(
+      pX + pWidth * (510 / 900),
+      browY - (expr === 'surprised' ? 7 : expr === 'thinking' ? 2 : 1),
+      pX + pWidth * (510 / 900) + browSpan / 2,
+      browY + (expr === 'thinking' ? -2 : 0),
+    );
+    ctx.stroke();
+    ctx.restore();
+    const smileAmount = expressionSmileAmount(characterExpression);
+    drawRigLayer('eyes', headAngle, characterPose.gazeX, characterPose.gazeY);
+    drawRigLayer('nose', headAngle);
+    drawRigLayer('facial-hair', headAngle);
+    // Mouth artwork is rendered by the timed viseme painter below. Do not draw
+    // the static SVG mouth underneath it or the two silhouettes will double.
+    // A restrained cheek lift and soft eye-smile reinforce happy/laughing poses.
+    // These overlays sit beneath the glasses and preserve the approved V1 eye silhouette.
+    if (smileAmount > 0) {
+      const unitX = pWidth / 900;
+      const unitY = pHeight / 1200;
+      ctx.save();
+      ctx.globalAlpha = 0.12 * smileAmount;
+      ctx.fillStyle = '#d86f72';
+      for (const cheekX of [344, 556]) {
+        ctx.beginPath();
+        ctx.ellipse(
+          pX + pWidth * (cheekX / 900),
+          pY + pHeight * (326 / 1200),
+          13 * unitX,
+          6 * unitY,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = '#68443d';
+      ctx.globalAlpha = 0.28 * smileAmount;
+      ctx.lineWidth = Math.max(1.2, 2.2 * unitX);
+      ctx.lineCap = 'round';
+      for (const eyeX of [390, 510]) {
+        const cx = pX + pWidth * (eyeX / 900);
+        const cy = pY + pHeight * (294 / 1200);
+        ctx.beginPath();
+        ctx.moveTo(cx - 13 * unitX, cy + 1.5 * unitY);
+        ctx.quadraticCurveTo(cx, cy + 5.2 * unitY, cx + 13 * unitX, cy + 1.5 * unitY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Close each eye independently, then redraw the glasses above the eyelids.
+    if (characterPose.blinkLeft > 0.08 || characterPose.blinkRight > 0.08) {
+      ctx.fillStyle = 'rgba(226, 183, 158, 0.98)';
+      const eyeY = pY + pHeight * (294 / 1200);
+      const eyeRx = pWidth * (19 / 900);
+      const drawEyelid = (centerX: number, amount: number) => {
+        if (amount <= 0.08) return;
+        const eyeRy = pHeight * (18 / 1200) * Math.min(1, amount);
+        ctx.beginPath();
+        ctx.ellipse(centerX, eyeY, eyeRx, Math.max(1.2, eyeRy), 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawEyelid(pX + pWidth * (390 / 900), characterPose.blinkLeft);
+      drawEyelid(pX + pWidth * (510 / 900), characterPose.blinkRight);
+    }
+    drawRigLayer('glasses', headAngle);
+    // Speech visemes reshape the mouth silhouette, not just its vertical opening.
+    // Coordinates stay anchored to the approved V1 mouth landmark and scale with the rig.
+    {
+      const mouthX = pX + pWidth * 0.5;
+      const mouthY = pY + pHeight * 0.329;
+      const unitX = pWidth / 900;
+      const unitY = pHeight / 1200;
+      const viseme = mouthPose.viseme;
+      const isClosedLip = viseme === 'MBP' || mouthPose.openness <= 0.055;
+      const smile = smileAmount > 0;
+      const smileLift = smileAmount * 2.1 * unitY;
+      const smileDepth = smileAmount * 2.8 * unitY;
+      const widthFactor = viseme === 'O' || viseme === 'U' || viseme === 'WQ'
+        ? 0.72 + mouthPose.width * 0.34
+        : 0.72 + mouthPose.width * 0.58;
+      const rx = Math.max(2.8 * unitX, 10.5 * unitX * widthFactor);
+      const ry = Math.max(0.8 * unitY, mouthPose.openness * 17 * unitY);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (isClosedLip) {
+        ctx.strokeStyle = '#713a38';
+        ctx.lineWidth = Math.max(1.8, 4.2 * unitX);
+        ctx.beginPath();
+        ctx.moveTo(mouthX - rx, mouthY - smileLift);
+        ctx.quadraticCurveTo(mouthX, mouthY + (smile ? smileDepth : 0.8 * unitY), mouthX + rx, mouthY - smileLift);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#482126';
+        ctx.strokeStyle = '#713a38';
+        ctx.lineWidth = Math.max(1.4, 2.8 * unitX);
+        ctx.beginPath();
+        if (mouthPose.roundness > 0.72) {
+          const roundRx = rx * (viseme === 'O' ? 0.78 : 0.64);
+          ctx.ellipse(mouthX, mouthY, roundRx, Math.max(2.2 * unitY, ry), 0, 0, Math.PI * 2);
+        } else {
+          const topDip = viseme === 'A' ? 1.2 : 0.2;
+          ctx.moveTo(mouthX - rx, mouthY - smileLift);
+          ctx.quadraticCurveTo(mouthX - rx * 0.55, mouthY - ry * 0.72 - smileLift * 0.35, mouthX, mouthY - topDip * unitY);
+          ctx.quadraticCurveTo(mouthX + rx * 0.55, mouthY - ry * 0.72 - smileLift * 0.35, mouthX + rx, mouthY - smileLift);
+          ctx.quadraticCurveTo(mouthX + rx * 0.62, mouthY + ry, mouthX, mouthY + ry * (viseme === 'A' ? 1.08 : 0.62));
+          ctx.quadraticCurveTo(mouthX - rx * 0.62, mouthY + ry, mouthX - rx, mouthY - smileLift);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // A restrained upper-teeth highlight makes E/I articulation legible.
+        if ((viseme === 'E' || viseme === 'I' || viseme === 'L') && mouthPose.openness > 0.22) {
+          ctx.fillStyle = 'rgba(255, 239, 224, 0.88)';
+          ctx.beginPath();
+          ctx.ellipse(mouthX, mouthY - ry * 0.34, rx * 0.48, Math.max(0.7, ry * 0.2), 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+        if ((viseme === 'A' || viseme === 'O') && mouthPose.openness > 0.58) {
+          ctx.fillStyle = 'rgba(174, 75, 83, 0.62)';
+          ctx.beginPath();
+          ctx.ellipse(mouthX, mouthY + ry * 0.48, rx * 0.34, Math.max(0.7, ry * 0.2), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  } else if (portraitImg) {
     const scale = Math.max(pWidth / portraitImg.width, pHeight / portraitImg.height);
     const dw = portraitImg.width * scale;
     const dh = portraitImg.height * scale;
@@ -236,6 +525,37 @@ export function renderStudioFrame(params: {
   } else {
     ctx.fillStyle = '#dbeafe';
     ctx.fillRect(pX, pY, pWidth, pHeight);
+  }
+
+  // Kristoper Asnawi: independent vector layers with tail follow-through and head tilt.
+  if (kristoperRig) {
+    const companionPose = evaluateKristoperPose(timeSec, isVertical);
+    const bob = companionPose.bob;
+    const companionW = pWidth * 0.36;
+    const companionH = companionW * (700 / 600);
+    const cx = pX + pWidth * 0.70 - companionW * 0.5;
+    const cy = pY + pHeight * 0.43 - companionH * 0.62 + bob;
+    const headAngle = companionPose.headTilt;
+    const drawLayer = (id: string, pivotX: number, pivotY: number, angle = 0) => {
+      const layer = kristoperRig[id];
+      if (!layer) return;
+      const px = cx + (pivotX / 600) * companionW;
+      const py = cy + (pivotY / 700) * companionH;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.translate(-px, -py);
+      ctx.drawImage(layer, cx, cy, companionW, companionH);
+      ctx.restore();
+    };
+    drawLayer('tail', 405, 470, companionPose.appendageSwing);
+    drawLayer('body', 300, 470);
+    drawLayer('hind-paws', 300, 600);
+    drawLayer('head', 300, 365, headAngle);
+    drawLayer('stripes', 300, 365, headAngle);
+    drawLayer('face', 300, 365, headAngle);
+    drawLayer('headband', 300, 365, headAngle);
+    drawLayer('beads', 300, 450);
   }
 
   // Expression subtle studio lighting overlay
@@ -263,7 +583,7 @@ export function renderStudioFrame(params: {
   const blinkInterval = 60 / Math.max(8, segment.animation.blinkRatePerMin);
   const phaseInBlink = timeSec % blinkInterval;
   const isBlinking = phaseInBlink < 0.14;
-  if (isBlinking && portraitImg) {
+  if (isBlinking && portraitImg && !hasRig) {
     const blinkProgress = Math.sin((phaseInBlink / 0.14) * Math.PI);
     ctx.fillStyle = `rgba(218, 174, 146, ${0.82 * blinkProgress})`;
     const eyeY = pY + pHeight * cal.eyeYRatio;
@@ -281,21 +601,21 @@ export function renderStudioFrame(params: {
 
   // Audio-Energy Mouth Motion Simulation (RMS envelope, calibrated landmark)
   const exprMouthBoost = expr === 'humorous' ? 1.22 : expr === 'surprised' ? 1.25 : 1.0;
-  if (mouthEnergy > 0.06 && portraitImg) {
-    const openH = Math.min(isVertical ? 13 : 8.5, mouthEnergy * (isVertical ? 13.5 : 8.5) * exprMouthBoost);
+  if (mouthPose.openness > 0.055 && portraitImg && !hasRig) {
+    const openH = Math.min(
+      isVertical ? 13 : 8.5,
+      mouthPose.openness * (isVertical ? 13.5 : 8.5) * exprMouthBoost,
+    );
     const mouthCx = pX + pWidth * 0.5;
     const mouthCy = pY + pHeight * cal.mouthYRatio;
-    const smileW =
+    const expressionWidth =
       expr === 'welcoming' || expr === 'encouraging' || expr === 'humorous'
-        ? isVertical
-          ? 18.5
-          : 12.5
-        : isVertical
-          ? 15
-          : 10.5;
-    ctx.fillStyle = `rgba(68, 28, 28, ${Math.min(0.68, mouthEnergy * 0.72)})`;
+        ? isVertical ? 18.5 : 12.5
+        : isVertical ? 15 : 10.5;
+    const visemeWidth = expressionWidth * (0.72 + mouthPose.width * 0.48);
+    ctx.fillStyle = `rgba(68, 28, 28, ${Math.min(0.78, 0.28 + mouthPose.openness * 0.5)})`;
     ctx.beginPath();
-    ctx.ellipse(mouthCx, mouthCy, smileW, Math.max(2, openH), 0, 0, Math.PI * 2);
+    ctx.ellipse(mouthCx, mouthCy, visemeWidth, Math.max(1.5, openH), 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -432,6 +752,37 @@ export function renderStudioFrame(params: {
     ctx.direction = 'ltr';
   }
 
+  // Asep Sekelekton: independent tuxedo, skull, jaw, limbs and deterministic comic motion.
+  if (asepRig) {
+    const asepPose = evaluateAsepPose(timeSec, isVertical, mouthEnergy);
+    const bob = asepPose.bob;
+    const asepW = isVertical ? 164 : 132;
+    const asepH = asepW * (900 / 600);
+    const ax = width - asepW - (isVertical ? 46 : 34);
+    const ay = height - asepH - (isVertical ? 58 : 28) + bob;
+    const headAngle = asepPose.headTilt;
+    const armSwing = asepPose.appendageSwing;
+    const drawLayer = (id: string, pivotX: number, pivotY: number, angle = 0) => {
+      const layer = asepRig[id];
+      if (!layer) return;
+      const px = ax + (pivotX / 600) * asepW;
+      const py = ay + (pivotY / 900) * asepH;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.translate(-px, -py);
+      ctx.drawImage(layer, ax, ay, asepW, asepH);
+      ctx.restore();
+    };
+    drawLayer('legs', 300, 650, Math.sin(timeSec * 2.2) * 0.025);
+    drawLayer('arms', 300, 360, armSwing);
+    drawLayer('ribcage', 300, 500);
+    drawLayer('tuxedo', 300, 500);
+    drawLayer('skull', 300, 190, headAngle);
+    drawLayer('jaw', 300, 300, asepPose.jawOpen);
+    drawLayer('bowtie', 300, 370, headAngle * 0.25);
+  }
+
   // 6. Optional Broadcast Safe Area Overlay (90% Action / Title Safe)
   if (showSafeArea) {
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
@@ -459,9 +810,13 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
     const [showSafeArea, setShowSafeArea] = useState(false);
     const [loadedImages, setLoadedImages] = useState<{
       portrait: HTMLImageElement | null;
+      rig: PakGuruRigImages | null;
+      props: HTMLImageElement | null;
+      kristoperRig: CharacterLayerImages | null;
+      asepRig: CharacterLayerImages | null;
       aquila: HTMLImageElement | null;
       backdrops: Record<string, HTMLImageElement>;
-    }>({ portrait: null, aquila: null, backdrops: {} });
+    }>({ portrait: null, rig: null, props: null, kristoperRig: null, asepRig: null, aquila: null, backdrops: {} });
 
     const isVertical = (project.aspectRatio ?? '16:9') === '9:16';
     const canvasW = isVertical ? 1080 : 1280;
@@ -475,21 +830,31 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       let cancelled = false;
       (async () => {
         try {
-          const [portrait, aquila, sky, navy, frost] = await Promise.all([
+          const [portrait, rig, props, kristoperRig, asepRig, aquila, sky, navy, frost, science, history, library] = await Promise.all([
             loadImage(project.referencePortraitUrl).catch(() =>
               loadImage(OFFICIAL_ASSETS.portraitFallback).catch(() => null),
             ),
+            loadPakGuruAidanRig().catch(() => null),
+            loadImage('/assets/presentation/props/education-props-sprite.svg').catch(() => null),
+            loadKristoperRig().catch(() => null),
+            loadAsepRig().catch(() => null),
             loadImage(OFFICIAL_ASSETS.aquilaLogo).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.sky_studio).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.navy_academic).catch(() => null),
             loadImage(OFFICIAL_ASSETS.backdrops.frost_classroom).catch(() => null),
+            loadImage(OFFICIAL_ASSETS.backdrops.science_lab).catch(() => null),
+            loadImage(OFFICIAL_ASSETS.backdrops.history_gallery).catch(() => null),
+            loadImage(OFFICIAL_ASSETS.backdrops.library_knowledge).catch(() => null),
           ]);
           if (cancelled) return;
           const backdrops: Record<string, HTMLImageElement> = {};
           if (sky) backdrops.sky_studio = sky;
           if (navy) backdrops.navy_academic = navy;
           if (frost) backdrops.frost_classroom = frost;
-          setLoadedImages({ portrait, aquila, backdrops });
+          if (science) backdrops.science_lab = science;
+          if (history) backdrops.history_gallery = history;
+          if (library) backdrops.library_knowledge = library;
+          setLoadedImages({ portrait, rig, props, kristoperRig, asepRig, aquila, backdrops });
         } catch {
           // Safe fallback handled in canvas renderer
         }
@@ -514,6 +879,10 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
         durationSec: getEffectiveDuration(seg),
         backdropImg: loadedImages.backdrops[seg.animation.backdrop] ?? null,
         portraitImg: loadedImages.portrait,
+        rigLayers: loadedImages.rig,
+        propSpriteImg: loadedImages.props,
+        kristoperRig: loadedImages.kristoperRig,
+        asepRig: loadedImages.asepRig,
         aquilaImg: loadedImages.aquila,
         liveEnergy,
         showSafeArea,
@@ -681,6 +1050,14 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
         if (typeof document !== 'undefined' && document.fonts?.ready) {
           await document.fonts.ready;
         }
+        // Never label a still-portrait fallback as an animated canvas export.
+        // The preview may render a safe portrait fallback while assets load, but
+        // production frame export must have the independently animated character rig.
+        if (!loadedImages.rig) {
+          throw new Error(
+            'Rig animasi Pak Guru Aidan belum siap atau gagal dimuat. Tunggu hingga karakter tampil lengkap di preview, lalu coba render kembali.',
+          );
+        }
         const seg = project.segments[segmentId];
         const dur = getEffectiveDuration(seg);
         const fps = 24;
@@ -707,6 +1084,10 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
             durationSec: dur,
             backdropImg: loadedImages.backdrops[seg.animation.backdrop] ?? null,
             portraitImg: loadedImages.portrait,
+            rigLayers: loadedImages.rig,
+            propSpriteImg: loadedImages.props,
+            kristoperRig: loadedImages.kristoperRig,
+            asepRig: loadedImages.asepRig,
             aquilaImg: loadedImages.aquila,
             showSafeArea: false,
           });

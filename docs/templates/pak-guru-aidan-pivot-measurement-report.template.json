@@ -1,0 +1,521 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "not_reviewed",
+  "assets": {
+    "source_psd": {
+      "path": "",
+      "sha256": ""
+    },
+    "psd_binary_validation": {
+      "path": "",
+      "sha256": ""
+    },
+    "png_pack_validation": {
+      "path": "",
+      "sha256": ""
+    },
+    "png_layers": [
+      {
+        "layer_id": "leg-left",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "leg-right",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "torso",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "shirt",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "vest",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "jacket-back",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "arm-left-upper",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "arm-right-upper",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "arm-left-fore",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "arm-right-fore",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "hand-left",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "hand-right",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "hand-left-open",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "hand-right-open",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "hand-right-point",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "neck",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "head-base",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "hair",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "eyebrows",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "eyes",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "glasses",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "nose",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "mouth",
+        "path": "",
+        "sha256": ""
+      },
+      {
+        "layer_id": "facial-hair",
+        "path": "",
+        "sha256": ""
+      }
+    ]
+  },
+  "review": {
+    "reviewer": "",
+    "reviewed_at": "",
+    "editor": "",
+    "editor_version": "",
+    "measurement_tool": "",
+    "measurement_tool_version": ""
+  },
+  "measurements": [
+    {
+      "joint_id": "hip",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "neck",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "shoulder-left",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "elbow-left",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "wrist-left",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "shoulder-right",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "elbow-right",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    },
+    {
+      "joint_id": "wrist-right",
+      "measurements": [
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        },
+        {
+          "measurer_id": "",
+          "measured_at": "",
+          "coordinate_px": null,
+          "evidence": {
+            "path": "",
+            "sha256": "",
+            "description": ""
+          }
+        }
+      ],
+      "accepted_coordinate_px": null,
+      "motion_test": {
+        "status": "pending",
+        "evidence": {
+          "path": "",
+          "sha256": "",
+          "description": ""
+        }
+      }
+    }
+  ],
+  "layer_bindings": {
+    "leg-left": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": null
+    },
+    "leg-right": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": null
+    },
+    "torso": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": null
+    },
+    "shirt": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": null
+    },
+    "vest": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": null
+    },
+    "jacket-back": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": null
+    },
+    "arm-left-upper": {
+      "pivot_joint_id": "shoulder-left",
+      "coordinate_px": null
+    },
+    "arm-right-upper": {
+      "pivot_joint_id": "shoulder-right",
+      "coordinate_px": null
+    },
+    "arm-left-fore": {
+      "pivot_joint_id": "elbow-left",
+      "coordinate_px": null
+    },
+    "arm-right-fore": {
+      "pivot_joint_id": "elbow-right",
+      "coordinate_px": null
+    },
+    "hand-left": {
+      "pivot_joint_id": "wrist-left",
+      "coordinate_px": null
+    },
+    "hand-right": {
+      "pivot_joint_id": "wrist-right",
+      "coordinate_px": null
+    },
+    "hand-left-open": {
+      "pivot_joint_id": "wrist-left",
+      "coordinate_px": null
+    },
+    "hand-right-open": {
+      "pivot_joint_id": "wrist-right",
+      "coordinate_px": null
+    },
+    "hand-right-point": {
+      "pivot_joint_id": "wrist-right",
+      "coordinate_px": null
+    },
+    "neck": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "head-base": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "hair": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "eyebrows": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "eyes": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "glasses": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "nose": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "mouth": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    },
+    "facial-hair": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": null
+    }
+  }
+}
