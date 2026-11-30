@@ -53,3 +53,18 @@ The access token is held in the current browser tab session. If the tab session 
 ## Safety boundary
 
 Do not expose this service through LAN, a reverse proxy, a tunnel, or public hosting. Keep it bound to loopback. This MVP has no file operations or task execution. Do not add those capabilities until threat review, visible per-task approval, output-folder sandboxing, and format-specific tests are implemented.
+
+
+## Start with the Windows helper
+
+For a guided startup, open PowerShell in this folder and run:
+
+```powershell
+.\start-windows.ps1
+```
+
+The helper asks for the exact LYCEUM browser origin, validates the origin format, checks that Node.js 20+ is available, and starts the companion. It does not install software, change execution policy, or grant file/application access. You can also pass the origin explicitly:
+
+```powershell
+.\start-windows.ps1 -AllowedOrigin "http://localhost:5173"
+```
