@@ -39,7 +39,7 @@ assert.equal(manifests.some((item) => item.providerId === "kokoro-tts"), false);
 assert.equal(kokoro.monetizedEligible, false);
 assert.equal(kokoro.runtimeEnabled, false);
 assert.match(kokoro.modelRevision, /496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4/);
-assert.match(kokoro.dependencies.espeakNg, /GPL-3\\.0/);
+assert.ok(kokoro.dependencies.espeakNg.includes('GPL-3.0'));
 
 // Piper News TTS provenance correction: active MODEL_CARD points to Kaggle and
 // says Lessac fine-tuning. The unrelated INDspeech NC-SA dataset is not attributed
