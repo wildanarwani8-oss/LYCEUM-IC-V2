@@ -27,7 +27,7 @@ function layerRecord(name:string,divider:number|null,compression=0,corrupt=false
   const channelPayload=()=> {
     if(corrupt) return Buffer.from([0,0]);
     if(compression===0) return Buffer.from([0,0,127]);
-    if(compression===1) return Buffer.from([0,1,0,1,0,127]);
+    if(compression===1) return Buffer.from([0,1,0,2,0,127]);
     if(compression===2) return Buffer.concat([be16(2),deflateSync(Buffer.from([127]))]);
     if(compression===3) return Buffer.concat([be16(3),deflateSync(Buffer.from([127]))]);
     throw new Error('Unknown fixture compression');
