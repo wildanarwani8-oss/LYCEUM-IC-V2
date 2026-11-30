@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectPsdHeader, inspectPsdStructure } from './psdPreflight';
+import { inspectPsdHeader, inspectPsdStructure, inspectPsdLayers } from './psdPreflight';
 
 function makeHeader({
   width = 1920,
@@ -113,4 +113,97 @@ test('PSD structure preflight rejects truncated and out-of-bounds sections', () 
 
 test('PSD structure preflight rejects unknown compression values', () => {
   assert.equal(inspectPsdStructure(makeMinimalStructure(9)).valid, false);
+});
+
+function makeLayeredPsd(layerCount: number) {
+  const header = makeHeader();
+  const records: Uint8Array[] = [];
+  const channelData: Uint8Array[] = [];
+
+  for (let index = 0; index < layerCount; index += 1) {
+    const record = new Uint8Array(52);
+    const view = new DataView(record.buffer);
+    view.setInt32(0, 0, false); // top
+    view.setInt32(4, 0, false); // left
+    view.setInt32(8, 100, false); // bottom
+    view.setInt32(12, 100, false); // right
+    view.setUint16(16, 1, false); // one channel
+    view.setInt16(18, 0, false); // composite channel
+    view.setUint32(20, 3, false); // channel bytes include compression word
+    record.set([0x38, 0x42, 0x49, 0x4d], 24); // 8BIM
+    record.set([0x6e, 0x6f, 0x72, 0x6d], 28); // norm
+    record[32] = 255; // opacity
+    record[33] = 0; // clipping
+    record[34] = 0; // flags
+    record[35] = 0; // filler
+    view.setUint32(36, 12, false); // extra data length
+    view.setUint32(40, 0, false); // mask data length
+    view.setUint32(44, 0, false); // blending ranges length
+    record[48] = 1; // Pascal name length
+    record[49] = 65 + (index % 26); // ASCII layer name
+    records.push(record);
+    channelData.push(new Uint8Array([0, 0, 0x7f])); // raw compression + one payload byte
+  }
+
+  const layerInfoLength = 2 + records.reduce((sum, item) => sum + item.length, 0)
+    + channelData.reduce((sum, item) => sum + item.length, 0);
+  const layerInfo = new Uint8Array(layerInfoLength);
+  const layerInfoView = new DataView(layerInfo.buffer);
+  layerInfoView.setInt16(0, layerCount, false);
+  let offset = 2;
+  for (const record of records) {
+    layerInfo.set(record, offset);
+    offset += record.length;
+  }
+  for (const data of channelData) {
+    layerInfo.set(data, offset);
+    offset += data.length;
+  }
+
+  const layerMaskPayload = new Uint8Array(4 + layerInfo.length + 4);
+  const layerMaskView = new DataView(layerMaskPayload.buffer);
+  layerMaskView.setUint32(0, layerInfo.length, false);
+  layerMaskPayload.set(layerInfo, 4);
+  layerMaskView.setUint32(4 + layerInfo.length, 0, false); // global layer mask length
+
+  const output = new Uint8Array(26 + 4 + 4 + 4 + layerMaskPayload.length + 3);
+  output.set(header, 0);
+  const outputView = new DataView(output.buffer);
+  outputView.setUint32(26, 0, false); // color mode data
+  outputView.setUint32(30, 0, false); // image resources
+  outputView.setUint32(34, layerMaskPayload.length, false);
+  output.set(layerMaskPayload, 38);
+  outputView.setUint16(38 + layerMaskPayload.length, 0, false); // composite raw compression
+  output[40 + layerMaskPayload.length] = 0x7f;
+  return output;
+}
+
+test('PSD layer inspection enumerates a synthetic 24-layer file without modifying it', () => {
+  const fixture = makeLayeredPsd(24);
+  const original = fixture.slice();
+  const result = inspectPsdLayers(fixture);
+  assert.equal(result.valid, true);
+  if (!result.valid) return;
+  assert.equal(result.declaredLayerCount, 24);
+  assert.equal(result.layers.length, 24);
+  assert.equal(result.layers[0].name, 'A');
+  assert.equal(result.layers[0].bounds.right, 100);
+  assert.equal(result.layers[0].channels[0].id, 0);
+  assert.equal(result.layers[0].channels[0].compression, 'raw');
+  assert.equal(result.layerContentsInspected, false);
+  assert.equal(result.pixelDataDecoded, false);
+  assert.equal(result.fileWrite, false);
+  assert.deepEqual(fixture, original);
+});
+
+test('PSD layer inspection rejects malformed layer records and channel data', () => {
+  const fixture = makeLayeredPsd(1);
+  const malformedSignature = fixture.slice();
+  malformedSignature[38 + 4 + 2 + 16 + 2 + 6] = 0;
+  assert.equal(inspectPsdLayers(malformedSignature).valid, false);
+
+  const malformedChannel = fixture.slice();
+  // The first channel length is stored after the layer bounds and channel count.
+  new DataView(malformedChannel.buffer).setUint32(38 + 4 + 2 + 16 + 2 + 2, 0xffffffff, false);
+  assert.equal(inspectPsdLayers(malformedChannel).valid, false);
 });
