@@ -10,7 +10,7 @@
 This brief consolidates the existing PSD authoring specification, raster export contract, pivot contract, and visual-QC gates into one artist/editor handoff. It does not supersede those source contracts.
 
 **Authority order**
-1. Owner-confirmed canonical model sheet in the repository: `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`; confirmed by project owner on 2026-11-30). Preserve this exact source unchanged.
+1. Owner-approved co-equal canonical poster references: `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png` on `main` (Git blob `a8032288b98c7193dfcf4de54c2152ba3f779fb3`) and `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png` on `main` (Git blob `6511b6ab434dfcfe7422a8983a3ba47438cac123`). The owner confirmed both have identical face likeness and visual design style and approved them together. Preserve both unchanged.
 2. Existing code-side contracts in `public/assets/characters/pak-guru-aidan/`.
 3. This brief as a production checklist.
 
@@ -40,9 +40,9 @@ The approved visual direction may draw on both “Cinematic Classroom” and “
 
 ### Canonical visual source — OWNER CONFIRMED
 
-The project owner confirmed the repository image `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` as the canonical model sheet on 2026-11-30. Its Git blob is `c0ad04d3570a943811954b2cead8528e511ad820`. Preserve the original unchanged. The separate Library asset `Aidan-FullBody-900x1200-Alignment-Proof.png` is only a full-body alignment/review aid; it is not a replacement canonical reference.
+The project owner approved two Kelas Santai posters together as co-equal canonical visual references on 2026-11-30: `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png` (Git blob `a8032288b98c7193dfcf4de54c2152ba3f779fb3`) and `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png` (Git blob `6511b6ab434dfcfe7422a8983a3ba47438cac123`), both on `main`. The owner confirmed their face likeness and visual design style are identical. Preserve both originals unchanged. The former `Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` remains unchanged as an archived supporting reference, not the active canonical authority. The separate Library asset `Aidan-FullBody-900x1200-Alignment-Proof.png` is only a full-body alignment/review aid.
 
-The project owner confirmed that the existing GitHub character sheet is the correct official reference. The selected canonical source is `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`). Preserve this file unchanged and use it as the primary visual authority for Pak Guru Aidan. Other character sheets remain supplementary only; posters are not rig source artwork. The historical SHA-256 `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d` is not assigned to this selected file because it came from a differently named inventory entry. Calculate the selected file's SHA-256 and dimensions when its binary is accessible; do not block artwork preparation on a mistaken filename mismatch.
+The project owner approved the two Kelas Santai posters as co-equal canonical visual authority for Pak Guru Aidan: `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png` (Git blob `a8032288b98c7193dfcf4de54c2152ba3f779fb3`) and `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png` (Git blob `6511b6ab434dfcfe7422a8983a3ba47438cac123`), both on `main`. The owner confirmed the face likeness and visual design style are identical. Use both together for identity and artwork decisions; preserve both unchanged. The former `Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`) is archived supporting material only. Raw-byte SHA-256, dimensions, and pixel-level inspection of the canonical poster pair remain pending until image-capable binary access is available.
 
 ### Additional source audit checkpoint — 30 November 2026
 
@@ -171,7 +171,7 @@ Coordinate space is the 900 × 1200 runtime export, origin top-left. Never infer
 
 | Gate | Required evidence / acceptance | Status |
 |---|---|---|
-| Canonical source | Owner confirmation, exact repository path, and Git blob identity recorded for `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main`; raw-byte SHA-256, dimensions, and color mode remain pending | OWNER CONFIRMED / BINARY METADATA PENDING |
+| Canonical sources | Owner-approved co-equal poster pair, exact repository paths and Git blob identities recorded on `main`; raw-byte SHA-256, dimensions, and color mode remain pending | OWNER CONFIRMED / BINARY METADATA PENDING |
 | Identity review | Face, proportions, hair, glasses, facial hair, suit, vest, shirt match approved identity | PENDING |
 | Canvas decision | Confirm full-body framing/margins; owner resolves proposed 1800 × 2400 master size | PENDING |
 | Editable PSD | Opens, saves, closes, reopens in target editor; exactly 24 named content layers and five folders | PENDING |
@@ -218,7 +218,7 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ## 13. Intake checklist
 
-- [x] Canonical model sheet explicitly identified by project owner: `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`).
+- [x] Both Kelas Santai posters explicitly approved together as co-equal canonical references; paths and Git blob identities recorded on `main`.
 - [x] Canonical repository path and Git blob identity recorded; preserve the source file unchanged.
 - [ ] Raw source bytes inspected and pixel dimensions, color mode, byte size, and SHA-256 recorded.
 - [ ] Any secondary references clearly labeled as supporting, not canonical.
@@ -234,7 +234,7 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ## 14. Current blockers and next actions
 
-1. **Canonical source locked:** owner confirmed `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`). Do not substitute another sheet.
+1. **Canonical references locked:** both owner-approved Kelas Santai posters are co-equal canonical references. Preserve both originals unchanged. The former Lembar Karakter sheet is archived supporting material only.
 2. **Binary metadata intake:** retrieve the exact PNG bytes from that repository path in the artist/editor workspace and record dimensions, color mode, byte size, and SHA-256. The active Library currently contains a separate full-body alignment proof, not the canonical sheet binary.
 3. **Artist/editor:** use the canonical repository source and this brief to create the real PSD and 24 real PNG parts. The existing `Aidan-FullBody-900x1200-Alignment-Proof.png` is supplementary framing evidence only.
 4. **Engineering:** after delivery, run the repository PSD/PNG validators and human QC workflow; measure pivots only after artwork acceptance.
@@ -317,4 +317,4 @@ A machine-readable cut-area map is now maintained at `public/assets/characters/p
 
 ### Next visual gate
 
-Open the exact canonical PNG from `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` in a visual-capable editor, then inspect the five approved references. Only after that review should the artist add exact cut contours, pixel bounds, character-facing left/right assignment, and overlap annotations. Preserve the source unchanged and keep all 24-layer production gates in force.
+Open both co-equal canonical poster PNGs from `main` in a visual-capable editor, then inspect the approved supporting pose/reference assets. Only after that review should the artist add exact cut contours, pixel bounds, character-facing left/right assignment, and overlap annotations. Preserve both canonical sources unchanged and keep all 24-layer production gates in force.
