@@ -31,6 +31,7 @@ import {
 } from './server/localAuth.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
+import { provisionVoiceNode, listProvisionedVoiceNodes, authenticateVoiceNodeToken, revokeVoiceNode } from './server/voiceNodeAuth.ts';
 import { getTtsProviderAdapter } from './server/ttsProvider.ts';
 import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
 import {
@@ -39,9 +40,7 @@ import {
   createDistributedBenchmarkJob,
   getVoiceOrchestrationStatus,
   heartbeatVoiceNode,
-  isVoiceNodeTokenConfigured,
   renewDistributedBenchmarkJobLease,
-  verifyVoiceNodeToken,
 } from './server/voiceOrchestrator.ts';
 import { createServer as createViteServer } from 'vite';
 import {
@@ -301,40 +300,75 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
     res.json(getVoiceOrchestrationStatus());
   });
 
-  // Browser-session auth is bypassed only for these worker routes; every request
-  // requires the dedicated high-entropy AINUN_VOICE_NODE_TOKEN.
+  // Worker credentials are provisioned and revoked only through admin-authenticated browser sessions.
+  app.get('/api/ainun/voice/nodes', requireLocalRole('admin'), (_req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Node management is unavailable while authentication is disabled.' });
+    res.set('Cache-Control', 'no-store').json({ nodes: listProvisionedVoiceNodes() });
+  });
+
+  app.post('/api/ainun/voice/nodes', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Node provisioning is unavailable while authentication is disabled.' });
+    try {
+      const provisioned = provisionVoiceNode(req.body);
+      res.status(201).set('Cache-Control', 'no-store').json(provisioned);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat kredensial node.' });
+    }
+  });
+
+  app.delete('/api/ainun/voice/nodes/:nodeId', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Node revocation is unavailable while authentication is disabled.' });
+    res.status(revokeVoiceNode(req.params.nodeId) ? 200 : 404).json({ revoked: true });
+  });
+
+  // Worker routes bypass browser sessions but derive identity exclusively from an individual node credential.
+  const authenticateWorker = (req: express.Request, res: express.Response) => {
+    const node = authenticateVoiceNodeToken(req.header('x-ainun-node-token'));
+    if (!node) {
+      res.status(401).json({ error: 'Unauthorized or revoked voice worker.' });
+      return null;
+    }
+    return node;
+  };
+
   app.post('/api/ainun/voice/nodes/heartbeat', (req, res) => {
-    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled: configure AINUN_VOICE_NODE_TOKEN (minimum 32 characters).' });
-    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
-    try { res.json({ node: heartbeatVoiceNode(req.body) }); }
-    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Heartbeat node gagal.' }); }
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try {
+      res.json({ node: heartbeatVoiceNode({
+        id: worker.id, name: worker.name, capabilities: worker.capabilities,
+        maxConcurrency: worker.maxConcurrency,
+      }) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Heartbeat node gagal.' });
+    }
   });
 
   app.post('/api/ainun/voice/jobs', (req, res) => {
-    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled until AINUN_VOICE_NODE_TOKEN is configured.' });
-    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
     try { res.status(201).json({ job: createDistributedBenchmarkJob(req.body) }); }
     catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat benchmark job.' }); }
   });
 
   app.post('/api/ainun/voice/jobs/claim', (req, res) => {
-    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled.' });
-    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
-    try { res.json({ job: claimDistributedBenchmarkJob(String(req.body?.nodeId ?? '')) }); }
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try { res.json({ job: claimDistributedBenchmarkJob(worker.id) }); }
     catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal mengambil job.' }); }
   });
 
   app.post('/api/ainun/voice/jobs/:jobId/renew', (req, res) => {
-    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled.' });
-    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
-    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, String(req.body?.nodeId ?? '')) }); }
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, worker.id) }); }
     catch (err) { res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperpanjang lease.' }); }
   });
 
   app.post('/api/ainun/voice/jobs/:jobId/complete', (req, res) => {
-    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled.' });
-    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
-    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, String(req.body?.nodeId ?? ''), req.body) }); }
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, worker.id, req.body) }); }
     catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' }); }
   });
 
