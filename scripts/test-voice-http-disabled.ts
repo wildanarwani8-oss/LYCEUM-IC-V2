@@ -42,19 +42,19 @@ try {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ id: 'http-node', name: 'HTTP test node' }),
   });
-  assert.equal(disabledWorker.status, 503, 'worker endpoints must be disabled without a configured token');
+  assert.equal(disabledWorker.status, 401, 'worker routes must reject requests without an individual provisioned credential');
 
   const rejectedWorker = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-ainun-node-token': 'wrong-token' },
     body: JSON.stringify({ id: 'http-node', name: 'HTTP test node' }),
   });
-  assert.equal(rejectedWorker.status, 401, 'worker endpoint must reject unauthenticated requests when admin auth is disabled');
+  assert.equal(rejectedWorker.status, 401, 'worker endpoint must reject invalid individual credentials');
 
   const status = await fetch(base + '/api/ainun/voice/orchestration/status');
   assert.equal(status.status, 200, 'sanitized operational status is intentionally public in disabled-auth mode');
 
-  console.log('HTTP disabled-auth route tests passed: benchmark fail-closed guards, worker token checks, queue creation and public status.');
+  console.log('HTTP disabled-auth route tests passed: benchmark fail-closed guards, unauthenticated worker rejection and public status.');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
