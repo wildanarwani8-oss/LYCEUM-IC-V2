@@ -325,3 +325,15 @@ For a fresh chat, the CEO can use:
 - CI run `46467126113` was in progress at checkpoint time (dependency installation); do not claim pass until fetched again.
 - HTTP-level route tests remain an explicit gap. Current server startup is coupled to Vite/storage initialization and fixed port, so do not claim integration coverage; next step is to extract an app factory or route-registration module with injectable config/storage, then test disabled/local-auth behavior without launching production services.
 - PR #11 remains Draft/open; no merge, deployment, release, paid service, or cloud benchmark.
+
+
+### 2026-11-30 — Benchmark privacy and public status redaction
+
+- Revalidated current PR #11 and inspected `server.ts`, `server/localAuth.ts`, `server/voiceBenchmark.ts`, and `server/voiceOrchestrator.ts`.
+- Clarification: when `AUTH_MODE=local`, the global API middleware requires a valid user session for benchmark list, orchestration status, audio, and admin routes (worker routes are separately token-authenticated). When `AUTH_MODE=disabled`, those session checks are bypassed, so each sensitive route must explicitly fail closed.
+- Found `GET /api/ainun/voice/benchmarks` returned benchmark sample labels, evaluator notes, scores and latency when auth was disabled. Added explicit 503 fail-closed guard, in addition to existing guards for audio, CSV export and benchmark writes. Commit: `c7f33a098c28906d32be9b18297111bb3a94e8bb`.
+- Found public orchestration status projected raw worker error strings. Redacted them to the generic `Worker reported failure.` state to prevent arbitrary local runtime details from leaking. Commit: `862a2cbc7cddb099aff2afcb1ab54d0a44cfea47`.
+- Added a regression assertion that public status does not expose the original worker error. Commit: `53e8c0f69d0924580de60fe4ed9d91ae888fa8d6`.
+- CI runs for commits `c7f33a0...` and `862a2cb...` were in progress at checkpoint time; the test commit CI run had not yet appeared in the latest poll. Do not claim these changes passed until final CI conclusions are fetched.
+- HTTP-level integration tests remain outstanding. Worker authentication still uses one shared token; any holder can assert a node ID, so per-node identity/credential binding is a required security design before exposing workers beyond a trusted local environment.
+- PR #11 remains open and Draft; latest fetched mergeable state before these commits was true. Re-fetch PR state after CI. No merge, deployment, release, paid service, live worker, or cloud benchmark.
