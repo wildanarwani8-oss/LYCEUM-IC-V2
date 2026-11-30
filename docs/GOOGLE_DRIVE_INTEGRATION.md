@@ -2,7 +2,7 @@
 
 ## Implementation status
 
-This branch contains the first server-side OAuth and Drive API foundation in `server/googleDrive.ts`, mounted at `/api/google-drive`. The Settings UI now includes connect/disconnect, Picker launch, search/retrieve, and a confirmation-gated local-file archive action. The Picker client and a static security-contract validator are included. This is still not production-connected: Google Cloud OAuth/Picker configuration, persistent secret storage, deployment validation, real OAuth round-trip tests, and CI execution remain pending. Do not describe Drive as connected until OAuth is completed in the deployed app.
+This branch contains the first server-side OAuth and Drive API foundation in `server/googleDrive.ts`, mounted at `/api/google-drive`. The Settings UI includes connect/disconnect, Picker launch, search/retrieve, and a confirmation-gated manual local-file archive action. The app also has a dedicated generated-image auto-archive endpoint and client helper: generated images are uploaded without per-file confirmation into `LYCEUM | IX/Generated Images`, and a dedicated endpoint retrieves that collection. Only PNG, JPEG, WebP, and GIF files up to 15 MB are accepted. This policy applies only to generated project images sent through the app's image-generation pipeline; the generator call site still must invoke `googleDrive.archiveGeneratedImage(blob, filename)` after successful generation. The current app source has no integrated image-generation call site, so automatic archival is not yet end-to-end. Google Cloud OAuth/Picker configuration, persistent secret storage, deployment validation, real OAuth round-trip tests, and CI execution remain pending. Do not describe Drive as connected until OAuth is completed in the deployed app.
 
 ## Security model
 
@@ -11,7 +11,7 @@ This branch contains the first server-side OAuth and Drive API foundation in `se
 - Client secret and token-encryption key are server-only environment secrets. Never put them in frontend code, Git, chat, logs, or screenshots.
 - Refresh/access tokens are encrypted at rest with AES-256-GCM in `storage/google-drive/token.enc`; the encryption key is supplied separately through `GOOGLE_TOKEN_ENCRYPTION_KEY`.
 - OAuth state is random and short-lived (10 minutes) and checked once on callback. For multi-instance deployments, replace the in-memory state map with a shared, short-lived server-side store before scaling horizontally.
-- Upload endpoint requires explicit `confirmed: true`; the UI must obtain an explicit CEO confirmation for each upload/batch.
+- Manual user-selected file uploads still require explicit `confirmed: true`. Generated project images use a separate endpoint that does not ask per-image confirmation, as explicitly authorized by the CEO. That endpoint is limited to image MIME types, 15 MB, and the authenticated Drive session.
 - Disconnect removes the local encrypted token file. Also revoke the app's access from the user's Google Account security page when full revocation is desired.
 - Drive API calls are server-side. The Picker API key is public by design but must be restricted by HTTP referrer and API.
 
@@ -41,7 +41,7 @@ This branch contains the first server-side OAuth and Drive API foundation in `se
 - `GET /api/google-drive/picker-config` — returns Picker public config and a short-lived access token only after connection.
 - `GET /api/google-drive/files?q=...` — searches visible files.
 - `POST /api/google-drive/archive-folder` — finds or creates the `LYCEUM | IX` folder.
-- `POST /api/google-drive/upload` — uploads a base64 file (15 MB limit) only when `confirmed: true`.
+- `POST /api/google-drive/upload` — manual uploads, 15 MB limit, require `confirmed: true`.\n- `POST /api/google-drive/archive-generated` — automatic no-confirm upload for generated project images only (PNG/JPEG/WebP/GIF, max 15 MB) into `LYCEUM | IX/Generated Images`.\n- `GET /api/google-drive/generated-images` — lists the generated-image archive for direct retrieval.
 - `GET /api/google-drive/download/:fileId` — downloads a file by Drive ID.
 - `POST /api/google-drive/disconnect` — removes locally stored credentials.
 
