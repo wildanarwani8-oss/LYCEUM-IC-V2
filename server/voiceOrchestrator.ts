@@ -1,0 +1,243 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { STORAGE_ROOT } from './storage.ts';
+import { VOICE_PROVIDERS } from './voiceProviders.ts';
+
+export type VoiceNode = {
+  id: string;
+  name: string;
+  capabilities: string[];
+  maxConcurrency: number;
+  activeJobs: number;
+  lastSeenAt: string;
+  status: 'online' | 'stale';
+};
+
+export type DistributedVoiceJob = {
+  id: string;
+  kind: 'benchmark';
+  providerId: string;
+  text: string;
+  language: 'id';
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  assignedNodeId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  leaseExpiresAt: string | null;
+  result: Record<string, unknown> | null;
+  error: string | null;
+};
+
+type OrchestrationState = { nodes: VoiceNode[]; jobs: DistributedVoiceJob[] };
+const STATE_FILE = path.resolve(STORAGE_ROOT, 'voice-orchestration.json');
+const AUDIO_DIR = path.resolve(STORAGE_ROOT, 'voice-benchmark-audio');
+const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
+const HEARTBEAT_STALE_MS = 90_000;
+const JOB_LEASE_MS = 5 * 60_000;
+const MAX_JOBS = 500;
+const MAX_TEXT_LENGTH = 12_000;
+
+function readState(): OrchestrationState {
+  if (!fs.existsSync(STATE_FILE)) return { nodes: [], jobs: [] };
+  try {
+    const value = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<OrchestrationState>;
+    return {
+      nodes: Array.isArray(value.nodes) ? value.nodes : [],
+      jobs: Array.isArray(value.jobs) ? value.jobs : [],
+    };
+  } catch {
+    return { nodes: [], jobs: [] };
+  }
+}
+
+function writeState(state: OrchestrationState): void {
+  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+  const temp = `${STATE_FILE}.tmp`;
+  fs.writeFileSync(temp, JSON.stringify(state, null, 2), { mode: 0o600 });
+  fs.renameSync(temp, STATE_FILE);
+}
+
+export function isVoiceNodeTokenConfigured(): boolean {
+  return Boolean(process.env.AINUN_VOICE_NODE_TOKEN && process.env.AINUN_VOICE_NODE_TOKEN.length >= 32);
+}
+
+export function verifyVoiceNodeToken(candidate: string | undefined): boolean {
+  const expected = process.env.AINUN_VOICE_NODE_TOKEN;
+  if (!expected || expected.length < 32 || !candidate) return false;
+  const left = Buffer.from(candidate);
+  const right = Buffer.from(expected);
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
+function refreshState(state: OrchestrationState): OrchestrationState {
+  const now = Date.now();
+  for (const node of state.nodes) {
+    node.status = now - Date.parse(node.lastSeenAt) <= HEARTBEAT_STALE_MS ? 'online' : 'stale';
+  }
+  for (const job of state.jobs) {
+    if (job.status === 'running' && job.leaseExpiresAt && Date.parse(job.leaseExpiresAt) <= now) {
+      job.status = 'queued';
+      job.assignedNodeId = null;
+      job.leaseExpiresAt = null;
+      job.error = 'Lease expired; returned to queue.';
+      job.updatedAt = new Date(now).toISOString();
+    }
+  }
+  return state;
+}
+
+export function getVoiceOrchestrationStatus() {
+  const state = refreshState(readState());
+  writeState(state);
+  return {
+    strategy: 'hybrid_auto_and_distributed_parallel',
+    productionProvider: 'gemini',
+    productionFallbacks: [],
+    cloudProvidersEnabled: false,
+    freeFirst: true,
+    distributedWorkersEnabled: isVoiceNodeTokenConfigured(),
+    nodes: state.nodes.map(({ id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status }) => ({
+      id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status,
+    })),
+    // Never expose benchmark text or inline audio metadata on the unauthenticated status endpoint.
+    jobs: state.jobs.slice(-50).reverse().map((job) => ({
+      id: job.id, kind: job.kind, providerId: job.providerId, status: job.status,
+      assignedNodeId: job.assignedNodeId, createdAt: job.createdAt, updatedAt: job.updatedAt,
+      leaseExpiresAt: job.leaseExpiresAt, result: job.result, error: job.error,
+    })),
+    notes: [
+      'Gemini remains the only validated production TTS adapter.',
+      'Distributed nodes currently execute explicitly queued benchmark jobs only.',
+      'No cloud provider is called or enabled by this coordinator.',
+    ],
+  };
+}
+
+export function heartbeatVoiceNode(input: unknown): VoiceNode {
+  if (!input || typeof input !== 'object') throw new Error('Payload node tidak valid.');
+  const value = input as Record<string, unknown>;
+  const id = String(value.id ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+  const name = String(value.name ?? '').trim().slice(0, 100);
+  if (!id || !name) throw new Error('ID dan nama node wajib diisi.');
+  const capabilities = Array.isArray(value.capabilities)
+    ? [...new Set(value.capabilities.map((item) => String(item).trim()).filter(Boolean))].slice(0, 30)
+    : [];
+  const maxConcurrency = Math.min(8, Math.max(1, Math.floor(Number(value.maxConcurrency) || 1)));
+  const state = refreshState(readState());
+  const now = new Date().toISOString();
+  const existing = state.nodes.find((node) => node.id === id);
+  const node: VoiceNode = {
+    id, name, capabilities, maxConcurrency,
+    activeJobs: state.jobs.filter((job) => job.status === 'running' && job.assignedNodeId === id).length,
+    lastSeenAt: now, status: 'online',
+  };
+  if (existing) Object.assign(existing, node);
+  else state.nodes.push(node);
+  writeState(state);
+  return node;
+}
+
+export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJob {
+  if (!input || typeof input !== 'object') throw new Error('Payload job tidak valid.');
+  const value = input as Record<string, unknown>;
+  const providerId = String(value.providerId ?? '');
+  if (!['kokoro-tts', 'piper-tts'].includes(providerId) || !VOICE_PROVIDERS.some((provider) => provider.id === providerId)) throw new Error('Hanya kandidat lokal FREE-FIRST yang diizinkan untuk antrean benchmark.');
+  const text = String(value.text ?? '').trim();
+  if (!text || text.length > MAX_TEXT_LENGTH) throw new Error(`Teks benchmark wajib diisi (maks. ${MAX_TEXT_LENGTH} karakter).`);
+  const state = refreshState(readState());
+  if (state.jobs.filter((job) => job.status === 'queued' || job.status === 'running').length >= 100) {
+    throw new Error('Antrean benchmark mencapai batas 100 job aktif.');
+  }
+  const now = new Date().toISOString();
+  const job: DistributedVoiceJob = {
+    id: `vjob-${crypto.randomUUID()}`, kind: 'benchmark', providerId, text,
+    language: 'id', status: 'queued', assignedNodeId: null,
+    createdAt: now, updatedAt: now, leaseExpiresAt: null, result: null, error: null,
+  };
+  state.jobs.push(job);
+  writeState({ ...state, jobs: state.jobs.slice(-MAX_JOBS) });
+  return job;
+}
+
+export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVoiceJob | null {
+  const nodeId = nodeIdInput.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+  const state = refreshState(readState());
+  const node = state.nodes.find((item) => item.id === nodeId && item.status === 'online');
+  if (!node) throw new Error('Node belum terdaftar atau heartbeat kedaluwarsa.');
+  const active = state.jobs.filter((job) => job.status === 'running' && job.assignedNodeId === nodeId).length;
+  if (active >= node.maxConcurrency) return null;
+  const job = state.jobs.find((item) => item.status === 'queued'
+    && node.capabilities.includes(item.providerId));
+  if (!job) return null;
+  const now = Date.now();
+  job.status = 'running';
+  job.assignedNodeId = nodeId;
+  job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
+  job.updatedAt = new Date(now).toISOString();
+  node.activeJobs = active + 1;
+  writeState(state);
+  return job;
+}
+
+export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string): DistributedVoiceJob {
+  const state = refreshState(readState());
+  const job = state.jobs.find((item) => item.id === jobId);
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
+    throw new Error('Job bukan milik node ini atau lease sudah berakhir.');
+  }
+  const now = Date.now();
+  job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
+  job.updatedAt = new Date(now).toISOString();
+  writeState(state);
+  return job;
+}
+
+export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown): DistributedVoiceJob {
+  const state = refreshState(readState());
+  const job = state.jobs.find((item) => item.id === jobId);
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
+    throw new Error('Job tidak ditemukan, bukan milik node ini, atau lease sudah berakhir.');
+  }
+  if (!input || typeof input !== 'object') throw new Error('Hasil job tidak valid.');
+  const value = input as Record<string, unknown>;
+  const status = value.status === 'completed' ? 'completed' : value.status === 'failed' ? 'failed' : null;
+  if (!status) throw new Error('Status hasil harus completed atau failed.');
+  job.status = status;
+  job.result = null;
+  if (status === 'completed' && value.result && typeof value.result === 'object') {
+    const result = value.result as Record<string, unknown>;
+    const audioBase64 = typeof result.audioBase64 === 'string' ? result.audioBase64 : '';
+    if (audioBase64) {
+      if (result.format !== 'wav' || audioBase64.length > Math.ceil(MAX_AUDIO_BYTES * 4 / 3) + 16) {
+        throw new Error('Audio benchmark harus WAV dan maksimal 15 MB.');
+      }
+      const audio = Buffer.from(audioBase64, 'base64');
+      if (audio.length < 44 || audio.length > MAX_AUDIO_BYTES
+        || audio.toString('ascii', 0, 4) !== 'RIFF'
+        || audio.toString('ascii', 8, 12) !== 'WAVE') {
+        throw new Error('File audio WAV tidak valid atau melewati batas ukuran.');
+      }
+      fs.mkdirSync(AUDIO_DIR, { recursive: true });
+      const audioPath = path.resolve(AUDIO_DIR, `${job.id}.wav`);
+      const tempPath = `${audioPath}.tmp`;
+      fs.writeFileSync(tempPath, audio, { mode: 0o600 });
+      fs.renameSync(tempPath, audioPath);
+      const { audioBase64: _discarded, ...metadata } = result;
+      job.result = {
+        ...metadata,
+        audioUrl: `/api/ainun/voice/benchmarks/audio/${job.id}.wav`,
+        audioBytes: audio.length,
+      };
+    } else {
+      job.result = result;
+    }
+  }
+  job.error = status === 'failed' ? String(value.error ?? 'Worker reported failure.').slice(0, 1000) : null;
+  job.updatedAt = new Date().toISOString();
+  job.leaseExpiresAt = null;
+  const node = state.nodes.find((item) => item.id === nodeId);
+  if (node) node.activeJobs = Math.max(0, node.activeJobs - 1);
+  writeState(state);
+  return job;
+}
