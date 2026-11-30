@@ -60,6 +60,7 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
   const binaryPath=await verifyFile(root,report.binary_validation,'binary_validation');
   const binary=JSON.parse(await readFile(binaryPath,'utf8'));
   assert(binary.ok===true,'Binary PSD validation must report ok=true');
+  assert(typeof binary.sha256==='string' && binary.sha256.toLowerCase()===report.source_psd.sha256.toLowerCase(),'Binary validation SHA-256 must match the exact source PSD');
   assert(binary.file && typeof binary.file==='string','Binary validation report must identify the inspected PSD');
   const expectedIds=[...contract.global_checks,...contract.per_layer_checks].map((x:any)=>x.id);
   assert(Array.isArray(report.checks),'QC report checks array is required');
