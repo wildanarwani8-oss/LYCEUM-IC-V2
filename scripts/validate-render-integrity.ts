@@ -28,6 +28,7 @@ const validProbe: ProbeInfo = {
   height: 720,
   audioCodec: 'aac',
   audioSampleRate: 24000,
+  audioChannels: 1,
   audioMaxVolumeDb: -18,
   audioMeanVolumeDb: -32,
   decodeClean: true,
