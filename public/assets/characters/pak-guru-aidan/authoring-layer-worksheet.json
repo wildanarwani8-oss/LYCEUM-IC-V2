@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "character": "Pak Guru Aidan",
   "status": "authoring_plan_only_not_runtime_manifest",
-  "source_art": "Pak-Guru-Aidan-Pointing-Cutout-Cleaned.png",
+  "source_art": "Lembar Karakter Pak Guru Aidan.png",
   "canvas": {
     "width": 900,
     "height": 1200,
@@ -323,5 +323,7 @@
       "requirement": "identity and style review against canonical references, plus 16:9 and 9:16 framing",
       "status": "not_started"
     }
-  ]
+  ],
+  "source_art_sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967",
+  "source_art_role": "CEO-approved primary visual source for Pak Guru Aidan rig; original source must remain unchanged."
 }
