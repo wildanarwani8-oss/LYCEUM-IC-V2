@@ -101,6 +101,12 @@ assert.ok(metadata.durationSec > 0);
   assert.deepEqual(result.audio, validWav);
 }
 
+await expectCode(() => synthesizeKokoro('http://example.com:7860', job, async () => {
+  throw new Error('insecure external URL must fail before network');
+}), 'INSECURE_URL');
+await expectCode(() => synthesizePiper('ftp://localhost:5000', job, async () => {
+  throw new Error('unsupported URL scheme must fail before network');
+}), 'INSECURE_URL');
 await expectCode(() => synthesizeKokoro('http://localhost:7860', { ...job, voiceId: null }, async () => {
   throw new Error('inventory must not be called without a voice');
 }), 'VOICE_REQUIRED');
