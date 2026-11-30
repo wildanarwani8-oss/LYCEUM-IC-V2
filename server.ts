@@ -22,12 +22,25 @@ import {
   registrationAllowed,
   removeProjectOwner,
   requireProjectAccess,
+  requireLocalRole,
   revokeSessionToken,
   sessionTokenFromRequest,
   setProjectOwner,
   setSessionCookie,
 } from './server/localAuth.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
+import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
+import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
+import {
+  claimDistributedBenchmarkJob,
+  completeDistributedBenchmarkJob,
+  createDistributedBenchmarkJob,
+  getVoiceOrchestrationStatus,
+  heartbeatVoiceNode,
+  isVoiceNodeTokenConfigured,
+  renewDistributedBenchmarkJobLease,
+  verifyVoiceNodeToken,
+} from './server/voiceOrchestrator.ts';
 import { createServer as createViteServer } from 'vite';
 import {
   LanguageCode,
@@ -204,6 +217,104 @@ async function startServer() {
       liveIntegrations: 0,
       note: 'Catalog entries are not live integrations. Paid providers remain disabled pending CEO approval.',
     });
+  });
+
+
+  // Voice Lab uses the existing AINUN catalogue as the source of truth.
+  // Benchmarking is restricted to the explicitly FREE-FIRST local candidates.
+  app.get('/api/ainun/voice/benchmark-providers', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      providers: VOICE_PROVIDERS.filter((provider) => ['kokoro-tts', 'piper-tts'].includes(provider.id)),
+      externalCallsEnabled: false,
+      freeFirst: true,
+    });
+  });
+
+  app.get('/api/ainun/voice/benchmarks', (_req, res) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      res.json({ results: listBenchmarkResults() });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal membaca hasil benchmark.' });
+    }
+  });
+
+  app.get('/api/ainun/voice/benchmarks/export.csv', requireLocalRole('admin'), (_req, res) => {
+    try {
+      const csv = benchmarkResultsToCsv();
+      res.status(200).setHeader('Cache-Control', 'no-store')
+        .setHeader('Content-Type', 'text/csv; charset=utf-8')
+        .setHeader('Content-Disposition', 'attachment; filename="lyceum-ix-voice-benchmarks.csv"')
+        .send('\\uFEFF' + csv);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengekspor hasil benchmark.' });
+    }
+  });
+
+  app.post('/api/ainun/voice/benchmarks', requireLocalRole('admin'), (req, res) => {
+    try {
+      res.status(201).json({ result: createBenchmarkResult(req.body) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyimpan hasil benchmark.' });
+    }
+  });
+
+  app.get('/api/ainun/voice/benchmarks/audio/:filename', (req, res) => {
+    const filename = String(req.params.filename ?? '');
+    if (!/^vjob-[a-f0-9-]{36}\\.wav$/.test(filename)) {
+      res.status(400).json({ error: 'Nama sampel audio tidak valid.' });
+      return;
+    }
+    const audioDir = path.resolve(ASSETS_DIR, '..', 'voice-benchmark-audio');
+    const audioPath = path.resolve(audioDir, filename);
+    if (!audioPath.startsWith(audioDir + path.sep) || !fs.existsSync(audioPath)) {
+      res.status(404).json({ error: 'Sampel audio benchmark tidak ditemukan.' });
+      return;
+    }
+    res.type('audio/wav').setHeader('Cache-Control', 'private, no-store').sendFile(audioPath);
+  });
+
+  app.get('/api/ainun/voice/orchestration/status', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(getVoiceOrchestrationStatus());
+  });
+
+  // Browser-session auth is bypassed only for these worker routes; every request
+  // requires the dedicated high-entropy AINUN_VOICE_NODE_TOKEN.
+  app.post('/api/ainun/voice/nodes/heartbeat', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled: configure AINUN_VOICE_NODE_TOKEN (minimum 32 characters).' });
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
+    try { res.json({ node: heartbeatVoiceNode(req.body) }); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Heartbeat node gagal.' }); }
+  });
+
+  app.post('/api/ainun/voice/jobs', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled until AINUN_VOICE_NODE_TOKEN is configured.' });
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
+    try { res.status(201).json({ job: createDistributedBenchmarkJob(req.body) }); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat benchmark job.' }); }
+  });
+
+  app.post('/api/ainun/voice/jobs/claim', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled.' });
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
+    try { res.json({ job: claimDistributedBenchmarkJob(String(req.body?.nodeId ?? '')) }); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal mengambil job.' }); }
+  });
+
+  app.post('/api/ainun/voice/jobs/:jobId/renew', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled.' });
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
+    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, String(req.body?.nodeId ?? '')) }); }
+    catch (err) { res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperpanjang lease.' }); }
+  });
+
+  app.post('/api/ainun/voice/jobs/:jobId/complete', (req, res) => {
+    if (!isVoiceNodeTokenConfigured()) return res.status(503).json({ error: 'Distributed workers are disabled.' });
+    if (!verifyVoiceNodeToken(req.header('x-ainun-node-token'))) return res.status(401).json({ error: 'Unauthorized voice worker.' });
+    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, String(req.body?.nodeId ?? ''), req.body) }); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' }); }
   });
 
   // System health endpoint (never exposes secrets)
