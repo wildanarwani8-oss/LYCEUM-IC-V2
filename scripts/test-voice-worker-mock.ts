@@ -166,8 +166,10 @@ try {
   });
   assert.equal(stillQueued.status, 'queued');
 
-  worker.kill('SIGTERM');
-  await waitFor(async () => worker?.exitCode !== null ? worker.exitCode : null, 5_000);
+  const runningWorker = worker;
+  assert.ok(runningWorker);
+  runningWorker.kill('SIGTERM');
+  await waitFor(async () => runningWorker.exitCode !== null ? runningWorker.exitCode : null, 5_000);
   worker = undefined;
   console.log('Mock voice worker integration passed: authenticated heartbeat, claim, local WAV synthesis, success/failure reporting, WAV persistence, credential revocation and graceful shutdown.');
 } finally {
