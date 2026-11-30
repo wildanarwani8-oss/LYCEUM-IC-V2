@@ -35,7 +35,8 @@ const job: NativeTtsJob = {
 };
 
 function response(body: Buffer | string, contentType = 'application/json', status = 200, extra: Record<string, string> = {}) {
-  return new Response(body, { status, headers: { 'content-type': contentType, ...extra } });
+  const payload: BodyInit = typeof body === 'string' ? body : Uint8Array.from(body);
+  return new Response(payload, { status, headers: { 'content-type': contentType, ...extra } });
 }
 
 async function expectCode(fn: () => Promise<unknown>, code: string) {
@@ -140,6 +141,16 @@ await expectCode(() => kokoroFixture({}, validWav, 'application/json'), 'INVALID
     throw new Error('synthesis must not run without verified language metadata');
   };
   await expectCode(() => synthesizeKokoro('http://localhost:7860', job, unknownLanguageFetch), 'VOICE_LANGUAGE_UNKNOWN');
+}
+
+{
+  const timeoutFetch: typeof fetch = async (input) => {
+    if (String(input).endsWith('/tts/voices')) {
+      return response(JSON.stringify({ voices: [{ id: 'en-test-voice', language: 'en' }] }));
+    }
+    throw new DOMException('The operation was aborted.', 'AbortError');
+  };
+  await expectCode(() => synthesizeKokoro('http://localhost:7860', job, timeoutFetch), 'SYNTHESIS_NETWORK_ERROR');
 }
 
 console.log('Native Kokoro/Piper adapter fixtures passed: native routes and payloads, raw PCM16 WAV parsing, pace mapping, voice/language checks, unsupported styles, HTTP errors, content type and size limits.');
