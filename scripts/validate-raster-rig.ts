@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { PAK_GURU_AIDAN_LAYER_ORDER, validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
+import { PAK_GURU_AIDAN_LAYER_ORDER, PAK_GURU_AIDAN_LAYER_PIVOT_BINDING, validatePakGuruAidanRasterManifest } from '../src/animation/pakGuruAidanRasterRig';
 
 assert.ok(PAK_GURU_AIDAN_LAYER_ORDER.indexOf('mouth') < PAK_GURU_AIDAN_LAYER_ORDER.indexOf('facial-hair'),
   'mouth visemes must composite beneath the moustache and beard where they overlap');
@@ -26,25 +26,71 @@ const briefLayers = (JSON.parse(layeringBrief) as { parts: { id: string }[] }).p
 assert.deepEqual(briefLayers.map(layer => layer.id), PAK_GURU_AIDAN_LAYER_ORDER,
   'pointing-pose layering brief must match the runtime raster layer order');
 
-const layers = Object.fromEntries(PAK_GURU_AIDAN_LAYER_ORDER.map((id, order) => [
-  id,
-  {
+const acceptedJoints = {
+  hip: { x: 410, y: 700 },
+  neck: { x: 450, y: 260 },
+  'shoulder-left': { x: 330, y: 340 },
+  'elbow-left': { x: 280, y: 470 },
+  'wrist-left': { x: 240, y: 560 },
+  'shoulder-right': { x: 570, y: 340 },
+  'elbow-right': { x: 620, y: 470 },
+  'wrist-right': { x: 660, y: 560 },
+};
+const layers = Object.fromEntries(PAK_GURU_AIDAN_LAYER_ORDER.map((id, order) => {
+  const pivotJointId = PAK_GURU_AIDAN_LAYER_PIVOT_BINDING[id];
+  return [id, {
     path: `/assets/characters/pak-guru-aidan/${id}.png`,
     order,
-    pivot: { x: 450, y: 600 },
+    pivot: acceptedJoints[pivotJointId],
+    pivotJointId,
     dependsOn: [],
-  },
-]));
+  }];
+}));
 
 const validManifest = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   characterId: 'pak-guru-aidan',
   canvas: { width: 900, height: 1200 },
+  pivotAcceptance: {
+    schemaVersion: 1,
+    status: 'accepted',
+    reportSha256: 'a'.repeat(64),
+    sourcePsdSha256: 'b'.repeat(64),
+    acceptedAt: '2026-11-30T10:30:00Z',
+    reviewer: 'fixture reviewer',
+    rootPivotJoint: 'hip',
+    acceptedJoints,
+  },
   layers,
 };
 
 assert.equal(validatePakGuruAidanRasterManifest(validManifest), true,
   'complete manifest with aligned PNG layers, pivots, order and dependencies is accepted');
+
+const missingAcceptance = { ...validManifest, pivotAcceptance: undefined };
+assert.equal(validatePakGuruAidanRasterManifest(missingAcceptance), false,
+  'runtime manifest without accepted pivot provenance is rejected');
+
+const mismatchedMeasuredPivot = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, pivot: { x: 451, y: 260 } } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(mismatchedMeasuredPivot), false,
+  'every layer pivot must exactly match its attested measured joint coordinate');
+
+const wrongPivotJoint = {
+  ...validManifest,
+  layers: { ...layers, eyes: { ...layers.eyes, pivotJointId: 'hip' } },
+};
+assert.equal(validatePakGuruAidanRasterManifest(wrongPivotJoint), false,
+  'every layer must use the anatomically prescribed measured joint binding');
+
+const malformedAttestation = {
+  ...validManifest,
+  pivotAcceptance: { ...validManifest.pivotAcceptance, reportSha256: 'not-a-sha256' },
+};
+assert.equal(validatePakGuruAidanRasterManifest(malformedAttestation), false,
+  'pivot acceptance must bind a valid measurement-report SHA-256');
 
 const missingLayer = { ...validManifest, layers: { ...layers, 'hand-right-point': undefined } };
 assert.equal(validatePakGuruAidanRasterManifest(missingLayer), false,
