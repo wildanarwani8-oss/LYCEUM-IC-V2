@@ -4,15 +4,15 @@
   "audit_date": "2026-11-30",
   "status": "source_artwork_audit_only_not_production_art",
   "canonical_reference": {
-    "filename": "Lembar Karakter Pak Guru Aidan.png",
-    "dimensions_px": [
-      1536,
-      1024
-    ],
-    "mode": "RGBA",
-    "sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967",
-    "role": "CEO-approved primary visual source for Pak Guru Aidan rig; preserve original unchanged.",
-    "approval_date": "2026-11-30"
+    "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+    "git_branch": "main",
+    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+    "dimensions_px": null,
+    "mode": null,
+    "sha256": null,
+    "role": "Owner-confirmed primary visual source for Pak Guru Aidan rig; preserve original unchanged.",
+    "approval_date": "2026-11-30",
+    "binary_fingerprint_status": "pending_binary_access"
   },
   "stage_2a_reference_package": {
     "filename": "Pak-Guru-Aidan-Stage-2A-Reference-QC.zip",
@@ -77,13 +77,8 @@
     "Perform composite, edge, identity, expression, gesture and framing QC before integration."
   ],
   "previous_canonical_reference": {
-    "filename": "Lembar Karakter Kelas Santai(2).png",
-    "dimensions_px": [
-      1536,
-      1024
-    ],
-    "mode": "RGBA",
-    "sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
-    "role": "previously audited supplementary reference; superseded as primary rig source by CEO approval dated 2026-11-30"
+    "filename": "Lembar Karakter Pak Guru Aidan.png / Lembar Karakter Kelas Santai(2).png",
+    "sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967 / 60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+    "role": "Earlier inventory records; not assigned to the currently owner-confirmed GitHub canonical source."
   }
 }
