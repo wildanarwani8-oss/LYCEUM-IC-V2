@@ -27,6 +27,10 @@ The Library package `Pak-Guru-Aidan-Stage-2A-Reference-QC.zip` was extracted and
 This checkpoint is **not** the final editable character PSD. It does not contain independently editable head, hair, eyes, glasses, mouth, torso, jacket, arms, hands, legs and shoes layers. The whole-character PNG is not a per-part export pack. No rig or animation QC can pass on this checkpoint.
 
 
+### PSD master authoring contract (2026-11-30)
+
+The detailed authoring contract is committed as [`psd-master-authoring-spec.json`](./psd-master-authoring-spec.json). It defines the 24 content-layer names and back-to-front order, five PSD group folders, mutually exclusive hand-pose visibility sets, a proposed 1800×2400 PSD master canvas with aligned 900×1200 runtime exports, occlusion reconstruction, pivot measurement rules, and acceptance gates. This is a preparation specification only: it is not a PSD, artwork, alpha masks, PNG exports, measured pivots, or a runtime manifest. The proposed 2× master canvas must be confirmed against the approved full-body artwork before production lock.
+
 ### Pointing-pose layering brief (2026-11-30)
 A production planning brief now exists at `pointing-pose-layering-brief.json`. It describes all 24 planned rig layers, group responsibilities, pose-specific overlap reconstruction, and acceptance gates. It is explicitly a planning document—not a pixel mask set, PSD layer file, PNG export pack, pivot map, or runtime manifest. Pivots and exact draw order must be measured from final separated artwork; no placeholder values are accepted.
 
