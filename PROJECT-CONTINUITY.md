@@ -452,3 +452,13 @@ For a fresh chat, the CEO can use:
 - Important verification boundary: tests use deterministic mocked HTTP fixtures only. No live Kokoro/Piper server, installed voice catalogue, Indonesian/Sundanese voice, pronunciation, inference latency or hardware performance has been verified. Native runtime compatibility remains **NOT VERIFIED** until a local runtime is explicitly available and approved.
 - No model download, dependency/runtime installation, inference service launch, live synthesis, paid API, cloud benchmark, merge, deployment or release was performed. FREE-FIRST and CEO approval gates remain active.
 - Next: reconcile actual voice catalogue response schemas from a local runtime only when CEO authorizes a pre-existing local smoke test; if Indonesian/Sundanese voices are absent, research compatible local alternatives without downloading or activating anything. PR #11 remains Draft/open/unmerged.
+
+
+### 2026-12-01 — Native adapter hardening and final fixture CI
+
+- Follow-up security review tightened native runtime URL parsing: only HTTPS is accepted off-loopback; plain HTTP is accepted only for loopback hosts; unsupported schemes such as FTP are rejected. Added regression fixtures for remote HTTP and loopback FTP rejection.
+- Latest code/test commit: `b6e531002570fb8aa8884a67f59b33b7b52234b6`.
+- Latest full CI run `46476998795` on that exact commit completed **SUCCESS**. TypeScript, auth/orchestration/HTTP tests, mock worker integration, native Kokoro/Piper fixture suite, all existing validators, timeline checks and production build passed.
+- Documentation/checkpoint commits are also green: CI run `46476904668` on `e9a8f06e6603259bca52c6a82d33890ed635ccfc` completed **SUCCESS**.
+- PR #11 is still Draft/open/unmerged. No merge, deployment, release, paid API, model download, dependency installation for an inference runtime, runtime launch, or live synthesis.
+- Real installed-runtime compatibility and Indonesian/Sundanese voice availability remain **NOT VERIFIED**. Do not provision or launch a runtime until CEO approval.
