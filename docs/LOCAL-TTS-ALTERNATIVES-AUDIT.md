@@ -66,3 +66,53 @@ No CPU, RAM, GPU/VRAM, operating-system or free-storage specifications for the u
 - VoxCPM Sundanese LoRA: https://huggingface.co/souba67/voxcpm-sunda-lora-full
 - VoxCPM1.5 base: https://huggingface.co/openbmb/VoxCPM1.5
 - Legacy Sundanese model: https://github.com/drat/TTS-Indonesia-Gratis
+
+
+## 2026-12-01 — Voice-specific license and training-data provenance review
+
+This section supersedes any earlier broad statement that Piper's Indonesian voices were merely awaiting a generic per-voice license check.
+
+### Piper voice 1: official `id_ID-news_tts-medium` (rhasspy)
+- Voice metadata: Indonesian (id_ID), one speaker, medium quality, 22,050 Hz.
+- The voice's MODEL_CARD links the training dataset to `s-sakti/data_indsp_news_tts`.
+- That dataset repository explicitly declares **CC-BY-NC-SA 4.0**. It permits non-commercial use with attribution/share-alike conditions, and prohibits commercial use.
+- The Piper voices repository's MIT license does not override the underlying dataset restriction. The model card itself says “License: See URL”; its linked source data is the critical provenance.
+- Decision: **BLOCKED for monetized LYCEUM output** unless a separate commercial license is obtained from the relevant rights holder and documented. Do not use for revenue-generating Pak Guru Aidan videos under current evidence.
+
+### Piper voice 2: community `Indo Goreng` (`psilab/piper-tts-finetune`)
+- PiperHub lists Indonesian, male (pitch-estimated), one speaker, medium quality, 22,050 Hz.
+- PiperHub reports **license not specified** and no associated dataset. No independently verifiable model card/data provenance or license grant was established in this audit.
+- Decision: **UNKNOWN / NOT APPROVED** for commercial use. Absence of a license is not permission. Ask the publisher for the model license, training dataset provenance and speaker consent/rights before any use.
+
+### Qwen3-TTS Sundanese fine-tune: license chain and provenance
+- Fine-tune card declares Apache-2.0 and identifies base model `Qwen/Qwen3-TTS-12Hz-0.6B-Base`, also declared Apache-2.0 by Qwen.
+- The fine-tune card explicitly identifies OpenSLR SLR44 female Sundanese data as training source.
+- OpenSLR SLR44 page states **CC-BY-SA 4.0**, identifies the collection as high-quality transcribed Sundanese speech, says it was collected by Google in collaboration with Universitas Pendidikan Indonesia, and provides separate female (861 MB) and male (610 MB) archives. The fine-tune card says female-only.
+- The dataset's ShareAlike term creates a material licensing question for redistributed fine-tuned weights and related adaptations. The model card's Apache-2.0 declaration alone does not resolve the dataset's terms. This audit does not decide whether trained weights are an adaptation/derivative of the licensed recordings or whether ShareAlike applies to weights; obtain qualified legal review or written rights-holder clarification before monetized distribution/use.
+- Provenance/documentation inconsistency: model card sample loads `alkhrzmy/qwen3-tts-0.6b-indonesian` and sets `language="auto"`, despite the repository being Sundanese-specific. Do not copy this sample; pin the actual Sundanese repo revision and verify the correct language enum/API from source before any implementation.
+- Qwen official base card lists ten languages (zh, en, ja, ko, de, fr, ru, pt, es, it), not Sundanese. Sunda capability is therefore the community fine-tune claim and must be independently evaluated.
+- Model card reports 0.9B parameters, BF16. No author-published minimum hardware benchmark or human MOS/independent pronunciation audit was found.
+- Decision: **LEGAL REVIEW REQUIRED / NOT APPROVED** for commercial production until the dataset ShareAlike chain, base/tokenizer revisions, fine-tune revision and outputs/redistribution terms are reviewed. The declared Apache-2.0 metadata is recorded but not treated as sufficient clearance.
+
+### Laras contract clarification
+- Laras API is documented as `POST /tts` with `{text, voice?, takes?}`; output `audio/wav`, 24 kHz mono PCM16. `voice` is a server-side reference WAV path; AINUN must map a pre-approved voice ID to a configured path and never accept arbitrary caller-supplied filesystem paths.
+- `takes` is 1–5; set it explicitly in the adapter. `POST /tts/stream` is deferred because it uses chunked/unknown-length WAV semantics.
+- `paceRate` is not documented by Laras API; reject non-default pace until upstream exposes a tested control. Language profile must report `id`.
+- Laras code is MIT OR Apache-2.0; Pocket TTS code MIT; Pocket TTS weights and Indonesian weights CC-BY-4.0. Dataset/reference voice assets remain separately licensed. Use attribution text from the upstream notice and keep source links.
+- Upstream reports CPU-first operation, but all local runtime/performance compatibility remains unverified on LYCEUM hardware.
+
+### Current commercial-use decision
+| Voice/model | Current status | Reason |
+|---|---|---|
+| Piper official Indonesian News TTS | BLOCKED | Linked INDspeech dataset is CC-BY-NC-SA 4.0 |
+| Piper community Indo Goreng | UNKNOWN / NOT APPROVED | Voice/model license and dataset provenance not specified |
+| Qwen3-TTS Sundanese fine-tune | LEGAL REVIEW REQUIRED / NOT APPROVED | SLR44 CC-BY-SA 4.0 provenance vs Apache-2.0 fine-tune declaration requires review |
+| Laras + Pocket TTS Indonesian | CONDITIONAL CANDIDATE | CC-BY-4.0 weights with attribution; reference voice/data and exact pinned revisions still require manifest review |
+
+### Additional source references
+- Official Piper voice card: https://huggingface.co/rhasspy/piper-voices/blob/main/id/id_ID/news_tts/medium/MODEL_CARD
+- INDspeech_NEWS_TTS source and CC-BY-NC-SA 4.0 license: https://github.com/s-sakti/data_indsp_news_tts
+- Indo Goreng voice listing and unspecified license: https://piperhub.org/id/model/indo-goreng-indonesian-id-medium/
+- Qwen fine-tune model card and base reference: https://huggingface.co/alkhrzmy/qwen3-tts-0.6b-sundanese
+- Qwen official base card: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base
+- OpenSLR SLR44 CC-BY-SA 4.0 source: https://www.openslr.org/44
