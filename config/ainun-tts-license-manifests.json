@@ -44,7 +44,8 @@
           "url": "https://github.com/Urdemonlord/laras-tts",
           "sha256": null
         }
-      ]
+      ],
+      "schemaVersion": 1
     },
     {
       "providerId": "qwen3-sunda",
@@ -94,7 +95,8 @@
           "url": "https://www.openslr.org/44/",
           "sha256": null
         }
-      ]
+      ],
+      "schemaVersion": 1
     },
     {
       "providerId": "piper",
@@ -139,7 +141,8 @@
           "url": "https://github.com/s-sakti/data_indsp_news_tts",
           "sha256": null
         }
-      ]
+      ],
+      "schemaVersion": 1
     },
     {
       "providerId": "piper",
@@ -184,7 +187,8 @@
           "url": "https://piperhub.org/id/model/indo-goreng-indonesian-id-medium/",
           "sha256": null
         }
-      ]
+      ],
+      "schemaVersion": 1
     }
   ]
 }
