@@ -33,6 +33,7 @@ import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getA
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
 import { provisionVoiceNode, listProvisionedVoiceNodes, authenticateVoiceNodeToken, revokeVoiceNode } from './server/voiceNodeAuth.ts';
 import { getTtsProviderAdapter } from './server/ttsProvider.ts';
+import { evaluateAinunTtsDispatch } from './server/ainunTtsDispatch.ts';
 import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
 import {
   claimDistributedBenchmarkJob,
@@ -348,7 +349,10 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
   app.post('/api/ainun/voice/jobs', requireLocalRole('admin'), (req, res) => {
     if (!localAuthEnabled) return res.status(503).json({ error: 'Benchmark job creation is unavailable while authentication is disabled.' });
     try { res.status(201).json({ job: createDistributedBenchmarkJob(req.body) }); }
-    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat benchmark job.' }); }
+    catch (err) {
+      const message = err instanceof Error ? err.message : 'Gagal membuat benchmark job.';
+      res.status(message.startsWith('AINUN TTS License Gate blocked') ? 403 : 400).json({ error: message });
+    }
   });
 
   app.post('/api/ainun/voice/jobs/claim', (req, res) => {
@@ -692,6 +696,26 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
       const segment = project.segments[segId];
       if (!segment.script.trim()) {
         res.status(400).json({ error: 'Segment script is empty. Enter dialogue before generating narration.' });
+        return;
+      }
+
+      // Every generated narration is treated as potentially monetized output.
+      // Gemini has no approved exact model/voice manifest in the current registry,
+      // so this route remains fail-closed until its rights and capability record exist.
+      const ttsGate = evaluateAinunTtsDispatch({
+        providerId: 'gemini',
+        language: project.videoLanguage,
+        voiceId: segment.voiceName,
+        monetizedJob: true,
+        paceRate: segment.paceRate,
+        expressionStyle: segment.animation.expression,
+      });
+      if (!ttsGate.allowed) {
+        res.status(403).json({
+          error: 'AINUN TTS License Gate blocked narration generation.',
+          decision: ttsGate.decision,
+          reasonCodes: ttsGate.reasonCodes,
+        });
         return;
       }
 
