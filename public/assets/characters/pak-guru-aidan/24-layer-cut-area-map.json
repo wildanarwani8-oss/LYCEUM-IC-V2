@@ -3,16 +3,33 @@
   "character": "Pak Guru Aidan",
   "status": "semantic_cut_area_map_draft_pixel_inspection_pending",
   "canonical_source": {
-    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
-    "branch": "main",
-    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
-    "authority": "owner_confirmed_canonical",
-    "instruction": "Preserve the source unchanged. This map does not authorize redesign, repainting, new details, or guessed pixel coordinates."
+    "status": "owner_approved_coequal_canonical_pair",
+    "references": [
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "git_branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal owner-approved canonical poster reference"
+      },
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "git_branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal owner-approved canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "git_branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; not active canonical authority"
+    },
+    "instruction": "Preserve both poster sources unchanged. This map does not authorize redesign, repainting, new details, or guessed pixel coordinates."
   },
   "inspection_limit": {
     "status": "binary_image_not_readable_through_current_github_file_response",
-    "note": "Repository path and Git blob identity were verified, but the current file-content response returned no image bytes. Therefore no pixel coordinates, exact contours, dimensions, or visual claims are asserted here.",
-    "required_next": "Open the canonical PNG in a visual-capable image viewer or provide its binary through an accessible project file source; then annotate exact cut contours and bounding boxes."
+    "note": "The two canonical poster paths and Git blob identities are verified, but the current GitHub file-content response does not expose image bytes. No pixel coordinates, exact contours, dimensions, or visual claims are asserted here.",
+    "required_next": "Open either co-equal canonical poster in a visual-capable image viewer or provide its binary through an accessible project file source; then annotate exact cut contours and bounding boxes."
   },
   "coordinate_policy": {
     "pixel_bounds": null,
@@ -304,5 +321,5 @@
     "flattened whole-character cutouts mislabeled as layers",
     "unapproved redesign"
   ],
-  "next_step": "Obtain a visually readable copy of the canonical source and the five approved pose/reference assets, then replace semantic-only region descriptions with reviewed contour annotations and pixel bounds."
+  "next_step": "Obtain visually readable copies of both co-equal canonical posters and approved pose/reference assets, then replace semantic-only region descriptions with reviewed contour annotations and pixel bounds."
 }
