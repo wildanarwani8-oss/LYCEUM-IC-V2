@@ -61,7 +61,7 @@ assert.equal(selectAinunProviders('speech-generation', [forgedCandidate]).length
 const orchestrationSource = fs.readFileSync(new URL('../src/ai/ainunOrchestration.ts', import.meta.url), 'utf8');
 assert.ok(orchestrationSource.includes("if (task === 'speech-generation') return [];"), 'generic router must hard-reject TTS');
 assert.ok(orchestrationSource.includes("rankEligibleProviders(\n    'speech-generation'"), 'only the gated route may call the private TTS ranking function');
-\nconst serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
+const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
 const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
 const narrationAdapterAt = serverSource.indexOf("getTtsProviderAdapter('gemini').synthesize");
 assert.ok(narrationGateAt >= 0 && narrationAdapterAt > narrationGateAt, 'video narration route gates before Gemini adapter');
