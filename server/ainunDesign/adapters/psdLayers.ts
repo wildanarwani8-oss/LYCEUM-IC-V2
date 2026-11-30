@@ -150,15 +150,16 @@ export function inspectPsdLayers(input: Uint8Array): PsdLayerInspection | PsdPre
     channelLengths.push(...pendingChannels.map(channel => channel.dataLength));
   }
 
+  // Validate the aggregate channel payload before calculating individual offsets.
+  const totalChannelBytes = channelLengths.reduce((sum, length) => sum + length, 0);
+  if (totalChannelBytes > layerInfoEnd - cursor) return failure('PSD layer channel payloads exceed the layer-info section.');
+
   // Layer channel pixel data follows all layer records in record/channel order.
   let channelCursor = cursor;
   let lengthIndex = 0;
   for (const layer of layers) {
     layer.channels = layer.channels.map(channel => {
       const dataLength = channelLengths[lengthIndex++];
-      if (dataLength > layerInfoEnd - channelCursor) {
-        throw new Error('unreachable');
-      }
       const result = { ...channel, dataOffset: channelCursor };
       channelCursor += dataLength;
       return result;
