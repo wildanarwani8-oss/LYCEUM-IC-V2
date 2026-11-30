@@ -462,3 +462,35 @@ For a fresh chat, the CEO can use:
 - Documentation/checkpoint commits are also green: CI run `46476904668` on `e9a8f06e6603259bca52c6a82d33890ed635ccfc` completed **SUCCESS**.
 - PR #11 is still Draft/open/unmerged. No merge, deployment, release, paid API, model download, dependency installation for an inference runtime, runtime launch, or live synthesis.
 - Real installed-runtime compatibility and Indonesian/Sundanese voice availability remain **NOT VERIFIED**. Do not provision or launch a runtime until CEO approval.
+
+
+
+### 2026-12-01 — Native Kokoro/Piper readiness audit and protocol correction
+
+- Re-fetched the active branch and relevant adapter, worker, fixture, specification, package and CI files before editing.
+- Upstream source audit found a material protocol mismatch in the first Piper adapter implementation:
+  - Current `hawkhai/piper-tts` HTTP server source exposes `GET /voices` and synthesis `POST /`; the adapter had been posting to `/synthesize`.
+  - Corrected the Piper adapter to use the native root route `/`.
+  - The upstream Flask handler returns raw WAV bytes directly. Flask may default the response MIME to `text/html`; the adapter now tolerates this MIME for Piper only, and still requires bounded, structurally valid PCM16 RIFF/WAVE bytes before accepting audio.
+- Added deterministic fixture coverage:
+  - Piper installed voice inventory entry using `language.code = id_ID`.
+  - Indonesian job (`id`) maps to the advertised `id_ID` voice and uses the correct root route and reciprocal `length_scale`.
+  - Sundanese (`su`) is rejected against the fixture inventory when only Indonesian and English voices are present.
+  - Kokoro rejects both Indonesian (`id`) and Sundanese (`su`) against the documented English-only test voice.
+  - Piper raw WAV bytes are accepted even when the Flask response MIME is `text/html; charset=utf-8`; the WAV parser remains the content integrity gate.
+- Upstream catalogue findings:
+  - KokoroTTS currently documents 173 voices across English, Japanese, Mandarin, Spanish, French, Hindi, Italian, Brazilian Portuguese, German and Vietnamese. Indonesian and Sundanese are not listed.
+  - Piper's published voice catalogue includes Indonesian (`id_ID`) but does not list Sundanese. The runtime `GET /voices` endpoint reports models/configs actually present in that installation; published catalogue entries are not proof that a model is installed locally.
+  - Language support remains voice/model-dependent; do not assume arbitrary text will be pronounced correctly merely because the HTTP request succeeds.
+- Changed files:
+  - `scripts/native-local-tts-adapters.ts`
+  - `scripts/test-native-local-tts-adapters.ts`
+  - `docs/NATIVE-LOCAL-TTS-ADAPTER-SPEC.md`
+- Commits:
+  - Adapter correction: `f5f564f32d8e416b320007087ef4a9830c4497be`
+  - Fixture expansion: `74317fa41a411c14002a013cb91b3d1589cbfd2d`
+  - Protocol specification: `558efb1a23eb1b87cc84ba09b9660687703df8f6`
+- Verification state: code and fixture changes are committed to `ainun/voice-orchestrator-tests`; CI for the new HEAD is pending at the time of this checkpoint update. Do not call the new fixtures passed until the matching CI run completes successfully.
+- Runtime readiness remains **NOT VERIFIED**. No live catalogue was queried, no runtime/model/dependency was downloaded or installed, no service was launched, and no real synthesis, pronunciation, latency or hardware test was run.
+- No merge, deployment, release, cloud benchmark or paid service activation occurred. PR #11 remains subject to the existing Draft and CEO approval gates.
+- Next: inspect the matching CI run; if green, continue a static audit of voice inventory schema/version drift and prepare a future smoke-test checklist that can run only against an already-installed runtime after explicit CEO approval.
