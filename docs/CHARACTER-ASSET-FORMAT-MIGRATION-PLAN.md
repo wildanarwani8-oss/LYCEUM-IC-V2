@@ -13,14 +13,21 @@ Scope: all existing and future LYCEUM | IX characters.
 
 Do not auto-trace raster character art merely to manufacture a CDR file. Do not silently delete legacy SVGs or alter approved source files. Preserve provenance and version history.
 
-## Current repository inventory
+## Current repository inventory — verified 2026-11-30
 
-The live public/assets/characters directory contains:
-1. pak-guru-aidan
-2. kristoper-asnawi
-3. asep-sekelekton
+The live public/assets/characters directory contains three character folders:
 
-This inventory is repository-scoped; it does not claim there are no additional character sources in the user's Library or outside the repository.
+| Character | Files currently present in its folder | Verified finding |
+|---|---|---|
+| Pak Guru Aidan | README and authoring/rig JSON specifications; no PSD, PNG-part export or CDR file in this folder | Production artwork is not present in this repository folder. The separately audited working PSD is flattened and is not an editable layered master. |
+| Kristoper Asnawi | kristoper-asnawi-front.svg | Legacy SVG character prototype is present; no PSD, PNG-part export or CDR file is present in this folder. |
+| Asep Sekelekton | asep-sekelekton-front.svg | Legacy SVG character prototype is present; no PSD, PNG-part export or CDR file is present in this folder. |
+
+Exact legacy SVG paths:
+- public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg
+- public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg
+
+This inventory is limited to the checked repository branch and these three folders. It does not claim there are no additional character sources in the user's Library or outside the repository. The SVG files are identified for migration; they have not been deleted or changed.
 
 ## Migration backlog
 
