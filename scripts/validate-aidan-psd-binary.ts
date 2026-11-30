@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 export interface PsdLayerRecord {
   name: string;
@@ -155,7 +156,7 @@ async function main() {
   const spec=JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json','utf8'));
   const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name)};
   const result=validatePsd(await readFile(path),expected);
-  console.log(JSON.stringify({file:path,...result},null,2));
+  console.log(JSON.stringify({file:path,sha256:createHash('sha256').update(await readFile(path)).digest('hex'),...result},null,2));
   if(!result.ok) process.exitCode=1;
   else console.log('Binary structure accepted. This does not certify visual quality, independent pixel content, pivots, masks, occlusion reconstruction, or editable behavior.');
 }
