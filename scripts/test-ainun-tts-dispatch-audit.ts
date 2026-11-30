@@ -19,9 +19,9 @@ for (const [providerId, language, voiceId] of [
   assert.equal(result.allowed, false, `${providerId} must not bypass missing, pending or blocked license evidence/runtime`);
 }
 const laras = evaluateAinunTtsDispatch({ providerId: 'laras', language: 'id', voiceId: 'requires-approved-reference-voice', monetizedJob: true, paceRate: 1, expressionStyle: 'neutral' }, catalog, now);
-assert.equal(laras.decision, 'REVIEW_REQUIRED');
+assert.equal(laras.decision, 'DENY', 'explicit monetization-disabled registry flag denies monetized jobs');
 const qwen = evaluateAinunTtsDispatch({ providerId: 'qwen3-sunda', language: 'su', voiceId: 'sunda_speaker', monetizedJob: true, paceRate: 1, expressionStyle: 'neutral' }, catalog, now);
-assert.equal(qwen.decision, 'REVIEW_REQUIRED');
+assert.equal(qwen.decision, 'DENY', 'explicit monetization-disabled registry flag denies monetized jobs');
 const gemini = evaluateAinunTtsDispatch({ providerId: 'gemini', language: 'id', voiceId: 'Kore', monetizedJob: true }, catalog, now);
 assert.ok(gemini.reasonCodes.includes('registry:exact_voice_manifest_missing'));
 assert.ok(gemini.reasonCodes.includes('registry:provider_capability_missing'));
