@@ -58,10 +58,9 @@ export function inspectPsdLayers(input: Uint8Array): PsdLayerInspection | PsdPre
   if (!structure.valid) return structure;
 
   const section = structure.sections.layerAndMask;
-  if (section.length < 4) return failure('PSD layer-and-mask section is too short to contain the layer-info length.');
+  if (section.length === 0) {\n    return { valid: true, format: 'PSD', version: 1, layerCount: 0, mergedTransparency: false, layers: [], layerPixelsDecoded: false, compositePixelsDecoded: false, fileWrite: false };\n  }\n  if (section.length < 4) return failure('PSD layer-and-mask section is too short to contain the layer-info length.');
   const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
   const sectionStart = section.offset;
-  const sectionEnd = sectionStart + section.length;
   const layerInfoLength = view.getUint32(sectionStart, false);
   if (layerInfoLength > section.length - 4) {
     return failure('PSD layer-info section exceeds the enclosing layer-and-mask section.');
