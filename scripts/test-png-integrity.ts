@@ -49,7 +49,7 @@ function expectRejected(label: string, png: Buffer, pattern: RegExp): void {
 validatePng(fixture({ visible: true }), 'valid fixture');
 expectRejected('bad CRC', (() => {
   const png = fixture({ visible: true });
-  png[png.length - 5] ^= 0xff;
+  png[png.length - 1] ^= 0xff;
   return png;
 })(), /CRC mismatch/);
 const truncatedFixture = fixture({ visible: true });
