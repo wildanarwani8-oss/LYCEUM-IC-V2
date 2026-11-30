@@ -1,0 +1,406 @@
+{
+  "schema_version": "1.0.0",
+  "project": "LYCEUM IX – Pak Guru Aidan",
+  "revision": "visual-review-v1",
+  "status": "visual_reference_reviewed_coarse_regions_only",
+  "canonical_reference": {
+    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+    "branch": "main",
+    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+    "authority": "owner-confirmed canonical; preserve unchanged"
+  },
+  "supplementary_references": [
+    {
+      "file": "Gemini_Generated_Image_cfxhwecfxhwecfxh.jfif",
+      "role": "Master Character Sheet Ver. 1.2; full-body front, side, three-quarter, facial expressions and pose overview",
+      "dimensions_px": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "Gemini_Generated_Image_pemsibpemsibpems.jfif",
+      "role": "Portrait poster; face, hair, glasses, facial hair and black suit details",
+      "dimensions_px": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "Gemini_Generated_Image_cn50kucn50kucn50 (1).jfif",
+      "role": "Pose and expression sheet; open hands, pointing, greeting, serious and comedic poses",
+      "dimensions_px": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "file": "Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "role": "Canonical trio character sheet; identity and design authority",
+      "dimensions_px": [
+        1536,
+        1024
+      ]
+    }
+  ],
+  "inspected_view": {
+    "source_file": "Gemini_Generated_Image_cfxhwecfxhwecfxh.jfif",
+    "source_dimensions_px": [
+      1024,
+      1024
+    ],
+    "view": "front-facing full-body figure at left side of master sheet",
+    "approximate_review_window_px": {
+      "x": 78,
+      "y": 170,
+      "width": 155,
+      "height": 470
+    },
+    "note": "The following boxes are coarse review windows around visible semantic regions, not traced alpha contours or production cut masks. They intentionally overlap where parts layer over one another."
+  },
+  "coordinate_policy": {
+    "origin": "top-left of the 1024x1024 supplementary master sheet",
+    "units": "pixels",
+    "bounds_type": "approximate semantic review windows",
+    "pixel_contours_approved": false,
+    "alpha_masks_created": false,
+    "pivots_measured": false,
+    "side_convention": "left/right layer IDs remain provisional; verify character-facing side before final export naming",
+    "production_canvas": "900x1200 RGBA aligned exports remain the locked runtime target; no export generated in this review"
+  },
+  "groups": [
+    {
+      "id": "Lower Body",
+      "layers": [
+        "leg-left",
+        "leg-right"
+      ]
+    },
+    {
+      "id": "Body Core",
+      "layers": [
+        "torso",
+        "shirt",
+        "vest"
+      ]
+    },
+    {
+      "id": "Jacket & Arms",
+      "layers": [
+        "jacket-back",
+        "arm-left-upper",
+        "arm-right-upper",
+        "arm-left-fore",
+        "arm-right-fore"
+      ]
+    },
+    {
+      "id": "Hands & Pose Variants",
+      "layers": [
+        "hand-left",
+        "hand-right",
+        "hand-left-open",
+        "hand-right-open",
+        "hand-right-point"
+      ]
+    },
+    {
+      "id": "Head & Face",
+      "layers": [
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "leg-left",
+      "folder": "Lower Body",
+      "review_window_px": [
+        104,
+        444,
+        164,
+        614
+      ],
+      "review_note": "Screen-left trouser leg in front view; side identity provisional.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "leg-right",
+      "folder": "Lower Body",
+      "review_window_px": [
+        148,
+        444,
+        211,
+        614
+      ],
+      "review_note": "Screen-right trouser leg in front view; side identity provisional.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "torso",
+      "folder": "Body Core",
+      "review_window_px": [
+        105,
+        280,
+        207,
+        470
+      ],
+      "review_note": "Concealed body base under clothing; hidden anatomy must be reconstructed only as needed.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "shirt",
+      "folder": "Body Core",
+      "review_window_px": [
+        137,
+        258,
+        176,
+        385
+      ],
+      "review_note": "White shirt collar, placket and exposed panels.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "vest",
+      "folder": "Body Core",
+      "review_window_px": [
+        130,
+        315,
+        190,
+        466
+      ],
+      "review_note": "Vest front panels, buttons and hem.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "jacket-back",
+      "folder": "Jacket & Arms",
+      "review_window_px": [
+        96,
+        270,
+        214,
+        470
+      ],
+      "review_note": "Jacket shoulder/rear mass; separate front lapels only according to approved layer contract.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "arm-left-upper",
+      "folder": "Jacket & Arms",
+      "review_window_px": [
+        84,
+        285,
+        132,
+        402
+      ],
+      "review_note": "Screen-left upper sleeve shoulder-to-elbow; side identity provisional.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "arm-right-upper",
+      "folder": "Jacket & Arms",
+      "review_window_px": [
+        184,
+        285,
+        231,
+        402
+      ],
+      "review_note": "Screen-right upper sleeve shoulder-to-elbow; side identity provisional.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "arm-left-fore",
+      "folder": "Jacket & Arms",
+      "review_window_px": [
+        82,
+        385,
+        127,
+        450
+      ],
+      "review_note": "Screen-left forearm sleeve elbow-to-cuff; side identity provisional.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "arm-right-fore",
+      "folder": "Jacket & Arms",
+      "review_window_px": [
+        188,
+        385,
+        232,
+        450
+      ],
+      "review_note": "Screen-right forearm sleeve elbow-to-cuff; side identity provisional.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "hand-left",
+      "folder": "Hands & Pose Variants",
+      "review_window_px": [
+        78,
+        432,
+        111,
+        478
+      ],
+      "review_note": "Screen-left default hand region; wrist overlap under cuff.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "hand-right",
+      "folder": "Hands & Pose Variants",
+      "review_window_px": [
+        203,
+        432,
+        236,
+        478
+      ],
+      "review_note": "Screen-right default hand region; wrist overlap under cuff.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "hand-left-open",
+      "folder": "Hands & Pose Variants",
+      "review_window_px": null,
+      "review_note": "Alternate open-hand source is in pose sheet; no front-view cut box assigned.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "hand-right-open",
+      "folder": "Hands & Pose Variants",
+      "review_window_px": null,
+      "review_note": "Alternate open-hand source is in pose sheet; no front-view cut box assigned.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "hand-right-point",
+      "folder": "Hands & Pose Variants",
+      "review_window_px": null,
+      "review_note": "Pointing-hand source is in pose sheet; side assignment awaits convention check.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "neck",
+      "folder": "Head & Face",
+      "review_window_px": [
+        142,
+        251,
+        175,
+        294
+      ],
+      "review_note": "Visible neck between jaw and shirt collar.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "head-base",
+      "folder": "Head & Face",
+      "review_window_px": [
+        122,
+        197,
+        196,
+        282
+      ],
+      "review_note": "Face and ears base; retain original head contour.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "hair",
+      "folder": "Head & Face",
+      "review_window_px": [
+        123,
+        170,
+        193,
+        224
+      ],
+      "review_note": "Side-combed hairstyle silhouette and fringe.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "eyebrows",
+      "folder": "Head & Face",
+      "review_window_px": [
+        134,
+        204,
+        184,
+        223
+      ],
+      "review_note": "Existing brow shapes only.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "eyes",
+      "folder": "Head & Face",
+      "review_window_px": [
+        132,
+        217,
+        186,
+        241
+      ],
+      "review_note": "Existing eyes, lids and irises; preserve gaze.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "glasses",
+      "folder": "Head & Face",
+      "review_window_px": [
+        126,
+        208,
+        195,
+        246
+      ],
+      "review_note": "Complete rectangular frame and visible temples.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "nose",
+      "folder": "Head & Face",
+      "review_window_px": [
+        150,
+        229,
+        171,
+        254
+      ],
+      "review_note": "Existing nose contour and shading.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "mouth",
+      "folder": "Head & Face",
+      "review_window_px": [
+        141,
+        246,
+        181,
+        269
+      ],
+      "review_note": "Existing neutral mouth artwork.",
+      "cut_mask_status": "not_traced"
+    },
+    {
+      "id": "facial-hair",
+      "folder": "Head & Face",
+      "review_window_px": [
+        137,
+        246,
+        184,
+        276
+      ],
+      "review_note": "Moustache and light beard; identity-critical.",
+      "cut_mask_status": "not_traced"
+    }
+  ],
+  "construction_notes": [
+    "The full-body front figure on the supplementary Master Character Sheet Ver. 1.2 is the working view for coarse spatial mapping only.",
+    "The source is a flattened character sheet with white background and multiple drawings; these boxes are not suitable for automated extraction or direct runtime export.",
+    "Preserve face, glasses, side-combed hair, moustache/light beard, black suit, vest and white open-collar shirt without redesign.",
+    "Keep hidden overlaps beneath jacket, cuffs, collar, jaw and hairline to prevent gaps during rig movement.",
+    "Open-hand and pointing-hand variants must be independently cut from approved pose references and share verified wrist anchors.",
+    "Do not measure pivots until the actual separated artwork is complete and assembled."
+  ],
+  "next_step": "Trace reviewed pixel contours from a clean, approved source view; then create and inspect each transparent layer and verify the assembled neutral pose against the canonical reference."
+}
