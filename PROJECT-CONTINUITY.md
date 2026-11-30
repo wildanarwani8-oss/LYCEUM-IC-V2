@@ -632,3 +632,8 @@ For a fresh chat, the CEO can use:
 - CI for the updated catalog and tests must be checked against the final branch commit before claiming success. Static tests cannot provide legal clearance or prove live voice quality.
 - No API call, model download, dependency installation, model load, runtime/service activation, worker execution, audio synthesis, billing activation, merge, deployment or release occurred. PR #11 remains Draft/open/unmerged.
 - Next: verify CI; if all static fixtures pass, retain Gemini/Kokoro/Piper as blocked or review-required until written rights evidence and product-policy clearance arrive. Do not enable any provider from metadata alone.
+
+
+- Final repository verification for this audit: PR #11 head is 4d651605f044c137eb5e06dcdf32ed63f3674164 on ainun/voice-orchestrator-tests; PR remains open/Draft/unmerged. Re-fetched manifests, registry, catalog fixture, package script, workflow, audit docs and continuity checkpoint from that head.
+- CI is configured with the new provider catalog audit step, but the GitHub workflow-run lookup returned no PR-triggered runs for this exact final head and the combined commit status returned an empty status list. Therefore CI for this audit is **PENDING / NOT VERIFIED**; do not claim the new fixtures passed. Earlier CI successes apply to earlier code, not this new catalog commit.
+- Latest changes after the first metadata audit commit pin Kokoro v1.0 full published SHA-256 and VOICES.md commit, Piper News metadata commit plus ONNX MD5 (identification only), and correct Indo Goreng repository identity.
