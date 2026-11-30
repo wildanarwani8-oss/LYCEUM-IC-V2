@@ -47,15 +47,30 @@ function isLocalHostHeader(value = '') {
 function readJson(req) {
   return new Promise((resolve, reject) => {
     let body = '';
+    let bodyBytes = 0;
+    let rejected = false;
+
     req.on('data', (chunk) => {
-      body += chunk;
-      if (body.length > 4096) reject(new Error('Request body too large.'));
+      if (rejected) return;
+      bodyBytes += chunk.length;
+      if (bodyBytes > 4096) {
+        rejected = true;
+        reject(new Error('Request body too large.'));
+        return;
+      }
+      body += chunk.toString('utf8');
     });
     req.on('end', () => {
+      if (rejected) return;
       try { resolve(body ? JSON.parse(body) : {}); }
       catch { reject(new Error('Invalid JSON body.')); }
     });
-    req.on('error', reject);
+    req.on('error', (error) => {
+      if (!rejected) reject(error);
+    });
+    req.on('aborted', () => {
+      if (!rejected) reject(new Error('Request aborted.'));
+    });
   });
 }
 
