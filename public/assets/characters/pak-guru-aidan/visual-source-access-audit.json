@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "audit_date": "2026-11-30",
+  "status": "repository_inventory_verified_visual_pixel_inspection_blocked",
+  "canonical": {
+    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+    "branch": "main",
+    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+    "bytes": 2705593,
+    "authority": "owner-confirmed canonical; immutable"
+  },
+  "repository_inventory": [
+    {
+      "path": "public/assets/aistudio/Gemini_Generated_Image_xgo2xvxgo2xvxgo2_97d4fcfd.jpeg",
+      "sha": "b88f424da991b906e05551b2f5c2c3d98cfece7e",
+      "bytes": 544745,
+      "role": "supporting source image; visual role pending"
+    },
+    {
+      "path": "public/assets/aistudio/Kelas_Santai_Bersama_Pak_Guru_Aidan_a5e89479.png",
+      "sha": "b6d3b436ca6605361edc74f96e48646fbf307299",
+      "bytes": 2231463,
+      "role": "supporting class scene reference; exact visual content pending"
+    },
+    {
+      "path": "public/assets/aistudio/Kelas_Santai_Pak_Guru_Aidan_1__47c1580a.png",
+      "sha": "d2f0c3eeaaa47050454609df70e74930e8c58ac6",
+      "bytes": 2406551,
+      "role": "supporting character reference; exact visual content pending"
+    },
+    {
+      "path": "public/assets/aistudio/Kelas_Santai_Pak_Guru_Aidan_2__74010632.png",
+      "sha": "e0437dc30b85886fddfb8182f05faa34aea05c79",
+      "bytes": 2514894,
+      "role": "supporting character reference; exact visual content pending"
+    },
+    {
+      "path": "public/assets/aistudio/Kelas_Santai_Pak_Guru_Aidan_6b124fc7.png",
+      "sha": "09e06d6c3cf0cdcc08c76bc22c60882f4ce346ad",
+      "bytes": 2331050,
+      "role": "supporting character reference; exact visual content pending"
+    },
+    {
+      "path": "public/assets/aistudio/Lambang_Aquila_Emas_Legio_IX_Hispana_48502a6d.png",
+      "sha": "e294a6c64ecf03c840c5da629b93df87e72ae250",
+      "bytes": 2600532,
+      "role": "project emblem; not a character cut source"
+    },
+    {
+      "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "bytes": 2705593,
+      "role": "canonical model sheet"
+    },
+    {
+      "path": "public/assets/aistudio/Lembar_Karakter_Master_Kelas_Santai_c7a1f68c.png",
+      "sha": "fc0ec95b978a20d996c95601c09d52f2f7a5ba4d",
+      "bytes": 2734002,
+      "role": "supporting trio identity reference; exact regions pending"
+    },
+    {
+      "path": "public/assets/aistudio/Lembar_Karakter_Pak_Guru_Aidan_ea2382c9.png",
+      "sha": "986af1962b61f056edaf7cf642b13ca3194428ae",
+      "bytes": 2133391,
+      "role": "supporting Aidan character sheet; exact regions pending"
+    },
+    {
+      "path": "public/assets/aistudio/Lembar_Karakter_Trio_Kelas_Santai_8d52b6fd.png",
+      "sha": "773607a61f9cca26e31d1e6efae403ad8738636d",
+      "bytes": 2776337,
+      "role": "supporting trio reference; exact regions pending"
+    },
+    {
+      "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+      "sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+      "bytes": 2603293,
+      "role": "supporting poster reference; exact visual content pending"
+    },
+    {
+      "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+      "sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+      "bytes": 2575655,
+      "role": "supporting poster reference; exact visual content pending"
+    }
+  ],
+  "retrieval_test": {
+    "repository_tree": "success; verified canonical and supporting blobs exist on main",
+    "file_contents_api_base64": "returned empty content for the PNG via fetch_file",
+    "git_blob_decode": "binary PNG response rejected by text-only UTF-8 connector decoder",
+    "image_visual_inspection": "not completed; no visual pixels exposed to this session",
+    "raw_pixel_dimensions_and_sha256": "not measured in this pass"
+  },
+  "cut_map_status": {
+    "semantic_map": "available in 24-layer-cut-area-map.json",
+    "exact_pixel_bounds": null,
+    "contours": null,
+    "alpha_masks": null,
+    "pivots": null,
+    "master_canvas_approval": false,
+    "reason": "No image pixels have been decoded or displayed. Exact cut geometry must not be fabricated."
+  },
+  "required_next_action": "Provide the canonical PNG and approved supporting sheets as directly readable image attachments or through an image-capable repository/file connector. Then inspect at native resolution, assign character-facing left/right, annotate exact cut contours/bounds, and commit reviewed map assets to GitHub.",
+  "rules": [
+    "Canonical source remains unchanged.",
+    "No guessed coordinates or pivots.",
+    "No SVG.",
+    "No PSD/PNG layer production claims until genuine independent artwork exists."
+  ]
+}
