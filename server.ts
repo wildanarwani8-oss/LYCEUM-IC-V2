@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import express from 'express';
 import {
   allowAuthAttempt,
+  canAccessProject,
   assignUnownedProjectsToUser,
   authenticateCredentials,
   authenticateRequest,
@@ -22,6 +23,7 @@ import {
   registrationAllowed,
   removeProjectOwner,
   requireProjectAccess,
+  requireLocalRole,
   revokeSessionToken,
   sessionTokenFromRequest,
   setProjectOwner,
@@ -536,7 +538,7 @@ async function startServer() {
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
-  app.get('/api/ainun/status', async (_req, res) => {
+  app.get('/api/ainun/status', requireLocalRole('admin'), async (_req, res) => {
     try {
       const status = await getAinunVoiceStatus();
       res.json(status);
@@ -550,6 +552,10 @@ async function startServer() {
   app.post('/api/ainun/jobs', async (req, res) => {
     try {
       const projectId = String(req.body?.projectId ?? '');
+      if (localAuthEnabled && !canAccessProject(req.authUser, projectId)) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
       const segId = assertSegmentId(String(req.body?.segmentId ?? ''));
       const providerId = (req.body?.providerId ?? 'gemini_tts') as TtsProviderId;
       const { job, completion } = await dispatchVoiceJob({ projectId, segmentId: segId, providerId });
@@ -570,14 +576,14 @@ async function startServer() {
 
   app.get('/api/ainun/jobs/:jobId', (req, res) => {
     const job = getVoiceJob(req.params.jobId);
-    if (!job) {
+    if (!job || (localAuthEnabled && !canAccessProject(req.authUser, job.projectId))) {
       res.status(404).json({ error: 'Voice job not found.' });
       return;
     }
     res.json({ job });
   });
 
-  app.post('/api/ainun/benchmark', async (req, res) => {
+  app.post('/api/ainun/benchmark', requireLocalRole('admin'), async (req, res) => {
     try {
       const language = VALID_LANGUAGES.has(req.body?.language) ? (req.body.language as LanguageCode) : 'id';
       const voiceName = req.body?.voiceName ?? 'Charon';
@@ -592,7 +598,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/ainun/regression-test', async (_req, res) => {
+  app.post('/api/ainun/regression-test', requireLocalRole('admin'), async (_req, res) => {
     try {
       const report = await runAudioRegressionTests();
       const status = await getAinunVoiceStatus();
