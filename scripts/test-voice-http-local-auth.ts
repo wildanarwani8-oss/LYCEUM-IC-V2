@@ -70,7 +70,91 @@ try {
   });
   assert.equal(exportCsv.status, 200, 'authenticated admin can export benchmark CSV');
 
-  console.log('HTTP local-auth route tests passed: session-required reads, login cookie, admin CSV and worker-token separation.');
+  const provision = await fetch(base + '/api/ainun/voice/nodes', {
+    method: 'POST',
+    headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Provisioned Kokoro Node', capabilities: ['kokoro-tts'], maxConcurrency: 2 }),
+  });
+  assert.equal(provision.status, 201);
+  const provisioned = await provision.json() as {
+    node: { id: string; name: string; capabilities: string[]; maxConcurrency: number };
+    token: string;
+  };
+  assert.ok(provisioned.token.startsWith('lvn_'));
+  assert.equal(provisioned.node.capabilities[0], 'kokoro-tts');
+
+  const listNodes = await fetch(base + '/api/ainun/voice/nodes', { headers: { cookie } });
+  assert.equal(listNodes.status, 200);
+  const listed = await listNodes.json() as { nodes: Array<Record<string, unknown>> };
+  assert.equal(listed.nodes.length, 1);
+  assert.equal('tokenHash' in listed.nodes[0]!, false);
+  assert.equal('token' in listed.nodes[0]!, false);
+
+  const workerHeaders = { 'content-type': 'application/json', 'x-ainun-node-token': provisioned.token };
+  const heartbeat = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
+    method: 'POST', headers: workerHeaders,
+    body: JSON.stringify({ id: 'spoofed-node-id', name: 'Attacker Node', capabilities: ['piper-tts'], maxConcurrency: 8 }),
+  });
+  assert.equal(heartbeat.status, 200);
+  const heartbeatBody = await heartbeat.json() as { node: { id: string; name: string; capabilities: string[]; maxConcurrency: number } };
+  assert.equal(heartbeatBody.node.id, provisioned.node.id, 'worker identity must come from its credential');
+  assert.equal(heartbeatBody.node.name, provisioned.node.name, 'worker cannot overwrite provisioned node name');
+  assert.deepEqual(heartbeatBody.node.capabilities, ['kokoro-tts'], 'worker cannot self-assign capabilities');
+  assert.equal(heartbeatBody.node.maxConcurrency, 2, 'worker cannot self-assign concurrency');
+
+  const queueJob = await fetch(base + '/api/ainun/voice/jobs', {
+    method: 'POST', headers: workerHeaders,
+    body: JSON.stringify({ providerId: 'kokoro-tts', text: 'Per-node identity HTTP regression.' }),
+  });
+  assert.equal(queueJob.status, 201);
+  const queued = await queueJob.json() as { job: { id: string; status: string } };
+  assert.equal(queued.job.status, 'queued');
+
+  const claim = await fetch(base + '/api/ainun/voice/jobs/claim', {
+    method: 'POST', headers: workerHeaders,
+    body: JSON.stringify({ nodeId: 'spoofed-node-id' }),
+  });
+  assert.equal(claim.status, 200);
+  const claimed = await claim.json() as { job: { id: string; assignedNodeId: string } };
+  assert.equal(claimed.job.id, queued.job.id);
+  assert.equal(claimed.job.assignedNodeId, provisioned.node.id, 'claim must use authenticated node identity');
+
+  const secondProvision = await fetch(base + '/api/ainun/voice/nodes', {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Second Piper Node', capabilities: ['piper-tts'], maxConcurrency: 1 }),
+  });
+  assert.equal(secondProvision.status, 201);
+  const secondNode = await secondProvision.json() as { node: { id: string }; token: string };
+  const secondHeaders = { 'content-type': 'application/json', 'x-ainun-node-token': secondNode.token };
+  const wrongOwnerRenewal = await fetch(base + `/api/ainun/voice/jobs/${queued.job.id}/renew`, {
+    method: 'POST', headers: secondHeaders, body: JSON.stringify({ nodeId: provisioned.node.id }),
+  });
+  assert.equal(wrongOwnerRenewal.status, 409, 'another provisioned node cannot renew this node lease');
+
+  const revoke = await fetch(base + `/api/ainun/voice/nodes/${provisioned.node.id}`, {
+    method: 'DELETE', headers: { cookie, origin },
+  });
+  assert.equal(revoke.status, 200);
+  const revokedHeartbeat = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
+    method: 'POST', headers: workerHeaders, body: JSON.stringify({}),
+  });
+  assert.equal(revokedHeartbeat.status, 401, 'revoked credentials must stop authenticating immediately');
+
+  const member = auth.createUser('http-member@example.test', 'test-password-654321', 'HTTP Member');
+  const memberLogin = await fetch(base + '/api/auth/login', {
+    method: 'POST', headers: { 'content-type': 'application/json', origin },
+    body: JSON.stringify({ email: member.email, password: 'test-password-654321' }),
+  });
+  assert.equal(memberLogin.status, 200);
+  const memberCookie = memberLogin.headers.get('set-cookie')!.split(';', 1)[0];
+  const forbiddenProvision = await fetch(base + '/api/ainun/voice/nodes', {
+    method: 'POST',
+    headers: { cookie: memberCookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Unauthorized Node', capabilities: ['kokoro-tts'] }),
+  });
+  assert.equal(forbiddenProvision.status, 403, 'members cannot provision worker credentials');
+
+  console.log('HTTP local-auth tests passed: session and admin gates, one-time credentials, digest-only listing, identity binding, lease ownership and revocation.');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
