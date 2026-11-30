@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Boxes, ExternalLink, Filter, RefreshCw, ShieldCheck, Sparkles, WandSparkles, Unplug } from 'lucide-react';
+import { Boxes, ExternalLink, Filter, RefreshCw, ShieldCheck, Sparkles, WandSparkles, Unplug, FileSearch } from 'lucide-react';
+import { inspectPsdHeader, inspectPsdLayers } from '../../server/ainunDesign/adapters/psdPreflight';
 
 type Engine = {
   id: string;
@@ -19,6 +20,8 @@ type LocalBridgeStatus = {
   executionEnabled: false;
   message: string;
 };
+
+type PsdLayerInspectionSuccess = Extract<ReturnType<typeof inspectPsdLayers>, { valid: true }>;
 
 type RegistryResponse = {
   totalCandidates: number;
@@ -93,6 +96,9 @@ export function AinunDesignRiggingPanel() {
   const [pairingCode, setPairingCode] = useState('');
   const [error, setError] = useState('');
   const [bridgeError, setBridgeError] = useState('');
+  const [psdBusy, setPsdBusy] = useState(false);
+  const [psdError, setPsdError] = useState('');
+  const [psdReport, setPsdReport] = useState<{ fileName: string; fileSize: number; width: number; height: number; layers: PsdLayerInspectionSuccess['layers'] } | null>(null);
 
   const refreshCompanionStatus = async (tokenOverride?: string) => {
     try {
@@ -161,6 +167,33 @@ export function AinunDesignRiggingPanel() {
   useEffect(() => {
     void loadRegistry();
   }, []);
+
+  const inspectLocalPsd = async (file?: File) => {
+    if (!file) return;
+    setPsdBusy(true);
+    setPsdError('');
+    setPsdReport(null);
+    try {
+      if (!file.name.toLowerCase().endsWith('.psd')) throw new Error('Pilih file PSD biasa (.psd). PSB belum didukung.');
+      if (file.size > 300 * 1024 * 1024) throw new Error('Ukuran file melebihi batas pemeriksaan browser 300 MB.');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const header = inspectPsdHeader(bytes);
+      if (!header.valid) throw new Error(header.reason);
+      const result = inspectPsdLayers(bytes);
+      if (!result.valid) throw new Error(result.reason);
+      setPsdReport({
+        fileName: file.name,
+        fileSize: file.size,
+        width: header.width,
+        height: header.height,
+        layers: result.layers,
+      });
+    } catch (err) {
+      setPsdError(err instanceof Error ? err.message : 'Pemeriksaan PSD gagal.');
+    } finally {
+      setPsdBusy(false);
+    }
+  };
 
   const filtered = useMemo(
     () => (registry?.engines ?? []).filter((engine) => category === 'all' || engine.category === category),
@@ -254,6 +287,48 @@ export function AinunDesignRiggingPanel() {
         <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 p-3"><div className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{registry?.connected ?? '—'}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Sudah terhubung</div></div>
         <div className="rounded-xl bg-amber-50 dark:bg-amber-950/25 p-3"><div className="text-xl font-bold text-amber-700 dark:text-amber-300">{registry?.cataloguedNotConnected ?? '—'}</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Belum terhubung</div></div>
         <div className="rounded-xl bg-slate-100 dark:bg-[#172a43] p-3"><div className="flex items-center gap-1 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-emerald-600" /> FREE-FIRST</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Mesin berbayar nonaktif</div></div>
+      </div>
+
+      <div className="rounded-xl border border-sky-200 dark:border-[#29466c] p-3 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+          <FileSearch className="h-4 w-4 text-sky-600" /> PSD Layer Inspector (read-only)
+        </div>
+        <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+          Pilih PSD dari komputer. Pemeriksaan berjalan lokal di browser; file tidak diunggah, diubah, atau ditulis ulang.
+        </p>
+        <label htmlFor="ainun-psd-file" className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700">
+          <FileSearch className="h-4 w-4" /> {psdBusy ? 'Memeriksa PSD…' : 'Pilih file PSD'}
+          <input id="ainun-psd-file" type="file" accept=".psd,application/photoshop" className="sr-only" disabled={psdBusy} onChange={(event) => { void inspectLocalPsd(event.target.files?.[0]); event.currentTarget.value = ''; }} />
+        </label>
+        {psdError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2 text-[11px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{psdError}</p>}
+        {psdReport && (
+          <div className="space-y-2">
+            <div className="rounded-lg bg-sky-50 dark:bg-[#132844] p-3 text-xs text-slate-700 dark:text-slate-200">
+              <div className="font-semibold">{psdReport.fileName}</div>
+              <div className="mt-1">{psdReport.width.toLocaleString()} × {psdReport.height.toLocaleString()} px · {(psdReport.fileSize / 1024 / 1024).toFixed(1)} MB · {psdReport.layers.length} layer terdeteksi</div>
+            </div>
+            <div className="max-h-72 overflow-auto rounded-lg border border-slate-200 dark:border-[#29466c]">
+              <table className="w-full min-w-[640px] text-left text-[11px]">
+                <thead className="sticky top-0 bg-slate-100 dark:bg-[#172a43] text-slate-700 dark:text-slate-200">
+                  <tr><th className="p-2">#</th><th className="p-2">Nama layer</th><th className="p-2">Bounds</th><th className="p-2">Blend</th><th className="p-2">Opacity</th><th className="p-2">Channels</th></tr>
+                </thead>
+                <tbody>
+                  {psdReport.layers.map((layer) => (
+                    <tr key={layer.index} className="border-t border-slate-100 dark:border-[#29466c] text-slate-700 dark:text-slate-300">
+                      <td className="p-2 tabular-nums">{layer.index + 1}</td>
+                      <td className="p-2">{layer.name || '(tanpa nama)'}</td>
+                      <td className="p-2 tabular-nums">{layer.bounds.left},{layer.bounds.top} → {layer.bounds.right},{layer.bounds.bottom}</td>
+                      <td className="p-2">{layer.blendMode}</td>
+                      <td className="p-2 tabular-nums">{layer.opacity}</td>
+                      <td className="p-2">{layer.channels.map((channel) => String(channel.id) + ':' + channel.compression).join(' · ') || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">Metadata record layer saja. Belum membaca pixel, mask, efek, Smart Object, atau nama Unicode; belum memisahkan atau mengekspor layer.</p>
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-3 space-y-3">
