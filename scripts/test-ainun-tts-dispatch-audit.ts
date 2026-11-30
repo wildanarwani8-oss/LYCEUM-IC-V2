@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { evaluateAinunTtsDispatch } from '../server/ainunTtsDispatch.ts';
+import { rankAinunProviders, selectAinunProviders } from '../src/ai/ainunOrchestration.ts';
 
 const manifests = JSON.parse(fs.readFileSync(new URL('../config/ainun-tts-license-manifests.json', import.meta.url), 'utf8'));
 const registry = JSON.parse(fs.readFileSync(new URL('../config/ainun-tts-provider-registry.json', import.meta.url), 'utf8'));
@@ -49,8 +50,18 @@ const positive = evaluateAinunTtsDispatch(
 );
 assert.equal(positive.allowed, true, 'only synthetic fully approved provider should pass');
 assert.equal(positive.decision, 'ALLOW');
+const forgedCandidate = {
+  id: 'forged', name: 'forged ALLOW flag', capabilities: ['speech-generation'], availability: 'ready',
+  costClass: 'self-host-compute', qualityScore: 1, latencyMs: 1, requiresCredential: false,
+  licenseVerified: true, privacyReviewed: true, ttsLicenseDecision: 'ALLOW',
+};
+assert.equal(rankAinunProviders('speech-generation', [forgedCandidate]).length, 0, 'generic ranker must not trust forged ALLOW');
+assert.equal(selectAinunProviders('speech-generation', [forgedCandidate]).length, 0, 'generic selector must not expose TTS selection');
 
-const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
+const orchestrationSource = fs.readFileSync(new URL('../src/ai/ainunOrchestration.ts', import.meta.url), 'utf8');
+assert.ok(orchestrationSource.includes("if (task === 'speech-generation') return [];"), 'generic router must hard-reject TTS');
+assert.ok(orchestrationSource.includes("rankEligibleProviders(\n    'speech-generation'"), 'only the gated route may call the private TTS ranking function');
+\nconst serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
 const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
 const narrationAdapterAt = serverSource.indexOf("getTtsProviderAdapter('gemini').synthesize");
 assert.ok(narrationGateAt >= 0 && narrationAdapterAt > narrationGateAt, 'video narration route gates before Gemini adapter');
