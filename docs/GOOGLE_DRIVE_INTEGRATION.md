@@ -2,7 +2,7 @@
 
 ## Implementation status
 
-This branch contains the first server-side OAuth and Drive API foundation in `server/googleDrive.ts`, mounted at `/api/google-drive`. It is not yet a complete end-user integration: the Settings UI, Google Picker client, consent/permission UX, integration tests, and deployment configuration remain pending. Do not describe Drive as connected until OAuth is completed in the deployed app.
+This branch contains the first server-side OAuth and Drive API foundation in `server/googleDrive.ts`, mounted at `/api/google-drive`. The Settings UI now includes connect/disconnect, Picker launch, search/retrieve, and a confirmation-gated local-file archive action. The Picker client and a static security-contract validator are included. This is still not production-connected: Google Cloud OAuth/Picker configuration, persistent secret storage, deployment validation, real OAuth round-trip tests, and CI execution remain pending. Do not describe Drive as connected until OAuth is completed in the deployed app.
 
 ## Security model
 
