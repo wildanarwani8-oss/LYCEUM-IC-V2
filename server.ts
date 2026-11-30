@@ -13,7 +13,11 @@ import {
   SegmentId,
   VideoProject,
 } from './src/types/studio.ts';
-import { computeScriptAudioHash } from './server/audioEngine.ts';
+import {
+  computeScriptAudioHash,
+  extractWavAnalysis,
+  normalizeAudioToWav,
+} from './server/audioEngine.ts';
 import { assistScriptWithOpenAi } from './server/openaiEngine.ts';
 import {
   ASSETS_DIR,
