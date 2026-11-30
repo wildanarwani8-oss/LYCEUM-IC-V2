@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   rankAinunProviders,
+  selectAinunProviders,
   type AinunProviderCandidate,
 } from '../src/ai/ainunOrchestration.ts';
 import { routeAinunTtsTask, type AinunTtsRouteCandidate } from '../src/ai/ainunTtsProviderSelection.ts';
@@ -132,6 +133,8 @@ const bypassAttempt: AinunProviderCandidate = {
   id: 'bypass-attempt',
   ttsLicenseDecision: undefined,
 };
+assert.equal(rankAinunProviders('speech-generation', [bypassAttempt]).length, 0, 'speech-generation defaults to fail-closed even if caller omits monetization context');
+assert.equal(selectAinunProviders('speech-generation', [bypassAttempt]).length, 0, 'selection API also defaults to fail-closed');
 assert.equal(rankAinunProviders('speech-generation', [bypassAttempt], undefined, { monetizedJob: true }).length, 0);
 assert.equal(rankAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'REVIEW_REQUIRED' }], undefined, { monetizedJob: true }).length, 0);
 assert.equal(rankAinunProviders('speech-generation', [{ ...bypassAttempt, ttsLicenseDecision: 'DENY' }], undefined, { monetizedJob: true }).length, 0);
