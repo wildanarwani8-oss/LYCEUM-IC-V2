@@ -298,11 +298,14 @@ export function renderStudioFrame(params: {
   if (hasRig && rigLayers) {
     const sx = pWidth / 900;
     const sy = pHeight / 1200;
-    const drawRigLayer = (id: keyof PakGuruRigImages, pivotX = 450, pivotY = 600, angle = 0, offsetX = 0, offsetY = 0) => {
+    const drawRigLayer = (id: keyof PakGuruRigImages, _legacyPivotX = 450, _legacyPivotY = 600, angle = 0, offsetX = 0, offsetY = 0) => {
       const layer = rigLayers[id];
-      if (!layer) return;
-      const px = pX + pivotX * sx;
-      const py = pY + pivotY * sy;
+      // The manifest's evidence-backed joint coordinate is the sole runtime pivot source.
+      // Legacy call-site coordinates are intentionally ignored; missing metadata fails closed.
+      const pivot = rigLayers.layerPivots[id];
+      if (!layer || !pivot) return;
+      const px = pX + pivot.x * sx;
+      const py = pY + pivot.y * sy;
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(angle);
