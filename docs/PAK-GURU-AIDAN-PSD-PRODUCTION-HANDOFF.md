@@ -1,0 +1,107 @@
+# Pak Guru Aidan — PSD Production Handoff
+
+**Project:** KELAS SANTAI PAK GURU AIDAN  
+**Repository:** `wildanarwani8-oss/LYCEUM-IC-V2`  
+**Working branch:** `ainun/phase-2-integration`  
+**Status:** production artwork pending; this document is an execution brief, not a claim that a PSD has been created.
+
+## 1. Visual authority — immutable
+
+Use these two owner-approved references as co-equal canonical sources:
+
+1. `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png`
+   - Git blob: `a8032288b98c7193dfcf4de54c2152ba3f779fb3`
+2. `public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png`
+   - Git blob: `6511b6ab434dfcfe7422a8983a3ba47438cac123`
+
+Do not modify either canonical file. The former `Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` is archived supporting material only, not current canonical authority.
+
+Preserve Pak Guru Aidan's approved face likeness, side-combed black hair, dark rectangular glasses, subtle moustache/light beard, black suit and vest, white open-collar shirt, body proportions, watch and expression language. No redesign.
+
+**Format rule:** PSD is the editable master; transparent PNG is the runtime/rigging export. SVG prototypes are legacy/archive only and must not be used as final artwork or as the visual source.
+
+## 2. Existing state — honest baseline
+
+- The PSD authoring specification exists at `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json`.
+- Previously inspected PSD drafts each contained one actual layer record; none is an accepted editable character master.
+- The previous whole-character cutout is flattened and may be used only as an alignment/reference aid.
+- The five-zone anatomy guide is planning-only; it is not a pixel mask or a set of movable body parts.
+- No accepted 24-layer PSD, 24-part PNG export pack, reconstructed hidden anatomy, measured pivot report or production raster rig manifest has been verified.
+- Pixel-accurate inspection of the two canonical PNG references was blocked in the last audit. Therefore no exact cut contours, alpha masks or pivot coordinates may be fabricated.
+
+## 3. PSD master requirements
+
+- Exactly **24 genuine content layers** and **five named group folders**.
+- RGB, 8-bit, sRGB, transparent background.
+- Proposed authoring canvas: **1800×2400**. This is a proposal and must be checked against the final full-body artwork before locking.
+- Runtime export canvas: **900×1200 RGBA**.
+- Every export preserves identical canvas dimensions and origin; do not independently crop layers.
+- Reconstruct hidden anatomy behind overlaps. Do not simply slice the visible silhouette into disconnected pieces.
+- Hand-pose variants must be visibility-controlled and mutually exclusive.
+- Each content layer must contain its own meaningful artwork; no duplicate whole-character placeholders.
+
+### Five groups and 24 content layers
+
+| Group | Content layers (back-to-front order within the master) |
+|---|---|
+| 01 — Lower Body | `leg-left`, `leg-right` |
+| 02 — Body Core | `torso`, `shirt`, `vest` |
+| 03 — Jacket & Arms | `jacket-back`, `arm-left-upper`, `arm-right-upper`, `arm-left-fore`, `arm-right-fore` |
+| 04 — Hands & Pose Variants | `hand-left`, `hand-right`, `hand-left-open`, `hand-right-open`, `hand-right-point` |
+| 05 — Head & Face | `neck`, `head-base`, `hair`, `eyebrows`, `eyes`, `glasses`, `nose`, `mouth`, `facial-hair` |
+
+Visibility sets:
+- Left hand: show exactly one of `hand-left` / `hand-left-open`.
+- Right hand: show exactly one of `hand-right` / `hand-right-open` / `hand-right-point`.
+
+## 4. Reconstruction and export
+
+Reconstruct continuous geometry beneath the overlaps:
+- head behind hair and facial overlays;
+- neck beneath jaw and collar;
+- torso beneath shirt, vest, jacket and arms;
+- jacket-back beneath shoulders and arm joints;
+- upper arms beneath shoulder caps; forearms overlapping at elbows;
+- hands overlapping cuffs at wrists;
+- upper trouser sections continuing behind jacket hem.
+
+Export exactly 24 uniquely named transparent PNGs, one per content layer, at 900×1200 RGBA. Composite all exports and compare against the approved artwork before acceptance.
+
+## 5. Pivot measurement — no guessing
+
+Measure only after the real PSD and aligned PNG pack have passed artwork QC. Required joints:
+
+`hip`, `neck`, `shoulder-left`, `elbow-left`, `wrist-left`, `shoulder-right`, `elbow-right`, `wrist-right`.
+
+Use two independent measurements by different measurers for every joint. The two readings must be within 1 pixel; accepted coordinate is their arithmetic mean rounded to two decimals. Save crosshair/coordinate-readout evidence and a passing rotation test for every joint. If a joint is hidden or ambiguous, return to artwork reconstruction; never invent a coordinate.
+
+Use the existing `pivot-measurement-contract.json` and `docs/PAK-GURU-AIDAN-PIVOT-MEASUREMENT.md` as the detailed validation authority.
+
+## 6. Acceptance gates
+
+- [ ] Canonical reference pixels inspected at native resolution; identity and framing confirmed.
+- [ ] Final full-body artwork reviewed before separation.
+- [ ] PSD reopens with exactly 24 genuine content layers and five group folders.
+- [ ] All required occluded anatomy is reconstructed.
+- [ ] All 24 PNG exports are non-empty, unique, 900×1200 RGBA and canvas-aligned.
+- [ ] Layer composite matches the approved master.
+- [ ] PSD binary validator and PNG pack validator pass; hashes recorded.
+- [ ] Eight pivots have independent measurements, evidence and motion tests.
+- [ ] No seams, gaps, clipping or silhouette tearing in neutral, pointing, speaking and arm/head movement tests.
+- [ ] 16:9 and 9:16 framing checks pass.
+- [ ] Human visual QC is approved.
+
+Only after all gates pass may the production pivot report and `rig-raster-manifest.json` be created. Do not mark the character production-rig-ready before then.
+
+## 7. Production order
+
+1. Pak Guru Aidan — complete and validate PSD + PNG + pivots.
+2. Kristoper Asnawi — preserve orange Siberian tiger-cub identity, clearly visible stripes, and Baduy-inspired iket/bead accents only.
+3. Asep Sekelekton — preserve the living skeleton identity and tuxedo.
+
+## 8. Change control
+
+- Work only on the named development branch.
+- Do not merge to `main`, deploy, publish or release without explicit owner approval.
+- FREE-FIRST: no paid tool, subscription or service may be activated without explicit approval.
+- Keep original canonical references immutable and retain hashes/provenance for every derived production asset.
