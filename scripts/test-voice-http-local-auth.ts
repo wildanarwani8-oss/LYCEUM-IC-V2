@@ -105,11 +105,18 @@ try {
   assert.deepEqual(heartbeatBody.node.capabilities, ['kokoro-tts'], 'worker cannot self-assign capabilities');
   assert.equal(heartbeatBody.node.maxConcurrency, 2, 'worker cannot self-assign concurrency');
 
-  const queueJob = await fetch(base + '/api/ainun/voice/jobs', {
+  const workerCannotEnqueue = await fetch(base + '/api/ainun/voice/jobs', {
     method: 'POST', headers: workerHeaders,
+    body: JSON.stringify({ providerId: 'kokoro-tts', text: 'Unauthorized worker enqueue.' }),
+  });
+  assert.equal(workerCannotEnqueue.status, 401, 'worker credentials cannot create benchmark jobs');
+
+  const queueJob = await fetch(base + '/api/ainun/voice/jobs', {
+    method: 'POST',
+    headers: { cookie, origin, 'content-type': 'application/json' },
     body: JSON.stringify({ providerId: 'kokoro-tts', text: 'Per-node identity HTTP regression.' }),
   });
-  assert.equal(queueJob.status, 201);
+  assert.equal(queueJob.status, 201, 'only an authenticated administrator can enqueue benchmark jobs');
   const queued = await queueJob.json() as { job: { id: string; status: string } };
   assert.equal(queued.job.status, 'queued');
 
