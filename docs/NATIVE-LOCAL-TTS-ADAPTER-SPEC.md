@@ -47,7 +47,7 @@ Proposed adapter mapping:
 
 - `scripts/native-local-tts-adapters.ts` provides independent Kokoro and Piper HTTP adapters.
 - Kokoro: `GET /tts/voices`, then `POST /v1/audio/speech` with `model`, `input`, `voice`, `speed`, `response_format: wav`; response must be raw WAV bytes.
-- Piper: `GET /voices`, then `POST /synthesize` with `text`, `voice`, and reciprocal `length_scale`; response must be raw WAV bytes.
+- Piper: `GET /voices`, then `POST /` with `text`, explicit `voice`, and reciprocal `length_scale`; response must be raw WAV bytes. The current upstream Flask handler may label raw bytes as `text/html`; the adapter accepts that MIME only for Piper and still requires strict PCM16 RIFF/WAVE validation.
 - Both adapters require an explicit `voiceId`, verify the selected voice's advertised language against the job language, reject unknown/mismatched/undocumented language metadata, and accept only `expressionStyle=neutral` because no expressive style mapping is implemented.
 - Both enforce loopback-or-HTTPS URLs, bounded requests, 15 MB response limit, raw audio content type, and structurally valid PCM16 WAV.
 - Worker routing uses `AINUN_KOKORO_URL` and `AINUN_PIPER_URL`; Kokoro may use a separate optional `AINUN_KOKORO_API_KEY`. Coordinator node credentials are never forwarded to either runtime. The legacy project mock bridge is only available with explicit `AINUN_LOCAL_TTS_PROTOCOL=project-json-v1`.
