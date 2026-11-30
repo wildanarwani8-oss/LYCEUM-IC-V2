@@ -139,3 +139,15 @@ Checkpoint details: `docs/PAK-GURU-AIDAN-PROVISIONAL-RASTER-RECONSTRUCTION-2026-
 - No hidden anatomy reconstruction, 24-layer PSD, final PNG pack or measured pivots are claimed.
 - Full audit: `docs/PAK-GURU-AIDAN-CANONICAL-VISUAL-ALPHA-QC-2026-12-01.md`.
 - Continue only on `ainun/phase-2-integration`; FREE-FIRST; no merge to `main`.
+
+
+## 12. Likeness revision checkpoint — 2026-12-01
+
+- Added provisional master and runtime preview to Library:
+  - `Pak Guru Aidan - Likeness Revision Provisional Master 1800x2400 2026-12-01.png` (RGBA 1800×2400; SHA-256 `7d92f87a69084990169015cf8e75fb77593badba77d0accf43f0a07b2f0fb5c9`).
+  - `Pak Guru Aidan - Likeness Revision Provisional Preview 900x1200 2026-12-01.png` (RGBA 900×1200; SHA-256 `3e31aa8888be1a6e7e701f5dce9522bd99e8e77ed45ca45542a3723584235663`).
+- Both are aligned 2× exports with alpha channels. Segmentation used GrabCut from a generated checkerboard-style image; visible edge fringes remain, so alpha matte is not production accepted.
+- Important: the generation pass did not receive both canonical poster images as direct image inputs. This is a prompt-guided concept revision, not a verified canonical likeness correction. It requires direct reference-conditioned correction and comparison.
+- No hidden anatomy, 24-layer PSD, 24-part PNG pack or measured pivots are claimed.
+- Detailed report: `docs/PAK-GURU-AIDAN-LIKENESS-REVISION-CHECKPOINT-2026-12-01.md`.
+- Keep working on `ainun/phase-2-integration`; FREE-FIRST; do not merge to `main`.
