@@ -76,6 +76,22 @@ function validSession(req: import('express').Request) {
   return crypto.timingSafeEqual(actual, expected);
 }
 
+
+async function findOrCreateFolder(name: string, parentId?: string) {
+  const query = "name='" + name.replace(/\\/g, '\\\\').replace(/'/g, "\\'") +
+    "' and mimeType='application/vnd.google-apps.folder' and trashed=false" +
+    (parentId ? " and '" + parentId + "' in parents" : '');
+  const params = new URLSearchParams({ q: query, fields: 'files(id,name)' });
+  const found = await drive('https://www.googleapis.com/drive/v3/files?' + params);
+  const listing = await found.json() as { files?: Array<{ id: string; name: string }> };
+  if (listing.files?.[0]) return listing.files[0];
+  const created = await drive('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', ...(parentId ? { parents: [parentId] } : {}) }),
+  });
+  return await created.json() as { id: string; name: string };
+}
+
 export const googleDriveRouter = Router();
 googleDriveRouter.get('/status', (_req, res) => res.json({
   configured: ready(), connected: ready() && fs.existsSync(TOKEN_FILE),
@@ -177,6 +193,48 @@ googleDriveRouter.post('/upload', async (req, res) => {
     res.status(201).json({ file: await response.json() });
   } catch (error) { res.status(502).json({ error: error instanceof Error ? error.message : 'Drive upload failed.' }); }
 });
+
+/**
+ * Auto-archive generated project images. This endpoint intentionally has no
+ * per-file confirmation: the owner explicitly enabled this project policy.
+ * It is restricted to image MIME types and the authenticated Drive session.
+ */
+googleDriveRouter.post('/archive-generated', async (req, res) => {
+  try {
+    const name = String(req.body?.name ?? '').trim().replace(/[\\/\\\\:*?"<>|]/g, '-').slice(0, 160);
+    const mime = String(req.body?.mimeType ?? '');
+    const encoded = String(req.body?.base64 ?? '');
+    const allowedMime = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+    if (!name || !allowedMime.has(mime) || !encoded || encoded.length > 20000000 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+      res.status(400).json({ error: 'Invalid generated image. Supported: PNG, JPEG, WebP, GIF up to 15 MB.' });
+      return;
+    }
+    const bytes = Buffer.from(encoded, 'base64');
+    if (!bytes.length || bytes.length > 15 * 1024 * 1024) {
+      res.status(413).json({ error: 'Generated image exceeds the 15 MB archive limit.' });
+      return;
+    }
+    const root = await findOrCreateFolder('LYCEUM | IX');
+    const images = await findOrCreateFolder('Generated Images', root.id);
+    const boundary = 'lyceum_auto_' + crypto.randomBytes(12).toString('hex');
+    const metadata = JSON.stringify({
+      name, parents: [images.id],
+      appProperties: { lyceumArchive: 'generated-image', archivePolicy: 'auto-no-confirm' },
+    });
+    const body = Buffer.concat([
+      Buffer.from('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + metadata + '\r\n--' + boundary + '\r\nContent-Type: ' + mime + '\r\n\r\n'),
+      bytes, Buffer.from('\r\n--' + boundary + '--'),
+    ]);
+    const response = await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,size', {
+      method: 'POST', headers: { 'content-type': 'multipart/related; boundary=' + boundary }, body,
+    });
+    res.status(201).json({ archived: true, policy: 'auto-no-confirm', folder: images.name, file: await response.json() });
+  } catch (error) {
+    res.status(502).json({ archived: false, error: error instanceof Error ? error.message : 'Generated image archive failed.' });
+  }
+});
+
 googleDriveRouter.get('/download/:fileId', async (req, res) => {
   try {
     const id = String(req.params.fileId);
