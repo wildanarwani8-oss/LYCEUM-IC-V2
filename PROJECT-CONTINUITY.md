@@ -494,3 +494,13 @@ For a fresh chat, the CEO can use:
 - Runtime readiness remains **NOT VERIFIED**. No live catalogue was queried, no runtime/model/dependency was downloaded or installed, no service was launched, and no real synthesis, pronunciation, latency or hardware test was run.
 - No merge, deployment, release, cloud benchmark or paid service activation occurred. PR #11 remains subject to the existing Draft and CEO approval gates.
 - Next: inspect the matching CI run; if green, continue a static audit of voice inventory schema/version drift and prepare a future smoke-test checklist that can run only against an already-installed runtime after explicit CEO approval.
+
+
+### 2026-12-01 — Native adapter correction CI verification
+
+- Matching full CI run `46478354290` for checkpoint HEAD `25a96eb7d0d2fe909b9a78ec18e9c691aa6bd142` completed **SUCCESS**.
+- The run's single validation job completed successfully, including TypeScript validation, all existing auth/orchestration/HTTP tests, mock worker integration, `bun run test:native-local-tts`, existing asset/timeline validators, and production build.
+- The earlier run `46478309278` on the adapter-only intermediate commit failed because its fixture still expected the old Piper `/synthesize` path; the subsequent fixture update and final HEAD run are green. This intermediate failure is retained as audit history, not treated as a failure of the final HEAD.
+- Re-fetched branch after CI: HEAD remains `25a96eb7d0d2fe909b9a78ec18e9c691aa6bd142`; PR #11 remains open, Draft, and unmerged.
+- CI proves the deterministic fixture suite and build pass. It does not prove compatibility with an actual installed Piper/Kokoro server, actual installed Indonesian voices, speech quality, or Sundanese availability.
+- No model download, package installation for inference, runtime/service activation, live synthesis, merge, deployment, release, or paid API activation occurred.
