@@ -298,7 +298,7 @@ export function assignUnownedProjectsToUser(projectIds: string[], userId: string
 }
 
 export function localAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
-  if (!localAuthEnabled || req.path === '/health' || req.path === '/ainun/voice/providers') {
+  if (!localAuthEnabled || req.path === '/health' || req.path === '/ainun/voice/providers' || /^\\/ainun\\/voice\\/(?:nodes\\/heartbeat|jobs(?:\\/|$))/.test(req.path)) {
     next();
     return;
   }
