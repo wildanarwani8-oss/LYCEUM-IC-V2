@@ -79,6 +79,10 @@ try {
     assert.equal(input.providerId, 'kokoro-tts');
     assert.equal(input.format, 'wav');
     assert.ok(input.text.length > 0);
+    if (input.text.includes('simulate runtime failure')) {
+      res.writeHead(503, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'mock inference unavailable' }));
+      return;
+    }
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({
       format: 'wav', audioBase64: runtimeWav.toString('base64'),
@@ -139,6 +143,16 @@ try {
   const storedAudio = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${firstJob.id}.wav`);
   assert.deepEqual(fs.readFileSync(storedAudio), runtimeWav);
 
+  const failureJob = await enqueue('simulate runtime failure');
+  const failed = await waitFor(async () => {
+    const response = await fetch(`${coordinatorUrl}/api/ainun/voice/orchestration/status`, { headers: { cookie } });
+    const status = await response.json() as { jobs: Array<{ id: string; status: string; error?: string }> };
+    const job = status.jobs.find((item) => item.id === failureJob.id);
+    return job?.status === 'failed' ? job : null;
+  });
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.error, 'Worker reported failure.');
+
   const secondJob = await enqueue('Revocation should prevent another claim.');
   const revoke = await fetch(`${coordinatorUrl}/api/ainun/voice/nodes/${provisioned.node.id}`, {
     method: 'DELETE', headers: { cookie, origin: coordinatorUrl },
@@ -155,7 +169,7 @@ try {
   worker.kill('SIGTERM');
   await waitFor(async () => worker?.exitCode !== null ? worker.exitCode : null, 5_000);
   worker = undefined;
-  console.log('Mock voice worker integration passed: authenticated heartbeat, claim, local WAV synthesis, completion/persistence, credential revocation and graceful shutdown.');
+  console.log('Mock voice worker integration passed: authenticated heartbeat, claim, local WAV synthesis, success/failure reporting, WAV persistence, credential revocation and graceful shutdown.');
 } finally {
   if (worker && worker.exitCode === null) worker.kill('SIGKILL');
   if (runtimeServer) await new Promise<void>((resolve) => runtimeServer!.close(() => resolve()));
