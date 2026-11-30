@@ -33,7 +33,8 @@
     "test:auth": "bun run scripts/test-local-auth.ts",
     "worker:voice": "tsx scripts/voice-worker.ts",
     "voice:queue": "tsx scripts/queue-voice-benchmark.ts",
-    "test:audio": "tsx --test tests/audioEngine.test.ts"
+    "test:audio": "tsx --test tests/audioEngine.test.ts",
+    "test:voice-orchestrator": "tsx scripts/test-voice-orchestrator.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
