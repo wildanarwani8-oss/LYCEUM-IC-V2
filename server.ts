@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import express from 'express';
+import { googleDriveRouter } from './server/googleDrive.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { createServer as createViteServer } from 'vite';
 import {
@@ -86,6 +87,7 @@ async function startServer() {
   ensureStorageDirs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
+  app.use('/api/google-drive', googleDriveRouter);
 
   // AINUN voice capability registry (catalogue only; never exposes secrets)
   app.get('/api/ainun/voice/providers', (req, res) => {
