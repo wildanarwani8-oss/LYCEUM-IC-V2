@@ -3,21 +3,19 @@
   "character": "Pak Guru Aidan",
   "status": "production_preparation_spec_only_not_artwork_or_psd",
   "authority": {
-    "canonical_model_sheet": "Lembar Karakter Kelas Santai(2).png",
+    "canonical_model_sheet": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
     "rule": "Canonical model sheet and approved supporting references govern identity. Preserve face, side-combed black hair, dark rectangular glasses, subtle moustache/light beard, black suit and vest, white open-collar shirt, proportions and expression language. No redesign.",
-    "canonical_model_sheet_sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
-    "approval_note": "Owner-confirmed canonical model sheet on 2026-11-30: Lembar Karakter Kelas Santai(2).png. Prior source audit records 1536x1024 RGBA and the SHA-256 above; re-verify the exact original binary at intake and preserve its bytes unchanged."
+    "canonical_model_sheet_sha256": null,
+    "approval_note": "Owner confirmed on 2026-11-30 that the existing GitHub character sheet candidate is the correct official reference. Selected repository path: public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png. Preserve this source unchanged. The earlier SHA-256 60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d belongs to a prior inventory entry with a different filename and is not asserted as this file's fingerprint; calculate and record the selected file's SHA-256 when its binary is accessible.",
+    "canonical_model_sheet_git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820"
   },
   "source_gate": {
     "approved_high_resolution_full_body_front_master_required": false,
     "image_generation_performed_in_this_checkpoint": false,
     "existing_psd_audit": "Available PSD drafts each contain one layer record; none is an editable character master.",
     "flattened_cutout_usage": "Reference and alignment aid only; never auto-split or label it as 24 real parts.",
-    "canonical_reference_dimensions_px": [
-      1536,
-      1024
-    ],
-    "canonical_reference_role": "primary visual source for rig identity and design; use other character sheets only as supplementary references; posters are not rig-layer sources."
+    "canonical_reference_dimensions_px": null,
+    "canonical_reference_role": "Owner-confirmed primary visual source: public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png. Use unchanged for identity and design; other sheets are supplementary only; posters are not rig-layer sources."
   },
   "document": {
     "format": "PSD",
