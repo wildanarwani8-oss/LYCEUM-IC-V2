@@ -4,7 +4,7 @@ import { TranslationBundle } from '../i18n/translations';
 import { evaluateCharacterPose, expressionSmileAmount } from '../animation/characterMotion';
 import { applyExpressionToViseme, estimateVisemeCuesFromText, sampleViseme } from '../animation/speechVisemes';
 import { evaluateAsepPose, evaluateKristoperPose } from '../animation/trioCharacterMotion';
-import { loadPakGuruAidanRig, PakGuruRigImages } from '../animation/pakGuruAidanRasterRig';
+import { loadPakGuruAidanRig, PakGuruRigImages, PakGuruRigLayerId } from '../animation/pakGuruAidanRasterRig';
 import { loadAsepRig, loadKristoperRig, CharacterLayerImages } from '../animation/trioCharacterSvgRig';
 import {
   BackdropPreset,
@@ -298,7 +298,7 @@ export function renderStudioFrame(params: {
   if (hasRig && rigLayers) {
     const sx = pWidth / 900;
     const sy = pHeight / 1200;
-    const drawRigLayer = (id: keyof PakGuruRigImages, angle = 0, offsetX = 0, offsetY = 0) => {
+    const drawRigLayer = (id: PakGuruRigLayerId, angle = 0, offsetX = 0, offsetY = 0) => {
       const layer = rigLayers[id];
       // The manifest's evidence-backed joint coordinate is the sole runtime pivot source.
       // Missing pivot metadata fails closed; no renderer-side coordinate fallback is permitted.
