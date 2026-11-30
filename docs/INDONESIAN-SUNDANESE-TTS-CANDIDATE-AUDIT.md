@@ -124,3 +124,81 @@ Keputusan: **REVIEW_REQUIRED / jangan dipakai komersial** sampai pemilik dataset
 8. Verifikasi resource/hardware dan runtime terisolasi sebelum aktivasi.
 
 Tidak ada model yang diunduh, dependency dipasang, runtime/service dijalankan, atau audio dihasilkan dalam audit ini.
+
+
+---
+
+## Audit mendalam Jalak, OpenSLR SLR44, dan Qwen3-TTS Sundanese (2026-12-01)
+
+Status: **riset dokumenter saja; tidak mengubah manifest, provider registry, atau policy gate.**
+
+### Temuan baru yang mengubah penilaian Jalak
+
+Ada checkpoint turunan yang lebih jelas daripada `maiaid/jalak-model`:
+
+- Model: https://huggingface.co/anak10thn/jalak-vits-multispeaker-slr44
+- Revision awal yang menambahkan model card: `cc4d61247ef946aa39bc59f369500f863d13c3a3`.
+- Model card menyatakan fine-tune dari `jalak-model` pretrained checkpoint (83 speakers) ditambah 41 speaker Sunda dari SLR44, total 124 speaker.
+- Recipe: sekitar 12.6k klip lama + 4.2k klip SLR44, satu epoch, VITS/Coqui. Model card secara eksplisit menyatakan lisensi CC-BY-SA-4.0 diwarisi dari SLR44 dan lisensi model/dataset dasar juga berlaku.
+- Dataset SLR44 tambahan: 4,213 klip, 41 speaker (20 perempuan, 21 laki-laki), sekitar 5.4 jam. Checkpoint menyatakan kualitas 41 speaker baru belum dievaluasi secara ketat; baru lolos sanity check non-silent/non-garbage. Input phoneme IPA; dokumentasi lama menyebut espeak `id`, dan commit lebih baru menyebut perbaikan ke `g2p-id`. Pinning versi harus dilakukan sebelum reproduksi.
+
+**Temuan provenance kritis pada base checkpoint:**
+
+- Dataset card `maleo-ai/jalak` menyatakan model dasar memiliki 83 speaker; dua speaker `ardi` dan `gadis` berasal dari sekitar 2.000 sampel Azure Neural TTS masing-masing. Sampel Azure itu tidak disertakan ulang di dataset karena ToS Azure membatasi redistribusi/penggunaan komersial, tetapi dataset card menyebut embedding keduanya tetap ada di pretrained `jalak-model`.
+- Riwayat dataset card yang tersedia menyatakan `maiaid/jalak-model` pernah dideskripsikan sebagai byte-identical re-upload dari `Wikidepia/indonesian-tts` v1.2. README upstream Wikidepia v1.2 secara eksplisit menyatakan “DO NOT USE FOR COMMERCIAL PURPOSES” dan changelog menyebut fine-tune menggunakan audiobook, sekitar 2.000 sampel Azure TTS, serta data Javanese/Sundanese.
+- Hal ini bertentangan dengan label MIT yang tampil pada halaman `maiaid/jalak-model` yang README-nya kosong dan config.json-nya invalid. Label MIT pada mirror tidak membuktikan hak untuk menghapus pembatasan yang dinyatakan upstream. Fine-tune `anak10thn/jalak-vits-multispeaker-slr44` mewarisi base 83-speaker itu; jadi **jangan gunakan checkpoint Jalak turunan ini untuk monetisasi** sampai lineage upstream, hak Azure, hak audiobook, dan izin komersial tertulis diselesaikan. Memisahkan speaker ID saja belum tentu menghilangkan pengaruh data Azure dari shared model weights.
+- Status ini bukan kesimpulan bahwa semua model berbasis SLR44 dilarang komersial. Yang bermasalah adalah jalur checkpoint Jalak tertentu karena base modelnya memiliki jejak non-commercial/Azure yang belum bersih.
+
+### OpenSLR SLR44: lisensi dan speaker rights
+
+Sumber resmi OpenSLR menyebut SLR44 sebagai data TTS Sunda (su-ID), dikumpulkan Google bersama Universitas Pendidikan Indonesia, dan melisensikan dataset dengan CC BY-SA 4.0. Sumber resmi juga meminta sitasi paper SLTU 2018.
+
+Ketentuan yang relevan:
+- CC BY-SA 4.0 memberi izin komersial untuk materi berlisensi.
+- Jika membagikan materi berlisensi, berikan atribusi, identifikasi perubahan, tautan lisensi, dan informasi hak cipta/disclaimer yang disediakan.
+- Jika membagikan *Adapted Material*, lisensi adapter harus CC BY-SA 4.0 atau versi lebih baru / lisensi kompatibel BY-SA; jangan tambahkan pembatasan atau DRM yang mengurangi hak penerima.
+- Hak moral, publisitas, privasi, dan hak kepribadian tidak otomatis diberikan oleh CC BY-SA. CC license hanya memberi hak yang memang dimiliki/licensable oleh pemberi lisensi.
+- Mozilla Common Voice documentation saat ini menyatakan rekaman dan kalimat Common Voice dirilis CC0 serta kontributor menjamin kontribusinya sendiri dan tidak melanggar hak pihak ketiga. Namun halaman OpenSLR SLR44 secara spesifik menyatakan distribusi SLR44 di bawah CC BY-SA 4.0. Untuk kepatuhan operasional, perlakukan salinan SLR44 yang diunduh/digunakan sebagai CC BY-SA 4.0 dan jangan mengasumsikan CC0 Common Voice otomatis menggantikan ketentuan dataset SLR44.
+- Bukti publik yang diperiksa tidak menyertakan daftar consent individual atau izin eksplisit voice-cloning/synthetic voice untuk 41 speaker. Lisensi audio tidak dengan sendirinya menyelesaikan hak publisitas/privasi/voice likeness. Minta pengelola dataset menjelaskan dasar consent dan ruang lingkup penggunaan suara untuk pelatihan dan sintesis komersial; jika tidak dapat dibuktikan, dapatkan consent baru dari speaker atau jangan gunakan speaker tersebut.
+
+### Qwen3-TTS Sundanese: lineage dan lisensi
+
+Model: https://huggingface.co/alkhrzmy/qwen3-tts-0.6b-sundanese
+
+- Model card menyatakan base `Qwen/Qwen3-TTS-12Hz-0.6B-Base`, bahasa `su`, female-only OpenSLR SLR44, satu speaker label `sunda_speaker`, empat epoch, lr 1e-6, batch size 2.
+- Qwen3-TTS base repo dan base checkpoint menyatakan Apache-2.0. Apache-2.0 pada base mengizinkan penggunaan komersial sesuai syarat lisensinya.
+- Fine-tune di Hugging Face diberi label Apache-2.0, tetapi training data yang dinyatakan adalah SLR44 CC BY-SA 4.0. Deklarasi Apache oleh uploader tidak dapat dengan sendirinya meniadakan kewajiban yang mungkin melekat pada materi turunan CC BY-SA.
+- Apakah bobot hasil training merupakan Adapted Material dalam pengertian hukum CC BY-SA bergantung pada fakta dan analisis hukum; jangan menganggap otomatis pasti atau otomatis tidak. Sampai ada opini hukum dan bukti chain-of-title, anggap **REVIEW_REQUIRED / jangan distribusikan atau monetisasi**.
+- Model card mengutip paper SLR44, tetapi tidak mencatat immutable revision/hash dataset, commit training code, hash bobot/tokenizer final, split/clip IDs, consent speaker, atau atribusi final yang siap dibawa ke distribusi. Contoh kode di model card juga tampak salah merujuk model ID `...indonesian` dan `language="auto"`, sehingga recipe yang dipublikasikan belum cukup reproducible.
+- SLR44 female-only subset berarti hanya ada satu voice identity yang dinyatakan, bukan bukti dukungan multi-speaker Sunda.
+
+### Jalur komersial yang patuh — opsi yang disarankan
+
+**Opsi A — bangun model Sunda baru dari basis bersih (paling direkomendasikan):**
+1. Jangan gunakan checkpoint Jalak yang mewarisi Wikidepia v1.2 / Azure.
+2. Pilih arsitektur/base model dengan lisensi komersial jelas dan provenance bersih; audit bobot, tokenizer, code, dependency secara terpisah.
+3. Gunakan SLR44 hanya setelah mengarsipkan license text, paper attribution, revision, checksum, dan memperoleh klarifikasi tertulis dari pengelola mengenai hak penggunaan rekaman untuk model training/synthetic voice serta status consent speaker.
+4. Jika tetap menggunakan SLR44 CC BY-SA, minta legal counsel menentukan apakah bobot hasil training adalah Adapted Material. Jika ya, distribusikan model turunan di bawah CC BY-SA-compatible terms, tampilkan atribusi/perubahan dan jangan menerapkan DRM/terms tambahan yang membatasi hak penerima. Jangan menjanjikan distribusi proprietary/closed weights.
+5. Untuk voice identity yang dipasarkan sebagai suara khas, minta persetujuan tertulis speaker yang mencakup training, cloning/synthesis, penggunaan komersial, distribusi hasil, wilayah, durasi, revocation/takedown, dan mekanisme kompensasi bila relevan.
+6. Uji oleh penutur asli Sunda pada ortografi baku dan loma/lemes, angka, nama, code-switching, prosodi, serta variasi dialek; data SLR44 yang ada memakai IPA, dan preprocessing espeak `id`/g2p perlu divalidasi oleh ahli fonologi Sunda.
+
+**Opsi B — dapatkan lisensi komersial tertulis yang lebih luas:**
+- Minta pemegang hak dataset/model dan pihak yang relevan mengonfirmasi hak pelatihan, distribusi bobot, penggunaan suara sintetis komersial, dan apakah mereka memberi izin alternatif terhadap kewajiban ShareAlike.
+- Untuk Jalak, izin harus mencakup base Wikidepia v1.2, audiobook, Azure synthetic samples/terms, serta SLR44; satu surat dari uploader mirror saja tidak cukup bila dia bukan pemegang hak semua komponen.
+
+**Opsi C — dataset baru dengan consent langsung (jalur paling bersih jangka panjang):**
+- Rekam penutur Sunda secara sukarela dengan perjanjian tertulis yang secara eksplisit mengizinkan pelatihan TTS, voice likeness/synthesis, komersialisasi, distribusi bobot, dan atribusi/kompensasi yang disepakati.
+- Lisensikan teks dan audio dengan izin yang kompatibel dengan tujuan bisnis; simpan release form, identitas legal secara aman, consent timestamp, checksum, speaker pseudonym, dan data withdrawal policy.
+- Ini menghindari ketergantungan pada chain-of-title dataset publik yang tidak lengkap, tetapi membutuhkan proses perekrutan dan dokumentasi.
+
+### Keputusan final audit
+
+| Komponen | Keputusan |
+|---|---|
+| OpenSLR SLR44 dataset | Komersial dimungkinkan di bawah CC BY-SA 4.0 dengan atribusi/ShareAlike; speaker publicity/privacy/voice-synthesis consent belum dibuktikan oleh halaman publik |
+| `maiaid/jalak-model` | Jangan monetisasi; mirror MIT label tidak menyelesaikan upstream lineage dan non-commercial/Azure evidence |
+| `anak10thn/jalak-vits-multispeaker-slr44` | Jangan monetisasi/distribusikan sebelum base lineage + Azure + audiobook rights diselesaikan; SLR44 menambah kewajiban BY-SA |
+| `alkhrzmy/qwen3-tts-0.6b-sundanese` | REVIEW_REQUIRED; base Apache-2.0, tetapi fine-tune Apache label tidak menyelesaikan SLR44 BY-SA dan speaker rights |
+| Jalur yang disarankan | Model baru dari base bersih + data SLR44 setelah klarifikasi/consent, atau dataset baru dengan consent eksplisit |
+
+**Tidak ada perubahan pada AINUN manifest/provider registry/status.** Tidak ada model diunduh, dependency dipasang, runtime dijalankan, atau audio dihasilkan. Tidak ada merge/deployment/release. Ini adalah audit bukti publik, bukan opini hukum.
