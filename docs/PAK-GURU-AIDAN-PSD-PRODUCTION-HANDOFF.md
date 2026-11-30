@@ -27,7 +27,7 @@ Preserve Pak Guru Aidan's approved face likeness, side-combed black hair, dark r
 - The previous whole-character cutout is flattened and may be used only as an alignment/reference aid.
 - The five-zone anatomy guide is planning-only; it is not a pixel mask or a set of movable body parts.
 - No accepted 24-layer PSD, 24-part PNG export pack, reconstructed hidden anatomy, measured pivot report or production raster rig manifest has been verified.
-- Pixel-accurate inspection of the two canonical PNG references was blocked in the last audit. Therefore no exact cut contours, alpha masks or pivot coordinates may be fabricated.
+- Native-resolution visual inspection of both co-equal canonical poster PNGs and the archived supporting character sheet has now been completed from the materialized Library image files (2026-12-01). The pointing poster and arms-crossed poster are distinct pose references; do not combine their arm geometry. The former character sheet is supporting guidance only. Exact production cut contours, alpha masks, pixel bounds and pivot coordinates remain pending because the posters are composite layouts, not isolated full-body production artwork. Do not fabricate them.
 
 ## 3. PSD master requirements
 
