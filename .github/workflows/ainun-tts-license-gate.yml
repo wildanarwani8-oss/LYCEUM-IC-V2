@@ -27,3 +27,5 @@ jobs:
         run: node scripts/test-ainun-tts-license-gate.mjs
       - name: Run provider-selection and task-router integration fixtures
         run: node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts
+      - name: Audit all TTS enqueue, narration and worker dispatch paths
+        run: node --experimental-strip-types scripts/test-ainun-tts-dispatch-audit.ts
