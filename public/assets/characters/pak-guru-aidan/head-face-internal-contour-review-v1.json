@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "project": "LYCEUM IX – Pak Guru Aidan",
   "revision": "head-face-internal-contour-review-v1",
-  "status": "annotated_review_bounds_created_artwork_separation_pending",
+  "status": "semantic_review_regions_only_canonical_binary_pixel_inspection_pending",
   "canonical_reference": {
     "references": [
       {
@@ -34,7 +34,9 @@
       164,
       194,
       273
-    ]
+    ],
+    "role": "historical supporting geometry reference only; not an active canonical identity authority and not sufficient to authorize final pixel contours",
+    "final_artwork_authority": "Use the two owner-approved Kelas Santai poster references together for identity/design authority. This 1024x1024 source and its approximate head crop may inform only preliminary semantic region planning; do not transfer its pixel coordinates to final artwork without direct visual comparison and owner-approved source confirmation."
   },
   "annotation_asset": {
     "path": "public/assets/characters/pak-guru-aidan/head-face-contour-review-v1.png",
@@ -42,7 +44,7 @@
       304,
       436
     ],
-    "meaning": "Enlarged head/neck crop with colored rectangular review bounds; not cut masks or isolated artwork."
+    "meaning": "Historical enlarged head/neck crop with colored rectangular review bounds; not cut masks, not isolated artwork, and not evidence of completed pixel-contour extraction."
   },
   "layers": [
     {
@@ -53,8 +55,10 @@
         171,
         270
       ],
-      "status": "review_bounds_only",
-      "notes": "Visible between jaw/beard and open shirt collar; overlaps with head-base and shirt."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Visible between jaw/beard and open shirt collar; overlaps with head-base and shirt.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "head-base",
@@ -64,8 +68,10 @@
         182,
         254
       ],
-      "status": "review_bounds_only",
-      "notes": "Face and ears base silhouette; exclude hair and separate facial features in final mask."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Face and ears base silhouette; exclude hair and separate facial features in final mask.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "hair",
@@ -75,8 +81,10 @@
         184,
         224
       ],
-      "status": "review_bounds_only",
-      "notes": "Side-combed black hair mass; preserve hairline, parting and volume."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Side-combed black hair mass; preserve hairline, parting and volume.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "eyebrows",
@@ -86,8 +94,10 @@
         175,
         207
       ],
-      "status": "review_bounds_only",
-      "notes": "Both brows in one semantic layer, as required by the locked 24-layer contract."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Both brows in one semantic layer, as required by the locked 24-layer contract.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "eyes",
@@ -97,8 +107,10 @@
         175,
         220
       ],
-      "status": "review_bounds_only",
-      "notes": "Both eyes and visible eyelid/iris details; preserve glasses overlay."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Both eyes and visible eyelid/iris details; preserve glasses overlay.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "glasses",
@@ -108,8 +120,10 @@
         180,
         226
       ],
-      "status": "review_bounds_only",
-      "notes": "Dark rectangular frames and bridge; preserve lens transparency and frame thickness."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Dark rectangular frames and bridge; preserve lens transparency and frame thickness.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "nose",
@@ -119,8 +133,10 @@
         163,
         232
       ],
-      "status": "review_bounds_only",
-      "notes": "Nose contour and nostril shading; no reshaping."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Nose contour and nostril shading; no reshaping.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "mouth",
@@ -130,8 +146,10 @@
         170,
         241
       ],
-      "status": "review_bounds_only",
-      "notes": "Mouth/lips and smile line; resolve overlap with facial hair."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Mouth/lips and smile line; resolve overlap with facial hair.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     },
     {
       "id": "facial-hair",
@@ -141,21 +159,81 @@
         171,
         253
       ],
-      "status": "review_bounds_only",
-      "notes": "Moustache and short chin/jaw beard; preserve subtle density and placement."
+      "status": "provisional_semantic_review_region_not_pixel_verified",
+      "notes": "Moustache and short chin/jaw beard; preserve subtle density and placement.",
+      "final_bbox_xyxy": null,
+      "alpha_mask_created": false
     }
   ],
   "limitations": [
-    "Bounds are approximate rectangular review regions, not pixel-accurate contours.",
-    "No independent transparent artwork or alpha masks have been created yet.",
-    "The master character sheet is flattened and the front-view head is small; internal edges require manual tracing and pixel-level review.",
+    "GitHub connector confirms the two canonical poster blob identities but does not return their binary PNG bytes; pixel-level inspection of the canonical pair is therefore not possible through the current connector path.",
+    "The 1024x1024 geometry source and its head crop are historical supporting material only; its approximate rectangular bounds must not be treated as canonical pixel coordinates.",
+    "All nine layer bounds in this file are provisional semantic review regions, not pixel-accurate contours or final cut areas.",
+    "No independent transparent artwork, alpha masks, or production-ready Head & Face PNG exports have been created.",
     "Do not infer hidden anatomy or fill occluded regions without direct support from approved pose references.",
-    "The uploaded portrait poster is a comparison reference only and does not replace the canonical source.",
-    "The previous Lembar Karakter reference designation in earlier review metadata is superseded by owner approval on 2026-11-30; the two Kelas Santai posters are now co-equal canonical identity references."
+    "The two Kelas Santai posters remain co-equal owner-approved canonical visual references and must be preserved unchanged; the former Lembar Karakter sheet is archived supporting material only."
   ],
   "next_steps": [
-    "Manually trace pixel contours for each of the nine semantic layers within the review bounds.",
-    "Create transparent PNG layer artwork on a shared aligned canvas after contour review.",
-    "Reassemble the head and compare against the canonical reference before marking any layer complete."
+    "Obtain readable binary copies of both co-equal canonical poster PNGs from an image-capable source; verify dimensions, color mode, byte size, and SHA-256 before pixel work.",
+    "Inspect both posters at native resolution and determine which source view provides usable front-facing Head & Face geometry; retain the other as co-equal design/identity check.",
+    "Reconcile the nine provisional semantic review regions against the canonical pixel source; replace provisional bounds with reviewed pixel bounds and contour annotations.",
+    "Create the nine separate aligned transparent PNGs only after pixel contours and overlap/reconstruction rules are reviewed.",
+    "Reassemble the nine layers and compare visually against both canonical posters; then verify alpha, canvas alignment, dimensions, and Git blob identity for each exported PNG."
+  ],
+  "output_targets": [
+    {
+      "layer_id": "neck",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/neck.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "head-base",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/head-base.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "hair",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/hair.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "eyebrows",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/eyebrows.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "eyes",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/eyes.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "glasses",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/glasses.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "nose",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/nose.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "mouth",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/mouth.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    },
+    {
+      "layer_id": "facial-hair",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face/facial-hair.png",
+      "status": "not_created_waiting_for_canonical_pixel_inspection",
+      "required_format": "PNG RGBA transparent, shared aligned canvas"
+    }
   ]
 }
