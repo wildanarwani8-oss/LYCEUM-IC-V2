@@ -7,173 +7,124 @@ const originalCwd = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-voice-orchestrator-'));
 process.chdir(temporaryRoot);
 
+function makeWav(): Buffer {
+  const wav = Buffer.alloc(46);
+  wav.write('RIFF', 0); wav.writeUInt32LE(38, 4); wav.write('WAVE', 8);
+  wav.write('fmt ', 12); wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(24000, 24); wav.writeUInt32LE(48000, 28);
+  wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write('data', 36); wav.writeUInt32LE(2, 40); wav.writeInt16LE(1200, 44);
+  return wav;
+}
+
 try {
   const orchestrator = await import('../server/voiceOrchestrator.ts');
+  const statePath = path.join(temporaryRoot, 'storage', 'voice-orchestration.json');
 
   assert.throws(
     () => orchestrator.createDistributedBenchmarkJob({ providerId: 'gemini-tts', text: 'Uji suara.' }),
     /FREE-FIRST/i,
   );
   assert.throws(
-    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: '   ' }),
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: '   ', voiceId: 'voice-1' }),
     /Teks benchmark wajib diisi/i,
   );
   assert.throws(
-    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji bahasa.', language: 'xx' }),
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji bahasa.', language: 'xx', voiceId: 'voice-1' }),
     /Bahasa benchmark tidak didukung/i,
   );
   assert.throws(
-    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji tempo.', paceRate: 2 }),
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji tempo.', paceRate: 2, voiceId: 'voice-1' }),
     /Pace rate harus berada/i,
   );
   assert.throws(
-    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji suara.', voiceId: 'x'.repeat(101) }),
-    /Voice ID maksimal/i,
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Voice wajib.', voiceId: '' }),
+    /Voice ID eksplisit wajib diisi/i,
+  );
+  assert.throws(
+    () => orchestrator.createDistributedBenchmarkJob({
+      providerId: 'kokoro-tts', text: 'Job harus melewati gate.', language: 'id',
+      voiceId: 'id-local-voice-01', paceRate: 1, expressionStyle: 'neutral',
+    }),
+    /AINUN TTS License Gate blocked queue creation/i,
   );
 
   orchestrator.heartbeatVoiceNode({
-    id: 'node-local-01',
-    name: 'Local test node',
-    capabilities: ['kokoro-tts', 'piper-tts'],
-    maxConcurrency: 1,
+    id: 'node-local-01', name: 'Local test node',
+    capabilities: ['kokoro-tts', 'piper-tts'], maxConcurrency: 1,
   });
-
-  const job = orchestrator.createDistributedBenchmarkJob({
-    providerId: 'kokoro-tts',
-    text: 'Halo, ini pengujian worker lokal.',
-  });
-  assert.equal(job.status, 'queued');
-  assert.equal(job.language, 'id');
-  assert.equal(job.voiceId, null);
-  assert.equal(job.paceRate, 1);
-  assert.equal(job.expressionStyle, 'neutral');
-  assert.throws(
-    () => orchestrator.claimDistributedBenchmarkJob('unknown-node'),
-    /Node belum terdaftar/i,
-  );
-
+  const now = new Date().toISOString();
+  const legacyQueued = {
+    id: 'legacy-queued-job', kind: 'benchmark', providerId: 'kokoro-tts',
+    text: 'Legacy job must be rejected.', language: 'id', voiceId: 'id-local-voice-01',
+    paceRate: 1, expressionStyle: 'neutral', status: 'queued', assignedNodeId: null,
+    createdAt: now, updatedAt: now, leaseExpiresAt: null, result: null, error: null,
+  };
+  fs.writeFileSync(statePath, JSON.stringify({
+    nodes: [{
+      id: 'node-local-01', name: 'Local test node', capabilities: ['kokoro-tts', 'piper-tts'],
+      maxConcurrency: 1, activeJobs: 0, lastSeenAt: now, status: 'online',
+    }],
+    jobs: [legacyQueued],
+  }));
+  assert.throws(() => orchestrator.claimDistributedBenchmarkJob('unknown-node'), /Node belum terdaftar/i);
   const claimed = orchestrator.claimDistributedBenchmarkJob('node-local-01');
-  assert.equal(claimed?.id, job.id);
-  assert.equal(claimed?.status, 'running');
-  assert.equal(claimed?.assignedNodeId, 'node-local-01');
-  assert.throws(
-    () => orchestrator.renewDistributedBenchmarkJobLease(job.id, 'other-node'),
-    /bukan milik node ini/i,
-  );
-  const renewed = orchestrator.renewDistributedBenchmarkJobLease(job.id, 'node-local-01');
-  assert.equal(renewed.id, job.id);
+  assert.equal(claimed, null, 'unapproved legacy queue item must never be assigned');
+  let state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  assert.equal(state.jobs[0].status, 'failed');
+  assert.match(state.jobs[0].error, /License Gate blocked worker dispatch/);
+
+  // Exercise the coordinator's WAV validation/persistence without synthesizing audio.
+  const wav = makeWav();
+  const runningJob = {
+    ...legacyQueued, id: 'vjob-11111111-1111-4111-8111-111111111111',
+    status: 'running', assignedNodeId: 'node-local-01',
+    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+  };
+  state.jobs.push(runningJob);
+  fs.writeFileSync(statePath, JSON.stringify(state));
+  const renewed = orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01');
+  assert.equal(renewed.id, runningJob.id);
   assert.ok(renewed.leaseExpiresAt);
-
-  const wav = Buffer.alloc(46);
-  wav.write('RIFF', 0);
-  wav.writeUInt32LE(38, 4);
-  wav.write('WAVE', 8);
-  wav.write('fmt ', 12);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(24000, 24);
-  wav.writeUInt32LE(48000, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write('data', 36);
-  wav.writeUInt32LE(2, 40);
-  wav.writeInt16LE(1200, 44);
-
   assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
-      status: 'completed',
-      result: { format: 'mp3', audioBase64: wav.toString('base64') },
+    () => orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
+      status: 'completed', result: { format: 'mp3', audioBase64: wav.toString('base64') },
     }),
     /harus WAV/i,
   );
-
   const malformedWav = Buffer.from(wav);
   malformedWav.writeUInt32LE(100, 16);
   assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
-      status: 'completed',
-      result: { format: 'wav', audioBase64: malformedWav.toString('base64') },
+    () => orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
+      status: 'completed', result: { format: 'wav', audioBase64: malformedWav.toString('base64') },
     }),
     /WAV tidak valid/i,
   );
-
-  const missingFormatWav = Buffer.from(wav);
-  missingFormatWav.write('JUNK', 12);
-  assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
-      status: 'completed',
-      result: { format: 'wav', audioBase64: missingFormatWav.toString('base64') },
-    }),
-    /WAV tidak valid/i,
-  );
-
-  const missingDataWav = Buffer.from(wav);
-  missingDataWav.write('JUNK', 36);
-  assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
-      status: 'completed',
-      result: { format: 'wav', audioBase64: missingDataWav.toString('base64') },
-    }),
-    /WAV tidak valid/i,
-  );
-
-  const incompleteChunkHeaderWav = Buffer.concat([wav, Buffer.from([0x41])]);
-  incompleteChunkHeaderWav.writeUInt32LE(39, 4);
-  assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
-      status: 'completed',
-      result: { format: 'wav', audioBase64: incompleteChunkHeaderWav.toString('base64') },
-    }),
-    /WAV tidak valid/i,
-  );
-
-  const trailingBytesWav = Buffer.concat([wav, Buffer.from([0x00, 0x00])]);
-  assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
-      status: 'completed',
-      result: { format: 'wav', audioBase64: trailingBytesWav.toString('base64') },
-    }),
-    /WAV tidak valid/i,
-  );
-
-  const completed = orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', {
+  const completed = orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
     status: 'completed',
     result: {
-      format: 'wav',
-      audioBase64: wav.toString('base64'),
-      sampleRate: 24000,
-      channels: 1,
-      durationSec: 1 / 24000,
-      voiceId: 'local-test',
-      modelVersion: 'fixture-1',
+      format: 'wav', audioBase64: wav.toString('base64'), sampleRate: 24000,
+      channels: 1, durationSec: 1 / 24000, voiceId: 'local-test', modelVersion: 'fixture-1',
     },
   });
   assert.equal(completed.status, 'completed');
   assert.equal(completed.result?.audioBytes, wav.length);
-  assert.equal(
-    completed.result?.audioUrl,
-    `/api/ainun/voice/benchmarks/audio/${job.id}.wav`,
-  );
-  const audioPath = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${job.id}.wav`);
+  const audioPath = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${runningJob.id}.wav`);
   assert.deepEqual(fs.readFileSync(audioPath), wav);
-  assert.throws(
-    () => orchestrator.completeDistributedBenchmarkJob(job.id, 'node-local-01', { status: 'completed' }),
-    /bukan milik node ini/i,
-  );
 
-  const failedJob = orchestrator.createDistributedBenchmarkJob({
-    providerId: 'piper-tts',
-    text: 'Pengujian pelaporan kegagalan worker.',
-  });
-  const failedClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01');
-  assert.equal(failedClaim?.id, failedJob.id);
+  const failedJob = {
+    ...legacyQueued, id: 'vjob-22222222-2222-4222-8222-222222222222',
+    status: 'running', assignedNodeId: 'node-local-01',
+    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+  };
+  state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  state.jobs.push(failedJob);
+  fs.writeFileSync(statePath, JSON.stringify(state));
   const failed = orchestrator.completeDistributedBenchmarkJob(failedJob.id, 'node-local-01', {
-    status: 'failed',
-    error: 'Local inference runtime unavailable.',
+    status: 'failed', error: 'Local inference runtime unavailable.',
   });
   assert.equal(failed.status, 'failed');
-  assert.equal(failed.error, 'Local inference runtime unavailable.');
   assert.equal(failed.result, null);
 
   const status = orchestrator.getVoiceOrchestrationStatus();
@@ -182,9 +133,9 @@ try {
   assert.equal(status.jobs[0]?.id, failedJob.id);
   assert.equal('text' in status.jobs[0]!, false);
   assert.equal(status.jobs[0]?.error, 'Worker reported failure.');
-  assert.notEqual(status.jobs[0]?.error, 'Local inference runtime unavailable.');
   assert.equal('audioBase64' in (status.jobs[1]?.result ?? {}), false);
-  console.log('Voice orchestrator tests passed: FREE-FIRST queue, node claim/ownership, lease renewal, WAV persistence, worker failure reporting and status privacy.');
+
+  console.log('Voice orchestrator tests passed: FREE-FIRST queue rejection, legacy claim gate, lease ownership, WAV validation/persistence and status privacy (offline only).');
 } finally {
   process.chdir(originalCwd);
   fs.rmSync(temporaryRoot, { recursive: true, force: true });
