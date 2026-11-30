@@ -15,6 +15,7 @@ Status: fail-closed enforcement added; no synthesis/runtime/service was executed
 ## Enforcement implementation
 
 - `server/ainunTtsDispatch.ts` is the shared dispatch guard. It maps provider aliases, requires an exact provider + language + voice manifest and matching capability registry entry, invokes `routeAinunTtsTask()`, and independently requires an approved, runtime-enabled provider.
+- The generic `rankAinunProviders()` and `selectAinunProviders()` APIs now hard-return an empty result for `speech-generation`, even if a caller forges `licenseVerified: true` and `ttsLicenseDecision: ALLOW`. The private ranking function is only called inside `routeAinunTtsTask()` after manifest evaluation. The public `ainunTtsProviderSelection.ts` module re-exports that single gated entry point.
 - Missing manifest, missing provider capability, unsupported language, unresolved license, blocked commercial rights, unsupported controls, or disabled runtime all fail closed.
 - The TTS benchmark queue requires an explicit voice ID. Implicit voice selection is not accepted.
 - Queue creation stores the gate decision only after the route returns a selected provider. Worker claim re-evaluates instead of trusting stale persisted state.
@@ -28,6 +29,7 @@ Status: fail-closed enforcement added; no synthesis/runtime/service was executed
 - Laras and Qwen remain non-routable while review/runtime are pending.
 - Gemini direct adapter, Kokoro and Piper cannot bypass missing manifest/capability records.
 - A fully synthetic, fully approved and runtime-enabled provider is the only positive ALLOW control.
+- Generic router calls with forged ALLOW flags cannot select speech-generation.
 - Source-order guards enforce License Gate before narration adapter invocation, queue persistence, worker claim assignment and worker synthesis dispatch.
 - Queue CLI cannot directly call provider adapters.
 
