@@ -109,36 +109,46 @@
         "tokenizer": null
       },
       "licenses": {
-        "code": "MIT",
-        "weights": "voice card license requires dataset review",
+        "code": "MIT applies to Piper engine/repository code only; it does not establish voice artifact rights",
+        "weights": "unknown pending proof of the exact training lineage and rights",
         "tokenizer": "not applicable",
-        "referenceVoice": "not applicable"
+        "referenceVoice": "voice recording rights and speaker consent not independently documented"
       },
       "dataset": {
-        "name": "INDspeech_NEWS_TTS",
-        "license": "CC-BY-NC-SA-4.0",
-        "sourceUrl": "https://github.com/s-sakti/data_indsp_news_tts",
-        "provenanceStatus": "verified",
-        "shareAlikeReview": "required"
+        "name": "Unresolved provenance: MODEL_CARD links to Kaggle Indic TTS Malayalam Speech Corpus; same card says fine-tuned from U.S. English lessac; relation to Indonesian weights is not explained",
+        "license": "unknown; Kaggle page has no readable license evidence in this audit",
+        "sourceUrl": "https://www.kaggle.com/code/mpwolke/indic-tts-malayalam-speech-corpus",
+        "provenanceStatus": "partial",
+        "shareAlikeReview": "unresolved"
       },
-      "commercialUseStatus": "blocked",
+      "commercialUseStatus": "unknown",
       "attribution": {
         "required": true,
-        "text": "Non-commercial restriction; attribution does not grant commercial rights.",
+        "text": "No verified voice/dataset license or attribution terms. Obtain source dataset license, original speaker rights and training provenance before use.",
         "fulfilled": false,
         "evidenceUrl": null
       },
       "review": {
-        "status": "blocked",
-        "reviewer": "AINUN license audit",
-        "reviewedAt": "2026-12-01T00:00:00Z",
+        "status": "pending",
+        "reviewer": null,
+        "reviewedAt": null,
         "expiresAt": null,
-        "notes": "Explicit non-commercial dataset license blocks monetized output."
+        "notes": "Prior association with s-sakti/data_indsp_news_tts is not supported by the current MODEL_CARD. Current card links to a Kaggle Malayalam corpus and states fine-tuned from U.S. English lessac. Do not infer either dataset's license applies until exact training lineage is evidenced. Not approved for monetized output."
       },
       "evidence": [
         {
+          "kind": "model_card",
+          "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/id/id_ID/news_tts/medium/MODEL_CARD",
+          "sha256": null
+        },
+        {
           "kind": "dataset_card",
-          "url": "https://github.com/s-sakti/data_indsp_news_tts",
+          "url": "https://www.kaggle.com/code/mpwolke/indic-tts-malayalam-speech-corpus",
+          "sha256": null
+        },
+        {
+          "kind": "model_card",
+          "url": "https://huggingface.co/rhasspy/piper-voices/blob/main/voices.json",
           "sha256": null
         }
       ],
@@ -189,6 +199,110 @@
         }
       ],
       "schemaVersion": 1
+    },
+    {
+      "schemaVersion": 1,
+      "providerId": "gemini",
+      "modelId": "gemini-3.8-flash-tts",
+      "voiceId": "pending-exact-google-voice-selection",
+      "language": "id",
+      "revisions": {
+        "model": null,
+        "baseModel": null,
+        "tokenizer": null
+      },
+      "licenses": {
+        "code": "Google hosted API; no client-distributed inference code license",
+        "weights": "proprietary hosted model; weights not provided to customer",
+        "tokenizer": "not separately exposed or licensed",
+        "referenceVoice": "Google prebuilt/extended voice service; exact selected voice and any separate terms must be recorded; replicated voice requires consent audio and rights"
+      },
+      "dataset": {
+        "name": "Google proprietary TTS training data; public model-specific dataset manifest not identified in the cited documentation",
+        "license": "not publicly specified as a customer-usable dataset license; hosted API terms govern service access",
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/speech-generation",
+        "provenanceStatus": "unknown",
+        "shareAlikeReview": "not_applicable"
+      },
+      "commercialUseStatus": "unknown",
+      "attribution": {
+        "required": true,
+        "text": "Google terms state applicable law may require attribution; determine local disclosure/attribution duties and preserve any API citation metadata. No universal TTS attribution string established.",
+        "fulfilled": false,
+        "evidenceUrl": null
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewedAt": null,
+        "expiresAt": null,
+        "notes": "Indonesian is listed as supported. Sundanese is not listed. Gemini API Additional Terms prohibit using the service as part of an application directed to or likely accessed by under-18s; LYCEUM is education-for-all-ages, so blocked for embedded LYCEUM use pending written Google clarification or an adult-only product boundary. Unpaid quota permits Google use of prompts/responses to improve services and human review; do not submit sensitive, confidential or personal information. No exact voice selected; do not route."
+      },
+      "evidence": [
+        {
+          "kind": "model_card",
+          "url": "https://ai.google.dev/gemini-api/docs/speech-generation",
+          "sha256": null
+        },
+        {
+          "kind": "license",
+          "url": "https://ai.google.dev/gemini-api/terms",
+          "sha256": null
+        }
+      ],
+      "notes": "Placeholder voice ID is deliberately non-routable. Replace only after an explicit voice choice and legal/product eligibility review."
+    },
+    {
+      "schemaVersion": 1,
+      "providerId": "gemini",
+      "modelId": "gemini-3.8-flash-lite-tts",
+      "voiceId": "pending-exact-google-voice-selection",
+      "language": "id",
+      "revisions": {
+        "model": null,
+        "baseModel": null,
+        "tokenizer": null
+      },
+      "licenses": {
+        "code": "Google hosted API; no client-distributed inference code license",
+        "weights": "proprietary hosted model; weights not provided to customer",
+        "tokenizer": "not separately exposed or licensed",
+        "referenceVoice": "Google prebuilt/extended voice service; exact selected voice and any separate terms must be recorded; replicated voice requires consent audio and rights"
+      },
+      "dataset": {
+        "name": "Google proprietary TTS training data; public model-specific dataset manifest not identified in the cited documentation",
+        "license": "not publicly specified as a customer-usable dataset license; hosted API terms govern service access",
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/speech-generation",
+        "provenanceStatus": "unknown",
+        "shareAlikeReview": "not_applicable"
+      },
+      "commercialUseStatus": "unknown",
+      "attribution": {
+        "required": true,
+        "text": "Google terms state applicable law may require attribution; determine local disclosure/attribution duties and preserve any API citation metadata. No universal TTS attribution string established.",
+        "fulfilled": false,
+        "evidenceUrl": null
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewedAt": null,
+        "expiresAt": null,
+        "notes": "Indonesian is listed as supported. Sundanese is not listed. Gemini API Additional Terms prohibit using the service as part of an application directed to or likely accessed by under-18s; LYCEUM is education-for-all-ages, so blocked for embedded LYCEUM use pending written Google clarification or an adult-only product boundary. Unpaid quota permits Google use of prompts/responses to improve services and human review; do not submit sensitive, confidential or personal information. No exact voice selected; do not route."
+      },
+      "evidence": [
+        {
+          "kind": "model_card",
+          "url": "https://ai.google.dev/gemini-api/docs/speech-generation",
+          "sha256": null
+        },
+        {
+          "kind": "license",
+          "url": "https://ai.google.dev/gemini-api/terms",
+          "sha256": null
+        }
+      ],
+      "notes": "Placeholder voice ID is deliberately non-routable. Replace only after an explicit voice choice and legal/product eligibility review."
     }
   ]
 }
