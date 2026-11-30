@@ -51,7 +51,10 @@ export class LocalAuthError extends Error {
 const AUTH_MODE = process.env.AUTH_MODE ?? (process.env.NODE_ENV === 'production' ? 'disabled' : 'local');
 export const localAuthEnabled = AUTH_MODE === 'local';
 const SESSION_COOKIE = 'lyceum_session';
-const SESSION_TTL_DAYS = Math.min(30, Math.max(1, Number(process.env.AUTH_SESSION_TTL_DAYS ?? 7)));
+const configuredSessionTtl = Number(process.env.AUTH_SESSION_TTL_DAYS ?? 7);
+const SESSION_TTL_DAYS = Number.isFinite(configuredSessionTtl)
+  ? Math.min(30, Math.max(1, configuredSessionTtl))
+  : 7;
 const STORE_PATH = path.resolve(
   process.env.AUTH_STORE_PATH ?? path.join(process.cwd(), 'storage', 'auth', 'identity.json'),
 );

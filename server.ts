@@ -235,6 +235,16 @@ async function startServer() {
   app.get('/api/assets/:filename', (req, res) => {
     try {
       const safeName = path.basename(req.params.filename);
+      const ownedPortrait = /^pak_guru_aidan_(.+)\\.(?:png|jpe?g|webp)$/i.exec(safeName);
+      if (
+        localAuthEnabled &&
+        ownedPortrait &&
+        req.authUser?.role !== 'admin' &&
+        getProjectOwnerId(ownedPortrait[1]) !== req.authUser?.id
+      ) {
+        res.status(404).json({ error: 'Asset not found.' });
+        return;
+      }
       const filePath = resolveSafeSubpath(ASSETS_DIR, safeName);
       if (!fs.existsSync(filePath)) {
         res.status(404).json({ error: 'Asset not found.' });

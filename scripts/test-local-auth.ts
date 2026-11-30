@@ -27,6 +27,31 @@ try {
   assert.equal(auth.getProjectOwnerId('legacy-project'), admin.id);
   auth.setProjectOwner('member-project', member.id);
   assert.equal(auth.getProjectOwnerId('member-project'), member.id);
+
+  let deniedStatus = 0;
+  let deniedBody: unknown;
+  let nextCalled = false;
+  const deniedResponse = {
+    status(code: number) { deniedStatus = code; return this; },
+    json(body: unknown) { deniedBody = body; return this; },
+  };
+  auth.requireProjectAccess(
+    { params: { id: 'legacy-project' }, authUser: member } as never,
+    deniedResponse as never,
+    () => { nextCalled = true; },
+  );
+  assert.equal(deniedStatus, 404, 'members must not discover another user project');
+  assert.ok(deniedBody);
+  assert.equal(nextCalled, false);
+
+  nextCalled = false;
+  auth.requireProjectAccess(
+    { params: { id: 'member-project' }, authUser: member } as never,
+    deniedResponse as never,
+    () => { nextCalled = true; },
+  );
+  assert.equal(nextCalled, true, 'project owner must be allowed');
+
   auth.removeProjectOwner('member-project');
   assert.equal(auth.getProjectOwnerId('member-project'), null);
 
