@@ -318,3 +318,14 @@ A machine-readable cut-area map is now maintained at `public/assets/characters/p
 ### Next visual gate
 
 Open both co-equal canonical poster PNGs from `main` in a visual-capable editor, then inspect the approved supporting pose/reference assets. Only after that review should the artist add exact cut contours, pixel bounds, character-facing left/right assignment, and overlap annotations. Preserve both canonical sources unchanged and keep all 24-layer production gates in force.
+
+
+## Continuation checkpoint — 2026-11-30 (Head & Face)
+
+The two Kelas Santai posters remain the co-equal owner-approved canonical visual references. Preserve both original PNGs unchanged. The former Lembar Karakter sheet is archived supporting material only.
+
+The nine Head & Face deliverables are still pending: `neck.png`, `head-base.png`, `hair.png`, `eyebrows.png`, `eyes.png`, `glasses.png`, `nose.png`, `mouth.png`, and `facial-hair.png`. Their intended repository directory is `public/assets/characters/pak-guru-aidan/head-face/`. These are target names only; no such production exports are claimed to exist yet.
+
+The current GitHub file-content connector confirms each canonical poster's Git blob SHA but returns an empty content payload for PNG files (both UTF-8 and base64 fetch attempts); the blob endpoint also fails to decode the PNG's binary signature as UTF-8. Therefore, native-pixel review, exact contour tracing, alpha-mask creation, and export verification remain blocked. Do not substitute the archived sheet or historical 1024×1024 geometry reference as the active canonical pixel source. Do not guess bounds, contours, pivots, or hidden anatomy.
+
+The machine-readable review record is `public/assets/characters/pak-guru-aidan/head-face-internal-contour-review-v1.json`, now explicitly marked `semantic_review_regions_only_canonical_binary_pixel_inspection_pending`. Its nine rectangles are provisional semantic review regions only, not pixel-verified cut boundaries. Once canonical PNG bytes are accessible through an image-capable source, inspect both posters at native resolution, reconcile the nine contours, export each aligned transparent RGBA PNG, and read back every committed file to verify its Git blob identity and image metadata.
