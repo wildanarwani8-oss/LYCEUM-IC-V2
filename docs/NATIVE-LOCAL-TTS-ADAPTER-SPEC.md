@@ -1,7 +1,7 @@
 # Native Local TTS Adapter Protocol Specification
 
 Date: 2026-12-01
-Scope: protocol research only; no runtime installation or activation.
+Scope: native HTTP adapter implementation and deterministic fixture verification; no runtime installation or activation.
 
 ## Why separate adapters are required
 
@@ -39,7 +39,7 @@ Reference: upstream `piper-tts` `docs/API_HTTP.md`.
 
 Proposed adapter mapping:
 - `text` → `text`
-- `voiceId` → `voice` (optional only if the server has an explicitly configured default)
+- `voiceId` → `voice` (required by this adapter; never rely on Piper's implicit default voice)
 - `paceRate` → `length_scale = 1 / paceRate`. Piper's length scale controls phoneme duration (larger means longer/slower); the inverse mapping is fixture-tested. The worker's existing pace bounds remain 0.75–1.5.
 - Response bytes must be treated as WAV and validated before upload.
 
