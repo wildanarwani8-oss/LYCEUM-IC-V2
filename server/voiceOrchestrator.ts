@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STORAGE_ROOT } from './storage.ts';
 import { VOICE_PROVIDERS } from './voiceProviders.ts';
+import { hasActiveVoiceNodeCredentials } from './voiceNodeAuth.ts';
 
 export type VoiceNode = {
   id: string;
@@ -115,7 +116,7 @@ export function getVoiceOrchestrationStatus() {
     productionFallbacks: [],
     cloudProvidersEnabled: false,
     freeFirst: true,
-    distributedWorkersEnabled: isVoiceNodeTokenConfigured(),
+    distributedWorkersEnabled: hasActiveVoiceNodeCredentials(),
     nodes: state.nodes.map(({ id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status }) => ({
       id, name, capabilities, maxConcurrency, activeJobs, lastSeenAt, status,
     })),
