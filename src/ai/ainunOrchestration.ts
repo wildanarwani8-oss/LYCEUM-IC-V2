@@ -48,7 +48,10 @@ const costScore = (value: AinunProviderCandidate['costClass']) =>
   value === 'free' ? 1 : value === 'self-host-compute' ? 0.85 : value === 'free-tier' ? 0.7 : 0;
 
 export interface AinunRoutingContext {
-  /** Monetized speech-generation jobs require an explicit License Gate ALLOW. */
+  /**
+   * Speech-generation defaults to monetized/fail-closed. Set false explicitly
+   * only for a non-monetized task; monetized or omitted always requires ALLOW.
+   */
   monetizedJob?: boolean;
 }
 
@@ -65,7 +68,7 @@ export function rankAinunProviders(
     .filter((provider) => !policy.requireLicenseAndPrivacyReview || (provider.licenseVerified && provider.privacyReviewed))
     // This is deliberately independent of licenseVerified: a generic boolean cannot
     // substitute for a per-voice manifest decision on monetized TTS jobs.
-    .filter((provider) => !(task === 'speech-generation' && context.monetizedJob === true)
+    .filter((provider) => !(task === 'speech-generation' && context.monetizedJob !== false)
       || provider.ttsLicenseDecision === 'ALLOW')
     .filter((provider) => !provider.requiresCredential || provider.costClass !== 'paid' || policy.allowPaid)
     .map((provider) => {
