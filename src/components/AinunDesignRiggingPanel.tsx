@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Boxes, ExternalLink, Filter, RefreshCw, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react';
+import { Boxes, ExternalLink, Filter, RefreshCw, ShieldCheck, Sparkles, WandSparkles, Unplug } from 'lucide-react';
 
 type Engine = {
   id: string;
@@ -28,6 +28,9 @@ type RegistryResponse = {
   paidEnginesEnabled: boolean;
   engines: Engine[];
 };
+
+const COMPANION_URL = 'http://127.0.0.1:43179';
+const SESSION_TOKEN_KEY = 'ainun.local-companion.token';
 
 const categories = [
   { value: 'all', label: 'Semua kategori' },
@@ -58,6 +61,23 @@ const taskKinds = [
   ['character_creation', 'Create character'],
 ] as const;
 
+function readSessionToken() {
+  try {
+    return window.sessionStorage.getItem(SESSION_TOKEN_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function writeSessionToken(token: string) {
+  try {
+    if (token) window.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    else window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+  } catch {
+    throw new Error('Browser tidak mengizinkan penyimpanan token sesi. Periksa pengaturan privasi browser.');
+  }
+}
+
 export function AinunDesignRiggingPanel() {
   const [registry, setRegistry] = useState<RegistryResponse | null>(null);
   const [bridgeStatus, setBridgeStatus] = useState<LocalBridgeStatus | null>(null);
@@ -65,7 +85,59 @@ export function AinunDesignRiggingPanel() {
   const [taskKind, setTaskKind] = useState('character_rigging');
   const [routeResults, setRouteResults] = useState<Engine[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pairingBusy, setPairingBusy] = useState(false);
+  const [pairingCode, setPairingCode] = useState('');
   const [error, setError] = useState('');
+  const [bridgeError, setBridgeError] = useState('');
+
+  const refreshCompanionStatus = async (tokenOverride?: string) => {
+    try {
+      const healthResponse = await fetch(`${COMPANION_URL}/health`, { method: 'GET', mode: 'cors' });
+      if (!healthResponse.ok) throw new Error('Companion merespons dengan status yang tidak valid.');
+      const health = await healthResponse.json();
+      const token = tokenOverride ?? readSessionToken();
+
+      if (token) {
+        const statusResponse = await fetch(`${COMPANION_URL}/v1/status`, {
+          method: 'GET',
+          mode: 'cors',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (statusResponse.ok) {
+          setBridgeStatus({
+            state: 'connected',
+            available: true,
+            paired: true,
+            executionEnabled: false,
+            message: 'Companion terhubung dan terautentikasi. Akses file dan eksekusi aplikasi masih nonaktif.',
+          });
+          setBridgeError('');
+          return;
+        }
+        writeSessionToken('');
+      }
+
+      setBridgeStatus({
+        state: 'disconnected',
+        available: true,
+        paired: false,
+        executionEnabled: false,
+        message: health.state === 'paired'
+          ? 'Companion sudah dipairing, tetapi token sesi browser ini tidak tersedia. Restart companion untuk membuat kode pairing baru.'
+          : 'Companion aktif dan menunggu pairing. Belum ada akses file atau eksekusi aplikasi.',
+      });
+      setBridgeError('');
+    } catch (err) {
+      setBridgeStatus({
+        state: 'disconnected',
+        available: false,
+        paired: false,
+        executionEnabled: false,
+        message: 'Companion belum dapat dijangkau dari browser. Pastikan aplikasi companion berjalan di komputer ini.',
+      });
+      setBridgeError(err instanceof Error ? err.message : 'Koneksi ke companion gagal. Periksa izin Local Network Access browser.');
+    }
+  };
 
   const loadRegistry = async () => {
     setLoading(true);
@@ -75,14 +147,6 @@ export function AinunDesignRiggingPanel() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Registry belum dapat dimuat.');
       setRegistry(data);
-      try {
-        const bridgeResponse = await fetch('/api/ainun/design/bridge/status');
-        const bridgeData = await bridgeResponse.json();
-        if (!bridgeResponse.ok) throw new Error(bridgeData.error || 'Status bridge gagal dimuat.');
-        setBridgeStatus(bridgeData);
-      } catch {
-        setBridgeStatus(null);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat registry.');
     } finally {
@@ -90,7 +154,10 @@ export function AinunDesignRiggingPanel() {
     }
   };
 
-  useEffect(() => { void loadRegistry(); }, []);
+  useEffect(() => {
+    void loadRegistry();
+    void refreshCompanionStatus();
+  }, []);
 
   const filtered = useMemo(
     () => (registry?.engines ?? []).filter((engine) => category === 'all' || engine.category === category),
@@ -112,6 +179,58 @@ export function AinunDesignRiggingPanel() {
     }
   };
 
+  const pairCompanion = async () => {
+    const code = pairingCode.trim();
+    if (!/^[a-f0-9]{64}$/i.test(code)) {
+      setBridgeError('Kode pairing harus terdiri dari 64 karakter heksadesimal.');
+      return;
+    }
+    setPairingBusy(true);
+    setBridgeError('');
+    try {
+      const response = await fetch(`${COMPANION_URL}/v1/pair`, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Pairing ditolak. Periksa kode dan origin aplikasi.');
+      writeSessionToken(data.accessToken);
+      setPairingCode('');
+      await refreshCompanionStatus(data.accessToken);
+    } catch (err) {
+      setBridgeError(err instanceof Error ? err.message : 'Pairing gagal. Periksa companion dan izin jaringan lokal browser.');
+    } finally {
+      setPairingBusy(false);
+    }
+  };
+
+  const unpairCompanion = async () => {
+    const token = readSessionToken();
+    if (!token) {
+      await refreshCompanionStatus();
+      return;
+    }
+    setPairingBusy(true);
+    setBridgeError('');
+    try {
+      const response = await fetch(`${COMPANION_URL}/v1/unpair`, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Pencabutan pairing gagal.');
+      writeSessionToken('');
+      await refreshCompanionStatus('');
+    } catch (err) {
+      setBridgeError(err instanceof Error ? err.message : 'Pencabutan pairing gagal.');
+    } finally {
+      setPairingBusy(false);
+    }
+  };
+
   return (
     <section className="space-y-5 rounded-2xl border border-[#c9def2] dark:border-[#29466c] bg-white dark:bg-[#0d1b31] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -122,7 +241,7 @@ export function AinunDesignRiggingPanel() {
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Pusat katalog dan pemilihan mesin desain, ilustrasi, image processing, vector, dan rigging.</p>
           </div>
         </div>
-        <button type="button" onClick={() => void loadRegistry()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-sky-200 dark:border-[#35577f] px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 disabled:opacity-50">
+        <button type="button" onClick={() => { void loadRegistry(); void refreshCompanionStatus(); }} disabled={loading || pairingBusy} className="inline-flex items-center gap-2 rounded-lg border border-sky-200 dark:border-[#35577f] px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 disabled:opacity-50">
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
       </div>
@@ -134,17 +253,34 @@ export function AinunDesignRiggingPanel() {
         <div className="rounded-xl bg-slate-100 dark:bg-[#172a43] p-3"><div className="flex items-center gap-1 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-emerald-600" /> FREE-FIRST</div><div className="text-[11px] text-slate-500 dark:text-slate-400">Mesin berbayar nonaktif</div></div>
       </div>
 
-      <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-3 space-y-1">
+      <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 p-3 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold text-amber-900 dark:text-amber-200">Local Design Bridge</span>
           <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-1 text-[10px] font-bold text-amber-800 dark:text-amber-200">
-            {bridgeStatus?.state === 'connected' ? 'TERHUBUNG' : bridgeStatus?.state === 'disconnected' ? 'TERPUTUS' : 'BELUM DIPASANG'}
+            {bridgeStatus?.state === 'connected' ? 'TERHUBUNG' : bridgeStatus?.available ? 'MENUNGGU PAIRING' : 'OFFLINE'}
           </span>
         </div>
         <p className="text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-100/80">
-          {bridgeStatus?.message ?? 'Status bridge belum dapat dibaca. Katalog tetap tersedia, tetapi eksekusi aplikasi desktop belum aktif.'}
+          {bridgeStatus?.message ?? 'Memeriksa Local Companion di komputer ini…'}
         </p>
-        <p className="text-[10px] text-amber-800/80 dark:text-amber-200/70">Pairing eksplisit dan persetujuan setiap tugas wajib dilakukan sebelum integrasi lokal diaktifkan.</p>
+        {bridgeStatus?.paired ? (
+          <button type="button" onClick={() => void unpairCompanion()} disabled={pairingBusy} className="inline-flex items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-800 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 disabled:opacity-50">
+            <Unplug className="h-3.5 w-3.5" /> {pairingBusy ? 'Memproses…' : 'Putuskan pairing'}
+          </button>
+        ) : (
+          <div className="space-y-2">
+            <label htmlFor="ainun-pairing-code" className="block text-[11px] font-semibold text-amber-900 dark:text-amber-200">Kode pairing dari terminal Local Companion</label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input id="ainun-pairing-code" value={pairingCode} onChange={(event) => setPairingCode(event.target.value.replace(/[^a-f0-9]/gi, '').slice(0, 64))} placeholder="Tempel kode 64 karakter" autoComplete="off" spellCheck={false} className="min-w-0 flex-1 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-[#081629] px-3 py-2 text-xs text-slate-900 dark:text-white" />
+              <button type="button" onClick={() => void pairCompanion()} disabled={pairingBusy || pairingCode.length !== 64} className="rounded-lg bg-amber-700 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-50">
+                {pairingBusy ? 'Memproses…' : 'Pair perangkat'}
+              </button>
+            </div>
+          </div>
+        )}
+        {bridgeError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2 text-[11px] text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{bridgeError}</p>}
+        <p className="text-[10px] text-amber-800/80 dark:text-amber-200/70">Pairing hanya mengautentikasi companion. Token disimpan selama sesi tab browser; akses file, penemuan aplikasi, dan eksekusi tugas tetap nonaktif.</p>
+        <a href="https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/blob/feat/ainun-design-rigging-registry/companion/README.md" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300">Panduan memasang Local Companion <ExternalLink className="h-3 w-3" /></a>
       </div>
 
       <div className="rounded-xl border border-sky-200 dark:border-[#29466c] p-3 space-y-3">
