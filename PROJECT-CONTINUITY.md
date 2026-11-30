@@ -563,3 +563,6 @@ For a fresh chat, the CEO can use:
 - CI execution is pending verification against the final commit; do not claim pass until GitHub Actions reports success.
 - No runtime adapters, local companion, model download, dependency installation, model load, network request, audio generation, service activation, paid service, merge, deployment or release. PR #11 remains Draft/open/unmerged.
 - Next: inspect the committed files, verify CI and PR head, fix any policy/test findings without relaxing fail-closed decisions. Any license promotion to approved requires new evidence and qualified review.
+
+
+- CI audit: initial run `46480871254` failed at static validation because the four candidate records lacked their own required `schemaVersion` field (the catalogue had only a top-level version). Added `schemaVersion: 1` to each record in commit `7ddaae38a60ca7377e505be5466193ca294874a2`. This is a schema/data correction; no policy gate was relaxed. A new run must be checked before reporting success.
