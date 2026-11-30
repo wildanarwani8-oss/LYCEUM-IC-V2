@@ -101,3 +101,82 @@ export function inspectPsdHeader(input: Uint8Array): PsdPreflight | PsdPreflight
     fileWrite: false,
   };
 }
+
+
+export type PsdCompression = 'raw' | 'rle' | 'zip' | 'zip_prediction';
+
+export interface PsdStructurePreflight {
+  valid: true;
+  header: PsdPreflight;
+  sections: {
+    colorModeData: { offset: number; length: number };
+    imageResources: { offset: number; length: number };
+    layerAndMask: { offset: number; length: number };
+    imageData: { offset: number; compression: PsdCompression };
+  };
+  layerContentsInspected: false;
+  pixelDataDecoded: false;
+  fileWrite: false;
+}
+
+/**
+ * Validates PSD v1 top-level section boundaries without decoding section
+ * contents. This is a structural sanity check, not a layer parser.
+ */
+export function inspectPsdStructure(input: Uint8Array): PsdStructurePreflight | PsdPreflightFailure {
+  const header = inspectPsdHeader(input);
+  if (!header.valid) return header;
+
+  const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+  let cursor = 26;
+
+  const readSection = (name: string): { offset: number; length: number } | PsdPreflightFailure => {
+    if (cursor + 4 > input.byteLength) {
+      return { valid: false, reason: `PSD ${name} length field is truncated.` };
+    }
+    const length = view.getUint32(cursor, false);
+    cursor += 4;
+    if (length > input.byteLength - cursor) {
+      return { valid: false, reason: `PSD ${name} section exceeds the available file data.` };
+    }
+    const section = { offset: cursor, length };
+    cursor += length;
+    return section;
+  };
+
+  const colorModeData = readSection('color mode data');
+  if ('valid' in colorModeData) return colorModeData;
+  const imageResources = readSection('image resources');
+  if ('valid' in imageResources) return imageResources;
+  const layerAndMask = readSection('layer and mask');
+  if ('valid' in layerAndMask) return layerAndMask;
+
+  if (cursor + 2 > input.byteLength) {
+    return { valid: false, reason: 'PSD image data compression field is truncated.' };
+  }
+  const compressionValue = view.getUint16(cursor, false);
+  const compressionByValue: Record<number, PsdCompression> = {
+    0: 'raw',
+    1: 'rle',
+    2: 'zip',
+    3: 'zip_prediction',
+  };
+  const compression = compressionByValue[compressionValue];
+  if (!compression) {
+    return { valid: false, reason: 'PSD image data uses an unsupported compression value.' };
+  }
+
+  return {
+    valid: true,
+    header,
+    sections: {
+      colorModeData,
+      imageResources,
+      layerAndMask,
+      imageData: { offset: cursor + 2, compression },
+    },
+    layerContentsInspected: false,
+    pixelDataDecoded: false,
+    fileWrite: false,
+  };
+}
