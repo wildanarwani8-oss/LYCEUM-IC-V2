@@ -49,6 +49,12 @@ export class LocalAuthError extends Error {
 }
 
 const AUTH_MODE = process.env.AUTH_MODE ?? (process.env.NODE_ENV === 'production' ? 'disabled' : 'local');
+if (AUTH_MODE !== 'local' && AUTH_MODE !== 'disabled') {
+  throw new Error('AUTH_MODE must be either "local" or "disabled".');
+}
+if (process.env.NODE_ENV === 'production' && AUTH_MODE === 'local') {
+  throw new Error('Local JSON authentication cannot run in production. Use AUTH_MODE=disabled.');
+}
 export const localAuthEnabled = AUTH_MODE === 'local';
 const SESSION_COOKIE = 'lyceum_session';
 const configuredSessionTtl = Number(process.env.AUTH_SESSION_TTL_DAYS ?? 7);
