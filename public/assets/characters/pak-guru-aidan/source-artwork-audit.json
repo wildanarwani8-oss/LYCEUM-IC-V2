@@ -12,7 +12,7 @@
     "sha256": null,
     "role": "Owner-confirmed primary visual source for Pak Guru Aidan rig; preserve original unchanged.",
     "approval_date": "2026-11-30",
-    "binary_fingerprint_status": "pending_binary_access"
+    "binary_fingerprint_status": "pending_binary_access_in_active_library; repository Git blob identity is recorded"
   },
   "stage_2a_reference_package": {
     "filename": "Pak-Guru-Aidan-Stage-2A-Reference-QC.zip",
@@ -80,5 +80,32 @@
     "filename": "Lembar Karakter Pak Guru Aidan.png / Lembar Karakter Kelas Santai(2).png",
     "sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967 / 60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
     "role": "Earlier inventory records; not assigned to the currently owner-confirmed GitHub canonical source."
+  },
+  "available_review_assets": {
+    "full_body_alignment_proof": {
+      "filename": "Aidan-FullBody-900x1200-Alignment-Proof.png",
+      "library_file_id": "file_00000000c9188211b779ca8adf5245cb",
+      "library_path": "/Aidan-FullBody-900x1200-Alignment-Proof.png",
+      "committed_to_repository": false,
+      "bytes": 508907,
+      "sha256": "01f1ee5ddf8f98aae165ea32f6f7fb09bd2042bac01ddcc7ed99e619122f51c8",
+      "dimensions_px": [
+        900,
+        1200
+      ],
+      "color_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "nontransparent_bbox_xyxy": [
+        223,
+        1,
+        677,
+        1190
+      ],
+      "visual_role": "Full-body frontal alignment/review proof; may guide canvas framing and preliminary art planning only. It is not the owner-confirmed canonical identity source and is not a separated layer pack.",
+      "status": "review_reference_only"
+    }
   }
 }
