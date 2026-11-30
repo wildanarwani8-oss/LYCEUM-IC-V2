@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { evaluateAinunTtsDispatch } from '../server/ainunTtsDispatch.ts';
-import { rankAinunProviders, selectAinunProviders } from '../src/ai/ainunOrchestration.ts';
+import { rankAinunProviders, selectAinunProviders, type AinunProviderCandidate } from '../src/ai/ainunOrchestration.ts';
 
 const manifests = JSON.parse(fs.readFileSync(new URL('../config/ainun-tts-license-manifests.json', import.meta.url), 'utf8'));
 const registry = JSON.parse(fs.readFileSync(new URL('../config/ainun-tts-provider-registry.json', import.meta.url), 'utf8'));
@@ -50,7 +50,7 @@ const positive = evaluateAinunTtsDispatch(
 );
 assert.equal(positive.allowed, true, 'only synthetic fully approved provider should pass');
 assert.equal(positive.decision, 'ALLOW');
-const forgedCandidate = {
+const forgedCandidate: AinunProviderCandidate = {
   id: 'forged', name: 'forged ALLOW flag', capabilities: ['speech-generation'], availability: 'ready',
   costClass: 'self-host-compute', qualityScore: 1, latencyMs: 1, requiresCredential: false,
   licenseVerified: true, privacyReviewed: true, ttsLicenseDecision: 'ALLOW',
