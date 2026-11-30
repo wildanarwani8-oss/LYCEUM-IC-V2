@@ -151,3 +151,19 @@ Checkpoint details: `docs/PAK-GURU-AIDAN-PROVISIONAL-RASTER-RECONSTRUCTION-2026-
 - No hidden anatomy, 24-layer PSD, 24-part PNG pack or measured pivots are claimed.
 - Detailed report: `docs/PAK-GURU-AIDAN-LIKENESS-REVISION-CHECKPOINT-2026-12-01.md`.
 - Keep working on `ainun/phase-2-integration`; FREE-FIRST; do not merge to `main`.
+
+
+## 13. Native-resolution canonical pair inspection — 2026-12-01
+
+Both co-equal canonical PNGs were materialized from the Library, opened at native resolution, and their dimensions, RGB mode and SHA-256 hashes verified against the repository's recorded Git blobs:
+
+- Pointing hero poster: 1672×941 RGB; SHA-256 `00ecfac25e1b6180216b70c84eb7813fab548705679608c2d5f6f4123e706c75`.
+- Arms-crossed hero / turnaround poster: 1672×941 RGB; SHA-256 `ba2e47b2a3cf399132f689cdd98af22a67e3a7a5bf711fec9a2b3587d843bfbc`.
+
+Visual authority is unchanged: both posters are co-equal, immutable references. The pointing poster supplies pointing-pose identity and costume authority; the second supplies the distinct arms-crossed pose and turnaround guidance. Never combine their arm geometry.
+
+Important production limitation confirmed by direct visual inspection: the central pointing figure is overlapped by the tiger and skeleton and the lower body is obscured by the title banner. The second poster is a separate arms-crossed pose. Small inset full-body/turnaround views are reference aids, not sufficiently isolated production cutouts. These two posters cannot by themselves supply exact 24-part alpha contours or reveal all hidden anatomy.
+
+The archived former character sheet and exploratory sheets remain supporting material only. No guessed pixel bounds, cut masks, hidden anatomy, pivots or production layer exports are approved by this inspection. The old coarse review windows are explicitly archived as historical planning notes and must not be used as production cut coordinates.
+
+**Next artwork gate:** create or obtain an isolated, owner-approved full-body pointing master that matches both canonical posters; reconstruct occluded anatomy; review the result; then create genuine PSD layers and aligned PNG exports. Until then, keep the PSD/PNG/rig production gates pending.
