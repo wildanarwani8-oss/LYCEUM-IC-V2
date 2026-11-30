@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "audit_date": "2026-11-30",
+  "status": "source_artwork_audit_only_not_production_art",
+  "canonical_reference": {
+    "filename": "Lembar Karakter Kelas Santai(2).png",
+    "library_file_id": "file_000000009fac8211ae52fe10aab15d56",
+    "dimensions_px": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+    "role": "identity and design authority; composite model sheet"
+  },
+  "stage_2a_reference_package": {
+    "filename": "Pak-Guru-Aidan-Stage-2A-Reference-QC.zip",
+    "library_file_id": "file_00000000663c8207ab6a33fd07de48bb",
+    "bytes": 4431842,
+    "sha256": "2a1954c27f4bf9872843cdf23025641b708bf0d552f8f7531ebcee4135e153d3",
+    "contents": [
+      "Aidan-Reference-Atlas-QC.jpg",
+      "aidan-primary-face-reference.png",
+      "aidan-front-turnaround-source-panel.png",
+      "aidan-expression-reference-strip.png",
+      "aidan-gesture-reference-panel.png",
+      "pak-guru-aidan-front-turnaround.png",
+      "Pak-Guru-Aidan-Working-Master.psd",
+      "PRODUCTION-STATUS.md"
+    ]
+  },
+  "working_master_psd": {
+    "filename": "Pak-Guru-Aidan-Working-Master.psd",
+    "bytes": 4380499,
+    "sha256": "7eff8512438d1c8438bd7004156faa2f0805489c312c72ff4dc27ee9c98e7d7d",
+    "dimensions_px": [
+      1536,
+      1024
+    ],
+    "color_mode": "RGB",
+    "bit_depth": 8,
+    "channels": 3,
+    "binary_layer_record_count": 1,
+    "audit_method": "Read PSD header and layer/mask section length; parsed signed layer count from layer-info section",
+    "verdict": "flattened_single_layer_psd_not_editable_character_master",
+    "discrepancy": "The bundled PRODUCTION-STATUS.md describes separate canonical-reference and extracted-character layers, but the PSD binary contains one layer record. The binary takes precedence for editability claims."
+  },
+  "provisional_cutout": {
+    "filename": "Pak-Guru-Aidan-Pointing-Cutout-Cleaned.png",
+    "library_file_id": "file_0000000090488207a3d1b61ac7294b12",
+    "bytes": 742943,
+    "sha256": "9b98c20dff6260ac8f69024ed349c5091a6fe2a95cf2e7d0078f4d471cd3c928",
+    "dimensions_px": [
+      900,
+      1200
+    ],
+    "color_mode": "RGBA",
+    "status": "flattened_whole_character_review_cutout"
+  },
+  "production_readiness": {
+    "editable_psd_master": false,
+    "independent_body_part_layers": 0,
+    "independent_png_exports": 0,
+    "reconstructed_occlusion": false,
+    "measured_pivots": false,
+    "runtime_manifest": false,
+    "production_asset_integrity": "NOT_VERIFIED"
+  },
+  "next_gate": [
+    "Create a high-resolution neutral/front master from the locked canonical references; do not upscale the tiny turnaround crop as final art.",
+    "Build 24 meaningful named PSD layers in the approved draw order.",
+    "Reconstruct concealed anatomy at shoulders, elbows, wrists, neck/collar, torso/jacket, hips and trouser overlaps.",
+    "Keep mutually exclusive hand variants as visibility-controlled alternatives.",
+    "Export 24 aligned transparent RGBA PNGs at 900x1200.",
+    "Measure pivots from the final artwork, then create the runtime manifest.",
+    "Perform composite, edge, identity, expression, gesture and framing QC before integration."
+  ]
+}
