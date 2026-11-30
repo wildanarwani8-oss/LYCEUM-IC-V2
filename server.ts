@@ -262,6 +262,12 @@ async function startServer() {
   });
 
   app.get('/api/ainun/voice/benchmarks/audio/:filename', (req, res) => {
+    // Audio contains benchmark output and must never become public merely because
+    // local session auth is disabled (including the production default).
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Voice benchmark audio is unavailable while authentication is disabled.' });
+      return;
+    }
     const filename = String(req.params.filename ?? '');
     if (!/^vjob-[a-f0-9-]{36}\.wav$/.test(filename)) {
       res.status(400).json({ error: 'Nama sampel audio tidak valid.' });
