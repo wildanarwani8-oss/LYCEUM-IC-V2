@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:ainun-design": "tsx scripts/verify-ainun-design-registry.ts"
+    "test:ainun-design": "tsx scripts/verify-ainun-design-registry.ts",
+    "ainun:companion": "node companion/server.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
