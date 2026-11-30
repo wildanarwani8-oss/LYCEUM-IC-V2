@@ -337,3 +337,16 @@ For a fresh chat, the CEO can use:
 - CI runs for commits `c7f33a0...` and `862a2cb...` were in progress at checkpoint time; the test commit CI run had not yet appeared in the latest poll. Do not claim these changes passed until final CI conclusions are fetched.
 - HTTP-level integration tests remain outstanding. Worker authentication still uses one shared token; any holder can assert a node ID, so per-node identity/credential binding is a required security design before exposing workers beyond a trusted local environment.
 - PR #11 remains open and Draft; latest fetched mergeable state before these commits was true. Re-fetch PR state after CI. No merge, deployment, release, paid service, live worker, or cloud benchmark.
+
+
+### 2026-11-30 — Express app factory and HTTP integration coverage
+
+- Extracted the Express route construction into exported `createApp({ attachFrontend? })`. The production/development startup path still calls the factory with `attachFrontend: true`, then listens on the existing port 3000. Importing the module from tests no longer starts a server; direct CLI execution remains guarded by the entrypoint check.
+- Added ephemeral-loopback HTTP tests with isolated temporary working directories:
+  - `scripts/test-voice-http-disabled.ts`: confirms benchmark list/export/write/audio endpoints fail closed with HTTP 503 when local auth is disabled; worker routes return 503 without a configured token, 401 for an invalid token, and accept a valid token; checks worker queue creation and intentionally public sanitized operational status.
+  - `scripts/test-voice-http-local-auth.ts`: confirms benchmark and operational status routes return 401 without a browser session; verifies login cookie, authenticated benchmark/status reads and admin CSV export; confirms worker endpoints remain separately token-gated.
+- Added package scripts `test:voice-http-disabled` and `test:voice-http-local-auth`, and CI steps for both.
+- Full CI run `46468063786` on commit `5447c1c23fa84cc91ac448d8914d8f8d6d44c681` completed with conclusion `success`; TypeScript, auth, audio, orchestrator, both HTTP suites, all existing validators, and production build passed.
+- Early test commits `6cbfa39...` and `6920a27...` failed TypeScript due to an invalid test server type declaration; corrected in `2e62e45...`. The final CI run includes the corrected files and passed all steps.
+- Security design before replacing shared worker token: admin-authenticated node provisioning should issue a high-entropy one-time credential; persist only its SHA-256 digest; derive node identity from the credential rather than accepting `nodeId` from request bodies; bind heartbeat, claim, renew, and completion to that authenticated identity; support admin revocation/rotation; never let heartbeat self-assign privileged capabilities. Keep HTTPS mandatory off loopback. Shared token must remain limited to trusted local development and be disabled for any untrusted worker deployment.
+- Current PR #11 remains Draft/open and unmerged. No deployment, release, paid service, live worker, or cloud benchmark.
