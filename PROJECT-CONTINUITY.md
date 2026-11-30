@@ -574,3 +574,16 @@ For a fresh chat, the CEO can use:
 - Hardening follow-up: evaluator now requires attribution declaration and complete nested revisions/licenses/dataset/review records; fixture tests cover missing attribution and missing reference-voice license. Manifest JSON Schema also makes attribution mandatory. Documentation fixture matrix now matches the implemented cases.
 - Final code/test CI verification: run `46481294581` for evaluator/test commit `11982bf6acd714d905bc3b3aed7458c7a5812558` completed with final job conclusion `success`; static registry validation and synthetic policy fixture steps both succeeded. Subsequent changes were schema/documentation-only (`d6397a0b...`, `0bcfac30...`); no evaluator/test code changed after the successful run.
 - Latest intended working branch remains `ainun/voice-orchestrator-tests`; keep PR #11 Draft/open and do not merge. Runtime and monetized provider eligibility remain disabled.
+
+
+### 2026-12-01 — License Gate wired into AINUN TTS provider selection and task routing
+
+- Added `src/ai/ainunTtsProviderSelection.ts` as the TTS task entry point. It calls the canonical `evaluateTtsLicense()` for every exact manifest/provider capability pair, attaches the decision and reason codes, checks runtime readiness separately, and delegates eligible candidates to the generic task router.
+- Updated `src/ai/ainunOrchestration.ts` with `AinunRoutingContext.monetizedJob` and per-candidate `ttsLicenseDecision`. For monetized `speech-generation`, the router requires the explicit decision `ALLOW`; `licenseVerified: true` alone cannot bypass this filter.
+- Runtime readiness is independent from license approval: the TTS selector only marks a candidate ready if its capability record has both `status: approved` and `runtimeEnabled: true`. Current Laras and Qwen registry entries remain runtime-disabled.
+- No automatic browser/provider fallback is added. If every candidate is blocked, the route returns an empty selection plus per-provider decision/reason codes.
+- Added `scripts/test-ainun-tts-provider-selection.ts` integration fixtures: synthetic fully-approved provider selected in mock; Laras and Qwen real manifests excluded as REVIEW_REQUIRED; Piper News TTS denied; missing/REVIEW_REQUIRED/DENY decisions and boolean-only license flags cannot pass; runtime-disabled candidates cannot pass; no silent fallback.
+- Added `docs/AINUN-TTS-ROUTING-INTEGRATION.md`, package script `test:ainun-tts-provider-selection`, and expanded `.github/workflows/ainun-tts-license-gate.yml` to run the integration test with Node 22 built-in TypeScript stripping. No package installation step.
+- GitHub Actions run `46482247277` completed successfully. Static manifest/registry validation, policy fixtures, and the new provider-selection/task-router integration fixture all passed.
+- No provider invocation, audio synthesis, model download, dependency installation, runtime/service activation, paid API, merge, deployment or release. Branch remains `ainun/voice-orchestrator-tests`; PR #11 remains open/Draft and unmerged.
+- Current production posture: Laras/Qwen remain non-routable (license review + runtime disabled); Piper News TTS remains denied for monetized output. Only the synthetic mock fixture demonstrates the ALLOW path.
