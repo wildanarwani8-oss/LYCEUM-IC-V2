@@ -18,6 +18,18 @@ try {
     () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: '   ' }),
     /Teks benchmark wajib diisi/i,
   );
+  assert.throws(
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji bahasa.', language: 'xx' }),
+    /Bahasa benchmark tidak didukung/i,
+  );
+  assert.throws(
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji tempo.', paceRate: 2 }),
+    /Pace rate harus berada/i,
+  );
+  assert.throws(
+    () => orchestrator.createDistributedBenchmarkJob({ providerId: 'kokoro-tts', text: 'Uji suara.', voiceId: 'x'.repeat(101) }),
+    /Voice ID maksimal/i,
+  );
 
   orchestrator.heartbeatVoiceNode({
     id: 'node-local-01',
@@ -31,6 +43,10 @@ try {
     text: 'Halo, ini pengujian worker lokal.',
   });
   assert.equal(job.status, 'queued');
+  assert.equal(job.language, 'id');
+  assert.equal(job.voiceId, null);
+  assert.equal(job.paceRate, 1);
+  assert.equal(job.expressionStyle, 'neutral');
   assert.throws(
     () => orchestrator.claimDistributedBenchmarkJob('unknown-node'),
     /Node belum terdaftar/i,

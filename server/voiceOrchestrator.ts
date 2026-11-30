@@ -20,7 +20,10 @@ export type DistributedVoiceJob = {
   kind: 'benchmark';
   providerId: string;
   text: string;
-  language: 'id';
+  language: 'id' | 'su' | 'en' | 'ar' | 'ja' | 'ko' | 'ru';
+  voiceId: string | null;
+  paceRate: number;
+  expressionStyle: string;
   status: 'queued' | 'running' | 'completed' | 'failed';
   assignedNodeId: string | null;
   createdAt: string;
@@ -172,6 +175,21 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   if (!['kokoro-tts', 'piper-tts'].includes(providerId) || !VOICE_PROVIDERS.some((provider) => provider.id === providerId)) throw new Error('Hanya kandidat lokal FREE-FIRST yang diizinkan untuk antrean benchmark.');
   const text = String(value.text ?? '').trim();
   if (!text || text.length > MAX_TEXT_LENGTH) throw new Error(`Teks benchmark wajib diisi (maks. ${MAX_TEXT_LENGTH} karakter).`);
+  const supportedLanguages = ['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'] as const;
+  const requestedLanguage = String(value.language ?? 'id');
+  if (!supportedLanguages.includes(requestedLanguage as typeof supportedLanguages[number])) {
+    throw new Error('Bahasa benchmark tidak didukung.');
+  }
+  const voiceIdValue = value.voiceId == null ? '' : String(value.voiceId).trim();
+  if (voiceIdValue.length > 100) throw new Error('Voice ID maksimal 100 karakter.');
+  const paceRate = value.paceRate == null ? 1 : Number(value.paceRate);
+  if (!Number.isFinite(paceRate) || paceRate < 0.75 || paceRate > 1.5) {
+    throw new Error('Pace rate harus berada pada rentang 0.75 sampai 1.5.');
+  }
+  const expressionStyle = String(value.expressionStyle ?? 'neutral').trim();
+  if (!expressionStyle || expressionStyle.length > 160) {
+    throw new Error('Expression style wajib diisi (maks. 160 karakter).');
+  }
   const state = refreshState(readState());
   if (state.jobs.filter((job) => job.status === 'queued' || job.status === 'running').length >= 100) {
     throw new Error('Antrean benchmark mencapai batas 100 job aktif.');
@@ -179,7 +197,9 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   const now = new Date().toISOString();
   const job: DistributedVoiceJob = {
     id: `vjob-${crypto.randomUUID()}`, kind: 'benchmark', providerId, text,
-    language: 'id', status: 'queued', assignedNodeId: null,
+    language: requestedLanguage as DistributedVoiceJob['language'],
+    voiceId: voiceIdValue || null, paceRate, expressionStyle,
+    status: 'queued', assignedNodeId: null,
     createdAt: now, updatedAt: now, leaseExpiresAt: null, result: null, error: null,
   };
   state.jobs.push(job);

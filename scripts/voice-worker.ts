@@ -41,6 +41,7 @@ async function heartbeat(): Promise<{ id: string; name: string; maxConcurrency: 
 async function executeOneJob(): Promise<boolean> {
   const claimed = await request<{ job: null | {
     id: string; providerId: string; text: string; language: string;
+    voiceId: string | null; paceRate: number; expressionStyle: string;
   }  }>(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, {});
   if (!claimed.job) return false;
 
@@ -59,6 +60,9 @@ async function executeOneJob(): Promise<boolean> {
         providerId: job.providerId,
         text: job.text,
         language: job.language,
+        voiceId: job.voiceId,
+        paceRate: job.paceRate,
+        expressionStyle: job.expressionStyle,
         format: 'wav',
       }),
       signal: AbortSignal.timeout(10 * 60_000),

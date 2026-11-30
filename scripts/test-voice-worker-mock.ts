@@ -75,9 +75,16 @@ try {
     }
     let body = '';
     for await (const chunk of req) body += chunk;
-    const input = JSON.parse(body) as { providerId: string; text: string; format: string };
+    const input = JSON.parse(body) as {
+      providerId: string; text: string; format: string; language: string;
+      voiceId: string | null; paceRate: number; expressionStyle: string;
+    };
     assert.equal(input.providerId, 'kokoro-tts');
     assert.equal(input.format, 'wav');
+    assert.equal(input.language, 'su');
+    assert.equal(input.voiceId, 'id-local-voice-01');
+    assert.equal(input.paceRate, 1.1);
+    assert.equal(input.expressionStyle, 'warm educational');
     assert.ok(input.text.length > 0);
     if (input.text.includes('simulate runtime failure')) {
       res.writeHead(503, { 'content-type': 'application/json' }).end(JSON.stringify({ error: 'mock inference unavailable' }));
@@ -109,16 +116,18 @@ try {
   assert.equal(provision.status, 201);
   const provisioned = await provision.json() as { node: { id: string }; token: string };
 
-  const enqueue = async (text: string) => {
+  const enqueue = async (text: string, options: Record<string, unknown> = {}) => {
     const response = await fetch(`${coordinatorUrl}/api/ainun/voice/jobs`, {
       method: 'POST', headers: adminHeaders,
-      body: JSON.stringify({ providerId: 'kokoro-tts', text }),
+      body: JSON.stringify({ providerId: 'kokoro-tts', text, ...options }),
     });
     assert.equal(response.status, 201);
     return (await response.json() as { job: { id: string; status: string } }).job;
   };
 
-  const firstJob = await enqueue('End-to-end mock TTS WAV success.');
+  const firstJob = await enqueue('End-to-end mock TTS WAV success.', {
+    language: 'su', voiceId: 'id-local-voice-01', paceRate: 1.1, expressionStyle: 'warm educational',
+  });
   worker = spawn(process.execPath, ['scripts/voice-worker.ts'], {
     cwd: originalCwd,
     env: {
