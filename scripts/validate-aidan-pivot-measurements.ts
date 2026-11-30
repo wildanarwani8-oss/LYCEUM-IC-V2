@@ -33,6 +33,7 @@ export function validatePivotReportStructure(report:any,contract:any){
    const paths=layers.map((x:any)=>x?.path);
    if(new Set(paths).size!==24||paths.some((p:any)=>!safeRelative(p))) errors.push('PNG asset paths must be safe, unique relative paths');
    if(layers.some((x:any)=>!isRecord(x)||!/^[a-f0-9]{64}$/.test(x.sha256||''))) errors.push('Every PNG asset record requires a SHA-256');
+   for(const layer of layers){const expectedName=contract.layer_export_filename?.[layer.layer_id];if(!expectedName||path.basename(layer.path)!==expectedName)errors.push(`${layer.layer_id}: PNG path must use spec filename ${expectedName||'(missing from contract)'}`);}
   }
  }
  const joints=contract.required_joints;
