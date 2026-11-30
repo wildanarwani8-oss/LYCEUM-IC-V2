@@ -116,3 +116,15 @@ This section supersedes any earlier broad statement that Piper's Indonesian voic
 - Qwen fine-tune model card and base reference: https://huggingface.co/alkhrzmy/qwen3-tts-0.6b-sundanese
 - Qwen official base card: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base
 - OpenSLR SLR44 CC-BY-SA 4.0 source: https://www.openslr.org/44
+
+
+## 2026-12-01 — Correction and extension: Gemini, Kokoro and current Piper provenance
+
+This section supersedes the earlier Piper News TTS lineage note above. The current primary MODEL_CARD at `rhasspy/piper-voices/id/id_ID/news_tts/medium/MODEL_CARD` points to the Kaggle *Indic TTS Malayalam Speech Corpus* and says the model was fine-tuned from U.S. English `lessac`. The card does not establish how those sources relate to the Indonesian model. The earlier association with `s-sakti/data_indsp_news_tts` is not supported by the current card and is withdrawn. That separate INDspeech repository does declare CC-BY-NC-SA-4.0, but its terms must not be assigned to this Piper voice without lineage evidence. Piper News TTS is now UNKNOWN / REVIEW_REQUIRED, not DENY on that prior basis.
+
+- **Gemini TTS:** current Google docs list `gemini-3.8-flash-tts` and `gemini-3.8-flash-lite-tts`; Indonesian is supported, while Sundanese is not listed. The Google API Additional Terms effective 2026-03-23 say the API cannot be used as part of an application directed to or likely accessed by people under 18. Since LYCEUM's educational product includes children, Gemini is blocked for embedded LYCEUM use pending written Google clarification or a genuinely adult-only product boundary. Unpaid service prompts/responses may be used to improve Google services and human reviewers may process them; do not submit sensitive, confidential or personal information. Google does not claim ownership of generated content, but customers remain responsible and applicable law may require attribution. Voice replication needs consent audio and custom voice resources have documented retention TTLs.
+- **Kokoro-82M:** Apache-2.0 weights, MIT inference code, GPL-3.0 `espeak-ng` dependency. Official voice catalogue lists English (US/UK), Japanese, Mandarin, Spanish, French, Hindi, Italian and Brazilian Portuguese; Indonesian and Sundanese are absent. Upstream describes permissive/public-domain/synthetic training data and names Koniwa (CC-BY-3.0) and SIWIS (CC-BY-4.0), but does not publish a complete per-voice data manifest. Do not create id/su manifests for this model.
+- **Piper Indo Goreng:** PiperHub lists Indonesian, one speaker (`voice-0`), 22,050 Hz, no related dataset, and license "not specified". Engine MIT does not license this voice artifact. Keep UNKNOWN / REVIEW_REQUIRED.
+- Exact evidence, terms, model IDs, required rights-holder proof, registry decisions and test coverage are in [GEMINI-KOKORO-PIPER-LICENSE-AUDIT.md](./GEMINI-KOKORO-PIPER-LICENSE-AUDIT.md).
+
+No model weights were fetched; no dependency/runtime was installed or started; no API was called; no audio was generated.
