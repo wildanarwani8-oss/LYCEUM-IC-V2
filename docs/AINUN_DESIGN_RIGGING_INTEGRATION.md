@@ -30,7 +30,7 @@ The browser/server application cannot directly control native desktop applicatio
 
 ## File-format policy
 
-- **PSD:** preserve layer structure only where the chosen application and test fixture demonstrate reliable round-trip support. Never promise full Photoshop compatibility based only on opening a file. A read-only header preflight now validates PSD v1 signature, dimensions, channels, bit depth, and color mode from supplied bytes; it does **not** inspect layers, decode image data, support PSB, or modify files.
+- **PSD:** preserve layer structure only where the chosen application and test fixture demonstrate reliable round-trip support. Never promise full Photoshop compatibility based only on opening a file. A read-only header preflight now validates PSD v1 signature, the 30,000-pixel-per-side PSD dimension limit, channels, bit depth, and color mode from supplied bytes; it does **not** inspect layers, decode image data, support PSB, or modify files.
 - **CDR:** treat CorelDRAW's native format as application-specific. Do not claim Inkscape or another general vector editor can reliably round-trip CDR files.
 - **AI:** prefer a tested Illustrator-native workflow when native editability is required. PDF interchange may be useful for preview/print but can lose Illustrator-specific editability.
 - **PNG/JPG/WEBP:** suitable for raster previews and rendered exports; they do not preserve editable layer structures.
