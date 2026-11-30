@@ -278,3 +278,16 @@ For a fresh chat, the CEO can use:
 - The canonical model sheet is a composite reference, not source-separated art. The available 900×1200 pointing cutout is flattened and provisional; the reference turnaround crop is too small/soft to serve as final-resolution character artwork. No 24-part separation, hidden-anatomy reconstruction, measured pivots, production PNG pack or runtime manifest can honestly be produced from these files by simple extraction.
 - Existing 24-part worksheet and layering brief are internally aligned with runtime draw order; they specify the art tasks and overlap requirements but are planning documents only.
 - No PSD was fabricated from flattened artwork, no guessed anatomy or pivots were inserted, and no runtime assets were replaced. The next valid production step requires creating/reconstructing the high-resolution neutral/front character artwork against the locked references, then authoring the 24 real editable layers and exporting aligned PNGs after visual QC.
+
+
+### 2026-11-30 — PSD master authoring contract prepared
+
+- Re-verified branch `ainun/phase-2-integration` and prior HEAD `05045fcadb7779d61556e94959c146a691520d0b` before changes.
+- Re-read the 24-entry authoring worksheet and pointing-pose layering brief. Confirmed all 24 worksheet entries remain `pending_artwork_separation`; all pivots and alpha-mask references remain null. The character-pack manifest path queried during this pass returned 404; no such manifest is claimed present.
+- Added `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json`: exact 24 content-layer contract, five PSD folder groups, mutually exclusive hand variants, occlusion rules, proposed 1800×2400 PSD / 900×1200 runtime export relationship, pivot measurement rules, and evidence-based QC gates. Status is explicitly preparation-only; no artwork or PSD was generated.
+- Added the authoring-spec reference and its provisional canvas qualification to the asset README.
+- Commit: `affaee7166e45b35204d165929e41c207265f388` — https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/commit/affaee7166e45b35204d165929e41c207265f388
+- Verified the new file by fetching it back from GitHub: 24 entries, 5 groups, 2 hand-variant visibility sets, export target 24 PNGs. Branch HEAD confirmed at this commit.
+- CI run `46336780839` was observed in progress immediately after commit; do not report it as passed until a completed success conclusion is observed. Combined commit status endpoint returned an empty statuses array at that moment.
+- Production status remains **NOT VERIFIED**: no approved high-resolution full-body master, editable 24-layer PSD, 24 independent PNG exports, reconstructed occlusion, measured pivots, or runtime manifest. No image generation was attempted in this session. No merge, deployment, release, or paid activation occurred.
+- Next: finish the approved high-resolution master artwork when image generation is available, then build the real 24-layer PSD and verify its binary layer records before PNG export and pivot measurement.
