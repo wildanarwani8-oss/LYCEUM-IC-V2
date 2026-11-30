@@ -1,15 +1,6 @@
-import os from 'node:os';
-
 const coordinatorUrl = (process.env.AINUN_VOICE_NODE_URL ?? '').replace(/\/$/, '');
 const token = process.env.AINUN_VOICE_NODE_TOKEN ?? '';
-const nodeId = (process.env.AINUN_VOICE_NODE_ID ?? os.hostname()).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
-const nodeName = process.env.AINUN_VOICE_NODE_NAME ?? os.hostname();
 const runtimeUrl = (process.env.AINUN_LOCAL_TTS_URL ?? '').replace(/\/$/, '');
-const capabilities = (process.env.AINUN_VOICE_CAPABILITIES ?? '')
-  .split(',')
-  .map((item) => item.trim())
-  .filter(Boolean);
-const maxConcurrency = Math.min(4, Math.max(1, Math.floor(Number(process.env.AINUN_VOICE_MAX_CONCURRENCY) || 1)));
 const pollMs = Math.max(2_000, Number(process.env.AINUN_VOICE_POLL_MS) || 5_000);
 const heartbeatMs = Math.max(10_000, Number(process.env.AINUN_VOICE_HEARTBEAT_MS) || 30_000);
 
@@ -24,7 +15,6 @@ const runtime = new URL(runtimeUrl);
 if (runtime.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(runtime.hostname)) {
   throw new Error('AINUN_LOCAL_TTS_URL wajib HTTPS kecuali inference service loopback lokal.');
 }
-if (capabilities.length === 0) throw new Error('AINUN_VOICE_CAPABILITIES wajib memuat provider ID yang benar-benar tersedia pada node ini.');
 
 const headers = { 'content-type': 'application/json', 'x-ainun-node-token': token };
 let stopping = false;
@@ -41,21 +31,22 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
   return payload;
 }
 
-async function heartbeat(): Promise<void> {
-  await request(`${coordinatorUrl}/api/ainun/voice/nodes/heartbeat`, {
-    id: nodeId, name: nodeName, capabilities, maxConcurrency,
-  });
+async function heartbeat(): Promise<{ id: string; name: string; maxConcurrency: number; capabilities: string[] }> {
+  const result = await request<{ node: { id: string; name: string; maxConcurrency: number; capabilities: string[] } }>(
+    `${coordinatorUrl}/api/ainun/voice/nodes/heartbeat`, {},
+  );
+  return result.node;
 }
 
 async function executeOneJob(): Promise<boolean> {
   const claimed = await request<{ job: null | {
     id: string; providerId: string; text: string; language: string;
-  } }>(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, { nodeId });
+  }  }>(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, {});
   if (!claimed.job) return false;
 
   const job = claimed.job;
   const leaseTimer = setInterval(() => {
-    void request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/renew`, { nodeId })
+    void request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/renew`, {})
       .catch((error) => console.error('[voice-worker] lease renewal failed:', error instanceof Error ? error.message : error));
   }, 60_000);
   try {
@@ -83,7 +74,6 @@ async function executeOneJob(): Promise<boolean> {
     const completed = await request<{ job: unknown }>(
       `${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`,
       {
-        nodeId,
         status: 'completed',
         result: {
           audioBase64: sample.audioBase64,
@@ -101,7 +91,7 @@ async function executeOneJob(): Promise<boolean> {
     const message = error instanceof Error ? error.message : 'Unknown worker error';
     try {
       await request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`, {
-        nodeId, status: 'failed', error: message.slice(0, 900),
+        status: 'failed', error: message.slice(0, 900),
       });
     } catch (reportError) {
       console.error('[voice-worker] could not report job failure:', reportError);
@@ -138,13 +128,14 @@ async function jobLoop(workerIndex: number): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  const node = await heartbeat();
   console.info('[voice-worker] starting', {
-    nodeId, nodeName, capabilities, maxConcurrency, coordinatorUrl, runtimeUrl,
+    nodeId: node.id, nodeName: node.name, capabilities: node.capabilities,
+    maxConcurrency: node.maxConcurrency, coordinatorUrl, runtimeUrl,
   });
-  await heartbeat();
   await Promise.all([
     heartbeatLoop(),
-    ...Array.from({ length: maxConcurrency }, (_, index) => jobLoop(index + 1)),
+    ...Array.from({ length: node.maxConcurrency }, (_, index) => jobLoop(index + 1)),
   ]);
 }
 
