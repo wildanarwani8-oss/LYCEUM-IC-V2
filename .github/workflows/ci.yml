@@ -6,10 +6,12 @@ on:
       - main
       - feat/trio-character-animation
       - ainun/phase-2-integration
+      - ainun/voice-intelligence-auth-reconcile
   pull_request:
     branches:
       - main
       - ainun/phase-2-integration
+      - ainun/multi-user-auth-local
 
 permissions:
   contents: read
@@ -30,6 +32,8 @@ jobs:
         run: bun run lint
       - name: Local authentication tests
         run: bun run test:auth
+      - name: Voice audio analysis regression tests
+        run: bun run test:audio
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
       - name: Character motion tests
