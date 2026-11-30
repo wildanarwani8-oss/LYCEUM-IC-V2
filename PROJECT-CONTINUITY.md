@@ -401,3 +401,15 @@ For a fresh chat, the CEO can use:
 - CI diagnostic for the first mock-worker commits found a TypeScript strict-nullability error in the test's child-process shutdown assertion (`worker` possibly undefined). Corrected by capturing and asserting the spawned process handle before using it; commit `baae52d98f401fb9868672ecb4fdfdf511af335f`. The earlier failed run was a test compile error, not a runtime or production worker failure. A fresh CI run for the corrected head is pending.
 
 - Mock local worker end-to-end CI is now VERIFIED SUCCESS on commit `589e9ce1e2bbf86bd2d9ed02c6878c6a0e158903`, run `46472672544`. The job log explicitly reports: “Mock voice worker integration passed: authenticated heartbeat, claim, local WAV synthesis, success/failure reporting, WAV persistence, credential revocation and graceful shutdown.” All CI steps, including TypeScript validation and production build, completed successfully. This is a mock runtime test only, not proof of compatibility with a real Kokoro/Piper installation.
+
+
+### 2026-12-01 — Latest-head CI and Kokoro/Piper compatibility audit
+
+- Re-fetched PR #11, branch HEAD, CI run history, worker source, mock integration, coordinator, provider registry and downstream audio engine.
+- PR #11 remains open, Draft, unmerged; HEAD at audit start was `7b467eaf3cf2f14103b08baab8f3a30f3c104f37`.
+- CI run `46472813190` for that exact HEAD completed with conclusion `success`. All workflow steps passed, including TypeScript, auth, voice orchestration, HTTP route suites, mock worker integration, PSD/PNG/pivot validators, timeline validation and production build.
+- Added `docs/VOICE-WORKER-RUNTIME-COMPATIBILITY-AUDIT.md` (commit `b0bfc890fc2e57c67355591dc0fb6195c5eaf7c0`). It records the current runtime contract, gaps, and safe next implementation sequence.
+- Audit findings: distributed jobs are hard-coded to Indonesian and have no input voice selection, pace or expression controls; worker uses a generic `POST /synthesize` JSON contract; mock coverage exercises only the Kokoro provider ID; no real Kokoro/Piper runtime has been run. Coordinator WAV validation is structural, while downstream audio analysis expects uncompressed integer PCM 16-bit WAV with valid block alignment.
+- Next: define provider-neutral request/response types; implement and fixture-test separate Kokoro/Piper adapters; strengthen audio-profile validation and failure cases; only then consider an opt-in local smoke test with an already-installed runtime.
+- No model download, live inference activation, cloud benchmark, paid API, merge, deployment or release. FREE-FIRST and CEO approval gates remain active.
+- Production compatibility status: **NOT VERIFIED**; only the mock integration is verified.
