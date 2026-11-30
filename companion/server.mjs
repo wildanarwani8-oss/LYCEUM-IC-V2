@@ -71,6 +71,9 @@ const server = createServer(async (req, res) => {
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Authorization, Content-Type',
       'Access-Control-Max-Age': '300',
+      ...(req.headers['access-control-request-private-network'] === 'true'
+        ? { 'Access-Control-Allow-Private-Network': 'true' }
+        : {}),
       Vary: 'Origin',
     });
     return res.end();
