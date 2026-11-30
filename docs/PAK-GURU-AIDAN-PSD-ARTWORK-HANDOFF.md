@@ -1,0 +1,248 @@
+# Pak Guru Aidan — PSD Master & Raster Artwork Handoff
+
+**Project:** LYCEUM | IX  
+**Workstream:** Pak Guru Aidan — PSD Master, Raster Rig & Animation  
+**Prepared:** 30 November 2026  
+**Status:** Artist handoff brief prepared from the existing repository contract. This is not artwork, a PSD, or production acceptance evidence.
+
+## 1. Purpose and authority
+
+This brief consolidates the existing PSD authoring specification, raster export contract, pivot contract, and visual-QC gates into one artist/editor handoff. It does not supersede those source contracts.
+
+**Authority order**
+1. CEO-approved Pak Guru Aidan identity and canonical model sheet, once explicitly identified by the project owner.
+2. Existing code-side contracts in `public/assets/characters/pak-guru-aidan/`.
+3. This brief as a production checklist.
+
+If this brief conflicts with the source contracts, stop and resolve the discrepancy; do not silently edit the specification.
+
+## 2. Status labels
+
+- **APPROVED / LOCKED:** decisions explicitly recorded in the handover or existing accepted technical contract. Preserve them.
+- **PROPOSED:** a suggested value, not a final decision.
+- **PENDING:** requires source material, measurement, artist work, review, or owner confirmation.
+- **CONTRACT-DEFINED:** exact technical structure already present in the PSD authoring specification; do not rename or reorder it without explicit authorization.
+
+## 3. Character identity — APPROVED / LOCKED
+
+Preserve the approved Pak Guru Aidan identity:
+- Adult male teacher.
+- Short, neatly side-combed black hair.
+- Dark rectangular glasses.
+- Subtle moustache and light beard.
+- Black suit and black vest.
+- White open-collar shirt.
+- Approved face, expression language, body proportions, and overall identity must remain intact.
+
+**No redesign, face substitution, proportion changes, costume redesign, or invented alternate identity.**
+
+The approved visual direction may draw on both “Cinematic Classroom” and “Premium Character Poster”; neither is the sole final design.
+
+### Canonical visual source — PENDING OWNER CONFIRMATION
+
+The repository inventory records ten user-supplied PNG reference sheets. It classifies five as model-sheet candidates and five as poster/key-art candidates, but explicitly does not declare a CEO-approved canonical master.
+
+The actual ten source PNG bytes are not present in the repository tree at this checkpoint. The inventory document is metadata, not the images themselves.
+
+**Required owner action:** identify which supplied model sheet is the canonical source for production identity. Do not choose based on filename, apparent recency, or this brief. Poster/key-art compositions are not rig source artwork.
+
+## 4. Document and canvas requirements
+
+| Item | Status | Requirement |
+|---|---|---|
+| Editable master format | APPROVED / LOCKED | Layered Adobe PSD |
+| Content layers | CONTRACT-DEFINED | Exactly 24 real, named content layers |
+| Group folders | CONTRACT-DEFINED | Exactly five named folders below |
+| Master canvas | PROPOSED | 1800 × 2400 px (2× runtime); confirm framing/margins against final approved artwork before locking |
+| Runtime export canvas | APPROVED / LOCKED | 900 × 1200 px |
+| Aspect ratio | CONTRACT-DEFINED | 3:4 |
+| Color | CONTRACT-DEFINED | RGB, 8-bit, sRGB |
+| Background | CONTRACT-DEFINED | Transparent |
+| Registration | APPROVED / LOCKED | Every export retains identical full canvas and origin; no independent cropping |
+| Vector substitute | PROHIBITED | SVG is not an acceptable replacement for PSD or runtime PNGs |
+
+If the proposed 1800 × 2400 master canvas does not preserve the approved full-body framing and margins, stop and request owner confirmation before changing the proposal.
+
+## 5. Five PSD group folders — CONTRACT-DEFINED
+
+| Folder ID | PSD folder name | Members | Purpose |
+| 01-lower-body | 01 — Lower Body | `leg-left`, `leg-right` | Separate legs with concealed upper-thigh coverage behind the jacket hem. |
+| 02-body-core | 02 — Body Core | `torso`, `shirt`, `vest` | Continuous torso foundation, shirt and vest with reconstructed overlaps. |
+| 03-jacket-and-arms | 03 — Jacket & Arms | `jacket-back`, `arm-left-upper`, `arm-right-upper`, `arm-left-fore`, `arm-right-fore` | Jacket rear mass and independently rotatable upper arms and forearms. |
+| 04-hands-and-poses | 04 — Hands & Pose Variants | `hand-left`, `hand-right`, `hand-left-open`, `hand-right-open`, `hand-right-point` | Visibility-controlled hand alternatives; do not display mutually exclusive variants simultaneously. |
+| 05-head-and-face | 05 — Head & Face | `neck`, `head-base`, `hair`, `eyebrows`, `eyes`, `glasses`, `nose`, `mouth`, `facial-hair` | Head construction and facial overlays; preserve mouth/facial-hair stacking. |
+
+Group folders do not count toward the 24 content-layer total.
+
+## 6. Exact 24-layer map — CONTRACT-DEFINED
+
+Stack order is back-to-front. Preserve IDs, layer names, export filenames, and ordering exactly. The task descriptions guide reconstruction; they do not authorize changing the character design.
+
+| # | Layer ID / PSD name | Group | Runtime PNG | Authoring / reconstruction task | Art status |
+|---:|---|---|---|---|---|
+| 1 | `leg-left` | lower-body | `leg-left.png` | rear leg silhouette; hidden thigh and knee under jacket | Pending |
+| 2 | `leg-right` | lower-body | `leg-right.png` | front leg silhouette; reconstruct upper thigh behind jacket hem | Pending |
+| 3 | `torso` | body-core | `torso.png` | body silhouette beneath shirt, vest and jacket | Pending |
+| 4 | `shirt` | body-core | `shirt.png` | collar, placket and visible shirt panels | Pending |
+| 5 | `vest` | body-core | `vest.png` | vest front, buttons and lower hem | Pending |
+| 6 | `jacket-back` | jacket | `jacket-back.png` | shoulder and rear jacket mass behind torso and sleeves | Pending |
+| 7 | `arm-left-upper` | arms | `arm-left-upper.png` | upper sleeve behind forearm; reconstruct shoulder under jacket | Pending |
+| 8 | `arm-right-upper` | arms | `arm-right-upper.png` | hanging sleeve from shoulder to elbow | Pending |
+| 9 | `arm-left-fore` | arms | `arm-left-fore.png` | pointing sleeve/forearm; preserve overlap with torso | Pending |
+| 10 | `arm-right-fore` | arms | `arm-right-fore.png` | hanging sleeve and cuff; watch sits over cuff edge | Pending |
+| 11 | `hand-left` | hands | `hand-left.png` | pointing palm and finger base; separate pointing pose detail | Pending |
+| 12 | `hand-right` | hands | `hand-right.png` | hanging hand and fingers | Pending |
+| 13 | `hand-left-open` | hands | `hand-left-open.png` | alternate open hand; pose variant, not simultaneous | Pending |
+| 14 | `hand-right-open` | hands | `hand-right-open.png` | alternate open hand; pose variant, not simultaneous | Pending |
+| 15 | `hand-right-point` | hands | `hand-right-point.png` | alternate pointing hand; verify side naming against final pose | Pending |
+| 16 | `neck` | head | `neck.png` | neck under jaw and collar; extend beneath collar for head turns | Pending |
+| 17 | `head-base` | head | `head-base.png` | face and ears; reconstruct behind hair, glasses and facial features | Pending |
+| 18 | `hair` | head | `hair.png` | hair silhouette and internal fringe; extend under head edge | Pending |
+| 19 | `eyebrows` | face-details | `eyebrows.png` | left/right brows; keep independent if expressions need it | Pending |
+| 20 | `eyes` | face-details | `eyes.png` | eye whites, irises and lids; support blink/visemes | Pending |
+| 21 | `glasses` | face-details | `glasses.png` | frame and temples; maintain alignment with eyes | Pending |
+| 22 | `nose` | face-details | `nose.png` | nose shading/shape | Pending |
+| 23 | `mouth` | face-details | `mouth.png` | mouth shapes; viseme-ready variants required later | Pending |
+| 24 | `facial-hair` | face-details | `facial-hair.png` | moustache and beard; maintain identity across expressions | Pending |
+
+## 7. Mutually exclusive hand-pose variants
+
+Visibility must be controlled; never show alternatives simultaneously.
+
+| Set | Members | Rule |
+|---|---|---|
+| Left hand | `hand-left`, `hand-left-open` | Exactly one visible at a time |
+| Right hand | `hand-right`, `hand-right-open`, `hand-right-point` | Exactly one visible at a time |
+
+The layer contract describes `hand-left` as the pointing palm/finger base and `hand-right-point` as an alternate pointing hand. Verify left/right naming against the final approved pose; do not silently rename a layer.
+
+## 8. Hidden anatomy and overlap reconstruction — REQUIRED / PENDING
+
+Do not merely cut visible pixels from a flattened image. Reconstruct occluded anatomy so each moving part remains complete through its intended rotation.
+
+Required overlap coverage:
+1. Head base extends behind hair, ears, and facial overlays.
+2. Neck extends behind jaw and shirt collar.
+3. Torso foundation extends behind shirt, vest, jacket, and arms.
+4. Jacket-back extends beneath shoulders and arm joints.
+5. Upper arms extend beneath shoulder caps; forearms overlap upper arms at elbows.
+6. Hands overlap sleeve cuffs at wrists without transparent gaps.
+7. Trouser legs extend behind jacket hem and torso.
+
+No guessed anatomy should be accepted where the canonical reference does not provide enough evidence. Escalate ambiguous/occluded forms for artist reconstruction and owner review.
+
+## 9. Runtime PNG export contract — APPROVED / LOCKED
+
+Deliver exactly 24 separate PNG files:
+- RGBA with transparency.
+- Exactly 900 × 1200 px each.
+- Same canvas dimensions, registration, and origin.
+- Unique paths and non-empty, meaningful artwork in every layer.
+- No independent cropping.
+- No empty placeholders, duplicated whole-character layers, or flattened substitutes.
+- Filenames match the 24-layer map exactly.
+
+The composite of all exports in the prescribed back-to-front order must visually match the approved PSD master.
+
+## 10. Pivot measurement — PENDING; NEVER GUESS
+
+Pivot coordinates are measured only after final artwork and aligned runtime PNG exports are complete.
+
+Eight required anchors:
+`hip`, `neck`, `shoulder-left`, `elbow-left`, `wrist-left`, `shoulder-right`, `elbow-right`, `wrist-right`.
+
+Acceptance requires:
+- Two independent measurements per joint by distinct measurer IDs.
+- Evidence showing each landmark crosshair and pixel-coordinate readout.
+- Both observations within 1 px Euclidean distance.
+- Accepted coordinate is the arithmetic mean, rounded to 2 decimals.
+- Motion evidence per joint showing no gaps, detached seams/cuffs, clipping, or silhouette tearing.
+- Report SHA-256 binds the exact PSD and all 24 PNG exports.
+- PSD binary and PNG pack validation reports are both `ok:true` and bound to exact file hashes.
+
+Coordinate space is the 900 × 1200 runtime export, origin top-left. Never infer coordinates from proportions, bounding boxes, mockups, uncalibrated screenshots, or draft values.
+
+## 11. Acceptance gates and evidence tracker
+
+| Gate | Required evidence / acceptance | Status |
+|---|---|---|
+| Canonical source | Owner identifies one canonical model sheet; exact source bytes and hash recorded | PENDING |
+| Identity review | Face, proportions, hair, glasses, facial hair, suit, vest, shirt match approved identity | PENDING |
+| Canvas decision | Confirm full-body framing/margins; owner resolves proposed 1800 × 2400 master size | PENDING |
+| Editable PSD | Opens, saves, closes, reopens in target editor; exactly 24 named content layers and five folders | PENDING |
+| Occlusion | All seven overlap requirements reconstructed and visually reviewed | PENDING |
+| Hand variants | Left and right visibility sets are mutually exclusive and correctly named | PENDING |
+| PNG pack | Exactly 24 non-empty 900 × 1200 RGBA PNGs; unique, aligned, same origin | PENDING |
+| PSD binary validation | Validator returns `ok:true`; report binds exact PSD SHA-256 | PENDING |
+| PNG pack validation | Validator returns `ok:true`; all 24 file hashes match report | PENDING |
+| Visual QC | All 11 global and 24 per-layer checks pass; human review recorded | PENDING |
+| Composite parity | Reassembled PNG composite matches approved PSD master | PENDING |
+| Pivot measurements | Eight anchors × two independent measurements with evidence and tolerance met | PENDING |
+| Motion tests | All joints rotate without gaps, seams, clipping, or silhouette tearing | PENDING |
+| Production manifest | Created only after every prior gate passes; attestation binds accepted evidence | BLOCKED |
+
+### Visual QC minimum checks
+
+- Identity/costume match canonical model sheet.
+- Full-body silhouette complete, centered, and uncropped.
+- Every one of 24 layers contains meaningful independent artwork.
+- Hidden anatomy reconstructed behind overlaps.
+- Hand variants visibility-controlled and mutually exclusive.
+- PSD round-trip open/save/close/reopen confirms intended structure.
+- PNG exports are RGBA, 900 × 1200, non-empty, unique, and canvas-aligned.
+- Export composite matches approved master.
+- Measured pivots pass joint-rotation tests.
+- Light/dark edge QC and 16:9 plus 9:16 framing QC pass.
+
+CI contract fixtures are not human visual QC and do not prove production assets exist.
+
+## 12. Delivery package from artist/editor
+
+Submit:
+1. Editable layered PSD master.
+2. Folder containing exactly 24 runtime PNG exports, named per Section 6.
+3. Preview/composite PNG for review (supplementary only; not a substitute for PSD or layer exports).
+4. PSD binary validation report and exact PSD SHA-256.
+5. PNG pack validation report and per-file SHA-256 values.
+6. Completed visual QC report with reviewer/editor and editor round-trip details.
+7. Occlusion/reconstruction notes for any non-obvious hidden anatomy.
+8. Pivot measurement report and evidence, only after artwork/PNG acceptance.
+9. A delivery manifest listing filenames, dimensions, bytes, SHA-256, status, and date.
+
+Do not create a production raster manifest from placeholders or before pivot evidence is accepted.
+
+## 13. Intake checklist
+
+- [ ] Canonical model sheet explicitly identified by project owner.
+- [ ] Original source file preserved unchanged.
+- [ ] Source filename, dimensions, byte size, and SHA-256 recorded.
+- [ ] Any secondary references clearly labeled as supporting, not canonical.
+- [ ] Artist confirms the exact 24-layer map and five folders.
+- [ ] Canvas proposal reviewed without treating it as approved.
+- [ ] Hidden anatomy reconstruction plan reviewed.
+- [ ] Hand-pose visibility sets confirmed.
+- [ ] PSD delivered and round-trip checked.
+- [ ] All 24 PNGs delivered and hash-verified.
+- [ ] Binary validation and human visual QC passed.
+- [ ] Pivot measurements/evidence accepted.
+- [ ] Production manifest gate reviewed.
+
+## 14. Current blockers and next actions
+
+1. **Owner decision:** confirm the canonical visual reference from the ten inventoried source sheets. This is the only decision in this brief that must not be inferred by the assistant or artist.
+2. **Asset transfer:** provide the original reference PNG bytes through an authorized binary-capable path; the committed inventory is not the binary assets.
+3. **Artist/editor:** use this brief to create the real PSD and 24 real PNG parts.
+4. **Engineering:** after delivery, run the repository PSD/PNG validators and human QC workflow; measure pivots only after artwork acceptance.
+
+## 15. Non-negotiable operating rules
+
+- Preserve Pak Guru Aidan identity and all CEO-approved decisions.
+- Do not change the 24-layer contract, group structure, IDs, or order without explicit approval.
+- Do not silently promote proposed values to approved decisions.
+- Do not fabricate artwork, PSD layers, PNG exports, hashes, measurements, or QC results.
+- Do not mark production-ready from specifications or synthetic CI fixtures.
+- FREE-FIRST: no paid services or costs without explicit CEO approval.
+- No merge, deploy, publish, or release without explicit CEO approval.
+
+---
+**Source contracts:** `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json`, `rig-spec.json`, `pivot-measurement-contract.json`, `psd-visual-qc-contract.json`, and the LYCEUM | IX Project Handover dated 2026-11-30.
