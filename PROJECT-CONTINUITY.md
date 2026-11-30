@@ -413,3 +413,13 @@ For a fresh chat, the CEO can use:
 - Next: define provider-neutral request/response types; implement and fixture-test separate Kokoro/Piper adapters; strengthen audio-profile validation and failure cases; only then consider an opt-in local smoke test with an already-installed runtime.
 - No model download, live inference activation, cloud benchmark, paid API, merge, deployment or release. FREE-FIRST and CEO approval gates remain active.
 - Production compatibility status: **NOT VERIFIED**; only the mock integration is verified.
+
+### 2026-12-01 — Provider-neutral local TTS job controls
+
+- Added bounded synthesis options to distributed benchmark jobs: language (`id`, `su`, `en`, `ar`, `ja`, `ko`, `ru`), optional provider-local `voiceId` (max 100 chars), `paceRate` (0.75–1.5), and bounded `expressionStyle` (max 160 chars; defaults to neutral).
+- The coordinator validates these fields and stores them in the queued job. The worker forwards them unchanged to the configured local `POST /synthesize` runtime alongside provider ID and WAV output format.
+- Updated the mock HTTP integration fixture to verify a Sundanese request, explicit local voice ID, 1.1 pace and warm educational style survive queue → worker → runtime. Added validation regression cases for unsupported language, out-of-range pace and oversized voice ID.
+- Implementation commit: `fd9c999636d4a046d9ce3096fbc87fa30e888893`.
+- This is a provider-neutral bridge contract, **not** a claim that Kokoro and Piper share native APIs or that a real voice ID is available. Runtime adapters still need to translate these fields to each engine's actual installed API and verify supported languages/voices.
+- CI for this code commit is pending; do not report success until a completed successful workflow run for the new HEAD is fetched.
+- No model download, real runtime activation, cloud service, paid API, merge, deployment or release. FREE-FIRST and CEO approval gates remain active.
