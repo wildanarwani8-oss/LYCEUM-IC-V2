@@ -81,6 +81,28 @@ test('local companion enforces origin, pairing, authentication, and revocation',
   });
   const base = `http://127.0.0.1:${port}`;
 
+  const preflight = await fetch(`${base}/v1/status`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: origin,
+      'Access-Control-Request-Method': 'GET',
+      'Access-Control-Request-Headers': 'authorization',
+      'Access-Control-Request-Private-Network': 'true',
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  assert.equal(preflight.headers.get('access-control-allow-private-network'), 'true');
+
+  const blockedPreflight = await fetch(`${base}/v1/status`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://attacker.invalid',
+      'Access-Control-Request-Method': 'GET',
+    },
+  });
+  assert.equal(blockedPreflight.status, 403);
+
   const health = await requestJson(`${base}/health`, { origin });
   assert.equal(health.status, 200);
   assert.equal(health.body.state, 'unpaired');
