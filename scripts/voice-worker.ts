@@ -107,10 +107,23 @@ async function executeOneJob(): Promise<boolean> {
   const claimed = await request<{ job: null | {
     id: string; providerId: string; text: string; language: string;
     voiceId: string | null; paceRate: number; expressionStyle: string;
+    licenseGateDecision?: 'ALLOW' | 'DENY' | 'REVIEW_REQUIRED';
   }  }>(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, {});
   if (!claimed.job) return false;
 
   const job = claimed.job;
+  if (job.licenseGateDecision !== 'ALLOW') {
+    // Defense in depth: never invoke a TTS adapter for legacy, unverified,
+    // or tampered queue payloads even if a coordinator endpoint regresses.
+    try {
+      await request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`, {
+        status: 'failed', error: 'AINUN TTS License Gate decision missing or not ALLOW.',
+      });
+    } catch (error) {
+      console.error('[voice-worker] could not report License Gate rejection:', error);
+    }
+    return true;
+  }
   const leaseTimer = setInterval(() => {
     void request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/renew`, {})
       .catch((error) => console.error('[voice-worker] lease renewal failed:', error instanceof Error ? error.message : error));
