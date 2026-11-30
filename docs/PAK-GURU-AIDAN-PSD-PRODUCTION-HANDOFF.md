@@ -167,3 +167,16 @@ Important production limitation confirmed by direct visual inspection: the centr
 The archived former character sheet and exploratory sheets remain supporting material only. No guessed pixel bounds, cut masks, hidden anatomy, pivots or production layer exports are approved by this inspection. The old coarse review windows are explicitly archived as historical planning notes and must not be used as production cut coordinates.
 
 **Next artwork gate:** create or obtain an isolated, owner-approved full-body pointing master that matches both canonical posters; reconstruct occluded anatomy; review the result; then create genuine PSD layers and aligned PNG exports. Until then, keep the PSD/PNG/rig production gates pending.
+
+
+## 14. PSD folder membership clarification — 2026-12-01
+
+The 24 layer records retain their existing semantic `group` tags (for example, `jacket`, `arms`, `head`, and `face-details`). These are authoring categories, not Photoshop folder names. A separate explicit `psd_folder` field now maps every content layer to exactly one of the five actual PSD folders:
+
+1. `01-lower-body` — 2 layers
+2. `02-body-core` — 3 layers
+3. `03-jacket-and-arms` — 5 layers
+4. `04-hands-and-poses` — 5 layers
+5. `05-head-and-face` — 9 layers
+
+The PSD authoring specification, worksheet and planning validator now cross-check all 24 mappings against the five folder membership lists. This is a schema/contract improvement only; it does not create artwork, PSD groups, hidden anatomy or exports.
