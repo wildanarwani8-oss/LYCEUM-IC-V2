@@ -89,18 +89,6 @@ function isValidWavContainer(audio: Buffer): boolean {
   return hasFormat && hasData && offset === riffEnd;
 }
 
-export function isVoiceNodeTokenConfigured(): boolean {
-  return Boolean(process.env.AINUN_VOICE_NODE_TOKEN && process.env.AINUN_VOICE_NODE_TOKEN.length >= 32);
-}
-
-export function verifyVoiceNodeToken(candidate: string | undefined): boolean {
-  const expected = process.env.AINUN_VOICE_NODE_TOKEN;
-  if (!expected || expected.length < 32 || !candidate) return false;
-  const left = Buffer.from(candidate);
-  const right = Buffer.from(expected);
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-}
-
 function refreshState(state: OrchestrationState): OrchestrationState {
   const now = Date.now();
   for (const node of state.nodes) {
