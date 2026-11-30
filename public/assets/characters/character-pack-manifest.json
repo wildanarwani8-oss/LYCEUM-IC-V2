@@ -89,7 +89,8 @@
         "visual and playback QC"
       ],
       "vectorMasterFormat": "CDR",
-      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime"
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime",
+      "repositoryAssetInventoryStatus": "authoring-specifications-only; no PSD, PNG-part export, or CDR production file in character folder at inventory checkpoint"
     },
     {
       "id": "kristoper-asnawi",
@@ -160,7 +161,9 @@
       "runtimeAssetFormat": "PNG",
       "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
       "vectorMasterFormat": "CDR",
-      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime"
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime",
+      "legacySvgPrototypePath": "public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg",
+      "repositoryAssetInventoryStatus": "legacy SVG prototype present; no PSD, PNG-part export, or CDR production file in character folder at inventory checkpoint"
     },
     {
       "id": "asep-sekelekton",
@@ -230,7 +233,9 @@
       "runtimeAssetFormat": "PNG",
       "assetMigrationPolicy": "PSD-layered-raster-master + transparent-PNG-runtime-exports + CDR-vector-companion-where-applicable",
       "vectorMasterFormat": "CDR",
-      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime"
+      "vectorMasterRole": "companion editable master for vector-native design elements where applicable; not raster anatomy or runtime",
+      "legacySvgPrototypePath": "public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg",
+      "repositoryAssetInventoryStatus": "legacy SVG prototype present; no PSD, PNG-part export, or CDR production file in character folder at inventory checkpoint"
     }
   ],
   "acceptanceGates": [
@@ -255,7 +260,8 @@
     "OFFICIAL REFERENCE PACKAGE LOCKED 2026-11-30: five uploaded images registered under approvedReferenceSet.referencePackage with file IDs, SHA-256 checksums, dimensions and explicit authority hierarchy. The 1536x1024 canonical model sheet is the primary character construction authority.",
     "PERMANENT FORMAT LOCK: PSD editable masters + transparent PNG-per-part runtime assets only. SVG is prohibited for all character artwork, including legacy prototype assets; legacy SVG retirement and PSD/PNG replacement must be completed before the trio can pass production acceptance.",
     "PAK GURU AIDAN PRODUCTION STATUS: Stage 2 provisional extraction started 2026-11-30. Source is composite and selected front turnaround is only 115x325 px. A provisional PSD with separate canonical-sheet and extracted-character layers plus one aligned transparent PNG proof were generated for review, but are not yet committed as production assets. Not an editable per-part master; not animation-ready; do not mark complete.",
-    "CEO FORMAT DECISION CONFIRMED 2026-11-30: all existing and future LYCEUM | IX characters use PSD as editable raster master, transparent RGBA PNG as production/runtime exports, and CDR as editable companion master for vector-native artwork where applicable. CDR does not replace PSD or PNG and raster artwork must not be auto-traced merely to create CDR. SVG remains prohibited for character artwork."
+    "CEO FORMAT DECISION CONFIRMED 2026-11-30: all existing and future LYCEUM | IX characters use PSD as editable raster master, transparent RGBA PNG as production/runtime exports, and CDR as editable companion master for vector-native artwork where applicable. CDR does not replace PSD or PNG and raster artwork must not be auto-traced merely to create CDR. SVG remains prohibited for character artwork.",
+    "REPOSITORY ASSET INVENTORY VERIFIED 2026-11-30 on ainun/phase-2-integration: Pak Guru Aidan folder contains authoring/rig specifications but no production PSD/PNG-part/CDR files; Kristoper Asnawi and Asep Sekelekton each contain one legacy front SVG prototype and no PSD/PNG-part/CDR production files. Exact SVG paths are recorded on their character entries. No legacy files were deleted."
   ],
   "presentationAssets": {
     "backgrounds": [
