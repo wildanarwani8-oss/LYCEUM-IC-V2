@@ -265,6 +265,15 @@
     "coordinateUnits": "runtime-export-canvas-pixels",
     "coordinateOrigin": "top-left",
     "guessedOrInterpolatedValuesAllowed": false,
-    "releaseGate": "Do not create or update rig-raster-manifest.json until pivot measurement report is accepted and all visual joint tests pass."
+    "releaseGate": "Do not create or update rig-raster-manifest.json until pivot measurement report is accepted and all visual joint tests pass.",
+    "runtimeManifestSchemaVersion": 3,
+    "requiredManifestAttestation": [
+      "pivotAcceptance.status=accepted",
+      "pivotAcceptance.reportSha256 binds the accepted pivot measurement report",
+      "pivotAcceptance.sourcePsdSha256 binds the exact final PSD",
+      "pivotAcceptance.acceptedJoints contains all eight measured anchors",
+      "Every one of the 24 layers declares pivotJointId and a pivot exactly equal to that accepted joint coordinate"
+    ],
+    "note": "The runtime schema validator checks attestation shape and internal coordinate consistency only. The evidence acceptance workflow must independently validate report, PSD, PNG pack and evidence SHA-256 files before a manifest is created."
   }
 }
