@@ -32,6 +32,28 @@ try {
   assert.equal(auth.canAccessProject(admin, 'legacy-project'), true, 'administrators must access all projects');
   assert.equal(auth.canAccessProject(undefined, 'member-project'), false, 'unauthenticated users must not access projects');
 
+  let roleStatus = 0;
+  let roleNextCalled = false;
+  const roleResponse = {
+    status(code: number) { roleStatus = code; return this; },
+    json() { return this; },
+  };
+  auth.requireLocalRole('admin')(
+    { authUser: member } as never,
+    roleResponse as never,
+    () => { roleNextCalled = true; },
+  );
+  assert.equal(roleStatus, 403, 'members must not access admin-only AINUN controls');
+  assert.equal(roleNextCalled, false);
+
+  roleNextCalled = false;
+  auth.requireLocalRole('admin')(
+    { authUser: admin } as never,
+    roleResponse as never,
+    () => { roleNextCalled = true; },
+  );
+  assert.equal(roleNextCalled, true, 'administrators must access admin-only AINUN controls');
+
   let deniedStatus = 0;
   let deniedBody: unknown;
   let nextCalled = false;
