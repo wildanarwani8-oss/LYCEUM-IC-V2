@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "monetizedJobsRequire": "ALLOW",
+    "unknownCapabilities": "DENY",
+    "unknownLicense": "REVIEW_REQUIRED",
+    "noImplicitVoiceFallback": true
+  },
+  "providers": [
+    {
+      "id": "laras",
+      "displayName": "Laras Indonesian TTS",
+      "status": "conditional-candidate",
+      "transport": "local-http-contract",
+      "endpointContract": "POST /tts",
+      "languages": [
+        "id"
+      ],
+      "voices": {
+        "selection": "configured-allow-list",
+        "clientMaySupplyFilesystemPath": false
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": 24000,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "paceRate": "unsupported",
+        "expressionStyle": [
+          "neutral"
+        ],
+        "takes": {
+          "min": 1,
+          "max": 5,
+          "default": 1
+        }
+      },
+      "streaming": false,
+      "monetizedEligible": false,
+      "licenseManifestProviderId": "laras",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "qwen3-sunda",
+      "displayName": "Qwen3-TTS Sundanese fine-tune",
+      "status": "legal-review-required",
+      "transport": "proposed-local-companion-contract",
+      "endpointContract": "AINUN-owned /v1/tts proposal; not upstream API",
+      "languages": [
+        "su"
+      ],
+      "voices": {
+        "selection": "explicit-allow-list",
+        "allowedVoiceIds": [
+          "sunda_speaker"
+        ],
+        "clientMaySupplyFilesystemPath": false
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": "must-be-reported-by-pinned-engine",
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "paceRate": "unsupported-until-verified",
+        "expressionStyle": [
+          "neutral"
+        ],
+        "languageMode": "explicit-only-no-auto"
+      },
+      "streaming": false,
+      "monetizedEligible": false,
+      "licenseManifestProviderId": "qwen3-sunda",
+      "runtimeEnabled": false
+    }
+  ]
+}
