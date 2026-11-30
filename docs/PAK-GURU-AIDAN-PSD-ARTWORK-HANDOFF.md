@@ -307,3 +307,14 @@ All reconstruction must be derived from the canonical artwork and approved suppo
 6. Measure pivots only after artwork acceptance, under the existing two-measurer protocol.
 
 No design changes, new details, or guessed pivots are authorized by this plan.
+
+
+## 17. 24-layer cut-area map — semantic draft
+
+A machine-readable cut-area map is now maintained at `public/assets/characters/pak-guru-aidan/24-layer-cut-area-map.json` on `ainun/phase-2-integration`. It assigns all 24 layer IDs to semantic visual regions, specifies the intended cut/overlap logic, and records the checks required before pixel-level tracing.
+
+**Important inspection limitation:** the canonical PNG path and Git blob identity were verified, but the current GitHub file-content response did not provide readable image bytes. Consequently, this pass does not claim a completed visual/pixel inspection. The map deliberately contains no guessed bounding boxes, contour coordinates, pivots, or canvas approval. Its state is `semantic_cut_area_map_draft_pixel_inspection_pending`.
+
+### Next visual gate
+
+Open the exact canonical PNG from `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` on `main` in a visual-capable editor, then inspect the five approved references. Only after that review should the artist add exact cut contours, pixel bounds, character-facing left/right assignment, and overlap annotations. Preserve the source unchanged and keep all 24-layer production gates in force.
