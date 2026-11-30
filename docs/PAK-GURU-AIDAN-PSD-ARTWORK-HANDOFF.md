@@ -251,3 +251,59 @@ Do not create a production raster manifest from placeholders or before pivot evi
 
 ---
 **Source contracts:** `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json`, `rig-spec.json`, `pivot-measurement-contract.json`, `psd-visual-qc-contract.json`, and the LYCEUM | IX Project Handover dated 2026-11-30.
+
+
+## 16. Character construction plan — 24 layers (planning only)
+
+A machine-readable construction plan is maintained at `public/assets/characters/pak-guru-aidan/character-construction-plan.json`. It formalizes the build sequence, the eight joint interfaces, hidden-anatomy reconstruction register, hand-variant visibility rules, and production gates. It is a planning artifact only: it creates no artwork, no PSD layers, no PNG exports, and no pivot coordinates.
+
+### Construction sequence
+
+1. **Silhouette and hidden base anatomy:** `leg-left`, `leg-right`, `torso`, `neck`, `head-base`.
+2. **Clothing core and back mass:** `shirt`, `vest`, `jacket-back`.
+3. **Upper limbs and articulation:** `arm-left-upper`, `arm-right-upper`, `arm-left-fore`, `arm-right-fore`.
+4. **Hands and pose variants:** `hand-left`, `hand-right`, `hand-left-open`, `hand-right-open`, `hand-right-point`.
+5. **Head finish and identity details:** `hair`, `eyebrows`, `eyes`, `glasses`, `nose`, `mouth`, `facial-hair`.
+
+This is the artist's construction sequence. The final PSD/render stack must still follow the exact locked back-to-front layer order in the authoring spec and runtime rig contract.
+
+### Joint seam map and hidden anatomy
+
+| Joint | Layer interface | Required concealed overlap | QC focus |
+|---|---|---|---|
+| hip | torso, legs, shirt, vest, jacket-back | pelvis/waist base and upper thighs under jacket hem | no exposed waist or holes during leg rotation |
+| neck | torso, neck, head-base, hair, face details, shirt | neck under jaw and inside collar; head base behind hairline | no jaw/collar/hairline gaps during head turns |
+| shoulder-left | torso, jacket-back, arm-left-upper | shoulder cap and upper arm under jacket/sleeve | no shoulder hole or detached sleeve |
+| elbow-left | arm-left-upper, arm-left-fore | reciprocal sleeve overlap | no elbow slit or pinched sleeve |
+| wrist-left | arm-left-fore, hand-left, hand-left-open | hand/wrist base beneath cuff | no gap when switching left hand variants |
+| shoulder-right | torso, jacket-back, arm-right-upper | shoulder cap and upper arm under jacket/sleeve | no shoulder hole or detached sleeve |
+| elbow-right | arm-right-upper, arm-right-fore | reciprocal sleeve overlap | no elbow slit; preserve approved cuff/watch overlap |
+| wrist-right | arm-right-fore, right hand variants | hand base beneath cuff | no gap when switching right hand variants |
+
+### Hidden anatomy reconstruction register
+
+- Pelvis and upper thighs behind clothing and jacket hem.
+- Both shoulder caps and proximal upper arms beneath jacket and sleeve overlaps.
+- Reciprocal upper-arm/forearm sleeve overlap at both elbows.
+- Wrist and palm bases beneath cuffs for every hand pose.
+- Neck beneath jaw and inside shirt collar.
+- Head/face base behind hair, glasses, and facial hair.
+
+All reconstruction must be derived from the canonical artwork and approved supporting references. Where the source does not show a form clearly, flag it for artist/owner review rather than inventing a new design.
+
+### Pose-variant control
+
+- Left wrist: `hand-left` XOR `hand-left-open`.
+- Right wrist: `hand-right` XOR `hand-right-open` XOR `hand-right-point`.
+- Confirm character-facing left/right before production. Hand variants share their side's wrist anchor; pivots remain unmeasured until final art and PNG exports exist.
+
+### Acceptance gates
+
+1. Confirm canonical binary metadata and review the five approved visual references.
+2. Approve full-body framing/margins before locking the proposed master canvas.
+3. Create 24 genuinely independent artwork layers and reassemble for identity comparison.
+4. Test eight joint seams for gaps, detachment, clipping, and silhouette tearing.
+5. Export 24 aligned non-empty RGBA PNGs at 900×1200.
+6. Measure pivots only after artwork acceptance, under the existing two-measurer protocol.
+
+No design changes, new details, or guessed pivots are authorized by this plan.
