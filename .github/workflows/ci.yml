@@ -41,6 +41,8 @@ jobs:
         run: bun run test:voice-http-disabled
       - name: Voice HTTP local-auth route tests
         run: bun run test:voice-http-local-auth
+      - name: Mock local voice worker integration tests
+        run: bun run test:voice-worker-mock
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
       - name: Character motion tests
