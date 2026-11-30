@@ -104,7 +104,10 @@ async function executeOneJob(): Promise<boolean> {
 }
 
 async function wait(ms: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, ms));
+  const deadline = Date.now() + ms;
+  while (!stopping && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, Math.min(250, deadline - Date.now())));
+  }
 }
 
 async function heartbeatLoop(): Promise<void> {
