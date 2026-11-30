@@ -150,6 +150,12 @@ try {
   });
   assert.equal(revokedHeartbeat.status, 401, 'revoked credentials must stop authenticating immediately');
 
+  const statusAfterRevocation = await fetch(base + '/api/ainun/voice/orchestration/status', { headers: { cookie } });
+  assert.equal(statusAfterRevocation.status, 200);
+  const revokedStatus = await statusAfterRevocation.json() as { nodes: Array<{ id: string }> };
+  assert.equal(revokedStatus.nodes.some((node) => node.id === provisioned.node.id), false,
+    'revoked nodes must disappear from operational status immediately');
+
   process.env.AUTH_ALLOW_REGISTRATION = 'true';
   const member = auth.createUser('http-member@example.test', 'test-password-654321', 'HTTP Member');
   const memberLogin = await fetch(base + '/api/auth/login', {
