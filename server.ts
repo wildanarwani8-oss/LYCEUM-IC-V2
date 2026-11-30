@@ -52,6 +52,7 @@ import {
 } from './server/ainunVoice/voiceOrchestrator.ts';
 import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
+import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -409,6 +410,21 @@ async function startServer() {
         error: err instanceof Error ? err.message : 'Failed to generate TTS narration.',
       });
     }
+  });
+
+  // AINUN Design & Rigging Intelligence (FREE-FIRST catalogue and capability routing)
+  app.get('/api/ainun/design/registry', (_req, res) => {
+    res.json(getDesignRegistry());
+  });
+
+  app.get('/api/ainun/design/route', (req, res) => {
+    const taskKind = String(req.query.taskKind ?? '');
+    const matches = routeDesignTask(taskKind);
+    if (!matches) {
+      res.status(400).json({ error: 'Unsupported design task kind.' });
+      return;
+    }
+    res.json({ taskKind, matches, executionStarted: false, freeFirst: true });
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
