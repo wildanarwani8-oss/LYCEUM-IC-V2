@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "providerId": "laras",
+      "modelId": "laras-pocket-tts-indonesian",
+      "voiceId": "requires-approved-reference-voice",
+      "language": "id",
+      "revisions": {
+        "model": null,
+        "baseModel": null,
+        "tokenizer": null
+      },
+      "licenses": {
+        "code": "MIT OR Apache-2.0",
+        "weights": "CC-BY-4.0",
+        "tokenizer": "CC-BY-4.0",
+        "referenceVoice": "NOT_YET_SELECTED_OR_VERIFIED"
+      },
+      "dataset": {
+        "name": "Laras/Pocket TTS Indonesian training assets and selected reference voice",
+        "license": "CC-BY-4.0 for documented model weights; reference voice separately licensed",
+        "sourceUrl": "https://github.com/Urdemonlord/laras-tts",
+        "provenanceStatus": "partial",
+        "shareAlikeReview": "not_applicable"
+      },
+      "commercialUseStatus": "unknown",
+      "attribution": {
+        "required": true,
+        "text": "Attribution, license link and change notice required; exact attribution statement to be pinned after asset selection.",
+        "fulfilled": false,
+        "evidenceUrl": null
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewedAt": null,
+        "expiresAt": null,
+        "notes": "Conditional Indonesian candidate only. Exact model/weight revision, selected reference voice rights and attribution evidence are incomplete."
+      },
+      "evidence": [
+        {
+          "kind": "model_card",
+          "url": "https://github.com/Urdemonlord/laras-tts",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "providerId": "qwen3-sunda",
+      "modelId": "alkhrzmy/qwen3-tts-0.6b-sundanese",
+      "voiceId": "sunda_speaker",
+      "language": "su",
+      "revisions": {
+        "model": null,
+        "baseModel": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+        "tokenizer": null
+      },
+      "licenses": {
+        "code": "Apache-2.0",
+        "weights": "Apache-2.0 declared by fine-tune card; derivative rights unresolved",
+        "tokenizer": "Apache-2.0 base declared; exact tokenizer revision not pinned",
+        "referenceVoice": "Model-provided speaker; recording provenance not independently verified"
+      },
+      "dataset": {
+        "name": "OpenSLR SLR44 female Sundanese speech data",
+        "license": "CC-BY-SA-4.0",
+        "sourceUrl": "https://www.openslr.org/44/",
+        "provenanceStatus": "partial",
+        "shareAlikeReview": "unresolved"
+      },
+      "commercialUseStatus": "unknown",
+      "attribution": {
+        "required": true,
+        "text": "CC-BY-SA attribution and share-alike obligations require qualified review; exact text not yet approved.",
+        "fulfilled": false,
+        "evidenceUrl": null
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewedAt": null,
+        "expiresAt": null,
+        "notes": "Do not monetize or redistribute fine-tuned weights until SLR44 derivative/share-alike obligations, data provenance, exact revisions and rights are resolved."
+      },
+      "evidence": [
+        {
+          "kind": "model_card",
+          "url": "https://huggingface.co/alkhrzmy/qwen3-tts-0.6b-sundanese",
+          "sha256": null
+        },
+        {
+          "kind": "dataset_card",
+          "url": "https://www.openslr.org/44/",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "providerId": "piper",
+      "modelId": "id_ID-news_tts-medium",
+      "voiceId": "id_ID-news_tts-medium",
+      "language": "id",
+      "revisions": {
+        "model": null,
+        "baseModel": null,
+        "tokenizer": null
+      },
+      "licenses": {
+        "code": "MIT",
+        "weights": "voice card license requires dataset review",
+        "tokenizer": "not applicable",
+        "referenceVoice": "not applicable"
+      },
+      "dataset": {
+        "name": "INDspeech_NEWS_TTS",
+        "license": "CC-BY-NC-SA-4.0",
+        "sourceUrl": "https://github.com/s-sakti/data_indsp_news_tts",
+        "provenanceStatus": "verified",
+        "shareAlikeReview": "required"
+      },
+      "commercialUseStatus": "blocked",
+      "attribution": {
+        "required": true,
+        "text": "Non-commercial restriction; attribution does not grant commercial rights.",
+        "fulfilled": false,
+        "evidenceUrl": null
+      },
+      "review": {
+        "status": "blocked",
+        "reviewer": "AINUN license audit",
+        "reviewedAt": "2026-12-01T00:00:00Z",
+        "expiresAt": null,
+        "notes": "Explicit non-commercial dataset license blocks monetized output."
+      },
+      "evidence": [
+        {
+          "kind": "dataset_card",
+          "url": "https://github.com/s-sakti/data_indsp_news_tts",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "providerId": "piper",
+      "modelId": "psilab/piper-tts-finetune-indo-goreng",
+      "voiceId": "indo-goreng",
+      "language": "id",
+      "revisions": {
+        "model": null,
+        "baseModel": null,
+        "tokenizer": null
+      },
+      "licenses": {
+        "code": "Piper engine MIT; voice model license unspecified",
+        "weights": "unknown",
+        "tokenizer": "not applicable",
+        "referenceVoice": "unknown"
+      },
+      "dataset": {
+        "name": "Dataset not disclosed in voice catalogue",
+        "license": "unknown",
+        "sourceUrl": "https://piperhub.org/id/model/indo-goreng-indonesian-id-medium/",
+        "provenanceStatus": "unknown",
+        "shareAlikeReview": "unresolved"
+      },
+      "commercialUseStatus": "unknown",
+      "attribution": {
+        "required": false,
+        "text": null,
+        "fulfilled": false,
+        "evidenceUrl": null
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": null,
+        "reviewedAt": null,
+        "expiresAt": null,
+        "notes": "Missing voice license and dataset provenance are not permission; not approved for commercial use."
+      },
+      "evidence": [
+        {
+          "kind": "model_card",
+          "url": "https://piperhub.org/id/model/indo-goreng-indonesian-id-medium/",
+          "sha256": null
+        }
+      ]
+    }
+  ]
+}
