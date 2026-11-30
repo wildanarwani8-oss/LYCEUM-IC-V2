@@ -4,6 +4,7 @@ export interface PsdLayerRecord {
   name: string;
   bounds: { top: number; left: number; bottom: number; right: number };
   channelCount: number;
+  channelIds: number[];
   channelDataLengths: number[];
   sectionDivider: number | null;
 }
@@ -88,8 +89,8 @@ export function inspectPsd(data: Buffer): PsdInspection {
     const top=c.i32('layer top'), left=c.i32('layer left'), bottom=c.i32('layer bottom'), right=c.i32('layer right');
     const channelCount=c.u16('layer channel count');
     if(channelCount>64) throw new Error('Unreasonable channel count in layer record');
-    const lengths:number[]=[];
-    for(let j=0;j<channelCount;j++) { c.skip(2,'channel ID'); lengths.push(c.u32('channel data length')); }
+    const lengths:number[]=[], channelIds:number[]=[];
+    for(let j=0;j<channelCount;j++) { channelIds.push(c.i16('channel ID')); lengths.push(c.u32('channel data length')); }
     if(c.str(4,'blend-mode signature')!=='8BIM') throw new Error('Invalid layer blend-mode signature');
     c.skip(4,'blend-mode key'); c.skip(4,'opacity/clipping/flags');
     const extraLength=c.u32('layer extra-data length');
@@ -97,7 +98,7 @@ export function inspectPsd(data: Buffer): PsdInspection {
     c.need(extraLength,'layer extra data');
     const extra=parseExtra(data,extraStart,extraLength,`<unnamed-${i}>`);
     c.offset=extraStart+extraLength;
-    records.push({name:extra.name,bounds:{top,left,bottom,right},channelCount,channelDataLengths:lengths,sectionDivider:extra.sectionDivider});
+    records.push({name:extra.name,bounds:{top,left,bottom,right},channelCount,channelIds,channelDataLengths:lengths,sectionDivider:extra.sectionDivider});
     channelDataLengths.push(lengths);
   }
   if(c.offset>layerInfoEnd) throw new Error('Layer records exceed declared layer-info section');
@@ -118,7 +119,7 @@ export function validatePsd(data:Buffer, expected:{width:number;height:number;la
   const content=psd.records.filter(r=>r.sectionDivider===null);
   const folders=psd.records.filter(r=>r.sectionDivider===1 || r.sectionDivider===2);
   const dividers=psd.records.filter(r=>r.sectionDivider===3);
-  if(content.some(r=>r.channelCount<3 || r.channelDataLengths.some(n=>n<=2))) errors.push('Every content layer must contain at least RGB channel records with non-empty channel payloads');
+  if(content.some(r=>r.channelCount<3 || ![0,1,2].every(id=>r.channelIds.includes(id)) || r.channelDataLengths.some(n=>n<=2))) errors.push('Every content layer must contain non-empty red, green and blue channel payloads');
   if(content.length!==expected.layerNames.length) errors.push(`Expected exactly ${expected.layerNames.length} content layer records, found ${content.length}`);
   const actualNames=content.map(r=>r.name);
   const duplicateNames=actualNames.filter((n,i)=>actualNames.indexOf(n)!==i);
