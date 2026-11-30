@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STORAGE_ROOT } from './storage.ts';
 import { VOICE_PROVIDERS } from './voiceProviders.ts';
+import { evaluateAinunTtsDispatch } from './ainunTtsDispatch.ts';
 import { hasActiveVoiceNodeCredentials, listProvisionedVoiceNodes } from './voiceNodeAuth.ts';
 
 export type VoiceNode = {
@@ -31,6 +32,8 @@ export type DistributedVoiceJob = {
   leaseExpiresAt: string | null;
   result: Record<string, unknown> | null;
   error: string | null;
+  licenseGateDecision?: 'ALLOW';
+  licenseGateReasonCodes?: string[];
 };
 
 type OrchestrationState = { nodes: VoiceNode[]; jobs: DistributedVoiceJob[] };
@@ -181,6 +184,7 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
     throw new Error('Bahasa benchmark tidak didukung.');
   }
   const voiceIdValue = value.voiceId == null ? '' : String(value.voiceId).trim();
+  if (!voiceIdValue) throw new Error('Voice ID eksplisit wajib diisi; implicit voice fallback dilarang.');
   if (voiceIdValue.length > 100) throw new Error('Voice ID maksimal 100 karakter.');
   const paceRate = value.paceRate == null ? 1 : Number(value.paceRate);
   if (!Number.isFinite(paceRate) || paceRate < 0.75 || paceRate > 1.5) {
@@ -189,6 +193,17 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   const expressionStyle = String(value.expressionStyle ?? 'neutral').trim();
   if (!expressionStyle || expressionStyle.length > 160) {
     throw new Error('Expression style wajib diisi (maks. 160 karakter).');
+  }
+  const gate = evaluateAinunTtsDispatch({
+    providerId,
+    language: requestedLanguage,
+    voiceId: voiceIdValue,
+    monetizedJob: false,
+    paceRate,
+    expressionStyle,
+  });
+  if (!gate.allowed) {
+    throw new Error(`AINUN TTS License Gate blocked queue creation: ${gate.decision} [${gate.reasonCodes.join(', ')}]`);
   }
   const state = refreshState(readState());
   if (state.jobs.filter((job) => job.status === 'queued' || job.status === 'running').length >= 100) {
@@ -201,6 +216,7 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
     voiceId: voiceIdValue || null, paceRate, expressionStyle,
     status: 'queued', assignedNodeId: null,
     createdAt: now, updatedAt: now, leaseExpiresAt: null, result: null, error: null,
+    licenseGateDecision: 'ALLOW', licenseGateReasonCodes: gate.reasonCodes,
   };
   state.jobs.push(job);
   writeState({ ...state, jobs: state.jobs.slice(-MAX_JOBS) });
@@ -214,9 +230,32 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   if (!node) throw new Error('Node belum terdaftar atau heartbeat kedaluwarsa.');
   const active = state.jobs.filter((job) => job.status === 'running' && job.assignedNodeId === nodeId).length;
   if (active >= node.maxConcurrency) return null;
-  const job = state.jobs.find((item) => item.status === 'queued'
-    && node.capabilities.includes(item.providerId));
-  if (!job) return null;
+  let job: DistributedVoiceJob | undefined;
+  for (const candidate of state.jobs.filter((item) => item.status === 'queued'
+    && node.capabilities.includes(item.providerId))) {
+    const gate = evaluateAinunTtsDispatch({
+      providerId: candidate.providerId,
+      language: candidate.language,
+      voiceId: candidate.voiceId,
+      monetizedJob: false,
+      paceRate: candidate.paceRate,
+      expressionStyle: candidate.expressionStyle,
+    });
+    if (!gate.allowed) {
+      candidate.status = 'failed';
+      candidate.error = `AINUN TTS License Gate blocked worker dispatch: ${gate.decision} [${gate.reasonCodes.join(', ')}]`;
+      candidate.updatedAt = new Date().toISOString();
+      continue;
+    }
+    candidate.licenseGateDecision = 'ALLOW';
+    candidate.licenseGateReasonCodes = gate.reasonCodes;
+    job = candidate;
+    break;
+  }
+  if (!job) {
+    writeState(state);
+    return null;
+  }
   const now = Date.now();
   job.status = 'running';
   job.assignedNodeId = nodeId;
