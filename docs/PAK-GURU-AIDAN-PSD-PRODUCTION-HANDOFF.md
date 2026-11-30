@@ -127,3 +127,15 @@ Two provisional transparent raster files have been archived in the user's Librar
 The cutout was segmented from a generated checkerboard-style RGB image and placed on a transparent canvas. This is a provisional flattened reconstruction study only. It is not a pixel-faithful edit of the canonical poster pair; both canonical image files were not directly supplied to the generator during this pass. Direct side-by-side likeness/costume review and alpha-edge cleanup remain mandatory. It does not contain separate parts or reconstructed hidden anatomy and is not a PSD or rig.
 
 Checkpoint details: `docs/PAK-GURU-AIDAN-PROVISIONAL-RASTER-RECONSTRUCTION-2026-12-01.md`.
+
+
+## 11. Canonical visual and alpha QC — 2026-12-01
+
+- Re-fetched the two canonical poster assets from Library and verified their SHA-256 hashes against the recorded canonical references.
+- Produced and archived a comparison sheet at `/LYCEUM IX/Character References/Pak Guru Aidan - Canonical Comparison QC 2026-12-01.png`.
+- Audited the 1800×2400 and 900×1200 provisional RGBA raster files: both have transparent, opaque and antialiased pixels, with aligned alpha bounds at exactly 2× scale.
+- Visual decision: provisional raster is **not accepted as final canonical master**. It broadly follows the pose and costume brief but face likeness, hair/facial hair, tailoring, proportions and pointing-hand perspective still need correction against the actual canonical artwork.
+- The arms-crossed poster remains a separate pose reference.
+- No hidden anatomy reconstruction, 24-layer PSD, final PNG pack or measured pivots are claimed.
+- Full audit: `docs/PAK-GURU-AIDAN-CANONICAL-VISUAL-ALPHA-QC-2026-12-01.md`.
+- Continue only on `ainun/phase-2-integration`; FREE-FIRST; no merge to `main`.
