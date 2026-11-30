@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lyceum-ix.local/schemas/ainun-tts-license-manifest.schema.json",
+  "title": "AINUN TTS License Manifest",
+  "description": "Fail-closed provenance and commercial rights record for one exact model/voice combination.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "providerId",
+    "modelId",
+    "voiceId",
+    "language",
+    "revisions",
+    "licenses",
+    "dataset",
+    "commercialUseStatus",
+    "review",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "providerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "voiceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "enum": [
+        "id",
+        "su"
+      ]
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "baseModel",
+        "tokenizer"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "baseModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tokenizer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "licenses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "weights",
+        "tokenizer",
+        "referenceVoice"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weights": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tokenizer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "referenceVoice": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "license",
+        "sourceUrl",
+        "provenanceStatus",
+        "shareAlikeReview"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "provenanceStatus": {
+          "enum": [
+            "verified",
+            "partial",
+            "unknown"
+          ]
+        },
+        "shareAlikeReview": {
+          "enum": [
+            "not_applicable",
+            "cleared",
+            "required",
+            "unresolved"
+          ]
+        }
+      }
+    },
+    "commercialUseStatus": {
+      "enum": [
+        "approved",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "text",
+        "fulfilled",
+        "evidenceUrl"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fulfilled": {
+          "type": "boolean"
+        },
+        "evidenceUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer",
+        "reviewedAt",
+        "expiresAt",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "approved",
+            "blocked",
+            "pending"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "url",
+          "sha256"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "license",
+              "model_card",
+              "dataset_card",
+              "speaker_consent",
+              "attribution",
+              "legal_opinion",
+              "rights_holder_permission",
+              "revision_pin"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
