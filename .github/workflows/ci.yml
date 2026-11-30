@@ -43,6 +43,8 @@ jobs:
         run: bun run test:voice-http-local-auth
       - name: Mock local voice worker integration tests
         run: bun run test:voice-worker-mock
+      - name: Native Kokoro and Piper adapter fixture tests
+        run: bun run test:native-local-tts
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
       - name: Character motion tests
