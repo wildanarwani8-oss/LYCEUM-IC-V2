@@ -235,7 +235,7 @@ async function startServer() {
   app.get('/api/assets/:filename', (req, res) => {
     try {
       const safeName = path.basename(req.params.filename);
-      const ownedPortrait = /^pak_guru_aidan_(.+)\\.(?:png|jpe?g|webp)$/i.exec(safeName);
+      const ownedPortrait = /^pak_guru_aidan_(.+)\.(?:png|jpe?g|webp)$/i.exec(safeName);
       if (
         localAuthEnabled &&
         ownedPortrait &&
