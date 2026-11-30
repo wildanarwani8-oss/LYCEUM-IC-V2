@@ -36,9 +36,10 @@ The terminal prints a one-time pairing code. Keep it private. It expires after f
 
 1. Keep the companion terminal running.
 2. Open the AINUN Design & Rigging panel in the same browser.
-3. If the browser asks for Local Network Access, allow the request only for the LYCEUM app you trust.
-4. Paste the one-time code from the terminal into the Local Design Bridge pairing field.
-5. The panel verifies the companion and shows the connected state.
+3. Press **Periksa koneksi**. The panel does not contact the local companion automatically when it loads.
+4. If the browser asks for Local Network Access, allow the request only for the LYCEUM app you trust.
+5. Paste the one-time code from the terminal into the Local Design Bridge pairing field.
+6. Press **Pair perangkat**. The panel verifies the companion and shows the connected state.
 
 The access token is held in the current browser tab session. If the tab session is lost while the companion remains paired, restart the companion to clear the old in-memory pairing and generate a fresh code.
 
