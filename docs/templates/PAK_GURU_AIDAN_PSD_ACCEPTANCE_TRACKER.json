@@ -1,0 +1,381 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "production_artwork_not_started_or_not_accepted",
+  "branch": "ainun/phase-2-integration",
+  "source_of_truth": "public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json",
+  "policy": "Do not change a status to pass without real source files and review evidence. Synthetic CI fixtures are not production evidence.",
+  "gates": [
+    {
+      "id": "canonical-source",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "isolated-full-body-pointing-master",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "identity-and-canvas-approval",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "concealed-anatomy-reconstruction",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "native-psd-round-trip",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "24-layer-five-group-structure",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "24-aligned-rgba-png-exports",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "visual-composite-and-edge-qc",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "binary-psd-and-png-validation",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "eight-evidence-backed-pivots",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    },
+    {
+      "id": "runtime-motion-qc",
+      "status": "pending",
+      "required": true,
+      "evidence": []
+    }
+  ],
+  "document": {
+    "master_canvas_px": {
+      "width": 1800,
+      "height": 2400,
+      "status": "proposed_not_locked"
+    },
+    "runtime_export_canvas_px": {
+      "width": 900,
+      "height": 1200,
+      "status": "required"
+    },
+    "mode": "RGB",
+    "bit_depth": 8,
+    "profile": "sRGB",
+    "background": "transparent"
+  },
+  "groups": [
+    {
+      "id": "01-lower-body",
+      "name": "01 — Lower Body",
+      "members": [
+        "leg-left",
+        "leg-right"
+      ],
+      "status": "pending",
+      "content_layers": [
+        {
+          "name": "leg-left",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "leg-right",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "02-body-core",
+      "name": "02 — Body Core",
+      "members": [
+        "torso",
+        "shirt",
+        "vest"
+      ],
+      "status": "pending",
+      "content_layers": [
+        {
+          "name": "torso",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "shirt",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "vest",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "03-jacket-and-arms",
+      "name": "03 — Jacket & Arms",
+      "members": [
+        "jacket-back",
+        "arm-left-upper",
+        "arm-right-upper",
+        "arm-left-fore",
+        "arm-right-fore"
+      ],
+      "status": "pending",
+      "content_layers": [
+        {
+          "name": "jacket-back",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "arm-left-upper",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "arm-right-upper",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "arm-left-fore",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "arm-right-fore",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "04-hands-and-poses",
+      "name": "04 — Hands & Pose Variants",
+      "members": [
+        "hand-left",
+        "hand-right",
+        "hand-left-open",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "status": "pending",
+      "content_layers": [
+        {
+          "name": "hand-left",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "hand-right",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "hand-left-open",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "hand-right-open",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "hand-right-point",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "05-head-and-face",
+      "name": "05 — Head & Face",
+      "members": [
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "status": "pending",
+      "content_layers": [
+        {
+          "name": "neck",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "head-base",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "hair",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "eyebrows",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "eyes",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "glasses",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "nose",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "mouth",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        },
+        {
+          "name": "facial-hair",
+          "status": "pending",
+          "source_file": null,
+          "sha256": null,
+          "visual_qc": null,
+          "notes": ""
+        }
+      ]
+    }
+  ],
+  "content_layer_count_expected": 24,
+  "group_folder_count_expected": 5,
+  "exports": {
+    "expected_count": 24,
+    "actual_count": 0,
+    "files": [],
+    "status": "pending"
+  },
+  "pivots": {
+    "expected_joint_count": 8,
+    "measured": 0,
+    "accepted": 0,
+    "report": null,
+    "status": "pending"
+  },
+  "approvals": {
+    "owner_artwork_approval": null,
+    "editor_round_trip_reviewer": null,
+    "visual_qc_reviewer": null,
+    "pivot_reviewer": null
+  },
+  "release": {
+    "production_ready": false,
+    "manifest_created": false,
+    "merge_to_main": false
+  }
+}
