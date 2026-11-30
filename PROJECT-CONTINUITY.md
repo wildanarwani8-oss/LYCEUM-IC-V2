@@ -526,3 +526,23 @@ For a fresh chat, the CEO can use:
 - Recommendation: Laras is the leading Indonesian CPU-first candidate for later approved evaluation; Qwen3-TTS Sundanese is the most promising current license-positive Sunda lead but remains quality/hardware/legal-unverified. Keep Piper Indonesian as a parallel candidate subject to voice-specific license review. Do not integrate a new provider or enable any runtime as part of this audit.
 - No download, inference dependency installation, runtime/service activation, live synthesis, paid API, merge, deployment or release. PR #11 remains Draft/open/unmerged.
 - Next: verify docs/checkpoint CI; optionally perform additional static license/dataset provenance review. Runtime smoke tests require separate explicit CEO approval and only pre-existing local assets.
+
+
+### 2026-12-01 — License-chain audit and provider adapter contract design (documentation only)
+
+- Re-checked the active branch before editing: branch `ainun/voice-orchestrator-tests`, HEAD `ddccdec1f57c4f0a6dfdc3bb7b759305febcca68`; PR #11 remained Draft/open/unmerged.
+- Added `docs/LOCAL-TTS-PROVIDER-ADAPTER-CONTRACTS.md` defining a shared typed provider interface, Laras HTTP contract, proposed Qwen Sundanese local companion boundary, normalized errors, a model/voice license manifest, and mocked fixture acceptance cases.
+- Updated `docs/LOCAL-TTS-ALTERNATIVES-AUDIT.md` with voice-specific rights findings:
+  - Piper official `id_ID-news_tts-medium`: its model card points to `s-sakti/data_indsp_news_tts`, whose dataset repository declares **CC-BY-NC-SA 4.0**. This blocks monetized LYCEUM output under current evidence, regardless of the Piper voices repository's MIT code/collection metadata. Commercial use would require separate written rights clearance.
+  - Piper community `Indo Goreng`: PiperHub says license is **not specified** and no dataset is associated. Status is UNKNOWN / NOT APPROVED; missing license is not permission.
+  - Qwen Sunda fine-tune: model card declares Apache-2.0 and names Qwen3-TTS base (also Apache-2.0), but explicitly says it trains on OpenSLR SLR44 female data. OpenSLR lists SLR44 as CC-BY-SA 4.0. This creates a material ShareAlike/provenance question for redistributed fine-tuned weights; no legal conclusion is made. Require qualified legal review or rights-holder clarification before monetized production.
+  - Qwen model card sample references an Indonesian repository suffix and `language="auto"` despite this being a Sunda fine-tune. Treat as documentation inconsistency; verify pinned source/API before implementation. Official Qwen base language list excludes Sunda, so Sunda support is solely the community fine-tune claim.
+  - Laras uses `POST /tts`, returns 24 kHz mono PCM16 WAV, accepts optional server-side reference voice path and `takes` 1–5. AINUN must map approved voice IDs to configured paths; never accept arbitrary caller file paths. Pace control is undocumented; reject non-default pace. Defer chunked streaming.
+- Updated `docs/NATIVE-LOCAL-TTS-ADAPTER-SPEC.md` to link the new provider contracts and hard license gate.
+- Commits:
+  - Adapter contract design: `48436d56e0d4a28b66c0f0fbd40c8a915abf1c31`
+  - License/provenance audit update: `a4d3a17c51f58186bee762938871cf64507fa12f`
+  - Native adapter spec update: `e736b50e09449619b2cdf04bfc68e50ad5cf1e7a`
+- This task changed documentation only. No source adapter implementation, fixture executable code, model weights, packages, runtime, local service, external inference request or audio synthesis. No model download, dependency install, merge, deployment or release.
+- CI status must be checked against the final docs checkpoint commit before claiming validation. PR #11 must remain Draft/open/unmerged.
+- Current decision: Laras is a conditional Indonesian candidate; both Indonesian Piper voices are blocked/unknown for monetization; Qwen Sunda is not approved until SLR44 ShareAlike/data provenance is legally clarified. Runtime and human audio-quality tests remain deferred to a separately approved phase.
