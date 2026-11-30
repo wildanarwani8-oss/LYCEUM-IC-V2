@@ -438,3 +438,17 @@ For a fresh chat, the CEO can use:
 - Piper's documented HTTP API uses `POST /` with `text` and optional `voice`, `speaker`, `speaker_id`, `length_scale`, `noise_scale`, `noise_w_scale`; response is raw WAV bytes, with `GET /voices` for inventory.
 - The provider APIs are materially different from the project's mock `/synthesize` JSON/base64 bridge. The adapter spec prohibits treating the mock contract as native protocol, inventing voice defaults, silently dropping unsupported expression styles, or assuming language coverage.
 - No native adapter code, model download, dependency installation, runtime activation, or live synthesis was performed. Native protocol implementation remains next after approval-free fixture design; any model/runtime installation still requires CEO approval.
+
+### 2026-12-01 — Native Kokoro and Piper adapters implemented
+
+- Revalidated PR #11 and active branch before implementation. PR #11 remains Draft/open/unmerged; active branch is `ainun/voice-orchestrator-tests`.
+- Added `scripts/native-local-tts-adapters.ts` with separate provider-native HTTP adapters:
+  - Kokoro: GET `/tts/voices`, then POST `/v1/audio/speech` with `model`, `input`, explicit `voice`, `speed`, and WAV response format.
+  - Piper: GET `/voices`, then POST `/synthesize` with `text`, explicit `voice`, and `length_scale = 1 / paceRate`.
+- Adapters fail closed for missing/unknown voice, language mismatch or missing language metadata, unsupported non-neutral expression styles, insecure non-loopback URLs, provider errors, wrong content type, oversized/empty audio, and malformed or non-PCM16 WAV. Response parsing checks RIFF/chunk boundaries, PCM16 profile, alignment and derives sample rate/channels/duration.
+- Updated `scripts/voice-worker.ts` to route Kokoro and Piper to separately configured `AINUN_KOKORO_URL` / `AINUN_PIPER_URL`; optional Kokoro API key is isolated from coordinator worker credentials. The project-owned JSON mock bridge is retained only behind explicit `AINUN_LOCAL_TTS_PROTOCOL=project-json-v1`.
+- Added `scripts/test-native-local-tts-adapters.ts` and `test:native-local-tts` CI step. Fixtures cover provider routes/payloads, raw WAV, speed/length mapping, voice/language checks, unsupported style, malformed WAV, HTTP/content-type/size failures and aborted request handling. Existing end-to-end mock worker test explicitly opts into the legacy project bridge.
+- CI run `46476749241` on commit `5e56a977404dc09ddb22a5f4ae01dfef5dbc66b1` completed **SUCCESS**. TypeScript, all existing auth/orchestration/HTTP tests, mock worker integration, new native adapter fixtures, existing validators, timeline checks and production build passed.
+- Important verification boundary: tests use deterministic mocked HTTP fixtures only. No live Kokoro/Piper server, installed voice catalogue, Indonesian/Sundanese voice, pronunciation, inference latency or hardware performance has been verified. Native runtime compatibility remains **NOT VERIFIED** until a local runtime is explicitly available and approved.
+- No model download, dependency/runtime installation, inference service launch, live synthesis, paid API, cloud benchmark, merge, deployment or release was performed. FREE-FIRST and CEO approval gates remain active.
+- Next: reconcile actual voice catalogue response schemas from a local runtime only when CEO authorizes a pre-existing local smoke test; if Indonesian/Sundanese voices are absent, research compatible local alternatives without downloading or activating anything. PR #11 remains Draft/open/unmerged.
