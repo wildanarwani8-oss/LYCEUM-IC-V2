@@ -104,7 +104,7 @@
       "voiceId": "id_ID-news_tts-medium",
       "language": "id",
       "revisions": {
-        "model": null,
+        "model": "rhasspy/piper-voices commit 9f967d1; ONNX MD5 17de01db7ac654655436b6e509893c72 (MD5 only, not SHA-256)",
         "baseModel": null,
         "tokenizer": null
       },
@@ -156,7 +156,7 @@
     },
     {
       "providerId": "piper",
-      "modelId": "psilab/piper-tts-finetune-indo-goreng",
+      "modelId": "psilab/piper-tts-finetune",
       "voiceId": "indo-goreng",
       "language": "id",
       "revisions": {
