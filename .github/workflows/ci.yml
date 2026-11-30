@@ -50,6 +50,8 @@ jobs:
         run: bun run test:aidan-psd-binary
       - name: Pak Guru Aidan PSD visual QC contract validation
         run: bun run validate:aidan-psd-visual-qc
+      - name: Pak Guru Aidan PNG pack parser fixture tests
+        run: bun run test:aidan-png-pack
       - name: Segment render invalidation validation
         run: bun run validate:render-invalidation
       - name: Full-video segment media integrity validation
