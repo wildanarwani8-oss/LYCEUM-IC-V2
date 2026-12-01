@@ -134,3 +134,23 @@ The previously materialized Library image `Lembar Karakter Kelas Santai.png` was
 A local review kit was prepared from exact rectangular crops of the canonical sheet: hero design, Kristoper turnaround strip, expression strip, action strip, and palette. Crop coordinates, dimensions, and per-file SHA-256 values are recorded in `reference-crops-manifest.json` in the generated review archive. These are **reference crops only**; they retain source-sheet backgrounds and neighboring pixels where present. They are not transparent cutouts, masks, PSD layers, production PNG exports, or animation-ready assets.
 
 **Production consequence:** the primary approved visual source is now byte-verified and available; the earlier source-intake uncertainty is resolved for this image. The actual artwork blocker remains: the sheet is a flattened composite and its small turnaround figures do not contain independently editable anatomy. Authoring and reconstruction are still required before any PSD/PNG deliverable can be accepted. No pivots were inferred from these crops.
+
+
+## 9. Live branch and prototype source inspection (2026-12-01 continuation)
+
+The live branch ref was re-read from GitHub immediately before this checkpoint:
+
+- Branch: `ainun/kristoper-asset-production`
+- Current head: `7c2cdffd64df9364ee4c6ab10905f3b429e0e76b`
+- The current head is the same checkpoint that contains this audit and the PSD authoring blueprint; no new production-art commit was present at inspection time.
+
+The existing file `public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg` was fetched and inspected as text:
+
+- SVG viewBox: `0 0 600 700`.
+- Eight named top-level groups: `tail`, `body`, `hind-paws`, `head`, `stripes`, `face`, `headband`, `beads`.
+- It is a stylized vector prototype with simplified shapes and gradients, not the approved high-resolution raster artwork.
+- Visible design mismatches remain: pale/gold headband instead of the approved blue patterned headband; simple bead strand without the prominent approved medallion; simplified body costume rather than the dark navy outfit with blue pattern and gold accents; no independent facial expression/viseme variants.
+
+**Disposition:** retain this SVG as a legacy preview/prototype only. Do not use it as the source for PSD layers, do not convert/rename it as a CDR or AI deliverable, and do not represent its eight groups as the requested 24 editable production layers. Candidate A remains the user-selected visual basis; Candidate B remains excluded.
+
+**Current production status is unchanged:** no accepted Kristoper PSD, independent-part PNG pack, CDR/AI companion, measured pivots, or final animation QC is present in the inspected branch. This addendum records repository evidence only; it does not claim artwork production.
