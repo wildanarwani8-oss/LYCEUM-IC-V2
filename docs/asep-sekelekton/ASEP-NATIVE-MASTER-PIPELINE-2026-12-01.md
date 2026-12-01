@@ -113,3 +113,36 @@ Before any pixel/vector construction:
 | MASTER handoff | HOLD |
 
 No changes were made to Pak Guru Aidan or Kristoper assets in this change.
+
+
+## Progress update — 2026-12-01 continuation from d6ffaac
+Verified working branch HEAD before this update: `d6ffaac98fdfa25410effc56063cf2379210bb75`.
+
+### Asep reference-layer study (local working artifact; not production master)
+The canonical Library source was rematerialized and its SHA-256 independently rechecked against the recorded value:
+- Source SHA-256: `2b3ff815f56628377316ed3fa7a81dc2bbf86db85b6e541bbc5202b9c204db0a`
+- Source size: 3,662,557 bytes; dimensions/mode: 1536×1024 RGBA.
+- Asep-only panel bounds on the original sheet: `(1075,145)-(1536,515)`.
+- A four-scene PSD reference-layer study was authored locally at 1536×1024. It contains source-region reference plates for hero gesture, front/side/back turnaround, head expressions, and panel identity/header. Each scene uses the same full-canvas origin. The file was reopened with ImageMagick identify and all four scenes reported 1536×1024 RGBA.
+- Local artifact: `ASEP_REFERENCE_LAYER_STUDY.psd`; SHA-256: `21c61bba1ec6743e07ede80a1c40e683c7bc657fe53d2f4f481442b14dfbd161`.
+- Local companion inspection files: `asep-panel-reference.png`, four full-canvas reference-plate PNGs, and `manifest.json` under `/mnt/data/asep-native-stage/`.
+
+**Critical limitation:** this is a reference-study PSD, not the editable semantic character master. The plates retain their original panel backgrounds and are not transparent anatomical cutouts. No production semantic PNG part pack, AI master, or CDR master has been created. The PSD and PNG study artifacts remain local and have not been committed to GitHub in this update. The exact original source bytes are still not archived to GitHub; the available GitHub binary-blob route has not yet been successfully used for this multi-megabyte source.
+
+### Updated gate status
+| Gate | Status |
+|---|---|
+| Canonical Library source hash rechecked | PASS |
+| Asep-only panel bounds recorded | PASS — `1075,145,1536,515` |
+| Local PSD reference-layer study | PASS — 4 full-canvas scenes; reference-only, not master |
+| PSD semantic character cutouts / hidden anatomy reconstruction | NOT DONE |
+| Production transparent PNG part pack | NOT CREATED |
+| AI native master | NOT CREATED |
+| CDR native master | NOT CREATED |
+| Exact source binary archived to GitHub | PENDING |
+| Study PSD/PNG artifacts committed to GitHub | PENDING |
+| Pivots / replacement renderer / motion QC | NOT DONE |
+| Legacy SVG retirement | NOT AUTHORIZED |
+| MASTER handoff | HOLD |
+
+No Pak Guru Aidan or Kristoper files were accessed for modification or changed.
