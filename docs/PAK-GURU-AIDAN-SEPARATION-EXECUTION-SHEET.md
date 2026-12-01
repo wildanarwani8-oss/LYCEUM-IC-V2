@@ -77,7 +77,7 @@ The branch's hashed poster paths still return empty base64 through the GitHub fi
 Two existing review artefacts were also inspected and explicitly classified as non-production: `Peta_Review_24_Zona_Pak_Guru_Aidan.png` contains estimated rectangles (not semantic masks), and `Pak_Guru_Aidan_Cutout_Review_v6.png` is a gray-background review image (not the canonical transparent cutout). Neither may be used as a 24-part export or substituted for the selected source.
 
 
-## Latest execution checkpoint — 2026-12-01 12:xx WIB
+## Latest execution checkpoint — 2026-12-01
 
 - Latest documentation commit: `75b25ebf151fcbb8b10448190fbeb6d3b8e6f295`.
 - GitHub Actions CI run `46583926752` completed with conclusion `success` for that exact commit: https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46583926752
