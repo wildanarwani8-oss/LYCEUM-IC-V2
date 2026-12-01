@@ -62,6 +62,20 @@ The exact back-to-front ordering is the order above. The visibility sets must fo
 - Preserve the canonical source and reference images byte-for-byte.
 - The existing source alpha report verifies genuine transparency but explicitly does not certify edge-fringe quality or semantic masks.
 
+
+## Recovered reference intake — 2026-12-01
+
+The original Library assets were located and materialized for inspection; no re-upload was needed. Their bytes were SHA-256 checked against the archived `SHA256SUMS.txt` inventory:
+
+- `Poster Karakter Kelas Santai Pak Guru Aidan.png` — 1672×941 RGBA, 3,337,276 bytes, SHA-256 `c895004a77048e734ecef6e5b622ba9727cb49106b7f8c03f6e597f573ccbebf`. Visually contains the pointing-pose poster and serves as the pointing-pose canonical reference corresponding to the blueprint's immutable pointing poster.
+- `Poster Karakter Kelas Santai Pak Guru Aidan(1).png` — 1672×941 RGBA, 3,278,513 bytes, SHA-256 `de18ba83c72d6aa9d99fe5f6ec9b1c9adbb76e5a1b4ebfd1f8b24124687e7178`. Visually contains the co-equal identity/turnaround reference.
+- `Lembar Karakter Kelas Santai.png` — 1536×1024 RGBA, 3,330,334 bytes, SHA-256 `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d`. Retain as supporting visual reference only; it is not promoted over the two canonical posters.
+- `Lembar Karakter Pak Guru Aidan.png` — 1536×1024 RGBA, 2,650,940 bytes, SHA-256 `fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967`. Contains useful separate visual examples for face, eyes, mouth, hands/arms, clothing and poses; use only as supporting contour/identity reference, not as pixel masks or a replacement pose source.
+
+The branch's hashed poster paths still return empty base64 through the GitHub file connector, but the recovered Library originals match the known SHA-256 inventory. The old 900×1200 pointing cutout remains the sole pixel-alignment source for this separation pass.
+
+Two existing review artefacts were also inspected and explicitly classified as non-production: `Peta_Review_24_Zona_Pak_Guru_Aidan.png` contains estimated rectangles (not semantic masks), and `Pak_Guru_Aidan_Cutout_Review_v6.png` is a gray-background review image (not the canonical transparent cutout). Neither may be used as a 24-part export or substituted for the selected source.
+
 ## Separation rules
 
 - Trace meaningful semantic contours at native resolution; never use arbitrary rectangular crops.
@@ -77,7 +91,9 @@ The exact back-to-front ordering is the order above. The visibility sets must fo
 - [x] Canonical pointing cutout retrieved from GitHub; blob SHA verified.
 - [x] Authoritative 24-layer specification located and read.
 - [x] Exact IDs, five folders, stack order, semantic left/right adapter mappings, mutual-exclusion rules and overlap requirements reconciled into this sheet.
-- [ ] Retrieve and inspect the two immutable co-equal canonical posters; current GitHub file fetch returned empty base64 payloads for both, so do not infer missing anatomy from them yet.
+- [x] Retrieve, visually inspect and SHA-256 verify the two immutable co-equal canonical posters from the original Library; the branch connector's direct binary payload remains empty, but the matching Library originals are verified.
+- [x] Retrieve and inspect the supporting Pak Guru Aidan character sheet; use as reference only, not as the primary pose or production masks.
+- [x] Audit existing 24-zone review map and v6 cutout preview; both rejected as production masks/source substitutes.
 - [x] Inspect the pointing cutout visually; it confirms the full-body pointing pose and visible watch-side hanging arm, but it is still a flattened provisional cutout.
 - [ ] Perform light/dark edge and connected-component review.
 - [ ] Author semantic masks for 24 IDs and reconstruct hidden anatomy.
