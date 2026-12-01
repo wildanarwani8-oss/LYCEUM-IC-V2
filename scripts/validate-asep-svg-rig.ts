@@ -43,7 +43,7 @@ for (const side of ['left', 'right']) {
 behind('shirt-front', 'bowtie', 'bowtie overlays shirt');
 behind('skull-cranium', 'jaw-lower', 'lower jaw overlays skull hinge');
 
-const pivotGroups = [...svg.matchAll(/<g id="([^"]+)"[^>]*data-pivot="(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)"/g)];
+const pivotGroups = [...svg.matchAll(/<g id="([^"]+)"[^>]*data-pivot="(-?\d+(?:\\.\d+)?),(-?\d+(?:\\.\d+)?)"/g)];
 assert.ok(pivotGroups.length >= 30, 'Most articulated groups should declare provisional pivot metadata');
 for (const [, id, xText, yText] of pivotGroups) {
   const x = Number(xText), y = Number(yText);
