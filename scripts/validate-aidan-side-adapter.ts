@@ -26,9 +26,13 @@ assert.equal(PAK_GURU_AIDAN_SEMANTIC_JOINTS['elbow-right'], 'character-left-elbo
 assert.equal(PAK_GURU_AIDAN_SEMANTIC_JOINTS['wrist-right'], 'character-left-wrist');
 assert.deepEqual(resolvePakGuruAidanPointingLayers(), ['arm-left-upper', 'arm-left-fore', 'hand-right-point']);
 assert.deepEqual(PAK_GURU_AIDAN_POINTING_CHAIN.semanticPivotJoints,
-  ['character-right-shoulder', 'character-right-elbow', 'unresolved-legacy-wrist-right']);
-assert.equal(PAK_GURU_AIDAN_LAYER_SEMANTICS['hand-right-point'].pivotSemanticConflict, true,
-  'legacy pointing-hand wrist binding remains an explicit unresolved conflict, never silently reinterpreted');
+  ['character-right-shoulder', 'character-right-elbow', 'character-right-wrist']);
+assert.equal(PAK_GURU_AIDAN_LAYER_SEMANTICS['hand-right-point'].pivotSemanticConflict, false,
+  'pointing-hand semantic wrist override resolves the legacy naming conflict');
+assert.equal(PAK_GURU_AIDAN_LAYER_SEMANTICS['hand-right-point'].legacyPivotJointId, 'wrist-right',
+  'legacy pivot key remains unchanged for backward compatibility');
+assert.equal(PAK_GURU_AIDAN_LAYER_SEMANTICS['hand-right-point'].semanticPivotJointId, 'character-right-wrist',
+  'pointing hand resolves to the character-right wrist');
 assert.equal(PAK_GURU_AIDAN_LAYER_SEMANTICS['hand-right-point'].anatomicalSide, 'character-right');
 
 const pose = evaluateCharacterPose({
