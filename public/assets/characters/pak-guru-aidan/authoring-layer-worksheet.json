@@ -441,7 +441,7 @@
     "canonical_convention": "character_anatomical_left_right",
     "finding": "Cross-contract conflict confirmed. Worksheet and PSD layer roles assign legacy arm-left/hand-left to pointing side, but src/animation/characterMotion.ts point preset drives armRightUpper/armRightFore and handPoint. src/animation/pakGuruAidanRasterRig.ts binds legacy arm-left to shoulder-left and hand-left to wrist-left. The pointing arm is treated as character-right in the semantic proposal (viewer-left in frontal view); hanging/watch arm is character-left, pending direct wrist pixel confirmation from both canonical posters.",
     "proposal_document": "docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json",
-    "migration_status": "proposal_only_no_runtime_code_or_legacy_ids_changed",
+    "migration_status": "backward_compatible_semantic_adapter_implemented_and_fixture_ci_passed; legacy IDs and pose channels unchanged",
     "rule": "Preserve all 24 existing raster layer IDs, filenames, render order, pivot keys, and pose output properties as compatibility keys. Add an explicit versioned adapter mapping legacy IDs to character-anatomical semantic sides before any runtime migration. Do not silently rename or reverse characterMotion point gesture.",
     "proposed_semantic_mapping": {
       "arm-left-upper": "character-right-upper-arm",
@@ -461,15 +461,15 @@
       "wrist-right": "character-left-wrist"
     },
     "unresolved": "Leg anatomical sides and exact watch-side pixel evidence must be verified directly against canonical full-body artwork before production exports. Do not infer them from rear/front labels.",
-    "implementation": "src/animation/pakGuruAidanSideAdapter.ts",
+    "implementation": "src/animation/pakGuruAidanSideAdapter.ts; additive layerSemantics exposed by raster rig loader",
     "fixture_test": "scripts/validate-aidan-side-adapter.ts",
     "package_command": "bun run validate:aidan-side-adapter",
     "implementation_report": "docs/PAK-GURU-AIDAN-SIDE-ADAPTER-IMPLEMENTATION-2026-12-01.md",
     "compatibility": "all 24 legacy IDs, paths, render order, pivot keys and CharacterPose channels preserved; additive layerSemantics exposed by raster loader",
     "blocking_conflict": "hand-right-point is anatomically character-right but retains legacy pivot wrist-right, which generic legacy joint semantics map to character-left. Adapter flags pivotSemanticConflict and unresolved-legacy-wrist-right; do not author pivots/manifest until canonical evidence resolves it.",
-    "test_execution": "not_run_no_bun_or_installed_dependencies_in_this_environment; no passing result claimed",
+    "test_execution": "GitHub Actions run 46565305705 passed; dedicated side-adapter fixture step succeeded",
     "ci_run": "46565305705",
-    "pointing_hand_pivot": "hand-right-point remains character-right semantically; legacy wrist-right binding is flagged unresolved. Do not assign a final pivot."
+    "pointing_hand_pivot": "Still unresolved: hand-right-point retains legacy wrist-right; adapter flags pivotSemanticConflict and maps to unresolved-legacy-wrist-right. No final pivot may be assigned yet."
   },
   "hidden_anatomy_reconstruction_plan": [
     {
