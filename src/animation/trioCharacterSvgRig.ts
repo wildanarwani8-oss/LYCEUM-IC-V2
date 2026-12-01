@@ -64,6 +64,44 @@ export function loadKristoperRig(): Promise<CharacterLayerImages> {
   );
 }
 
+
+/**
+ * Asep's expanded construction rig is deliberately exposed as a separate loader.
+ * Keep loadAsepRig() on the seven-group canonical prototype until the expanded
+ * artwork passes visual/occlusion review and its consumers are migrated.
+ *
+ * Order is back-to-front for Canvas compositing. Every entry is a top-level
+ * semantic group in asep-sekelekton-rig-draft.svg.
+ */
+export const ASEP_ARTICULATION_LAYER_ORDER = [
+  'leg-left-upper', 'leg-right-upper',
+  'leg-left-lower', 'leg-right-lower',
+  'foot-left', 'foot-right', 'pelvis-hidden',
+  'ribcage-core', 'neck',
+  'arm-left-upper', 'arm-right-upper',
+  'arm-left-fore', 'arm-right-fore',
+  'hand-left', 'hand-right',
+  'jacket-back', 'shirt-front',
+  'jacket-left-front', 'jacket-right-front',
+  'sleeve-left-upper', 'sleeve-right-upper',
+  'sleeve-left-fore', 'sleeve-right-fore',
+  'cuff-left', 'cuff-right',
+  'finger-left-thumb', 'finger-left-index', 'finger-left-middle',
+  'finger-left-ring', 'finger-left-pinky',
+  'finger-right-thumb', 'finger-right-index', 'finger-right-middle',
+  'finger-right-ring', 'finger-right-pinky',
+  'bowtie', 'skull-cranium', 'jaw-lower',
+] as const;
+
+/** Loads the 38-group Asep construction rig without changing the legacy renderer contract. */
+export function loadAsepArticulationRig(): Promise<CharacterLayerImages> {
+  return loadLayers(
+    '/assets/characters/asep-sekelekton/asep-sekelekton-rig-draft.svg',
+    [...ASEP_ARTICULATION_LAYER_ORDER],
+    'Asep Sekelekton articulation',
+  );
+}
+
 export function loadAsepRig(): Promise<CharacterLayerImages> {
   return loadLayers(
     '/assets/characters/asep-sekelekton/asep-sekelekton-front.svg',
