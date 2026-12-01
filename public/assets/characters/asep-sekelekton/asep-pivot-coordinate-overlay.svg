@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900" role="img" aria-label="Asep provisional pivot coordinate overlay">
+<title>Asep Sekelekton — provisional pivot coordinate overlay</title>
+<desc>Amber circles show the current data-pivot metadata. Cyan circles show six geometry-derived candidate corrections for the left and right shoulders and upper hips/legs. No point is an independently measured or approved pivot.</desc>
+<style>text{font:9px Arial,sans-serif;fill:#172033;paint-order:stroke;stroke:#fff;stroke-width:2.5px;stroke-linejoin:round}.meta{font-weight:600}</style>
+<g id="legend"><rect x="8" y="8" width="240" height="50" rx="6" fill="#fff" fill-opacity=".92" stroke="#334155"/><circle cx="22" cy="25" r="6" fill="#f59e0b"/><text x="34" y="28">Metadata saat ini</text><circle cx="22" cy="43" r="5" fill="#06b6d4"/><text x="34" y="46">Kandidat dari geometri (belum diukur)</text></g>
+<g id="pivot-meta-leg-left-upper"><circle cx="300" cy="635" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="627" class="meta">1 leg-left-upper</text></g>
+<g id="pivot-meta-leg-right-upper"><circle cx="355" cy="635" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="364" y="627" class="meta">2 leg-right-upper</text></g>
+<g id="pivot-meta-leg-left-lower"><circle cx="232" cy="710" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="241" y="702" class="meta">3 leg-left-lower</text></g>
+<g id="pivot-meta-leg-right-lower"><circle cx="368" cy="710" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="377" y="702" class="meta">4 leg-right-lower</text></g>
+<g id="pivot-meta-foot-left"><circle cx="225" cy="790" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="234" y="782" class="meta">5 foot-left</text></g>
+<g id="pivot-meta-foot-right"><circle cx="375" cy="790" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="384" y="782" class="meta">6 foot-right</text></g>
+<g id="pivot-meta-pelvis-hidden"><circle cx="300" cy="625" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="617" class="meta">7 pelvis-hidden</text></g>
+<g id="pivot-meta-ribcage-core"><circle cx="300" cy="500" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="492" class="meta">8 ribcage-core</text></g>
+<g id="pivot-meta-neck"><circle cx="300" cy="330" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="322" class="meta">9 neck</text></g>
+<g id="pivot-meta-arm-left-upper"><circle cx="190" cy="350" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="199" y="342" class="meta">10 arm-left-upper</text></g>
+<g id="pivot-meta-arm-right-upper"><circle cx="410" cy="350" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="419" y="342" class="meta">11 arm-right-upper</text></g>
+<g id="pivot-meta-arm-left-fore"><circle cx="145" cy="405" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="154" y="397" class="meta">12 arm-left-fore</text></g>
+<g id="pivot-meta-arm-right-fore"><circle cx="455" cy="405" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="464" y="397" class="meta">13 arm-right-fore</text></g>
+<g id="pivot-meta-hand-left"><circle cx="83" cy="570" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="92" y="562" class="meta">14 hand-left</text></g>
+<g id="pivot-meta-hand-right"><circle cx="517" cy="570" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="526" y="562" class="meta">15 hand-right</text></g>
+<g id="pivot-meta-jacket-back"><circle cx="300" cy="500" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="492" class="meta">16 jacket-back</text></g>
+<g id="pivot-meta-shirt-front"><circle cx="300" cy="370" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="362" class="meta">17 shirt-front</text></g>
+<g id="pivot-meta-jacket-left-front"><circle cx="240" cy="315" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="249" y="307" class="meta">18 jacket-left-front</text></g>
+<g id="pivot-meta-jacket-right-front"><circle cx="360" cy="315" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="369" y="307" class="meta">19 jacket-right-front</text></g>
+<g id="pivot-meta-sleeve-left-upper"><circle cx="190" cy="350" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="199" y="342" class="meta">20 sleeve-left-upper</text></g>
+<g id="pivot-meta-sleeve-right-upper"><circle cx="410" cy="350" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="419" y="342" class="meta">21 sleeve-right-upper</text></g>
+<g id="pivot-meta-sleeve-left-fore"><circle cx="145" cy="405" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="154" y="397" class="meta">22 sleeve-left-fore</text></g>
+<g id="pivot-meta-sleeve-right-fore"><circle cx="455" cy="405" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="464" y="397" class="meta">23 sleeve-right-fore</text></g>
+<g id="pivot-meta-cuff-left"><circle cx="90" cy="560" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="99" y="552" class="meta">24 cuff-left</text></g>
+<g id="pivot-meta-cuff-right"><circle cx="510" cy="560" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="519" y="552" class="meta">25 cuff-right</text></g>
+<g id="pivot-meta-finger-left-thumb"><circle cx="75" cy="581" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="84" y="573" class="meta">26 finger-left-thumb</text></g>
+<g id="pivot-meta-finger-left-index"><circle cx="79" cy="589" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="88" y="581" class="meta">27 finger-left-index</text></g>
+<g id="pivot-meta-finger-left-middle"><circle cx="85" cy="592" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="94" y="584" class="meta">28 finger-left-middle</text></g>
+<g id="pivot-meta-finger-left-ring"><circle cx="91" cy="589" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="100" y="581" class="meta">29 finger-left-ring</text></g>
+<g id="pivot-meta-finger-left-pinky"><circle cx="96" cy="584" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="105" y="576" class="meta">30 finger-left-pinky</text></g>
+<g id="pivot-meta-finger-right-thumb"><circle cx="525" cy="581" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="534" y="573" class="meta">31 finger-right-thumb</text></g>
+<g id="pivot-meta-finger-right-index"><circle cx="521" cy="589" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="530" y="581" class="meta">32 finger-right-index</text></g>
+<g id="pivot-meta-finger-right-middle"><circle cx="515" cy="592" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="524" y="584" class="meta">33 finger-right-middle</text></g>
+<g id="pivot-meta-finger-right-ring"><circle cx="509" cy="589" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="518" y="581" class="meta">34 finger-right-ring</text></g>
+<g id="pivot-meta-finger-right-pinky"><circle cx="504" cy="584" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="513" y="576" class="meta">35 finger-right-pinky</text></g>
+<g id="pivot-meta-bowtie"><circle cx="300" cy="375" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="367" class="meta">36 bowtie</text></g>
+<g id="pivot-meta-skull-cranium"><circle cx="300" cy="190" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="182" class="meta">37 skull-cranium</text></g>
+<g id="pivot-meta-jaw-lower"><circle cx="300" cy="282" r="7" fill="#f59e0b" stroke="#172033" stroke-width="2"/><text x="309" y="274" class="meta">38 jaw-lower</text></g>
+<g id="pivot-candidate-leg-left-upper"><path d="M 300 635 L 245 625" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="245" cy="625" r="5.5" fill="#06b6d4" stroke="#082f49" stroke-width="2"/></g>
+<g id="pivot-candidate-leg-right-upper"><path d="M 355 635 L 355 625" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="355" cy="625" r="5.5" fill="#06b6d4" stroke="#082f49" stroke-width="2"/></g>
+<g id="pivot-candidate-arm-left-upper"><path d="M 190 350 L 190 330" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="190" cy="330" r="5.5" fill="#06b6d4" stroke="#082f49" stroke-width="2"/></g>
+<g id="pivot-candidate-arm-right-upper"><path d="M 410 350 L 410 330" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="410" cy="330" r="5.5" fill="#06b6d4" stroke="#082f49" stroke-width="2"/></g>
+<g id="pivot-candidate-sleeve-left-upper"><path d="M 190 350 L 190 330" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="190" cy="330" r="5.5" fill="#06b6d4" stroke="#082f49" stroke-width="2"/></g>
+<g id="pivot-candidate-sleeve-right-upper"><path d="M 410 350 L 410 330" stroke="#06b6d4" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="410" cy="330" r="5.5" fill="#06b6d4" stroke="#082f49" stroke-width="2"/></g>
+</svg>
