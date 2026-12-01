@@ -38,6 +38,13 @@ The original Library copies of both co-equal poster references were located and 
 
 The branch's poster PNG fetch still returns empty base64 through the connector; the Library originals are byte-verified against the archived checksum inventory. Continue using the older transparent 900×1200 pointing cutout above for exact alignment. The estimated-box 24-zone review map and gray-background v6 review image are not production masks or substitute sources.
 
+## Latest checkpoint — 2026-12-01
+
+- Latest CI: [run 46583926752](https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46583926752) completed successfully for commit `75b25ebf151fcbb8b10448190fbeb6d3b8e6f295`.
+- The subsequent documentation-only checkpoint records the exact artwork gate: the old selected pointing cutout remains the sole alignment source, but its raw bytes could not be materialized into the image-processing workspace in this run. No new masks or exports were produced.
+- Do not treat CI success as proof of artwork completion. The alpha diagnostic is read-only and does not create semantic masks.
+- Active visual authority remains the two immutable co-equal posters; the former character sheet is supporting/archived only.
+
 ## Verified facts
 
 The source alpha was inspected and reported in `docs/PAK-GURU-AIDAN-ALPHA-QA-RESULT-AND-PARALLEL-SEPARATION-2026-12-01.md`:
@@ -63,7 +70,7 @@ Use `docs/PAK-GURU-AIDAN-SEPARATION-EXECUTION-SHEET.md` as the current 24-layer 
 
 ## Next actions — execute in this order
 
-1. Use the existing transparent pointing cutout above as the sole alignment source; do not use the latest chat WebP.
+1. Retrieve the exact bytes of the existing transparent pointing cutout from the repository into the image-authoring workspace; do not use the latest chat WebP or substitute review previews.
 2. Use the recovered co-equal posters and character sheet only as supporting visual references for contour/identity checks.
 3. Inspect the pointing source on light and dark backgrounds and review edge fringe and connected components.
 4. Create semantic masks for the 24 planned parts. Do not duplicate the whole-character alpha or make arbitrary crops.
