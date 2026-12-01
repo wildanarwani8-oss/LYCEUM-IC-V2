@@ -116,3 +116,23 @@ Account labels below follow the CEO-supplied three-account operating model. They
 ## 6. Handoff and synchronization warning
 
 The task cards are recorded in this repository checkpoint. They are not proof that the other two ChatGPT accounts received the task or that work has been synchronized. The account owner/collaborators must open this checkpoint, claim their assigned task, and return exact branch/commit/file references plus evidence. MASTER will then record the received handoff here.
+
+
+## 7. Addendum — execution completed on 2026-12-01
+
+The following documentation deliverables were created on `ainun/phase-2-integration` and fetched back from GitHub to verify persistence:
+
+- `docs/characters/kristoper-asnawi/MIGRATION-BRIEF.md` — commit `613c49f2adeb303f761da4f9aee8cc70cc6c89ba`; verified file blob `283ead20d29f2c51731949ef590ff3e1f800ecf4`.
+- `docs/characters/asep-sekelekton/MIGRATION-BRIEF.md` — commit `53c3ecebb7842fe6f7f53201a6970ec27817daf9`; verified file blob `29956c9bcf010b350562d1345db7e2c4aa23fa62`.
+- The master checkpoint itself was created at commit `a89647836eac092c5f2d9ccc701a01fc3bcb2821` and fetched back successfully.
+
+The Kristoper brief records the eight existing SVG groups, the missing independently defined forelimb/forepaw geometry, the tiger-stripe and Baduy-inspired accessory identity lock, and the proposed PSD/PNG migration gates. The Asep brief records the seven prototype groups, the need to split arms/legs into independent anatomical parts, jaw-hinge reconstruction, and the distinction between prototype motion and production pivots.
+
+**Latest observed branch HEAD before this addendum:** `53c3ecebb7842fe6f7f53201a6970ec27817daf9`. GitHub Actions runs for the Kristoper and Asep brief commits were still `in_progress` when checked:
+- https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46611987521
+- https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46611994264
+
+The checkpoint commit's own CI run completed successfully:
+https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46611883424
+
+No PSD binary, character artwork, PNG export pack, pivot report, or runtime manifest was created by these documentation commits. Production gates remain NOT DONE / NOT VERIFIED. Collaborator receipt and cross-account synchronization remain unverified until each account returns its own handoff.
