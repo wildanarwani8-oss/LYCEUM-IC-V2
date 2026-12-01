@@ -5,6 +5,14 @@
 ## Scope protection
 This checkpoint covers Asep Sekelekton only. Do not modify, replace, regenerate, or rebaseline Pak Guru Aidan or Kristoper Asnawi assets as part of this workstream.
 
+## Approved production file-format standard
+The user confirmed that PNG is permitted as an accompanying export, not as a substitute for editable source masters.
+- **PSD:** required layered raster master, with semantic parts on independently editable layers.
+- **AI:** required editable Adobe Illustrator vector master.
+- **CDR:** required editable CorelDRAW vector master.
+- **PNG:** permitted only as companion output for transparent per-part exports, previews, and QC evidence. PNG is not the authoritative editable master.
+- Keep all deliverables derived from one approved source geometry and document parity checks across PSD, AI, CDR, and PNG outputs. Do not claim native PSD/AI/CDR deliverables until those files are actually created and validated in their respective formats.
+
 ## Repository state verified
 - Repository: `wildanarwani8-oss/LYCEUM-IC-V2`
 - Working branch: `ainun/phase-2-integration`
@@ -54,8 +62,8 @@ The current renderer's Asep transforms use code-defined pivot coordinates (legs 
 | Occlusion/reconstruction for independent movement | NOT VERIFIED | No per-joint hidden anatomy evidence or overlap test |
 | Measured production pivots | NOT ACCEPTED | Current renderer coordinates are code-defined; no measurement report or independent double measurement |
 | Expression/turnaround coverage | NOT VERIFIED | Only one front-view source is present in the Asep asset folder |
-| Editable production master (PSD or equivalent) | NOT PRESENT | Only the single SVG source was found in the asset folder |
-| Export pack and parity evidence | NOT PRESENT | No accepted per-part PNG pack or SVG/export parity report |
+| Editable production master (PSD/AI/CDR) | NOT PRESENT | Only the single SVG source was found in the asset folder |
+| Export pack and parity evidence | NOT PRESENT | No accepted per-part PNG pack or PSD/AI/CDR export parity report |
 | Human visual/motion QC | NOT ACCEPTED | No signed review, rendered motion evidence, or acceptance report |
 | MASTER handoff | HOLD | Do not mark production-ready or animation-ready until the blocked gates pass |
 
@@ -65,7 +73,7 @@ The current renderer's Asep transforms use code-defined pivot coordinates (legs 
 3. Reconstruct hidden anatomy behind jacket and limb overlaps so independent rotations do not reveal gaps.
 4. Add neutral, talk, laugh, wave, walk, and reaction poses; preserve Asep's tuxedo identity and existing navy/ivory/red palette.
 5. Establish explicit joint anchors, measure each twice independently, and attach coordinate/crosshair evidence. Do not promote current renderer constants to measured pivots.
-6. Export independent transparent assets, assemble an editable layered master, and validate dimensions, alpha, layer IDs, group structure, and source/export parity.
+6. Create native editable PSD, AI, and CDR masters; generate PNG only as companion transparent exports/previews. Validate dimensions, alpha, layer IDs, group structure, and source/export parity. A format is complete only after the native file opens and its structure is inspected in a compatible application.
 7. Run rendered motion tests at joint extremes and inspect seams, clipping, silhouette integrity, and jaw/audio synchronization.
 8. Record reviewer sign-off, hashes, and QC results. Only then change status to ACCEPTED and hand the package to MASTER.
 
