@@ -154,3 +154,17 @@ The existing file `public/assets/characters/kristoper-asnawi/kristoper-asnawi-fr
 **Disposition:** retain this SVG as a legacy preview/prototype only. Do not use it as the source for PSD layers, do not convert/rename it as a CDR or AI deliverable, and do not represent its eight groups as the requested 24 editable production layers. Candidate A remains the user-selected visual basis; Candidate B remains excluded.
 
 **Current production status is unchanged:** no accepted Kristoper PSD, independent-part PNG pack, CDR/AI companion, measured pivots, or final animation QC is present in the inspected branch. This addendum records repository evidence only; it does not claim artwork production.
+
+## 10. Checkpoint reconciliation (2026-12-01 continuation)
+
+A fresh GitHub branch-ref read confirms the authoritative current head at the time of this update:
+
+- Branch: `ainun/kristoper-asset-production`
+- Current head: `8d6bfe1031e599698648654b2139ca9ebbd9fbdb`
+- Commit: `docs: record Kristoper prototype inspection checkpoint`
+
+The head recorded in section 9 (`7c2cdffd64df9364ee4c6ab10905f3b429e0e76b`) and the earlier tree snapshot in section 7 (`fc20bccf09e27cc0807c45a5e78fe0b17ca2279f`) are historical inspection checkpoints, not the current branch head. Section 10 supersedes those head values for current branch status; the historical findings remain attached to their respective snapshots.
+
+The current checkpoint commit adds documentation only. It does not contain new character artwork. No PSD, aligned independent-part PNG pack, CDR/AI companion, measured pivots, or final animation QC has been verified as produced. Candidate A remains the selected visual basis; Candidate B remains excluded.
+
+No merge, deployment, release, publication, paid activation, or production-art completion is claimed by this reconciliation.
