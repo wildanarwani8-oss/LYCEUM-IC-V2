@@ -196,3 +196,18 @@ Technical recommendation only: Candidate B (Likeness Revision) is the better bas
 The 24-layer/five-group PSD plan and hidden-anatomy reconstruction brief are prepared in the authoring worksheet. A left/right naming ambiguity was found: the pointing arm is the character's anatomical right arm (viewer-left), while the hanging watch arm is anatomical left (viewer-right), but legacy layer IDs label those roles the opposite way if read anatomically. Resolve the coordinate convention and check runtime schema/validators before changing IDs or exporting.
 
 No actual PSD, separated body-part art, reconstructed anatomy, PNG export pack or pivot measurements were created in this checkpoint.
+
+
+## 17. Runtime side-contract audit and migration proposal — 2026-12-01
+
+A cross-contract mismatch is now documented in `docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json`.
+
+- `characterMotion.ts` raises `armRightUpper` / `armRightFore` for the point preset and selects `handPoint`.
+- The PSD worksheet and authoring brief label the pointing arm/hand as legacy `arm-left-*` / `hand-left`.
+- `pakGuruAidanRasterRig.ts` binds legacy left-side layer IDs to left-side joint IDs, so blindly using the worksheet names would conflict with the existing motion semantics.
+- Recommended semantic convention is character-anatomical left/right. Preserve all existing IDs, filenames, render order, manifest keys and motion output properties as compatibility keys. Introduce a versioned adapter/semantic metadata mapping; do not rename files or reverse the point motion in this proposal.
+- The pointing arm maps to character-right in the proposal; the hanging/watch arm maps to character-left, pending direct pixel confirmation against both canonical posters. Leg side labels remain unresolved.
+
+The Candidate B correction brief is `docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md`. It specifies face, glasses, hair, facial hair, costume, wrist/watch, pointing pose, alpha and framing review against the co-equal canonical posters.
+
+No runtime code, tests, canonical artwork, PSD or PNG layers were changed/created in this checkpoint. Migration remains proposal-only until the owner approves the semantic convention and compatibility implementation.
