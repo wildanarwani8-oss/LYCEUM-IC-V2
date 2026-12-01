@@ -437,7 +437,7 @@
     "final_art_approved": false
   },
   "coordinate_convention_review": {
-    "status": "adapter_implemented_backward_compatible_test_execution_pending",
+    "status": "adapter_fixture_ci_passed_artwork_side_pivot_conflict_still_open",
     "canonical_convention": "character_anatomical_left_right",
     "finding": "Cross-contract conflict confirmed. Worksheet and PSD layer roles assign legacy arm-left/hand-left to pointing side, but src/animation/characterMotion.ts point preset drives armRightUpper/armRightFore and handPoint. src/animation/pakGuruAidanRasterRig.ts binds legacy arm-left to shoulder-left and hand-left to wrist-left. The pointing arm is treated as character-right in the semantic proposal (viewer-left in frontal view); hanging/watch arm is character-left, pending direct wrist pixel confirmation from both canonical posters.",
     "proposal_document": "docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json",
@@ -467,7 +467,9 @@
     "implementation_report": "docs/PAK-GURU-AIDAN-SIDE-ADAPTER-IMPLEMENTATION-2026-12-01.md",
     "compatibility": "all 24 legacy IDs, paths, render order, pivot keys and CharacterPose channels preserved; additive layerSemantics exposed by raster loader",
     "blocking_conflict": "hand-right-point is anatomically character-right but retains legacy pivot wrist-right, which generic legacy joint semantics map to character-left. Adapter flags pivotSemanticConflict and unresolved-legacy-wrist-right; do not author pivots/manifest until canonical evidence resolves it.",
-    "test_execution": "not_run_no_bun_or_installed_dependencies_in_this_environment; no passing result claimed"
+    "test_execution": "not_run_no_bun_or_installed_dependencies_in_this_environment; no passing result claimed",
+    "ci_run": "46565305705",
+    "pointing_hand_pivot": "hand-right-point remains character-right semantically; legacy wrist-right binding is flagged unresolved. Do not assign a final pivot."
   },
   "hidden_anatomy_reconstruction_plan": [
     {
@@ -546,13 +548,20 @@
   ],
   "production_preparation_status": {
     "final_master": "not_approved",
-    "editable_24_layer_psd": "not_created_test_gate_pending",
+    "editable_24_layer_psd": "not_created",
     "reconstructed_hidden_anatomy": "plans_prepared_artwork_not_created_test_gate_pending",
     "aligned_24_png_exports": "not_created",
     "pivots": "not_measured",
     "runtime_manifest": "not_created",
     "left_right_migration": "backward_compatible_adapter_implemented_fixture_tests_authored_execution_pending",
-    "candidate_b_correction": "specification_written_not_executed"
+    "candidate_b_correction": "specification_written_not_executed",
+    "adapter_fixture_ci": "passed",
+    "adapter_ci_run": "https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46565305705",
+    "authoring_blueprint": "public/assets/characters/pak-guru-aidan/psd-24-layer-authoring-blueprint.json",
+    "separated_artwork": "not_created",
+    "hidden_anatomy": "blueprint_prepared_artwork_not_created",
+    "candidate_b": "provisional_not_approved_as_final",
+    "pointing_hand_wrist": "unresolved_legacy_semantic_conflict_preserved"
   },
   "candidate_b_correction_spec": "docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md"
 }
