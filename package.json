@@ -31,7 +31,8 @@
     "validate:aidan-pivots": "bun run scripts/validate-aidan-pivot-measurements.ts",
     "test:aidan-pivots": "bun run scripts/test-aidan-pivot-measurements.ts",
     "validate:google-drive": "bun run scripts/validate-google-drive-integration.ts",
-    "test:aidan-psd-visual-qc": "bun run scripts/test-aidan-psd-visual-qc.ts"
+    "test:aidan-psd-visual-qc": "bun run scripts/test-aidan-psd-visual-qc.ts",
+    "validate:aidan-side-adapter": "bun run scripts/validate-aidan-side-adapter.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
