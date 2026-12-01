@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900" role="img" aria-label="Asep Sekelekton semantic articulation construction draft">
+  <title>Asep Sekelekton — semantic rig construction draft</title>
+  <desc>Draft reconstruction from the approved front-view prototype SVG. Independent semantic groups are provided for rig planning. Hidden anatomy and pivots remain provisional and require reference review.</desc>
+  <defs>
+    <linearGradient id="bone-draft" x2="0" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#d8d5c8"/></linearGradient>
+    <linearGradient id="cloth-draft" x2="1" y2="1"><stop stop-color="#28364a"/><stop offset="1" stop-color="#090f1b"/></linearGradient>
+    <style>
+      .bone{fill:none;stroke:url(#bone-draft);stroke-width:27;stroke-linecap:round;stroke-linejoin:round}
+      .bone-outline{fill:none;stroke:#152235;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}
+      .joint{fill:url(#bone-draft);stroke:#152235;stroke-width:8}
+      .cloth{fill:url(#cloth-draft);stroke:#152235;stroke-width:13;stroke-linejoin:round}
+      .shirt{fill:#f7f5ec;stroke:#152235;stroke-width:10;stroke-linejoin:round}
+      .seam{fill:none;stroke:#d4ad62;stroke-width:6;stroke-linecap:round}
+    </style>
+  </defs>
+
+  <!-- 01: Lower body. Geometry hidden by jacket is deliberately extended for rotation tests. -->
+  <g id="leg-left-upper" data-semantic="character-left upper leg" data-pivot="300,635">
+    <path class="bone-outline" d="M245 625 Q239 668 232 710"/>
+    <path class="bone" d="M245 625 Q239 668 232 710"/>
+    <circle class="joint" cx="232" cy="710" r="13"/>
+  </g>
+  <g id="leg-right-upper" data-semantic="character-right upper leg" data-pivot="355,635">
+    <path class="bone-outline" d="M355 625 Q361 668 368 710"/>
+    <path class="bone" d="M355 625 Q361 668 368 710"/>
+    <circle class="joint" cx="368" cy="710" r="13"/>
+  </g>
+  <g id="leg-left-lower" data-semantic="character-left lower leg" data-pivot="232,710">
+    <path class="bone-outline" d="M232 710 L225 790"/>
+    <path class="bone" d="M232 710 L225 790"/>
+  </g>
+  <g id="leg-right-lower" data-semantic="character-right lower leg" data-pivot="368,710">
+    <path class="bone-outline" d="M368 710 L375 790"/>
+    <path class="bone" d="M368 710 L375 790"/>
+  </g>
+  <g id="foot-left" data-semantic="character-left foot" data-pivot="225,790">
+    <path d="M225 790 L183 842 Q168 861 185 875 Q202 883 267 880 Q284 875 272 858 L245 834" fill="#101a2b" stroke="#152235" stroke-width="12" stroke-linejoin="round"/>
+  </g>
+  <g id="foot-right" data-semantic="character-right foot" data-pivot="375,790">
+    <path d="M375 790 L417 842 Q432 861 415 875 Q398 883 333 880 Q316 875 328 858 L355 834" fill="#101a2b" stroke="#152235" stroke-width="12" stroke-linejoin="round"/>
+  </g>
+  <g id="pelvis-hidden" data-semantic="provisional hidden pelvis under jacket" data-pivot="300,625">
+    <path d="M246 590 Q300 565 354 590 L370 650 Q300 676 230 650Z" fill="url(#bone-draft)" stroke="#152235" stroke-width="10" opacity=".92"/>
+    <path d="M300 592 L300 650 M255 620 Q300 640 345 620" fill="none" stroke="#aaa99e" stroke-width="7"/>
+  </g>
+
+  <!-- 02: Core skeleton and neck, kept behind clothing. -->
+  <g id="ribcage-core" data-semantic="ribcage and sternum under tuxedo" data-pivot="300,500">
+    <path d="M220 330 Q180 400 198 510 Q218 595 300 610 Q382 595 402 510 Q420 400 380 330" fill="url(#bone-draft)" stroke="#152235" stroke-width="12"/>
+    <path d="M300 350 V585 M214 425 Q300 480 386 425 M207 480 Q300 540 393 480 M220 535 Q300 590 380 535" fill="none" stroke="#aaa99e" stroke-width="9"/>
+  </g>
+  <g id="neck" data-semantic="neck vertebrae under collar" data-pivot="300,330">
+    <path d="M286 286 Q280 310 285 340 L315 340 Q320 310 314 286Z" fill="url(#bone-draft)" stroke="#152235" stroke-width="8"/>
+    <path d="M290 300 H310 M289 313 H311 M288 326 H312" stroke="#aaa99e" stroke-width="5"/>
+  </g>
+
+  <!-- 03: Arms. Full bone segments continue under jacket to avoid gaps at elbow rotations. -->
+  <g id="arm-left-upper" data-semantic="character-left upper arm" data-pivot="190,350">
+    <path class="bone-outline" d="M190 330 Q166 367 145 405"/>
+    <path class="bone" d="M190 330 Q166 367 145 405"/>
+    <circle class="joint" cx="145" cy="405" r="12"/>
+  </g>
+  <g id="arm-right-upper" data-semantic="character-right upper arm" data-pivot="410,350">
+    <path class="bone-outline" d="M410 330 Q434 367 455 405"/>
+    <path class="bone" d="M410 330 Q434 367 455 405"/>
+    <circle class="joint" cx="455" cy="405" r="12"/>
+  </g>
+  <g id="arm-left-fore" data-semantic="character-left forearm" data-pivot="145,405">
+    <path class="bone-outline" d="M145 405 Q120 455 105 485 L83 570"/>
+    <path class="bone" d="M145 405 Q120 455 105 485 L83 570"/>
+    <circle class="joint" cx="105" cy="485" r="11"/>
+  </g>
+  <g id="arm-right-fore" data-semantic="character-right forearm" data-pivot="455,405">
+    <path class="bone-outline" d="M455 405 Q480 455 495 485 L517 570"/>
+    <path class="bone" d="M455 405 Q480 455 495 485 L517 570"/>
+    <circle class="joint" cx="495" cy="485" r="11"/>
+  </g>
+  <g id="hand-left" data-semantic="character-left skeletal hand" data-pivot="83,570">
+    <path d="M83 570 L63 605 M83 570 L87 612 M83 570 L107 604" fill="none" stroke="url(#bone-draft)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M83 570 L63 605 M83 570 L87 612 M83 570 L107 604" fill="none" stroke="#152235" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="hand-right" data-semantic="character-right skeletal hand" data-pivot="517,570">
+    <path d="M517 570 L537 605 M517 570 L513 612 M517 570 L493 604" fill="none" stroke="url(#bone-draft)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M517 570 L537 605 M517 570 L513 612 M517 570 L493 604" fill="none" stroke="#152235" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 04: Tuxedo base and independent garment panels. -->
+  <g id="jacket-back" data-semantic="tuxedo back silhouette" data-pivot="300,500">
+    <path class="cloth" d="M190 315 L240 280 H360 L410 315 L458 590 L300 645 L142 590Z"/>
+  </g>
+  <g id="shirt-front" data-semantic="white shirt bib" data-pivot="300,370">
+    <path class="shirt" d="M240 280 L300 375 L360 280 L326 450 H274Z"/>
+  </g>
+  <g id="jacket-left-front" data-semantic="character-left tuxedo front and lapel" data-pivot="240,315">
+    <path d="M240 280 L300 375 L252 395 L194 315Z" fill="#121a29" stroke="#152235" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M194 315 L142 590 L300 645 L276 450 L252 395" fill="url(#cloth-draft)" stroke="#152235" stroke-width="10" stroke-linejoin="round"/>
+    <path class="seam" d="M210 585 L240 600"/>
+  </g>
+  <g id="jacket-right-front" data-semantic="character-right tuxedo front and lapel" data-pivot="360,315">
+    <path d="M360 280 L300 375 L348 395 L406 315Z" fill="#121a29" stroke="#152235" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M406 315 L458 590 L300 645 L324 450 L348 395" fill="url(#cloth-draft)" stroke="#152235" stroke-width="10" stroke-linejoin="round"/>
+    <path class="seam" d="M390 585 L360 600"/>
+  </g>
+  <g id="bowtie" data-semantic="red bow tie attached to collar" data-pivot="300,375">
+    <path d="M300 375 L252 348 L300 328 L348 348Z" fill="#b82c3a" stroke="#152235" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M300 375 L300 340" stroke="#7e1726" stroke-width="5"/>
+  </g>
+
+  <!-- 05: Head and expression. The jaw is separate and overlaps the cranium hinge. -->
+  <g id="skull-cranium" data-semantic="upper skull and eye sockets" data-pivot="300,190">
+    <path d="M165 150 Q165 25 300 25 Q435 25 435 150 Q435 240 380 285 L220 285 Q165 240 165 150Z" fill="url(#bone-draft)" stroke="#152235" stroke-width="13" stroke-linejoin="round"/>
+    <ellipse cx="235" cy="165" rx="43" ry="55" fill="#142235"/>
+    <ellipse cx="365" cy="165" rx="43" ry="55" fill="#142235"/>
+    <path d="M300 190 L277 237 H323Z" fill="#142235"/>
+    <path d="M235 260 H365 V292 H235Z" fill="#f9f6e9" stroke="#152235" stroke-width="7"/>
+    <path d="M252 260 V290 M277 260 V290 M302 260 V290 M327 260 V290 M352 260 V290" stroke="#aaa99e" stroke-width="6"/>
+  </g>
+  <g id="jaw-lower" data-semantic="independent mandible with hinge overlap" data-pivot="300,282">
+    <path d="M235 270 Q300 305 365 270 V315 Q300 363 235 315Z" fill="url(#bone-draft)" stroke="#152235" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M250 295 H350" stroke="#aaa99e" stroke-width="7"/>
+    <circle cx="235" cy="280" r="9" fill="#d8d5c8" stroke="#152235" stroke-width="5"/>
+    <circle cx="365" cy="280" r="9" fill="#d8d5c8" stroke="#152235" stroke-width="5"/>
+  </g>
+</svg>
