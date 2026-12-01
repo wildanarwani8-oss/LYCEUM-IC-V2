@@ -1,0 +1,572 @@
+{
+  "schemaVersion": 1,
+  "intakeId": "pak-guru-aidan-intake-2026-11-30",
+  "repository": "wildanarwani8-oss/LYCEUM-IC-V2",
+  "targetBranch": "ainun/phase-2-integration",
+  "targetDirectory": "assets/generated/characters/pak-guru-aidan/",
+  "remoteManifestMerged": false,
+  "remoteSyncStatus": "blocked_no_github_auth",
+  "remoteSyncDetail": "Repository is private/unauthenticated (GitHub REST API HTTP 404; git ls-remote failed with terminal prompts disabled). Local staging completed without modifying canonical assets.",
+  "createdAt": "2026-11-30T17:27:00-08:00",
+  "totalUploadedAttachments": 29,
+  "uniqueBinaryAssetsCount": 24,
+  "assets": [
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-forward-executive-alpha_04950a15",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-forward-executive-alpha_04950a15.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-forward-executive-alpha_04950a15.png",
+      "originalUploadFilenames": [
+        "Pria_Eksekutif_Menunjuk_ke_Depan_04950a15.png",
+        "Pria_Eksekutif_Menunjuk_ke_Depan__1__04950a15.png",
+        "Pria_Eksekutif_Menunjuk_ke_Depan__2__04950a15.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "dimensionText": "1024x1536",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 1199702,
+      "sha256": "04950a1530f51e65b5b708e3c96ee741850a8a92a2540636bc837eda3cd0fe56",
+      "gitBlobSha1": "eb683cfca8fc310282073716da91c66bd963646b",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing pose (RGBA). 3 identical uploads deduplicated."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-forward-black-suit-alpha_1406d0b9",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-forward-black-suit-alpha_1406d0b9.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-forward-black-suit-alpha_1406d0b9.png",
+      "originalUploadFilenames": [
+        "Pria_Berjas_Hitam_Menunjuk_ke_Depan_1406d0b9.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "dimensionText": "1024x1536",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 1166338,
+      "sha256": "1406d0b963217ef33b26b2d0569bd188458c09d2e247990ac3f7deef0d5a1c84",
+      "gitBlobSha1": "5dfc4679c976c90a08cd26432db363b6bbb02ab5",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing pose (RGBA)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-confident-white-bg_a5708015",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-confident-white-bg_a5708015.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-confident-white-bg_a5708015.png",
+      "originalUploadFilenames": [
+        "Pria_Berjas_Hitam_Menunjuk_Percaya_Diri_a5708015.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "dimensionText": "1024x1536",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 1277278,
+      "sha256": "a570801559ab8d2fd915f15efc8d24e6c749c13b5d9f6847831b514d54205855",
+      "gitBlobSha1": "3733157e872ddfdfa43f370454bf0b17bddfbf42",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing pose on white background (RGB, no alpha)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-confident-variant-a_3e0ced0b",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-confident-variant-a_3e0ced0b.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-confident-variant-a_3e0ced0b.png",
+      "originalUploadFilenames": [
+        "Pria_Profesional_Menunjuk_dengan_Percaya_Diri_3e0ced0b.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "dimensionText": "1024x1536",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 1771399,
+      "sha256": "3e0ced0bb454fcdb763b98332baaaa3f81eb0cda1464ed809ccdb04e1e38481c",
+      "gitBlobSha1": "fa837b42177f46953e7d8e64b246189ba8809d81",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing variant on white background (RGB, no alpha)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-confident-variant-b_17b33f46",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-confident-variant-b_17b33f46.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-confident-variant-b_17b33f46.png",
+      "originalUploadFilenames": [
+        "Pria_Profesional_Menunjuk_dengan_Percaya_Diri_1__17b33f46.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "dimensionText": "1024x1536",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 1885080,
+      "sha256": "17b33f46879bdb4419f843bcd8046ef60ecaee52f36b85a48cb8609113d52479",
+      "gitBlobSha1": "c807586a59010603cd545561932d70de8ee6fc4c",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing variant with left hand in pocket on white background (RGB)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-at-viewer-checkerboard-rgb_ab8bcdcd",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-at-viewer-checkerboard-rgb_ab8bcdcd.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-at-viewer-checkerboard-rgb_ab8bcdcd.png",
+      "originalUploadFilenames": [
+        "Pria_Profesional_Menunjuk_ke_Arah_Anda_ab8bcdcd.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "dimensionText": "1024x1536",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 1875584,
+      "sha256": "ab8bcdcdeba79631d63296daba0b995c17c38c4558e24887a346411746c32bf3",
+      "gitBlobSha1": "611602d46abc286bcc693c342b40096b2c87dc54",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing pose with baked checkerboard background (RGB, no alpha)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-chatgpt-checkerboard-rgb_5039b267",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-chatgpt-checkerboard-rgb_5039b267.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-chatgpt-checkerboard-rgb_5039b267.png",
+      "originalUploadFilenames": [
+        "Gambar_ChatGPT_30_Nov_2026__16.15.42_5039b267.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 680,
+        "height": 1175
+      },
+      "dimensionText": "680x1175",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 1295476,
+      "sha256": "5039b267469e2588e049316f139c78ff565b8c10caf1173d412cfdb7d41813b8",
+      "gitBlobSha1": "ccc41758f451ed320e6449af0cb4f24aabcf681d",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body pointing pose with baked checkerboard background (RGB, no alpha)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_presenting-open-palm-alpha_fde8a7d5",
+      "filename": "pak-guru-aidan_v2026-11-30_presenting-open-palm-alpha_fde8a7d5.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_presenting-open-palm-alpha_fde8a7d5.png",
+      "originalUploadFilenames": [
+        "Presenter_Profesional_Berjas_Hitam_fde8a7d5.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1086,
+        "height": 1448
+      },
+      "dimensionText": "1086x1448",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 695627,
+      "sha256": "fde8a7d5c33dd358c8e006e7c95f0e692a0a2b1a36576a6a5b2c7353a128631d",
+      "gitBlobSha1": "c1312dfba11218cb720439ef6f242a1288749e91",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full-body presenting open-palm pose (RGBA)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-cutout-cleaned-alpha_9b98c20d",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-cutout-cleaned-alpha_9b98c20d.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-cutout-cleaned-alpha_9b98c20d.png",
+      "originalUploadFilenames": [
+        "Pak-Guru-Aidan-Pointing-Cutout-Cleaned_9b98c20d.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 900,
+        "height": 1200
+      },
+      "dimensionText": "900x1200",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 742943,
+      "sha256": "9b98c20dff6260ac8f69024ed349c5091a6fe2a95cf2e7d0078f4d471cd3c928",
+      "gitBlobSha1": "0f9336753b5c0b3938edfd0dd18923c9928d0d6a",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Cleaned full-body pointing cutout (RGBA)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_front-turnaround-cutout_d104d3a4",
+      "filename": "pak-guru-aidan_v2026-11-30_front-turnaround-cutout_d104d3a4.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_front-turnaround-cutout_d104d3a4.png",
+      "originalUploadFilenames": [
+        "pak-guru-aidan-front-turnaround_d104d3a4.png",
+        "pak-guru-aidan-front-turnaround__1__d104d3a4.png",
+        "pak-guru-aidan-front-turnaround__2__d104d3a4.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 900,
+        "height": 1200
+      },
+      "dimensionText": "900x1200",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 283545,
+      "sha256": "d104d3a4b11dbf4f55f0a6456ed61e1ccc588de07ddc6253052b5cf5f0fa84c9",
+      "gitBlobSha1": "d13102107cdd42d7acf07791a547aa56d1ec83b8",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Front turnaround standing pose (RGBA). 3 identical uploads deduplicated."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_anatomy-segmentation-guide_fe82f81a",
+      "filename": "pak-guru-aidan_v2026-11-30_anatomy-segmentation-guide_fe82f81a.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_anatomy-segmentation-guide_fe82f81a.png",
+      "originalUploadFilenames": [
+        "Pak-Guru-Aidan-Anatomy-Segmentation-Guide_fe82f81a.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 900,
+        "height": 1200
+      },
+      "dimensionText": "900x1200",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 317398,
+      "sha256": "fe82f81a9a03ea87f0332393faa750f8c8b718fa0cb9b40578eafc4adc24c9f7",
+      "gitBlobSha1": "d2688f21b2dac5f59d15bf8d54ed3a47b496e7c9",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Anatomy & rig bounding-box segmentation guide (RGB)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_alpha-qc-comparison_561583c9",
+      "filename": "pak-guru-aidan_v2026-11-30_alpha-qc-comparison_561583c9.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_alpha-qc-comparison_561583c9.png",
+      "originalUploadFilenames": [
+        "Pak-Guru-Aidan-Alpha-QC-Comparison_561583c9.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 786,
+        "height": 1626
+      },
+      "dimensionText": "786x1626",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 491926,
+      "sha256": "561583c9b2aa04aa0d597c5444e94f838e3e484f714bcab6c17891d2ec246ce3",
+      "gitBlobSha1": "5cf992335da66ea3b66c0eaf4f46c01d3719a135",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Alpha QC comparison sheet (RGB)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_pointing-head-reference-crop_7113a5e3",
+      "filename": "pak-guru-aidan_v2026-11-30_pointing-head-reference-crop_7113a5e3.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_pointing-head-reference-crop_7113a5e3.png",
+      "originalUploadFilenames": [
+        "Pak-Guru-Aidan-Pointing-Reference-Crop_7113a5e3.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 235,
+        "height": 274
+      },
+      "dimensionText": "235x274",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 111732,
+      "sha256": "7113a5e35e2a34c0c80e6ed67c18109d37fad811b762482d98e9b0418c460296",
+      "gitBlobSha1": "7e368e3cb2abbe51eba34b1c06278d04ce0ce296",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Head/glasses crop from pointing artwork (RGB)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_arms-crossed-head-reference-crop_ac3ae0e0",
+      "filename": "pak-guru-aidan_v2026-11-30_arms-crossed-head-reference-crop_ac3ae0e0.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_arms-crossed-head-reference-crop_ac3ae0e0.png",
+      "originalUploadFilenames": [
+        "Pak-Guru-Aidan-Arms-Crossed-Reference-Crop_ac3ae0e0.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 210,
+        "height": 274
+      },
+      "dimensionText": "210x274",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 100140,
+      "sha256": "ac3ae0e0c5d8615cf21c75ff11cbf84fa9eb4ff92c16e9c84190bf4d91f5baa4",
+      "gitBlobSha1": "73e8412c16601dee2f46ef683414b733a181944f",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Head/glasses crop from arms-crossed artwork (RGB)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_analysis-crop-standing-alpha_b5aad6ad",
+      "filename": "pak-guru-aidan_v2026-11-30_analysis-crop-standing-alpha_b5aad6ad.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_analysis-crop-standing-alpha_b5aad6ad.png",
+      "originalUploadFilenames": [
+        "Output_analisis_1_b5aad6ad.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 500,
+        "height": 790
+      },
+      "dimensionText": "500x790",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 630504,
+      "sha256": "b5aad6ad5ea362656ebad1b712b41967c0b510c75d9f03067b0fba96445ae6c0",
+      "gitBlobSha1": "894fce5113b43920aece63943762ea2881fdc3c8",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Extracted standing turnaround cutout (RGBA)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_analysis-crop-standing-v1_3d9635af",
+      "filename": "pak-guru-aidan_v2026-11-30_analysis-crop-standing-v1_3d9635af.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_analysis-crop-standing-v1_3d9635af.png",
+      "originalUploadFilenames": [
+        "Output_analisis_1__1__3d9635af.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 345,
+        "height": 975
+      },
+      "dimensionText": "345x975",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 403144,
+      "sha256": "3d9635aff12fbdd5496da7730741c0cb0709ae36cf0bec08e94714bf424811cf",
+      "gitBlobSha1": "0a5b42b948352bac36427f0edefd18561b7a2f30",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Tight standing crop v1 (RGBA)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_analysis-crop-body-only-headless_ee9a4654",
+      "filename": "pak-guru-aidan_v2026-11-30_analysis-crop-body-only-headless_ee9a4654.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_analysis-crop-body-only-headless_ee9a4654.png",
+      "originalUploadFilenames": [
+        "Output_analisis_1__2__ee9a4654.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 345,
+        "height": 975
+      },
+      "dimensionText": "345x975",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 207311,
+      "sha256": "ee9a46543b048757cd8295d6d1bcc1bd4e8156f7c1b93e81afbd6dea675b7fff",
+      "gitBlobSha1": "f3332315f1762ad9b05882fe391558ca48cec8a5",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Body-only headless rig crop (RGBA)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_analysis-crop-standing-v2_a24523d8",
+      "filename": "pak-guru-aidan_v2026-11-30_analysis-crop-standing-v2_a24523d8.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_analysis-crop-standing-v2_a24523d8.png",
+      "originalUploadFilenames": [
+        "chart-1_5__a24523d8.png",
+        "Output_analisis_1__3__a24523d8.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 345,
+        "height": 975
+      },
+      "dimensionText": "345x975",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 237308,
+      "sha256": "a24523d861357f5e41de32a77a538d94c213477cf5e6c33b51ce1872d6374a23",
+      "gitBlobSha1": "18a027b0ceb9a9bc967db385608b991cbdc82031",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Tight standing crop v2 (RGBA). 2 identical uploads deduplicated."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_analysis-crop-classroom-frame_3c932820",
+      "filename": "pak-guru-aidan_v2026-11-30_analysis-crop-classroom-frame_3c932820.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_analysis-crop-classroom-frame_3c932820.png",
+      "originalUploadFilenames": [
+        "chart-1_8__3c932820.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 450,
+        "height": 600
+      },
+      "dimensionText": "450x600",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 147289,
+      "sha256": "3c9328200760c8ff1120940eba23831529af66ccbed3ac788bdd0c2c604b417d",
+      "gitBlobSha1": "f230e12f366d6a7d1bc9329cf1b4b4b5ebe92f43",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Close pointing frame crop (RGBA container)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_analysis-crop-overview-grid_eb37e1be",
+      "filename": "pak-guru-aidan_v2026-11-30_analysis-crop-overview-grid_eb37e1be.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_analysis-crop-overview-grid_eb37e1be.png",
+      "originalUploadFilenames": [
+        "chart-2_eb37e1be.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 450,
+        "height": 600
+      },
+      "dimensionText": "450x600",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 148830,
+      "sha256": "eb37e1be97f61c26190687cbce1c61f0128854a99ca257cae5d25352f16b0ac8",
+      "gitBlobSha1": "ded73809a8964681e286277c4e3bbffdb92e6fed",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Character sheet overview contact grid (RGBA container)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_character-sheet-parts-trio-corner_c0aeea6d",
+      "filename": "pak-guru-aidan_v2026-11-30_character-sheet-parts-trio-corner_c0aeea6d.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_character-sheet-parts-trio-corner_c0aeea6d.png",
+      "originalUploadFilenames": [
+        "Lembar_Karakter_Pak_Guru_Aidan_1__c0aeea6d.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1448,
+        "height": 1086
+      },
+      "dimensionText": "1448x1086",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 2095320,
+      "sha256": "c0aeea6dc87863ca67351dec6a1f6a620289af727139abbb01ec5ccf60920717",
+      "gitBlobSha1": "825b8a148cb47734e5e2d632228ea871d0ae3288",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Full character sheet with expressions, turnaround, poses, hands/arms, suit parts, and Trio corner."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_character-reference-sheet-24layer_fcd91101",
+      "filename": "pak-guru-aidan_v2026-11-30_character-reference-sheet-24layer_fcd91101.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_character-reference-sheet-24layer_fcd91101.png",
+      "originalUploadFilenames": [
+        "Lembar_Referensi_Karakter_Pak_Guru_Aidan_fcd91101.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024
+      },
+      "dimensionText": "1536x1024",
+      "colorType": "RGBA (8-bit/color, alpha channel)",
+      "sizeBytes": 2493861,
+      "sha256": "fcd91101be7559c57e2d93f65dd9e35512fd6f189a7b4142d218e64df2cef89c",
+      "gitBlobSha1": "5f17fa86eb0fefd0fcd151f171df86fd3af8e34b",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "LYCEUM | IX reference character sheet (6 expressions, 7 poses, supporting parts)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_character-sheet-expressions-poses_ea2382c9",
+      "filename": "pak-guru-aidan_v2026-11-30_character-sheet-expressions-poses_ea2382c9.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_character-sheet-expressions-poses_ea2382c9.png",
+      "originalUploadFilenames": [
+        "Lembar_Karakter_Pak_Guru_Aidan_ea2382c9.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024
+      },
+      "dimensionText": "1536x1024",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 2133391,
+      "sha256": "ea2382c9a5ad78d0faf4670213aaec01178a05ef1daea6bc37bd663979e6180c",
+      "gitBlobSha1": "986af1962b61f056edaf7cf642b13ca3194428ae",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Character sheet with expressions, poses, and modular face/limb parts (also previously in aistudio assets)."
+    },
+    {
+      "id": "pak-guru-aidan_v2026-11-30_character-sheet-editorial-navy-gold_a22c3de6",
+      "filename": "pak-guru-aidan_v2026-11-30_character-sheet-editorial-navy-gold_a22c3de6.png",
+      "targetRepoPath": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan_v2026-11-30_character-sheet-editorial-navy-gold_a22c3de6.png",
+      "originalUploadFilenames": [
+        "Lembar_Karakter_Pria_Profesional_Berkacamata_a22c3de6.png"
+      ],
+      "format": "PNG",
+      "dimensions": {
+        "width": 1229,
+        "height": 1280
+      },
+      "dimensionText": "1229x1280",
+      "colorType": "RGB (no alpha channel)",
+      "sizeBytes": 2342569,
+      "sha256": "a22c3de6b1b76cfb8d6298acea9d4e8857b68507c758261fab688c431ff407f4",
+      "gitBlobSha1": "4ca7b6340f9fa33251fbb55bb2c7bee34af53546",
+      "intakeDate": "2026-11-30",
+      "source": "Google AI Studio CEO upload batch (29 attachments -> 24 unique binaries)",
+      "status": "draft",
+      "approvalStatus": "pending CEO visual approval",
+      "notes": "Editorial navy-gold pose & watch-detail reference sheet (RGB)."
+    }
+  ]
+}
