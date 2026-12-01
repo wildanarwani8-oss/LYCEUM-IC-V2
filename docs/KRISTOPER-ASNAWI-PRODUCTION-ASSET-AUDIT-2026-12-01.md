@@ -120,3 +120,17 @@ Exact Kristoper-related repository paths returned by that tree:
 No PSD, no independent-part PNG, no CDR, and no AI file exists anywhere in the live branch tree under a Kristoper path. The recursive tree contained no other Kristoper-named production asset. Therefore the manifest's broad notes about independently rasterized Kristoper layers describe prototype/code-side behavior, not a committed production PSD/PNG package. The per-character inventory/status fields and actual tree agree that production deliverables remain pending.
 
 **Checkpoint correction:** the earlier statement that a branch had been created and the audit committed remains verified. No new production artwork was authored or committed in this continuation. Do not infer that a production asset exists from preview code, SVG groups, or manifest prose.
+
+
+## 8. Canonical source byte verification and reference-crop kit (2026-12-01)
+
+The previously materialized Library image `Lembar Karakter Kelas Santai.png` was rechecked directly from its bytes in the active workspace:
+
+- Dimensions: 1536×1024.
+- SHA-256: `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d`.
+- This exactly matches the canonical-model-sheet SHA-256 recorded in the locked reference package in `character-pack-manifest.json`.
+- Active file reference ID: `file_0000000044a88211ac20cebb7eeeac53`.
+
+A local review kit was prepared from exact rectangular crops of the canonical sheet: hero design, Kristoper turnaround strip, expression strip, action strip, and palette. Crop coordinates, dimensions, and per-file SHA-256 values are recorded in `reference-crops-manifest.json` in the generated review archive. These are **reference crops only**; they retain source-sheet backgrounds and neighboring pixels where present. They are not transparent cutouts, masks, PSD layers, production PNG exports, or animation-ready assets.
+
+**Production consequence:** the primary approved visual source is now byte-verified and available; the earlier source-intake uncertainty is resolved for this image. The actual artwork blocker remains: the sheet is a flattened composite and its small turnaround figures do not contain independently editable anatomy. Authoring and reconstruction are still required before any PSD/PNG deliverable can be accepted. No pivots were inferred from these crops.
