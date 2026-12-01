@@ -3,7 +3,7 @@
 **Checkpoint date:** 2026-12-01 (Asia/Jakarta)  
 **Repository:** `wildanarwani8-oss/LYCEUM-IC-V2`  
 **Working branch:** `ainun/kristoper-asset-production`  
-**Verified branch head before this checkpoint:** `97b95bea8e25dba91689f18de2f34bb18229efc8`  
+**Verified branch head before this checkpoint:** `31a3352de72ded1da825addf73255da4a2d62740`  
 **Cost target:** Rp0  
 **Governance:** do not merge, deploy, release, or activate paid services without explicit approval.
 
@@ -57,3 +57,17 @@ At the end of each completed work segment in every project, present two clear ac
 - **Simpan timeline proyek untuk dipanggil nanti** — save/update a concise project timeline/handoff so the user can later resume simply by calling “AINUN CORE”.
 
 When the user later says “AINUN CORE” or “lanjut”, first recover this timeline and verify the live repository/branch state before continuing. Update the timeline only with observed evidence; clearly separate completed, blocked, and pending work. Do not claim a file, test, commit, or operation succeeded unless verified.
+
+
+## Timeline re-save / checkpoint verification — 2026-12-01
+
+The user requested that AINUN CORE save the latest verified project timeline for later recall.
+
+- Re-read the live branch ref: `ainun/kristoper-asset-production`.
+- Confirmed live branch head at the start of this re-save: `31a3352de72ded1da825addf73255da4a2d62740`.
+- Re-read this timeline file from that branch before updating it.
+- No new artwork, extraction PNG, PSD, PNG pack, pivot report, or QC evidence was created between the preceding checkpoint and this re-save.
+- The last production attempt remains blocked at file-generation invocation; the visible-tail extraction is still pending and must not be described as completed.
+- This re-save corrects the recorded pre-update branch head above. All prior production status and next actions remain unchanged.
+
+**Resume phrase:** “AINUN CORE” or “lanjut”. On resume, re-read this timeline and verify the live branch head before acting.
