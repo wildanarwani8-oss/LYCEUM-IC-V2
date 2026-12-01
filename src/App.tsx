@@ -15,6 +15,7 @@ import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
 import { SettingsView } from './components/SettingsModal';
+import { MeshyFreeBridge } from './components/MeshyFreeBridge';
 import { StudioCanvasHandle, StudioCanvasStage } from './components/StudioCanvasStage';
 import { TimelineOverview } from './components/TimelineOverview';
 import { getTimelineSegmentDuration } from './utils/segmentTimeline';
@@ -31,7 +32,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'profile' | 'settings';
+type ActiveTab = 'studio' | 'timeline' | 'qc' | 'profile' | 'settings' | 'meshy';
 
 function rebuildClientSubtitles(
   script: string,
@@ -619,6 +620,7 @@ export default function App() {
               { id: 'qc', label: t.navQc },
               { id: 'profile', label: t.navProfile },
               { id: 'settings', label: t.navSettings },
+              { id: 'meshy', label: 'Meshy 3D' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
             <button
@@ -657,6 +659,7 @@ export default function App() {
             { id: 'qc', label: t.navQc },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
+            { id: 'meshy', label: 'Meshy 3D' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
@@ -1078,6 +1081,8 @@ export default function App() {
                   onChangeTheme={setTheme}
                 />
               )}
+
+              {activeTab === 'meshy' && <MeshyFreeBridge />}
             </>
           )}
         </main>
