@@ -77,3 +77,23 @@ A semantic SVG construction draft was added:
 - Pivot values in data attributes are placeholders for rig planning, not measured production pivots.
 - No PSD, AI, CDR, or transparent PNG production export has been created or verified.
 - Animation stress tests and MASTER handoff remain HOLD.
+
+
+## Follow-on articulation work — 2026-12-01 (second pass)
+Updated semantic draft:
+- Path: `public/assets/characters/asep-sekelekton/asep-sekelekton-rig-draft.svg`
+- Commit: `20ae9823860642db3d16c2dededae242b52b2a19`
+- Blob SHA: `7ff8208c5d336aad2549e277f1bd7292d71106ad`
+- Group count increased from 22 to 38, all IDs unique.
+- Added independent left/right upper and fore tuxedo sleeve panels; left/right white cuffs; left/right palms; ten individually addressable finger groups (thumb, index, middle, ring, little finger on each hand).
+- Added a second narrow strut path to each forearm and lower leg as a provisional paired-bone visual cue.
+
+### Post-commit source checks
+The committed SVG was fetched back from the target branch. Checks passed for: root SVG and 600 × 900 viewBox, 38 group tags, 38 unique group IDs, balanced group open/close tags, all required sleeve/cuff/palm/finger IDs present, and no external HTTP(S) references.
+
+### Remaining limitations
+- These additions are construction geometry only. They have not been compared against a second canonical view, and finger proportions / phalange articulation / sleeve silhouettes remain provisional.
+- The added sleeve groups and finger groups are not yet integrated into the runtime loader or animation controller; current loader still targets the original seven prototype groups.
+- No native Illustrator/Inkscape rendering or pixel-level visual review was performed in this pass.
+- No independent dual pivot measurement, PSD/AI/CDR master, transparent PNG export pack, animation stress-test evidence, or reviewer signoff exists yet.
+- QC remains IN PROGRESS / NOT ACCEPTED; MASTER handoff remains HOLD.
