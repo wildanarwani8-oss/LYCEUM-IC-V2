@@ -1,6 +1,8 @@
 import { PresenterExpression } from '../../types/studio';
 import { TrioPose, TrioReaction } from '../../types/trio';
 import { EstimatedMouthState } from './lipSyncViseme';
+import type { CharacterLayerImages } from '../trioCharacterSvgRig';
+import { drawAsepArticulationRig, type AsepRigRotations } from './drawAsepArticulationRig';
 
 export interface AsepRenderParams {
   ctx: CanvasRenderingContext2D;
@@ -433,8 +435,6 @@ export function drawAsepSekelekton2D(params: AsepRenderParams): void {
 
 // Isolated bridge for the expanded 38-group SVG rig. Existing callers of
 // drawAsepSekelekton2D remain unchanged until the new artwork passes visual QC.
-import type { CharacterLayerImages } from '../trioCharacterSvgRig';
-import { drawAsepArticulationRig, type AsepRigRotations } from './drawAsepArticulationRig';
 
 export function drawAsepSekelektonSvgRig(
   ctx: CanvasRenderingContext2D,
