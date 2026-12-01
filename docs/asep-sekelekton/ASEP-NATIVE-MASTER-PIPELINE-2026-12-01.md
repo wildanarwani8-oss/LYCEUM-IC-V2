@@ -60,6 +60,14 @@ Before any pixel/vector construction:
 - Create a genuine editable PSD at one fixed canvas size and origin.
 - Use named semantic groups and independent transparent layers; reconstruct hidden anatomy only where the canonical reference supports it and label any necessary reconstruction for review.
 - Suggested group taxonomy: `01-skull-and-jaw`, `02-neck-and-torso`, `03-arms-and-hands`, `04-legs-and-feet`, `05-tuxedo-and-accessories`.
+- Proposed semantic layer map (IDs are a production planning proposal, not an asserted final count):
+  - Head/jaw: `skull-base`, `eye-socket-left`, `eye-socket-right`, `nasal-cavity`, `upper-teeth`, `jaw-lower`, `lower-teeth`, `expression-neutral`, `expression-laugh`, `expression-surprised`, `expression-sunglasses`.
+  - Neck/torso: `neck`, `shirt-front`, `bow-tie`, `jacket-back`, `jacket-front-left`, `jacket-front-right`, `lapel-left`, `lapel-right`, `jacket-buttons`.
+  - Arms/hands: `arm-upper-left`, `arm-upper-right`, `arm-fore-left`, `arm-fore-right`, `sleeve-upper-left`, `sleeve-upper-right`, `sleeve-fore-left`, `sleeve-fore-right`, `hand-left-neutral`, `hand-right-neutral`, `hand-right-raised-gesture`.
+  - Legs/feet: `pelvis`, `leg-upper-left`, `leg-upper-right`, `leg-lower-left`, `leg-lower-right`, `shoe-left`, `shoe-right`.
+  - The four expression variants are based on the four visible head studies in the Asep panel. Treat them as mutually exclusive head/expression states, not as four simultaneously visible faces. Hand gesture variants are likewise mutually exclusive where they occupy the same hand slot.
+- The large raised-hand hero pose and the neutral front/side/back turnaround are separate pose evidence. Use the turnaround as the neutral anatomy/garment construction reference and the hero pose as a gesture/pose reference; do not flatten both into one hybrid pose.
+- Final layer count and exact semantic split remain subject to a layer-by-layer inspection of the canonical source crop and an occlusion plan; do not force the legacy SVG's 38-group count onto the PSD.
 - Keep every part registered to the same canvas origin. Avoid destructive flattening.
 - Validate PSD by reopening it in a compatible application and inspecting layer names, visibility, transparency, composite, and dimensions.
 
