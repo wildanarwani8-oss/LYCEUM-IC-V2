@@ -30,6 +30,8 @@ jobs:
         run: bun run lint
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
+      - name: Pak Guru Aidan source alpha diagnostics (read-only)
+        run: python3 scripts/inspect-aidan-alpha.py public/assets/aistudio/Pak-Guru-Aidan-Pointing-Cutout-Cleaned_9b98c20d.png
       - name: Character motion tests
         run: bun run validate:motion
       - name: AINUN registry validation
