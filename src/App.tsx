@@ -396,8 +396,7 @@ export default function App() {
       let frameBatch: { batchId: string; fps: number } | null = null;
       if (stageRef.current) {
         frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) =>
-          setRenderProgress(pct),
-        );
+          setRenderProgress(pct),        );
       }
       setRenderProgress(78);
 
@@ -620,7 +619,6 @@ export default function App() {
               { id: 'qc', label: t.navQc },
               { id: 'profile', label: t.navProfile },
               { id: 'settings', label: t.navSettings },
-            { id: 'meshy', label: 'Meshy 3D' },
               { id: 'meshy', label: 'Meshy 3D' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
@@ -660,6 +658,7 @@ export default function App() {
             { id: 'qc', label: t.navQc },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
+            { id: 'meshy', label: 'Meshy 3D' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
@@ -796,8 +795,7 @@ export default function App() {
                         {l.nativeName}
                       </option>
                     ))}
-                  </select>
-                </div>
+                  </select>                </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
