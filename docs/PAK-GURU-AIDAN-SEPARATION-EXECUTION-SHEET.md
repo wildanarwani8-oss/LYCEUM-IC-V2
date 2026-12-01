@@ -76,6 +76,20 @@ The branch's hashed poster paths still return empty base64 through the GitHub fi
 
 Two existing review artefacts were also inspected and explicitly classified as non-production: `Peta_Review_24_Zona_Pak_Guru_Aidan.png` contains estimated rectangles (not semantic masks), and `Pak_Guru_Aidan_Cutout_Review_v6.png` is a gray-background review image (not the canonical transparent cutout). Neither may be used as a 24-part export or substituted for the selected source.
 
+
+## Latest execution checkpoint — 2026-12-01 12:xx WIB
+
+- Latest documentation commit: `75b25ebf151fcbb8b10448190fbeb6d3b8e6f295`.
+- GitHub Actions CI run `46583926752` completed with conclusion `success` for that exact commit: https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46583926752
+- This CI result validates the repository checks only. It does not validate artwork separation or prove any new pixel masks/PSD/PNG exports exist.
+- Rechecked `scripts/inspect-aidan-alpha.py`: it is read-only alpha-channel QA and explicitly does not create semantic body-part masks.
+- The selected source remains the older 900×1200 transparent pointing cutout already committed on the branch. The GitHub connector can identify the blob and fetch its file through the repository file API, but the raw binary cannot currently be materialized into the image-processing workspace in this run. Therefore no coordinate-derived masks or exports have been authored; fabricating them from the gray review preview or from rectangular 24-zone map would violate the source rules.
+- The two poster references are the active co-equal canonical visual authority. The former Lembar Karakter sheet is supporting/archived material only. The recovered Library copies are visual reference intake, not substitutes for the selected pointing cutout.
+
+### Next production gate
+
+Obtain the exact selected PNG bytes in the image-authoring workspace (repository source only; no new owner upload required), then run pixel-level edge/contour review. Only after that may semantic masks be authored and each layer visually inspected. Hidden anatomy remains an artist reconstruction task, not something to infer from alpha segmentation. Keep the branch isolated; no merge, deploy, billing change or source cleanup.
+
 ## Separation rules
 
 - Trace meaningful semantic contours at native resolution; never use arbitrary rectangular crops.
