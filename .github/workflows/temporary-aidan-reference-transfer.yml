@@ -1,0 +1,28 @@
+name: Temporary Aidan approved reference transfer
+on:
+  push:
+    branches:
+      - ainun/phase-2-integration
+    paths:
+      - .github/workflows/temporary-aidan-reference-transfer.yml
+permissions:
+  contents: read
+jobs:
+  export-approved-references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify approved reference files
+        run: |
+          test -s public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png
+          test -s public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png
+          sha256sum public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png
+          sha256sum public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aidan-approved-pose-and-turnaround-references
+          path: |
+            public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png
+            public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png
+          if-no-files-found: error
+          retention-days: 1
