@@ -1,7 +1,8 @@
 /**
  * Backward-compatible semantic adapter for Pak Guru Aidan's legacy raster IDs.
  * Storage IDs, paths, render order, pivot keys and CharacterPose fields remain unchanged.
- * This adds character-anatomical interpretation only; no runtime transforms are changed.
+ * The pointing-hand layer is an explicit exception: legacy wrist-right is retained as
+ * its storage key, but its semantic wrist is character-right to match the point gesture.
  */
 import type { PakGuruRigJointId, PakGuruRigLayerId } from './pakGuruAidanRasterRig';
 
@@ -36,7 +37,7 @@ export const PAK_GURU_AIDAN_LAYER_SEMANTICS: Record<PakGuruRigLayerId, PakGuruLa
   'hand-right': { legacyId: 'hand-right', anatomicalSide: 'character-left', semanticRole: 'hand', legacyPivotJointId: 'wrist-right', semanticPivotJointId: 'character-left-wrist', poseRole: 'neutral', pivotSemanticConflict: false },
   'hand-left-open': { legacyId: 'hand-left-open', anatomicalSide: 'character-right', semanticRole: 'open-hand', legacyPivotJointId: 'wrist-left', semanticPivotJointId: 'character-right-wrist', poseRole: 'open-hand', pivotSemanticConflict: false },
   'hand-right-open': { legacyId: 'hand-right-open', anatomicalSide: 'character-left', semanticRole: 'open-hand', legacyPivotJointId: 'wrist-right', semanticPivotJointId: 'character-left-wrist', poseRole: 'open-hand', pivotSemanticConflict: false },
-  'hand-right-point': { legacyId: 'hand-right-point', anatomicalSide: 'character-right', semanticRole: 'pointing-hand', legacyPivotJointId: 'wrist-right', semanticPivotJointId: 'unresolved-legacy-wrist-right', poseRole: 'pointing', pivotSemanticConflict: true },
+  'hand-right-point': { legacyId: 'hand-right-point', anatomicalSide: 'character-right', semanticRole: 'pointing-hand', legacyPivotJointId: 'wrist-right', semanticPivotJointId: 'character-right-wrist', poseRole: 'pointing', pivotSemanticConflict: false },
   neck: { legacyId: 'neck', anatomicalSide: 'unresolved', semanticRole: 'neck', legacyPivotJointId: 'neck', semanticPivotJointId: 'head-neck', poseRole: 'body', pivotSemanticConflict: false },
   'head-base': { legacyId: 'head-base', anatomicalSide: 'unresolved', semanticRole: 'head', legacyPivotJointId: 'neck', semanticPivotJointId: 'head-neck', poseRole: 'face', pivotSemanticConflict: false },
   hair: { legacyId: 'hair', anatomicalSide: 'unresolved', semanticRole: 'hair', legacyPivotJointId: 'neck', semanticPivotJointId: 'head-neck', poseRole: 'face', pivotSemanticConflict: false },
@@ -70,7 +71,7 @@ export const PAK_GURU_AIDAN_POINTING_CHAIN = {
   legacyLayerIds: ['arm-left-upper', 'arm-left-fore', 'hand-right-point'] as const,
   semanticLayerIds: ['character-right-upper-arm', 'character-right-forearm', 'character-right-pointing-hand'] as const,
   legacyPivotKeys: ['shoulder-left', 'elbow-left', 'wrist-right'] as const,
-  semanticPivotJoints: ['character-right-shoulder', 'character-right-elbow', 'unresolved-legacy-wrist-right'] as const,
+  semanticPivotJoints: ['character-right-shoulder', 'character-right-elbow', 'character-right-wrist'] as const,
 } as const;
 
 export function resolvePakGuruAidanPointingLayers(): readonly PakGuruRigLayerId[] {
