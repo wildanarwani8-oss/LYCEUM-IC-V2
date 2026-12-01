@@ -103,3 +103,20 @@ These are approved visual references, not layered production masters. Preserve t
 7. Publish a handoff index with files, hashes, evidence, and acceptance status.
 
 **Blocker:** the source references are available, but they are flattened character sheets. They do not contain independent anatomy pixels. Correct separation and hidden-anatomy reconstruction require deliberate artwork authoring; the existing SVG is not an acceptable substitute. No production files are fabricated or marked complete by this audit.
+
+
+## 7. Live branch-tree recheck (2026-12-01)
+
+The live recursive Git tree for `ainun/kristoper-asset-production` was checked at branch head `fc20bccf09e27cc0807c45a5e78fe0b17ca2279f` (tree response not truncated).
+
+Exact Kristoper-related repository paths returned by that tree:
+
+- `public/assets/characters/kristoper-asnawi/` — directory only.
+- `public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg` — legacy prototype (3,328 bytes).
+- `src/animation/trio/drawKristoper.ts` — code-side drawing/preview module.
+- `public/assets/characters/character-pack-manifest.json` — shared character manifest.
+- This audit document.
+
+No PSD, no independent-part PNG, no CDR, and no AI file exists anywhere in the live branch tree under a Kristoper path. The recursive tree contained no other Kristoper-named production asset. Therefore the manifest's broad notes about independently rasterized Kristoper layers describe prototype/code-side behavior, not a committed production PSD/PNG package. The per-character inventory/status fields and actual tree agree that production deliverables remain pending.
+
+**Checkpoint correction:** the earlier statement that a branch had been created and the audit committed remains verified. No new production artwork was authored or committed in this continuation. Do not infer that a production asset exists from preview code, SVG groups, or manifest prose.
