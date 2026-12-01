@@ -167,3 +167,11 @@ This checkpoint records the actual timeline and must be used as the continuation
 - Verified document blob SHA: `ba33e8d4af10a8245779cce98be161b4eba61566`.
 - Current branch HEAD at verification: `bfbea7911bebbcecb8eb4ea357365961d90f7271`.
 - No new image-processing work was performed in this save-only checkpoint. The exact resume point and all HOLD gates above remain unchanged.
+
+## Checkpoint save verification — 2026-12-01 (session handoff)
+- Re-queried GitHub branch search and confirmed `ainun/phase-2-integration` exists.
+- Re-queried repository commits sorted by committer date; latest returned commit is `bfa39992aa716bca769d7059b05619193fe1e41c` (merge: LYCEUM | IX Phase 2 integration, 2026-12-01T03:26:21Z). Its commit metadata was fetched successfully. No newer commit was returned by the repository commit search during this checkpoint save.
+- Re-fetched this checkpoint document from the target branch before editing; pre-update blob SHA: `b9a22995ccf2d47fa16fcd713df099aa6f82a6f5`.
+- No new image-processing or asset-production work was performed in this save-only session. The previously recorded execution state remains unchanged: canonical source metadata/hash and Asep panel inspection are verified; local Pillow/OpenCV/NumPy route is available; contour proof, semantic anatomy/costume layers, alpha QC, production PSD, pivots, and renderer migration remain not created/not done.
+- Exact next action remains: use the local container/Python route to re-inspect the Asep hero ROI; create a clearly labelled provisional contour proof only if visually sound; verify file existence, 1536×1024 RGBA, alpha-zero exterior, nonzero-alpha bounds/count, SHA-256, and light/dark composites. Do not call contour proof semantic separation.
+- Keep MASTER HOLD. Do not modify Pak Guru Aidan or Kristoper; do not change the canonical Kelas Santai reference. No merge, deployment, or runtime migration is authorized by this checkpoint.
