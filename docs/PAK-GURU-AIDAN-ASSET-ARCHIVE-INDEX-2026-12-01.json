@@ -145,5 +145,16 @@
       "visual_classification": "annotated head/face contour review with colored measurement overlays",
       "production_status": "review_evidence_only_not_clean_artwork_not_runtime_asset"
     }
-  ]
+  ],
+  "production_visual_audit": {
+    "report": "docs/PAK-GURU-AIDAN-VISUAL-SOURCE-AND-PSD-PREP-2026-12-01.md",
+    "branch": "ainun/phase-2-integration",
+    "status": "canonical_pair_and_two_provisional_candidates_visually_inspected; prep_plan_written; no_final_art_approved",
+    "candidate_B": "recommended_for_next_correction_pass_only",
+    "ceo_approval_required": true,
+    "authoring_worksheet_updated": "public/assets/characters/pak-guru-aidan/authoring-layer-worksheet.json",
+    "psd_handoff_updated": "docs/PAK-GURU-AIDAN-PSD-PRODUCTION-HANDOFF.md",
+    "hidden_anatomy": "reconstruction_plan_prepared_not_executed",
+    "coordinate_convention": "left_right_ambiguity_found_blocking_export"
+  }
 }
