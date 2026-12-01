@@ -1,0 +1,105 @@
+# Kristoper Asnawi — Production Asset Audit & Handoff
+
+**Checkpoint:** 2026-12-01  
+**Repository:** `wildanarwani8-oss/LYCEUM-IC-V2`  
+**Production branch:** `ainun/kristoper-asset-production`  
+**Base:** `bfa39992aa716bca769d7059b05619193fe1e41c`  
+**Priority:** CEO-approved — Kristoper Asnawi first  
+**Cost target:** Rp0; free/open-source only  
+**Governance:** no merge, deploy, release, or paid activation.
+
+## 1. Source-of-truth audit
+
+The Library source files were located and materialized for inspection:
+
+- `Lembar Karakter Kelas Santai.png` — trio model sheet with Kristoper front/turnaround, expressions, poses, and palette.
+- `Lembar Karakter Master Kelas Santai.png` — master character sheet with prominent hero pose and expression references.
+- `Lembar Karakter Trio Kelas Santai.png` — additional turnaround, expression, and action references.
+
+These are approved visual references, not layered production masters. Preserve the original files unchanged. The repository's `character-pack-manifest.json` identifies Kristoper's source of truth as the CEO-approved Phase 1 poster and Master Character Sheet in Library.
+
+## 2. Locked identity and visual requirements
+
+- Orange tiger cub with dark stripes across head, body, limbs, and tail.
+- Cream muzzle and belly; expressive amber/brown eyes, whiskers, ears, and claws.
+- Blue patterned headband.
+- Dark navy/black traditional-style outfit with blue patterning and gold accents.
+- Beaded necklace with a prominent round medallion.
+- Preserve approved proportions, silhouette, markings, costume, palette, and expression language.
+- Required views: front, three-quarter, side, back.
+- Required expressions: neutral, happy, laughing, thinking, surprised, confused, speaking.
+- Acting targets: independent eyes/brows/mouth, blink, head/ear reactions, tail follow-through, hop/run/cheer, dialogue-timed comedy.
+
+## 3. Existing repository audit
+
+- `public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg` exists as a legacy front-view prototype.
+- It contains eight SVG groups: tail, body, hind-paws, head, stripes, face, headband, beads.
+- `src/animation/trioCharacterSvgRig.ts` rasterizes those groups for a prototype Canvas rig.
+- `src/components/StudioCanvasStage.tsx` consumes the prototype rig for basic deterministic secondary motion.
+- The manifest records the prototype as legacy and says PSD/PNG production is pending.
+
+### Confirmed mismatches / gaps
+
+- Existing prototype costume does not match the approved dark navy/blue patterned outfit with gold accents.
+- Existing headband and necklace do not match the approved blue patterned headband and prominent beaded medallion.
+- Eyes/face are grouped; the complete independent expression and mouth/viseme set is absent.
+- Only a front prototype exists; three-quarter, side, and back production views are not delivered.
+- No accepted PSD, transparent PNG-per-part pack, CDR companion, or AI companion is recorded in the character folder.
+
+**Do not promote or extend the SVG as a production master.** Permanent character asset policy prohibits SVG character masters/runtime and requires migration to PSD + aligned transparent PNG exports, with CDR only for genuinely vector-native companion elements. Do not auto-trace raster artwork to manufacture a CDR.
+
+## 4. Production deliverables and acceptance gates
+
+### PSD — editable raster master
+- Genuine editable layered PSD; preserve original approved references.
+- Independently controllable anatomy, clothing, facial features, accessories, and tail.
+- Reconstruct hidden anatomy behind overlaps; do not merely slice visible fragments.
+- Named groups/layers and stable IDs; explicit visibility for expression/pose variants.
+- Confirm canvas dimensions against approved artwork before final authoring.
+
+### PNG — runtime exports
+- Transparent RGBA PNG for every independently animated part and approved pose/expression asset.
+- Identical canvas dimensions and origin within each aligned export set.
+- Non-empty, unique, correctly isolated pixels; no accidental background, holes, seams, or clipped anatomy.
+- Record dimensions, color mode, SHA-256, layer mapping, z-order, and measured pivots.
+
+### CDR / AI — vector companions
+- Create editable CorelDRAW (.cdr) and Adobe Illustrator (.ai) companions only for genuinely vector-native elements (e.g. clean costume ornaments, embroidery motifs, medallion/insignia geometry) where appropriate.
+- Keep objects editable and organized. These companions do not replace PSD raster anatomy or PNG runtime exports.
+- Do not claim native CDR/AI files from renamed SVG/PDF files.
+
+### QC and handoff
+- Compare against all approved source sheets at native scale.
+- Inspect alpha edges on light and dark backgrounds.
+- Validate all required views, expressions, costume details, and accessory placement.
+- Test idle/breathing/blink/talk/gesture/wave/hop/laugh/react at deterministic 24 fps.
+- Inspect preview and exported frames in 16:9 and 9:16.
+- Measure pivots from final separated artwork; no guessed coordinates.
+- Record source provenance, exact hashes, tool versions, QC evidence, and known limitations.
+- Do not mark production-ready until the actual PSD/PNG/vector files and visual/playback QC pass.
+
+## 5. Current truthful status
+
+| Deliverable | Status |
+|---|---|
+| Approved reference sheets | Located and visually inspected in Library |
+| Existing SVG prototype | Present; legacy only, visual mismatch documented |
+| PSD production master | Not present / not accepted |
+| PNG independent-part pack | Not present / not accepted |
+| CDR companion | Not present / applicability pending vector-native asset design |
+| AI companion | Not present / applicability pending vector-native asset design |
+| Full views and expression pack | Not present / not accepted |
+| Production pivots and manifest | Not measured / not created |
+| Final animation and export QC | Not started on accepted production artwork |
+
+## 6. Next production sequence
+
+1. Build the high-resolution approved front-view artwork from the inspected source sheet without changing identity.
+2. Separate true independent parts and reconstruct occluded anatomy in an editable PSD.
+3. Export aligned transparent PNG parts and validate the reconstructed composite against the PSD and approved reference.
+4. Create editable CDR/AI companions only for vector-native details that genuinely warrant them.
+5. Measure pivots from final art, assemble the runtime manifest, and integrate the raster rig.
+6. Run deterministic animation, browser preview, 16:9/9:16 export, and visual QC.
+7. Publish a handoff index with files, hashes, evidence, and acceptance status.
+
+**Blocker:** the source references are available, but they are flattened character sheets. They do not contain independent anatomy pixels. Correct separation and hidden-anatomy reconstruction require deliberate artwork authoring; the existing SVG is not an acceptable substitute. No production files are fabricated or marked complete by this audit.
