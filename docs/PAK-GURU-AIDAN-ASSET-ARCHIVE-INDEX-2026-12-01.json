@@ -3,7 +3,7 @@
   "project": "LYCEUM | IX",
   "character": "Pak Guru Aidan",
   "created_at": "2026-12-01",
-  "archive_status": "source_zip_verified; separate_library_png_batch_pending",
+  "archive_status": "source_zip_and_seven_library_png_batch_binary_verified; all artwork remains review_only",
   "policy": {
     "preserve_all_versions": true,
     "overwrite_originals": false,
@@ -102,8 +102,8 @@
       "production_status": "white_background_study_not_alpha_master"
     }
   ],
-  "binary_transfer_note": "The original 13,943,246-byte user ZIP is verified in GitHub by exact Git blob SHA-1 and SHA-256. It contains 11 PNG files; one PNG is an exact duplicate of the previously indexed Pointing Pose Reconstruction Study. The other seven PNGs listed in this Library index are NOT present as exact binary entries in the ZIP. Their separate binary transfer remains pending. Do not mark the eight-file Library PNG batch complete. Original Library files remain intact.",
-  "next_action": "Transfer the seven remaining Library PNG binaries separately using a verified binary-capable path, then verify each exact GitHub blob and SHA-256. In parallel, compare the uploaded transparent pointing candidate against both co-equal canonical posters before any PSD authoring or CEO promotion.",
+  "binary_transfer_note": "The original 13,943,246-byte user ZIP and the separate 4,993,218-byte seven-Library-PNG ZIP are archived on ainun/phase-2-integration and verified by exact Git blob SHA-1. All seven PNG members of the second ZIP were SHA-256 compared with their original Library exports and all seven matched byte-for-byte. The seven-file batch transfer is complete. The seven images retain their provisional/reference/QC roles; none is promoted to canonical or production artwork. The separate head-face-contour-review-v1.png is a 304x436 indexed-color annotated contour-review image (Git blob SHA 735a63919e20fce246a9699e5f1d174cafcaf2a0), not clean production artwork.",
+  "next_action": "Compare provisional raster candidates against both co-equal canonical posters and obtain explicit CEO source/pose approval. Then author a genuine editable 24-layer PSD with five named groups, reconstruct hidden anatomy, export 24 aligned RGBA body-part PNGs, measure pivots, and run real-asset QC. Do not promote provisional candidates or merge to main.",
   "uploaded_archives": [
     {
       "filename": "pak-guru-aidan-visual-assets-2026-12-01.zip",
@@ -117,6 +117,33 @@
       "verification": "Original uploaded ZIP bytes match the GitHub blob SHA-1 exactly.",
       "audit_report": "docs/PAK_GURU_AIDAN_UPLOADED_ZIP_AUDIT_2026-12-01.md",
       "status": "archived_original_zip; contents inventoried; contained images remain review-only"
+    },
+    {
+      "filename": "PAK-GURU-AIDAN-LIBRARY-ASSETS-7PNG-2026-12-01.zip",
+      "repository_path": "PAK-GURU-AIDAN-LIBRARY-ASSETS-7PNG-2026-12-01.zip",
+      "branch": "ainun/phase-2-integration",
+      "commit_sha": "a50adac9547c478c933078e123aa605e48afacf4",
+      "git_blob_sha1": "59cf1cca280917ca3e81e0712da7bf7dc5cb262f",
+      "size_bytes": 4993218,
+      "sha256": "f0d03775108bd8e173dbf8207fe1c8e199cc9684d9d2482f4c04a789fe6a914c",
+      "png_entry_count": 7,
+      "total_zip_entries": 9,
+      "verification": "Local ZIP Git blob SHA-1 matches the GitHub ZIP blob SHA; ZIP CRC integrity passes; all seven PNG members' SHA-256 values match the original Library exports exactly.",
+      "audit_report": "docs/PAK_GURU_AIDAN_LIBRARY_7PNG_BINARY_AUDIT_2026-12-01.md",
+      "status": "archived_binary_verified; seven_png_hashes_match_library; contents remain review_only"
+    }
+  ],
+  "repository_review_assets": [
+    {
+      "filename": "head-face-contour-review-v1.png",
+      "repository_path": "public/assets/characters/pak-guru-aidan/head-face-contour-review-v1.png",
+      "branch": "ainun/phase-2-integration",
+      "git_blob_sha1": "735a63919e20fce246a9699e5f1d174cafcaf2a0",
+      "size_bytes": 12454,
+      "dimensions": "304x436",
+      "format": "PNG 8-bit indexed palette",
+      "visual_classification": "annotated head/face contour review with colored measurement overlays",
+      "production_status": "review_evidence_only_not_clean_artwork_not_runtime_asset"
     }
   ]
 }
