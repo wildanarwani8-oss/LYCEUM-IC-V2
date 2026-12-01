@@ -185,3 +185,14 @@ The PSD authoring specification, worksheet and planning validator now cross-chec
 ## 15. Full Library PSD inventory re-check — 2026-12-01
 
 A recursive Library inventory found four Pak Guru Aidan PSD drafts. Each was materialized and parsed from original bytes. All four contain exactly one PSD layer record, including the file whose name says “2Layer”. No accepted editable 24-layer/five-folder PSD exists in the checked Library inventory or current production branch.
+
+
+## 16. Visual source comparison and PSD preparation — 2026-12-01
+
+See `docs/PAK-GURU-AIDAN-VISUAL-SOURCE-AND-PSD-PREP-2026-12-01.md` for the native-resolution comparison of both co-equal canonical posters and both 1800×2400 provisional masters.
+
+Technical recommendation only: Candidate B (Likeness Revision) is the better base for another correction pass, but it is not approved final art. Candidate A remains preserved. Both have visible alpha-edge fringe risk and neither was directly generated from the canonical poster pair. CEO approval is required before source promotion.
+
+The 24-layer/five-group PSD plan and hidden-anatomy reconstruction brief are prepared in the authoring worksheet. A left/right naming ambiguity was found: the pointing arm is the character's anatomical right arm (viewer-left), while the hanging watch arm is anatomical left (viewer-right), but legacy layer IDs label those roles the opposite way if read anatomically. Resolve the coordinate convention and check runtime schema/validators before changing IDs or exporting.
+
+No actual PSD, separated body-part art, reconstructed anatomy, PNG export pack or pivot measurements were created in this checkpoint.
