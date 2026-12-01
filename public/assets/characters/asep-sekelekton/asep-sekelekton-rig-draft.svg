@@ -27,11 +27,11 @@
   </g>
   <g id="leg-left-lower" data-semantic="character-left lower leg" data-pivot="232,710">
     <path class="bone-outline" d="M232 710 L225 790"/>
-    <path class="bone" d="M232 710 L225 790"/>
+    <path class="bone" d="M232 710 L225 790"/><path class="bone" d="M241 713 L236 786" style="stroke-width:12"/>
   </g>
   <g id="leg-right-lower" data-semantic="character-right lower leg" data-pivot="368,710">
     <path class="bone-outline" d="M368 710 L375 790"/>
-    <path class="bone" d="M368 710 L375 790"/>
+    <path class="bone" d="M368 710 L375 790"/><path class="bone" d="M359 713 L364 786" style="stroke-width:12"/>
   </g>
   <g id="foot-left" data-semantic="character-left foot" data-pivot="225,790">
     <path d="M225 790 L183 842 Q168 861 185 875 Q202 883 267 880 Q284 875 272 858 L245 834" fill="#101a2b" stroke="#152235" stroke-width="12" stroke-linejoin="round"/>
@@ -67,22 +67,16 @@
   </g>
   <g id="arm-left-fore" data-semantic="character-left forearm" data-pivot="145,405">
     <path class="bone-outline" d="M145 405 Q120 455 105 485 L83 570"/>
-    <path class="bone" d="M145 405 Q120 455 105 485 L83 570"/>
+    <path class="bone" d="M145 405 Q120 455 105 485 L83 570"/><path class="bone" d="M151 408 Q133 456 118 490 L94 566" style="stroke-width:12"/>
     <circle class="joint" cx="105" cy="485" r="11"/>
   </g>
   <g id="arm-right-fore" data-semantic="character-right forearm" data-pivot="455,405">
     <path class="bone-outline" d="M455 405 Q480 455 495 485 L517 570"/>
-    <path class="bone" d="M455 405 Q480 455 495 485 L517 570"/>
+    <path class="bone" d="M455 405 Q480 455 495 485 L517 570"/><path class="bone" d="M449 408 Q467 456 482 490 L506 566" style="stroke-width:12"/>
     <circle class="joint" cx="495" cy="485" r="11"/>
   </g>
-  <g id="hand-left" data-semantic="character-left skeletal hand" data-pivot="83,570">
-    <path d="M83 570 L63 605 M83 570 L87 612 M83 570 L107 604" fill="none" stroke="url(#bone-draft)" stroke-width="15" stroke-linecap="round"/>
-    <path d="M83 570 L63 605 M83 570 L87 612 M83 570 L107 604" fill="none" stroke="#152235" stroke-width="4" stroke-linecap="round"/>
-  </g>
-  <g id="hand-right" data-semantic="character-right skeletal hand" data-pivot="517,570">
-    <path d="M517 570 L537 605 M517 570 L513 612 M517 570 L493 604" fill="none" stroke="url(#bone-draft)" stroke-width="15" stroke-linecap="round"/>
-    <path d="M517 570 L537 605 M517 570 L513 612 M517 570 L493 604" fill="none" stroke="#152235" stroke-width="4" stroke-linecap="round"/>
-  </g>
+  <g id="hand-left" data-semantic="character-left palm" data-pivot="83,570"><path d="M83 570 Q70 574 72 590 Q82 601 96 590 Q98 575 83 570Z" fill="url(#bone-draft)" stroke="#152235" stroke-width="7"/></g>
+  <g id="hand-right" data-semantic="character-right palm" data-pivot="517,570"><path d="M517 570 Q530 574 528 590 Q518 601 504 590 Q502 575 517 570Z" fill="url(#bone-draft)" stroke="#152235" stroke-width="7"/></g>
 
   <!-- 04: Tuxedo base and independent garment panels. -->
   <g id="jacket-back" data-semantic="tuxedo back silhouette" data-pivot="300,500">
@@ -101,6 +95,26 @@
     <path d="M406 315 L458 590 L300 645 L324 450 L348 395" fill="url(#cloth-draft)" stroke="#152235" stroke-width="10" stroke-linejoin="round"/>
     <path class="seam" d="M390 585 L360 600"/>
   </g>
+
+  <!-- 06: Independent articulated tuxedo sleeves and cuffs, layered above underlying bones. -->
+  <g id="sleeve-left-upper" data-semantic="character-left upper tuxedo sleeve" data-pivot="190,350"><path d="M190 330 Q165 338 154 367 L137 408 Q151 423 173 419 L205 357Z" fill="url(#cloth-draft)" stroke="#152235" stroke-width="12" stroke-linejoin="round"/></g>
+  <g id="sleeve-right-upper" data-semantic="character-right upper tuxedo sleeve" data-pivot="410,350"><path d="M410 330 Q435 338 446 367 L463 408 Q449 423 427 419 L395 357Z" fill="url(#cloth-draft)" stroke="#152235" stroke-width="12" stroke-linejoin="round"/></g>
+  <g id="sleeve-left-fore" data-semantic="character-left fore tuxedo sleeve" data-pivot="145,405"><path d="M137 408 Q120 449 111 485 L91 558 Q104 573 124 568 L151 490 Q165 450 173 419Z" fill="url(#cloth-draft)" stroke="#152235" stroke-width="11" stroke-linejoin="round"/></g>
+  <g id="sleeve-right-fore" data-semantic="character-right fore tuxedo sleeve" data-pivot="455,405"><path d="M463 408 Q480 449 489 485 L509 558 Q496 573 476 568 L449 490 Q435 450 427 419Z" fill="url(#cloth-draft)" stroke="#152235" stroke-width="11" stroke-linejoin="round"/></g>
+  <g id="cuff-left" data-semantic="character-left white shirt cuff" data-pivot="90,560"><path d="M91 552 Q106 560 124 554 L131 574 Q109 584 88 572Z" fill="#f7f5ec" stroke="#152235" stroke-width="7"/></g>
+  <g id="cuff-right" data-semantic="character-right white shirt cuff" data-pivot="510,560"><path d="M509 552 Q494 560 476 554 L469 574 Q491 584 512 572Z" fill="#f7f5ec" stroke="#152235" stroke-width="7"/></g>
+  <!-- 07: Five individually addressable digits on each skeletal hand. Finger phalanges are simplified pending detailed reference. -->
+  <g id="finger-left-thumb" data-semantic="left thumb" data-pivot="75,581"><path d="M76 581 L57 592 L49 607" class="bone-outline" style="stroke-width:13"/><path d="M76 581 L57 592 L49 607" class="bone" style="stroke-width:8"/></g>
+  <g id="finger-left-index" data-semantic="left index finger" data-pivot="79,589"><path d="M79 589 L69 611 L66 628" class="bone-outline" style="stroke-width:12"/><path d="M79 589 L69 611 L66 628" class="bone" style="stroke-width:7"/></g>
+  <g id="finger-left-middle" data-semantic="left middle finger" data-pivot="85,592"><path d="M85 592 L84 617 L85 637" class="bone-outline" style="stroke-width:12"/><path d="M85 592 L84 617 L85 637" class="bone" style="stroke-width:7"/></g>
+  <g id="finger-left-ring" data-semantic="left ring finger" data-pivot="91,589"><path d="M91 589 L99 612 L103 629" class="bone-outline" style="stroke-width:12"/><path d="M91 589 L99 612 L103 629" class="bone" style="stroke-width:7"/></g>
+  <g id="finger-left-pinky" data-semantic="left little finger" data-pivot="96,584"><path d="M96 584 L111 601 L119 614" class="bone-outline" style="stroke-width:11"/><path d="M96 584 L111 601 L119 614" class="bone" style="stroke-width:6"/></g>
+  <g id="finger-right-thumb" data-semantic="right thumb" data-pivot="525,581"><path d="M524 581 L543 592 L551 607" class="bone-outline" style="stroke-width:13"/><path d="M524 581 L543 592 L551 607" class="bone" style="stroke-width:8"/></g>
+  <g id="finger-right-index" data-semantic="right index finger" data-pivot="521,589"><path d="M521 589 L531 611 L534 628" class="bone-outline" style="stroke-width:12"/><path d="M521 589 L531 611 L534 628" class="bone" style="stroke-width:7"/></g>
+  <g id="finger-right-middle" data-semantic="right middle finger" data-pivot="515,592"><path d="M515 592 L516 617 L515 637" class="bone-outline" style="stroke-width:12"/><path d="M515 592 L516 617 L515 637" class="bone" style="stroke-width:7"/></g>
+  <g id="finger-right-ring" data-semantic="right ring finger" data-pivot="509,589"><path d="M509 589 L501 612 L497 629" class="bone-outline" style="stroke-width:12"/><path d="M509 589 L501 612 L497 629" class="bone" style="stroke-width:7"/></g>
+  <g id="finger-right-pinky" data-semantic="right little finger" data-pivot="504,584"><path d="M504 584 L489 601 L481 614" class="bone-outline" style="stroke-width:11"/><path d="M504 584 L489 601 L481 614" class="bone" style="stroke-width:6"/></g>
+
   <g id="bowtie" data-semantic="red bow tie attached to collar" data-pivot="300,375">
     <path d="M300 375 L252 348 L300 328 L348 348Z" fill="#b82c3a" stroke="#152235" stroke-width="8" stroke-linejoin="round"/>
     <path d="M300 375 L300 340" stroke="#7e1726" stroke-width="5"/>
