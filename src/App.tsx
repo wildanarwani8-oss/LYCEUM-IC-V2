@@ -396,7 +396,8 @@ export default function App() {
       let frameBatch: { batchId: string; fps: number } | null = null;
       if (stageRef.current) {
         frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) =>
-          setRenderProgress(pct),        );
+          setRenderProgress(pct),
+        );
       }
       setRenderProgress(78);
 
@@ -795,7 +796,8 @@ export default function App() {
                         {l.nativeName}
                       </option>
                     ))}
-                  </select>                </div>
+                  </select>
+                </div>
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
