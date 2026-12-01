@@ -437,7 +437,7 @@
     "final_art_approved": false
   },
   "coordinate_convention_review": {
-    "status": "adapter_fixture_ci_passed_artwork_side_pivot_conflict_still_open",
+    "status": "adapter_fixture_ci_passed_pointing_hand_wrist_conflict_still_unresolved",
     "canonical_convention": "character_anatomical_left_right",
     "finding": "Cross-contract conflict confirmed. Worksheet and PSD layer roles assign legacy arm-left/hand-left to pointing side, but src/animation/characterMotion.ts point preset drives armRightUpper/armRightFore and handPoint. src/animation/pakGuruAidanRasterRig.ts binds legacy arm-left to shoulder-left and hand-left to wrist-left. The pointing arm is treated as character-right in the semantic proposal (viewer-left in frontal view); hanging/watch arm is character-left, pending direct wrist pixel confirmation from both canonical posters.",
     "proposal_document": "docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json",
@@ -563,5 +563,20 @@
     "candidate_b": "provisional_not_approved_as_final",
     "pointing_hand_wrist": "unresolved_legacy_semantic_conflict_preserved"
   },
-  "candidate_b_correction_spec": "docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md"
+  "candidate_b_correction_spec": "docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md",
+  "production": {
+    "left_right_migration": "backward_compatible_adapter_implemented_and_ci_fixture_passed",
+    "adapter_fixture_ci": "passed",
+    "adapter_ci_run": "https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46565305705",
+    "authoring_blueprint": "public/assets/characters/pak-guru-aidan/psd-24-layer-authoring-blueprint.json",
+    "candidate_b_correction": "specification_only_not_executed",
+    "candidate_b_status": "provisional_not_approved_as_final",
+    "editable_24_layer_psd": "not_created",
+    "separated_artwork": "not_created",
+    "reconstructed_hidden_anatomy": "blueprint_prepared_artwork_not_created",
+    "aligned_24_png_exports": "not_created",
+    "pivots": "not_measured",
+    "runtime_manifest": "not_created",
+    "pointing_hand_wrist": "unresolved_legacy_semantic_conflict_preserved"
+  }
 }
