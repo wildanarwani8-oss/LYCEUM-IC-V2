@@ -161,3 +161,9 @@ Recorded after the latest attempted execution, preserving the exact stop point:
 | MASTER handoff | HOLD |
 
 This checkpoint records the actual timeline and must be used as the continuation anchor. Do not restart source discovery or ask for re-upload.
+## Checkpoint save verification — 2026-12-01
+- Re-checked branch `ainun/phase-2-integration` and re-read this checkpoint document from GitHub.
+- Verified saved checkpoint commit: `bfbea7911bebbcecb8eb4ea357365961d90f7271` (`docs(asep): record latest execution checkpoint`), parent `01dfb8b2d227c250c8513e127e954c6c352c01aa`.
+- Verified document blob SHA: `ba33e8d4af10a8245779cce98be161b4eba61566`.
+- Current branch HEAD at verification: `bfbea7911bebbcecb8eb4ea357365961d90f7271`.
+- No new image-processing work was performed in this save-only checkpoint. The exact resume point and all HOLD gates above remain unchanged.
