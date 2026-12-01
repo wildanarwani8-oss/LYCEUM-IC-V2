@@ -1,6 +1,6 @@
 # ASEP SEKELEKTON — Native Master Pipeline & Reference Intake
 Date: 2026-12-01
-Status: PIPELINE SPECIFICATION RECORDED — SOURCE VISUAL REVIEW BLOCKED — MASTER HOLD
+Status: OFFICIAL REFERENCE VISUALLY VERIFIED — NATIVE MASTER PIPELINE RECORDED — MASTER HOLD
 
 ## Scope and source-of-truth rule
 This workstream covers Asep Sekelekton only. Do not edit, export, replace, or regenerate Pak Guru Aidan or Kristoper assets.
@@ -19,8 +19,19 @@ The repository tree contains these PNG candidates under `public/assets/aistudio/
 
 The November 30 intake inventory separately records original user-supplied files named `Lembar Karakter Trio Kelas Santai.png` (1536×1024; 3,384,319 bytes; SHA-256 `d0baf248f311280c41bbaf033c1c32d52a685d550013b55e48b13f06cea9231e`) and `Lembar Karakter Kelas Santai.png` (1536×1024; 3,330,334 bytes; SHA-256 `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d`). The inventory states those original bytes were not yet committed at intake. Do not assume the similarly named repository images are byte-identical to the originals.
 
-### Visual inspection limitation
-The repository tree and metadata were successfully inspected. The connected GitHub file retrieval can return text files, but its binary fetch path did not return PNG bytes in this session (base64 response was empty; blob decoding rejected PNG binary). Therefore the candidate sheets have NOT been visually opened or inspected here. Their contents, Asep panel location, revision relationship, and suitability as the final canonical reference remain UNVERIFIED. This is a technical blocker, not a reason to substitute SVG or infer the art from filenames.
+### Direct visual verification — canonical Asep reference identified
+The exact Library image `Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` was located and opened from the user's existing Library (no re-upload requested).
+- Dimensions / mode: 1536 × 1024, PNG RGBA.
+- File size: 3,662,557 bytes.
+- SHA-256: `2b3ff815f56628377316ed3fa7a81dc2bbf86db85b6e541bbc5202b9c204db0a`.
+- Library file ID: `file_0000000095e48207a67ef4effe47b8f7`.
+- Asep appears in the upper-right character panel, explicitly titled `Asep Sekelekton` / `Si Tengkorak`. The panel contains a large three-quarter front hero pose, front/side/back turnaround views, and four head-expression variants.
+- Visual identity directly observed in this panel: ivory skull/bone anatomy; dark navy-to-black tuxedo and trousers; white shirt front; dark bow tie; polished dark shoes; one raised hand gesture; clean bright-blue framed character-sheet presentation.
+- Asep-only panel crop was inspected separately to confirm the turnaround and expression details. No Kristoper assets were modified.
+
+Important provenance distinction: the repository contains a similarly named file at `public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png` (Git blob `c0ad04d3570a943811954b2cead8528e511ad820`, 2,705,593 bytes), but it is NOT byte-identical to the Library source (3,662,557 bytes; SHA-256 above). The original Library bytes are the visually verified source; the similarly named repository copy must not be assumed canonical until byte-level comparison or replacement is completed.
+
+The other repository candidates `Lembar_Karakter_Trio_Kelas_Santai_8d52b6fd.png` and `Lembar_Karakter_Master_Kelas_Santai_c7a1f68c.png` were identified by filename and Git metadata only; they were not opened. They are not needed to establish the Asep visual identity because the Library reference explicitly labels and shows Asep.
 
 ### Existing Asep production files
 The Asep asset folder currently contains only:
@@ -32,11 +43,11 @@ No Asep PSD, AI, CDR, or production transparent PNG part pack was found in that 
 
 ## Required reference gate
 Before any pixel/vector construction:
-1. Obtain the actual binary bytes of the official Kelas Santai sheet(s) from the repository or existing project asset source.
-2. Open and inspect the sheet at native resolution; identify the exact Asep panel/pose and record its crop bounds.
-3. Compare the candidate sheet(s) against the user's official Kelas Santai reference decision. Record the exact canonical file path, Git blob, SHA-256, dimensions, and approval status.
+1. The Library source above is now visually verified as the Asep design reference.
+2. Transfer the exact Library source bytes into the Asep reference archive on the working branch and verify SHA-256; do not substitute the similarly named repository copy.
+3. Record the Asep-only crop bounds from the verified panel and use only that panel for Asep construction.
 4. Inspect only the Asep region for this task. Do not modify Kristoper artwork or files.
-5. Do not trace, crop, or infer hidden anatomy from unrelated character panels or promotional poster compositions.
+5. Do not infer hidden anatomy from unrelated character panels or promotional poster compositions.
 
 ## Native master pipeline
 
@@ -81,8 +92,9 @@ Before any pixel/vector construction:
 |---|---|
 | Repository branch/checkpoint verified | PASS |
 | Kelas Santai candidate file paths and blob metadata located | PASS |
-| Candidate PNG visual inspection | BLOCKED — binary bytes unavailable through current GitHub read path |
-| Canonical Asep panel/crop confirmed | NOT VERIFIED |
+| Library canonical reference visual inspection | PASS — 1536×1024 RGBA source opened and Asep panel inspected |
+| Asep panel identity and visible turnaround/expressions | PASS — panel labelled Asep Sekelekton / Si Tengkorak |
+| Exact canonical source bytes archived to GitHub | PENDING — Library source verified, binary upload path not available in this session |
 | PSD layered master | NOT CREATED |
 | AI native master | NOT CREATED |
 | CDR native master | NOT CREATED |
