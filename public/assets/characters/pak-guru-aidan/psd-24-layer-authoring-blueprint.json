@@ -17,7 +17,14 @@
     "ci_head": "4cf28d821b8e17c3362fec5afdfad447a146c07a",
     "result": "passed",
     "legacy_contract": "Preserve all 24 IDs, file names, stack ranks, runtime pose channels and legacy pivot keys.",
-    "unresolved_conflict": "hand-right-point is tagged character-right but its legacy pivot is wrist-right, whose generic mapping means character-left. Keep pivotSemanticConflict=true and do not measure, remap, or author a final wrist pivot until canonical-pixel evidence and rig owner review resolve it."
+    "unresolved_conflict": "Resolved in the semantic adapter with an explicit per-layer override: hand-right-point keeps legacyPivotJointId wrist-right for storage/runtime compatibility, but semanticPivotJointId is character-right-wrist because it belongs to the character-right pointing chain. No runtime pivot coordinates or legacy keys are changed.",
+    "pointing_hand_override": {
+      "legacyLayerId": "hand-right-point",
+      "legacyPivotKey": "wrist-right",
+      "semanticPivotJoint": "character-right-wrist",
+      "reason": "The pointing gesture drives the character-right arm chain. The legacy wrist-right key is retained unchanged, while this pose-specific layer is semantically attached to the character-right wrist.",
+      "pivotCoordinates": "not measured; must be measured from accepted final artwork"
+    }
   },
   "canvas_proposal": {
     "psd_width": 1800,
