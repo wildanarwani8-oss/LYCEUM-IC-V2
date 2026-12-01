@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "characterId": "pak-guru-aidan",
-  "status": "audit_complete_migration_proposal_only_not_applied",
+  "status": "implemented_backward_compatible_semantic_adapter_with_pointing_hand_override",
   "auditedBranch": "ainun/phase-2-integration",
   "runtimeContract": {
     "rasterLoader": "src/animation/pakGuruAidanRasterRig.ts",
@@ -62,8 +62,8 @@
   "blockingRisks": [
     "Worksheet role metadata labels arm-left as pointing, but motion preset points with armRightUpper/armRightFore.",
     "Raster loader binds arm-left to shoulder-left and hand-left to wrist-left; this conflicts with the pointing-side interpretation above.",
-    "hand-right-point is bound to wrist-right but semantically appears to be the character-right pointing hand if legacy hand-left is the pointing base. The proposed adapter must verify and normalize this before production.",
-    "Leg side labels and watch-side pixel location need canonical source review before export."
+    "Leg side labels and watch-side pixel location need canonical source review before export.",
+    "Physical wrist pivot coordinates remain unmeasured until the genuine PSD and aligned PNG artwork pass QC; do not infer coordinates from this semantic mapping."
   ],
   "acceptance": [
     "All 24 stable legacy IDs remain unchanged and unique.",
@@ -72,5 +72,11 @@
     "Watch remains on character-left wrist/forearm in the pointing pose.",
     "No source PNG/PSD, canonical reference, layer order or pivot is modified by the mapping-only change.",
     "No runtime manifest is published until real PSD, PNG pack, measured pivots and QC are accepted."
-  ]
+  ],
+  "resolution": {
+    "status": "resolved_in_adapter",
+    "detail": "hand-right-point preserves the legacy wrist-right pivot key but has a pose-specific semantic pivot override to character-right-wrist. This follows the character-right pointing arm chain without renaming legacy keys or changing runtime pose values.",
+    "runtimePivotCoordinates": "not changed or measured; final coordinates must come from accepted separated PSD artwork",
+    "regressionTest": "scripts/validate-aidan-side-adapter.ts asserts both legacyPivotJointId=wrist-right and semanticPivotJointId=character-right-wrist, with pivotSemanticConflict=false."
+  }
 }
