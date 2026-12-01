@@ -2,96 +2,95 @@
 
 Date: 2026-12-01
 Branch: `ainun/phase-2-integration`
-Canonical source: `public/assets/aistudio/Pak-Guru-Aidan-Pointing-Cutout-Cleaned_9b98c20d.png`
+Canonical separation source: `public/assets/aistudio/Pak-Guru-Aidan-Pointing-Cutout-Cleaned_9b98c20d.png`
 Source blob: `0f9336753b5c0b3938edfd0dd18923c9928d0d6a`
-Canvas: 900×1200 RGBA
+Runtime canvas: 900×1200 RGBA
+PSD proposal: 1800×2400 RGB, 8-bit, sRGB (confirm margins before finalizing)
 
-## Purpose and status
+## Authoritative contract
 
-This is the active execution checklist for preparing the 24-part separation. It is a work specification, not a claim that masks, reconstructed pixels, or PSD layers already exist. The canonical PNG is the only source for this pointing-pose pass. Preserve it byte-for-byte.
+The authoritative 24 IDs, back-to-front order, five folder mappings, and overlap rules are defined in:
+- `public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json`
+- `public/assets/characters/pak-guru-aidan/authoring-layer-worksheet.json`
+- `public/assets/characters/pak-guru-aidan/pointing-pose-layering-brief.json`
+- Runtime draw order: `src/animation/pakGuruAidanRasterRig.ts`
 
-## Source verification
+Do not rename, reorder, or reinterpret these layers using a chat-generated grouping. This sheet is only a navigation/checkpoint document.
 
-- Retrieved from the working branch through the GitHub repository connector.
-- Blob SHA matches the previously audited source.
-- The displayed source is the full-body pointing pose in a black suit.
-- Existing alpha QA reports 900×1200 RGBA, visible bounds [234, 40, 666, 1160], and genuine transparency.
-- The alpha QA report explicitly says edge-fringe review and connected-component review remain outstanding.
+## Exact five groups and 24 layer IDs
 
-## 24-layer grouping contract
+### 01 — Lower Body (2)
+1. `leg-left`
+2. `leg-right`
 
-The existing project contract specifies 24 content layers in five groups. The following list records the work areas to be traced; exact layer boundaries and final naming must be reconciled with the existing authoring worksheet before pixel masks are approved.
+### 02 — Body Core (3)
+3. `torso`
+4. `shirt`
+5. `vest`
 
-### Lower Body — 2
-1. Lower-body garment / trouser region — trace both legs as one planned region unless the approved worksheet requires separate legs.
-2. Footwear region — trace shoes with their visible sole and laces; preserve full-canvas alignment.
+### 03 — Jacket & Arms (5)
+6. `jacket-back`
+7. `arm-left-upper`
+8. `arm-right-upper`
+9. `arm-left-fore`
+10. `arm-right-fore`
 
-### Body Core — 3
-3. Shirt / collar region.
-4. Vest / waistcoat region.
-5. Central torso and waist region beneath outer jacket overlaps.
+### 04 — Hands & Pose Variants (5)
+11. `hand-left`
+12. `hand-right`
+13. `hand-left-open`
+14. `hand-right-open`
+15. `hand-right-point`
 
-### Jacket & Arms — 5
-6. Jacket body / front panels.
-7. Jacket shoulder and sleeve on pointing-arm side.
-8. Pointing-arm upper sleeve / upper-arm region.
-9. Jacket shoulder and sleeve on relaxed-arm side.
-10. Relaxed-arm forearm sleeve and cuff region.
+### 05 — Head & Face (9)
+16. `neck`
+17. `head-base`
+18. `hair`
+19. `eyebrows`
+20. `eyes`
+21. `glasses`
+22. `nose`
+23. `mouth`
+24. `facial-hair`
 
-### Hands & Pose Variants — 5
-11. Pointing hand silhouette.
-12. Pointing wrist transition / compatibility adapter.
-13. Relaxed hand.
-14. Watch and wrist accessory region.
-15. Hand-to-sleeve overlap / pose attachment region, subject to worksheet boundary confirmation.
+The exact back-to-front ordering is the order above. The two hand visibility sets are mutually exclusive: `hand-left` / `hand-left-open`, and `hand-right` / `hand-right-open` / `hand-right-point`.
 
-### Head & Face — 9
-16. Hair mass.
-17. Face base / skin silhouette.
-18. Left ear.
-19. Right ear.
-20. Eyebrows.
-21. Eyes and glasses.
-22. Nose.
-23. Mouth, moustache and beard details.
-24. Neck and visible jaw/cheek detail region, subject to worksheet boundary confirmation.
+## Source and authority notes
+
+- The retrieved pointing cutout is flattened provisional artwork, suitable as a pose/alignment aid, not a native 24-part master.
+- The two owner-approved Kelas Santai posters are co-equal canonical identity/style references. Do not treat the former Lembar Karakter sheet as current canonical authority.
+- Preserve the canonical source and reference images byte-for-byte.
+- The existing source alpha report verifies genuine transparency but explicitly does not certify edge-fringe quality or semantic masks.
 
 ## Separation rules
 
-- Do not use rectangular crops as layer masks.
-- Do not copy the whole-character alpha into every layer.
-- Trace semantic contours against the source at native resolution.
-- Keep every export on the same 900×1200 canvas and origin.
-- Where a foreground part occludes another, reconstruct the hidden continuation on the underlying layer; do not leave holes.
-- Preserve anti-aliased edges and genuine source transparency. Do not run automatic background removal.
-- Keep the pointing pose geometry. Do not substitute the arms-crossed pose.
-- Measure pivots only after final artwork geometry is approved.
-- Do not generate the runtime manifest until all 24 exports and pivots pass validation.
-
-## Required QC before PSD is called final
-
-- Visual edge review over both light and dark backgrounds.
-- Connected-component review for stray pixels and detached details.
-- Per-layer alpha and canvas-dimension validation.
-- Occlusion review at hair/face, collar/neck, jacket/arms, wrist/hand, trouser/shoe intersections.
-- PSD opens with five named groups and 24 meaningful editable layers.
-- 24 aligned PNG exports match the PSD layers.
-- Pivot measurements and runtime manifest agree with the final exports.
+- Trace meaningful semantic contours at native resolution; never use arbitrary rectangular crops.
+- Never copy the whole-character alpha to each part or create duplicate placeholders.
+- Reconstruct concealed anatomy behind overlaps as specified by the authoritative brief: legs behind jacket hem; torso beneath shirt/vest/jacket/arms; jacket-back under shoulder and arm joints; upper arms under shoulder caps; forearms under cuffs; neck under jaw/collar; head-base under hair and facial overlays.
+- Keep exports on the same 900×1200 canvas and origin. Do not independently crop.
+- Preserve pointing-pose anatomy. The `hand-right-point` legacy wrist mapping is semantically character-right; actual pivot coordinates remain unmeasured.
+- Do not invent pivot coordinates. Measure only from accepted final separated artwork.
+- Do not create/update the runtime manifest until all 24 layers, pivots, PSD/PNG parity and visual tests are accepted.
 
 ## Current progress
 
-- [x] Canonical source located and retrieved from GitHub.
-- [x] Source blob SHA verified.
-- [x] 24-layer / five-group production contract recorded.
-- [ ] Reconcile these work-area labels against the repository's authoritative 24-layer worksheet.
-- [ ] Trace and review semantic pixel boundaries.
-- [ ] Reconstruct hidden anatomy behind overlaps.
-- [ ] Author editable 24-layer PSD.
-- [ ] Export and validate 24 aligned RGBA PNGs.
-- [ ] Measure pivots.
-- [ ] Generate and validate runtime manifest.
-- [ ] Final visual sign-off.
+- [x] Canonical pointing cutout retrieved from GitHub; blob SHA verified.
+- [x] Authoritative 24-layer specification located and read.
+- [x] Exact IDs, five folders, stack order, mutual-exclusion rules and overlap requirements reconciled into this sheet.
+- [ ] Inspect canonical posters and pointing source at native resolution for reconstruction references.
+- [ ] Perform light/dark edge and connected-component review.
+- [ ] Author semantic masks for 24 IDs and reconstruct hidden anatomy.
+- [ ] Build editable 24-layer PSD in five folders.
+- [ ] Export 24 unique, meaningful, aligned 900×1200 RGBA PNGs.
+- [ ] Validate PSD binary, PNG pack, visual composite and hand variants.
+- [ ] Measure eight pivots from accepted artwork and run joint rotation tests.
+- [ ] Create runtime manifest only after all evidence gates pass.
+- [ ] Update START-HERE with final deliverable paths and hashes.
 
 ## Cleanup and governance
 
-Keep the canonical source, approved references, specifications, validators, and historical audit evidence. Delete nothing during this separation-preparation pass. Remove only confirmed disposable duplicates after reference/dependency checks. FREE-FIRST / Rp0. Work only on this branch; no merge, deployment, release, or paid service activation without explicit approval.
+Keep canonical artwork, approved references, specs, validators and audit evidence. Delete nothing during preparation. Remove only confirmed disposable duplicates after checking code, documentation, tests and approved-source references. FREE-FIRST / Rp0. Work only on this branch; no merge, deployment, release or paid service activation without explicit approval.
+
+## Honest status
+
+Preparation and specification reconciliation only. No pixel masks, hidden-anatomy reconstruction, 24-layer PSD, 24-PNG pack, accepted pivot report or production manifest are complete at this checkpoint.
