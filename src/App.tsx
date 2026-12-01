@@ -9,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { AinunVoicePanel } from './components/AinunVoicePanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { NewProjectModal } from './components/NewProjectModal';
@@ -32,7 +33,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'profile' | 'settings' | 'meshy';
+type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy';
 
 function rebuildClientSubtitles(
   script: string,
@@ -584,6 +585,83 @@ export default function App() {
     }
   };
 
+  const handleGenerateTurnTts = async (segmentId: SegmentId, turnId: string) => {
+    if (!activeProject) return;
+    setBanner(null);
+    await persistProjectPatch(activeProject);
+    setBusyAction(`trio-tts:${segmentId}:${turnId}`);
+    try {
+      const resp = await fetch(
+        `/api/projects/${activeProject.id}/segments/${segmentId}/trio/turns/${encodeURIComponent(turnId)}/tts`,
+        { method: 'POST' },
+      );
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Trio turn TTS generation failed.');
+      replaceProjectInList(data.project);
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Trio turn TTS generation failed.',
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleUploadTurnAudio = async (
+    segmentId: SegmentId,
+    turnId: string,
+    dataUrl: string,
+  ) => {
+    if (!activeProject) return;
+    setBanner(null);
+    await persistProjectPatch(activeProject);
+    setBusyAction(`trio-upload:${segmentId}:${turnId}`);
+    try {
+      const resp = await fetch(
+        `/api/projects/${activeProject.id}/segments/${segmentId}/trio/turns/${encodeURIComponent(turnId)}/audio`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl }),
+        },
+      );
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Trio turn audio upload failed.');
+      replaceProjectInList(data.project);
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Trio turn audio upload failed.',
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleAssembleTrioAudio = async (segmentId: SegmentId) => {
+    if (!activeProject) return;
+    setBanner(null);
+    await persistProjectPatch(activeProject);
+    setBusyAction(`trio-assemble:${segmentId}`);
+    try {
+      const resp = await fetch(
+        `/api/projects/${activeProject.id}/segments/${segmentId}/trio/assemble-audio`,
+        { method: 'POST' },
+      );
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to assemble Trio audio.');
+      replaceProjectInList(data.project);
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Failed to assemble Trio audio.',
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   const languages = Object.values(LANGUAGE_META);
 
   return (
@@ -618,6 +696,7 @@ export default function App() {
               { id: 'studio', label: t.navStudio },
               { id: 'timeline', label: t.navTimeline },
               { id: 'qc', label: t.navQc },
+              { id: 'ainun', label: t.navAinun },
               { id: 'profile', label: t.navProfile },
               { id: 'settings', label: t.navSettings },
               { id: 'meshy', label: 'Meshy 3D' },
@@ -657,9 +736,10 @@ export default function App() {
             { id: 'studio', label: t.navStudio },
             { id: 'timeline', label: t.navTimeline },
             { id: 'qc', label: t.navQc },
+            { id: 'ainun', label: t.navAinun },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
-            { id: 'meshy', label: 'Meshy 3D' },
+              { id: 'meshy', label: 'Meshy 3D' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
@@ -1028,6 +1108,9 @@ export default function App() {
                     onAssistScript={handleAssistScript}
                     onRenderSegment={handleRenderSegment}
                     onAutoSyncSubtitles={handleAutoSyncSubtitles}
+                    onGenerateTurnTts={handleGenerateTurnTts}
+                    onUploadTurnAudio={handleUploadTurnAudio}
+                    onAssembleTrioAudio={handleAssembleTrioAudio}
                   />
                 </div>
               )}
@@ -1043,6 +1126,15 @@ export default function App() {
                     setActiveTab('studio');
                   }}
                   onRenderFullVideo={handleRenderFullVideo}
+                  onApplyTotalProductionDuration={(totalSec) => {
+                    const opDur = activeProject.segments.opening.targetDurationSec;
+                    const clDur = activeProject.segments.closing.targetDurationSec;
+                    const newMainDur = Math.max(10, Math.round(totalSec - opDur - clDur));
+                    handleUpdateSegment('main', (prev) => ({
+                      ...prev,
+                      targetDurationSec: newMainDur,
+                    }));
+                  }}
                   onRenderAllSegments={handleRenderAllSegments}
                 />
               )}
@@ -1053,6 +1145,14 @@ export default function App() {
                   t={t}
                   busyAction={busyAction}
                   onVerifyAll={handleVerifyAll}
+                />
+              )}
+
+              {activeTab === 'ainun' && (
+                <AinunVoicePanel
+                  t={t}
+                  projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
+                  voiceName={activeProject?.segments[activeSegmentId].voiceName ?? 'Charon'}
                 />
               )}
 
