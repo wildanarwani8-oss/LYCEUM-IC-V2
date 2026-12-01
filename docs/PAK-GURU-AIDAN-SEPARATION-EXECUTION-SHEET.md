@@ -53,7 +53,7 @@ Do not rename, reorder, or reinterpret these layers using a chat-generated group
 23. `mouth`
 24. `facial-hair`
 
-The exact back-to-front ordering is the order above. The two hand visibility sets are mutually exclusive: `hand-left` / `hand-left-open`, and `hand-right` / `hand-right-open` / `hand-right-point`.
+The exact back-to-front ordering is the order above. The visibility sets must follow the semantic side adapter, not the legacy ID words: character-right slot = `hand-left`, `hand-left-open`, `hand-right-point` (pointing pose selects `hand-right-point`); character-left slot = `hand-right`, `hand-right-open`. Exactly one layer per slot is visible at a time.
 
 ## Source and authority notes
 
@@ -68,7 +68,7 @@ The exact back-to-front ordering is the order above. The two hand visibility set
 - Never copy the whole-character alpha to each part or create duplicate placeholders.
 - Reconstruct concealed anatomy behind overlaps as specified by the authoritative brief: legs behind jacket hem; torso beneath shirt/vest/jacket/arms; jacket-back under shoulder and arm joints; upper arms under shoulder caps; forearms under cuffs; neck under jaw/collar; head-base under hair and facial overlays.
 - Keep exports on the same 900×1200 canvas and origin. Do not independently crop.
-- Preserve pointing-pose anatomy. The `hand-right-point` legacy wrist mapping is semantically character-right; actual pivot coordinates remain unmeasured.
+- Preserve pointing-pose anatomy. Legacy IDs are not literal anatomical sides: `arm-left-upper` and `arm-left-fore` map to character-right pointing arm; `arm-right-upper` and `arm-right-fore` map to character-left hanging/watch arm. `hand-right-point` is character-right despite its legacy ID; keep legacy `wrist-right` storage binding but semantic pivot is character-right wrist. Actual pivot coordinates remain unmeasured.
 - Do not invent pivot coordinates. Measure only from accepted final separated artwork.
 - Do not create/update the runtime manifest until all 24 layers, pivots, PSD/PNG parity and visual tests are accepted.
 
@@ -76,8 +76,9 @@ The exact back-to-front ordering is the order above. The two hand visibility set
 
 - [x] Canonical pointing cutout retrieved from GitHub; blob SHA verified.
 - [x] Authoritative 24-layer specification located and read.
-- [x] Exact IDs, five folders, stack order, mutual-exclusion rules and overlap requirements reconciled into this sheet.
-- [ ] Inspect canonical posters and pointing source at native resolution for reconstruction references.
+- [x] Exact IDs, five folders, stack order, semantic left/right adapter mappings, mutual-exclusion rules and overlap requirements reconciled into this sheet.
+- [ ] Retrieve and inspect the two immutable co-equal canonical posters; current GitHub file fetch returned empty base64 payloads for both, so do not infer missing anatomy from them yet.
+- [x] Inspect the pointing cutout visually; it confirms the full-body pointing pose and visible watch-side hanging arm, but it is still a flattened provisional cutout.
 - [ ] Perform light/dark edge and connected-component review.
 - [ ] Author semantic masks for 24 IDs and reconstruct hidden anatomy.
 - [ ] Build editable 24-layer PSD in five folders.
