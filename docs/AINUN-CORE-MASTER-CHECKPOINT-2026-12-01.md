@@ -136,3 +136,17 @@ The checkpoint commit's own CI run completed successfully:
 https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46611883424
 
 No PSD binary, character artwork, PNG export pack, pivot report, or runtime manifest was created by these documentation commits. Production gates remain NOT DONE / NOT VERIFIED. Collaborator receipt and cross-account synchronization remain unverified until each account returns its own handoff.
+
+
+## 8. Addendum — raw PSD and latest draft-art reinspection (2026-12-01)
+
+A fresh Library search located three existing PSD drafts and the newest draft-assets ZIP. All four items were materialized as raw bytes and inspected. Full evidence is recorded in `docs/PAK-GURU-AIDAN-PSD-DRAFT-REINSPECTION-2026-12-01.md`.
+
+- `Pak-Guru-Aidan-Provisional-2Layer-PSD.psd`: PSD v1, 900×1200 RGB 8-bit, **one actual layer**; SHA-256 `cbb4f1da7d0e67847651c5905d7baf18ec77f2c7edcbc0266ac41313b89de93a`.
+- `Pak-Guru-Aidan-Pointing-Cleaned-PSD-Draft.psd`: PSD v1, 900×1200 RGB 8-bit, **one actual layer**; SHA-256 `f0c8e51a227aaaea59cac8ff27e5d83ce605ca35b10b909bada8b0cd895633b8`.
+- `Pak-Guru-Aidan-Pointing-Pose-PSD-Draft.psd`: PSD v1, 900×1200 RGB 8-bit, **one actual layer**; SHA-256 `ea3eea5b633bd28d8ebaa09d3391101def0c132732cc556ae25c66b71ebd1150`.
+- `LYCEUM-IX-PAK-GURU-AIDAN-DRAFT-ASSETS-2026-12-01.zip`: SHA-256 `7f605a89e37117effd34bbd0bac97100b8d28555c46d9a8904f29db4fc9d755a`. Contains a full-body pointing draft PNG (1086×1448 RGB, opaque/no alpha) and a classroom poster draft PNG (1086×1448 RGB, opaque/no alpha), plus README.
+
+**Disposition:** all three PSD files are reference-only; no accepted 24-layer/five-folder PSD exists among them. The full-body pointing PNG is a visual candidate only, not a transparent cutout or layer source. No file was modified, no dummy layers were created, and no pivots were guessed. The actual production gate remains blocked on approved, layerable artwork and genuine hidden-anatomy reconstruction.
+
+This reinspection report was committed at `38a1550146f8af124d3e4ca04683374b1489d5df`. The master checkpoint is being updated to reflect this verified finding.
