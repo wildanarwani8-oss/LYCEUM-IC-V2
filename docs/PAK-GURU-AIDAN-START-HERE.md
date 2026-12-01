@@ -28,6 +28,16 @@ This is the older previously audited pointing-pose cutout. It is a flattened who
 - Do not treat any PSD draft, crop, planning map, worksheet, or QA report as final production artwork.
 - Do not delete the canonical source, approved reference posters, production specifications, validators, or audit evidence.
 
+## Recovered canonical references — 2026-12-01
+
+The original Library copies of both co-equal poster references were located and visually inspected without asking for a re-upload. Their SHA-256 values match the archived `SHA256SUMS.txt` inventory:
+
+- Pointing-pose poster: `Poster Karakter Kelas Santai Pak Guru Aidan.png`, 1672×941 RGBA, SHA-256 `c895004a77048e734ecef6e5b622ba9727cb49106b7f8c03f6e597f573ccbebf`.
+- Co-equal identity/turnaround poster: `Poster Karakter Kelas Santai Pak Guru Aidan(1).png`, 1672×941 RGBA, SHA-256 `de18ba83c72d6aa9d99fe5f6ec9b1c9adbb76e5a1b4ebfd1f8b24124687e7178`.
+- Supporting character sheet: `Lembar Karakter Pak Guru Aidan.png`, 1536×1024 RGBA, SHA-256 `fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967`. It includes separate visual examples of facial features, hands/arms and clothing, but is reference material only.
+
+The branch's poster PNG fetch still returns empty base64 through the connector; the Library originals are byte-verified against the archived checksum inventory. Continue using the older transparent 900×1200 pointing cutout above for exact alignment. The estimated-box 24-zone review map and gray-background v6 review image are not production masks or substitute sources.
+
 ## Verified facts
 
 The source alpha was inspected and reported in `docs/PAK-GURU-AIDAN-ALPHA-QA-RESULT-AND-PARALLEL-SEPARATION-2026-12-01.md`:
@@ -53,16 +63,17 @@ Use `docs/PAK-GURU-AIDAN-SEPARATION-EXECUTION-SHEET.md` as the current 24-layer 
 
 ## Next actions — execute in this order
 
-1. Retrieve the canonical PNG above from GitHub; do not use the latest chat WebP.
-2. Inspect the source on light and dark backgrounds and review edge fringe and connected components.
-3. Create semantic masks for the 24 planned parts. Do not duplicate the whole-character alpha or make arbitrary crops.
-4. Reconstruct occluded anatomy behind overlapping body parts.
-5. Build the editable layered PSD with the approved five groups and 24 meaningful layers.
-6. Export 24 same-canvas, same-origin transparent 900×1200 RGBA PNGs.
-7. Measure pivots from the actual final artwork.
-8. Generate the runtime manifest only after all exports and pivots are verified.
-9. Run the existing Aidan validators and record exact results.
-10. Update this page with the final deliverable paths and commit. Future sessions resume from this page and its recorded final package only.
+1. Use the existing transparent pointing cutout above as the sole alignment source; do not use the latest chat WebP.
+2. Use the recovered co-equal posters and character sheet only as supporting visual references for contour/identity checks.
+3. Inspect the pointing source on light and dark backgrounds and review edge fringe and connected components.
+4. Create semantic masks for the 24 planned parts. Do not duplicate the whole-character alpha or make arbitrary crops.
+5. Reconstruct occluded anatomy behind overlapping body parts.
+6. Build the editable layered PSD with the approved five groups and 24 meaningful layers.
+7. Export 24 same-canvas, same-origin transparent 900×1200 RGBA PNGs.
+8. Measure pivots from the actual final artwork.
+9. Generate the runtime manifest only after all exports and pivots are verified.
+10. Run the existing Aidan validators and record exact results.
+11. Update this page with the final deliverable paths and commit. Future sessions resume from this page and its recorded final package only.
 
 ## Cleanup rule
 
