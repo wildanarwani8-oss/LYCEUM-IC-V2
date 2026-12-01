@@ -437,10 +437,30 @@
     "final_art_approved": false
   },
   "coordinate_convention_review": {
-    "status": "blocking_before_export",
-    "recommendation": "character_anatomical_left_right",
-    "finding": "Existing worksheet assigns pointing arm to IDs ending/starting left and hanging watch arm to right. In the frontal pointing view, pointing arm is character-right (viewer-left); watch/hanging arm is character-left (viewer-right).",
-    "rule": "Do not silently rename IDs. Check runtime rig schema and validators; then consistently migrate IDs or formally document viewer-side convention before PSD authoring/export."
+    "status": "audit_complete_compatibility_proposal_written_not_applied",
+    "canonical_convention": "character_anatomical_left_right",
+    "finding": "Cross-contract conflict confirmed. Worksheet and PSD layer roles assign legacy arm-left/hand-left to pointing side, but src/animation/characterMotion.ts point preset drives armRightUpper/armRightFore and handPoint. src/animation/pakGuruAidanRasterRig.ts binds legacy arm-left to shoulder-left and hand-left to wrist-left. The pointing arm is treated as character-right in the semantic proposal (viewer-left in frontal view); hanging/watch arm is character-left, pending direct wrist pixel confirmation from both canonical posters.",
+    "proposal_document": "docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json",
+    "migration_status": "proposal_only_no_runtime_code_or_legacy_ids_changed",
+    "rule": "Preserve all 24 existing raster layer IDs, filenames, render order, pivot keys, and pose output properties as compatibility keys. Add an explicit versioned adapter mapping legacy IDs to character-anatomical semantic sides before any runtime migration. Do not silently rename or reverse characterMotion point gesture.",
+    "proposed_semantic_mapping": {
+      "arm-left-upper": "character-right-upper-arm",
+      "arm-left-fore": "character-right-forearm",
+      "arm-right-upper": "character-left-upper-arm",
+      "arm-right-fore": "character-left-forearm",
+      "hand-left": "character-right-hand",
+      "hand-left-open": "character-right-open-hand",
+      "hand-right": "character-left-hand",
+      "hand-right-open": "character-left-open-hand",
+      "hand-right-point": "character-right-point-hand",
+      "shoulder-left": "character-right-shoulder",
+      "elbow-left": "character-right-elbow",
+      "wrist-left": "character-right-wrist",
+      "shoulder-right": "character-left-shoulder",
+      "elbow-right": "character-left-elbow",
+      "wrist-right": "character-left-wrist"
+    },
+    "unresolved": "Leg anatomical sides and exact watch-side pixel evidence must be verified directly against canonical full-body artwork before production exports. Do not infer them from rear/front labels."
   },
   "hidden_anatomy_reconstruction_plan": [
     {
@@ -520,9 +540,12 @@
   "production_preparation_status": {
     "final_master": "not_approved",
     "editable_24_layer_psd": "not_created",
-    "reconstructed_hidden_anatomy": "plan_prepared_artwork_not_created",
+    "reconstructed_hidden_anatomy": "plans_prepared_artwork_not_created",
     "aligned_24_png_exports": "not_created",
     "pivots": "not_measured",
-    "runtime_manifest": "not_created"
-  }
+    "runtime_manifest": "not_created",
+    "left_right_migration": "proposal_written_not_applied",
+    "candidate_b_correction": "specification_written_not_executed"
+  },
+  "candidate_b_correction_spec": "docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md"
 }
