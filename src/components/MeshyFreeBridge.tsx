@@ -44,10 +44,55 @@ function loadUsage(): MeshyUsage {
 
 export const MeshyFreeBridge: React.FC = () => {
   const [usage, setUsage] = useState<MeshyUsage>(loadUsage);
+  const [storageAvailable, setStorageAvailable] = useState(true);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(usage));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(usage));
+      setStorageAvailable(true);
+    } catch {
+      // Keep the tracker usable for this session when browser storage is blocked or full.
+      setStorageAvailable(false);
+    }
   }, [usage]);
+
+  useEffect(() => {
+    let monthResetTimer: number;
+
+    const refreshMonth = () => {
+      const now = new Date();
+      const month = currentUtcMonth();
+      setUsage((previous) =>
+        previous.month === month
+          ? previous
+          : {
+              month,
+              creditsRemaining: FREE_CREDIT_LIMIT,
+              downloadsRemaining: FREE_DOWNLOAD_LIMIT,
+            },
+      );
+
+      const nextUtcMonth = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+      monthResetTimer = window.setTimeout(
+        refreshMonth,
+        Math.max(1000, nextUtcMonth - now.getTime() + 1000),
+      );
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshMonth();
+    };
+
+    refreshMonth();
+    window.addEventListener('focus', refreshMonth);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.clearTimeout(monthResetTimer);
+      window.removeEventListener('focus', refreshMonth);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const updateUsage = (field: 'creditsRemaining' | 'downloadsRemaining', value: string) => {
     const parsed = Number(value);
@@ -92,7 +137,7 @@ export const MeshyFreeBridge: React.FC = () => {
           <div className="rounded-lg border border-sky-100 bg-white p-3 dark:border-sky-900 dark:bg-[#0d1b31]">
             <p className="text-xs text-slate-500 dark:text-slate-400">Unduhan gratis</p>
             <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">10</p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">Khusus model Meshy 6 Lite</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Hanya Meshy 6 Lite tanpa tekstur</p>
           </div>
           <div className="rounded-lg border border-sky-100 bg-white p-3 dark:border-sky-900 dark:bg-[#0d1b31]">
             <p className="text-xs text-slate-500 dark:text-slate-400">Akses API</p>
@@ -101,8 +146,11 @@ export const MeshyFreeBridge: React.FC = () => {
           </div>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          Kredit direset setiap tanggal 1 pukul 00.00 UTC dan tidak diakumulasikan. Unduhan Meshy 6/7
-          dapat meminta upgrade. Tidak ada pembelian kredit atau upgrade dari panel ini.
+          Kredit direset setiap tanggal 1 pukul 00.00 UTC dan tidak diakumulasikan. Batas 10 unduhan
+          hanya berlaku untuk model Meshy 6 Lite tanpa tekstur. Model bertekstur (termasuk setelah proses
+          texturing), Meshy 6/7, T2.5, dan 3D Agent tidak termasuk unduhan gratis. Rigging di Web App
+          tersedia pada paket Free dan tidak memerlukan tekstur. Jangan lanjutkan jika antarmuka meminta
+          upgrade atau pembayaran; panel ini tidak melakukan pembelian atau upgrade.
         </p>
       </section>
 
@@ -113,8 +161,15 @@ export const MeshyFreeBridge: React.FC = () => {
         </div>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           Sesuaikan angka setelah memeriksa dashboard Meshy. Angka ini disimpan hanya di browser ini,
-          bukan sinkronisasi langsung dengan akun Meshy.
+          bukan sinkronisasi langsung dengan akun Meshy. Penghitung tidak berkurang otomatis saat kamu
+          memakai Meshy.
         </p>
+        {!storageAvailable && (
+          <p role="status" className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+            Penyimpanan browser tidak tersedia. Pencatat tetap bisa dipakai selama halaman ini terbuka,
+            tetapi perubahan tidak dapat disimpan setelah sesi berakhir.
+          </p>
+        )}
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1.5">
             <span className="text-xs font-medium text-slate-700 dark:text-slate-200">Sisa kredit (maks. 100)</span>
@@ -146,7 +201,7 @@ export const MeshyFreeBridge: React.FC = () => {
       <section className="rounded-xl border border-[#d6e6f5] bg-white p-5 dark:border-[#1f3659] dark:bg-[#0d1b31]">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Alur kerja karakter LYCEUM</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          <li>Siapkan model 3D bertekstur dalam pose A/T yang jelas; Meshy tidak merig gambar 2D atau PSD.</li>
+          <li>Siapkan model 3D humanoid dalam pose A/T yang jelas. Tekstur tidak diperlukan untuk rigging; jangan melakukan texturing jika targetnya unduhan gratis Meshy 6 Lite tanpa tekstur. Meshy tidak merig gambar 2D atau PSD.</li>
           <li>Buka Meshy, lakukan pemeriksaan kelayakan model, lalu jalankan auto-rigging hanya jika fitur tersedia di akun Free.</li>
           <li>Periksa kelayakan unduhan sebelum membuat aset tambahan agar tidak terkena paywall.</li>
           <li>Catat saldo aktual di panel ini dan periksa hasil rig secara manual sebelum dipertimbangkan untuk produksi.</li>
