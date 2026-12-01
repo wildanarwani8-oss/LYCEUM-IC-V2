@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import express from 'express';
+import { googleDriveRouter } from './server/googleDrive.ts';
+import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { createServer as createViteServer } from 'vite';
 import {
   LanguageCode,
@@ -38,6 +40,9 @@ import {
   saveProject,
 } from './server/storage.ts';
 import {
+  hasSegmentRenderInputsChanged,
+  invalidateFullRenderAfterSegmentFailure,
+  promoteFilesWithRollback,
   renderFullProjectVideo,
   renderSegmentVideos,
   runQualityControl,
@@ -65,11 +70,52 @@ function assertSegmentId(segId: string): SegmentId {
   return segId as SegmentId;
 }
 
+
+function hasRenderArtifact(render: { mp4Url?: string | null; threeGpUrl?: string | null; verified?: boolean }): boolean {
+  return Boolean(render.mp4Url || render.threeGpUrl || render.verified);
+}
+
+function markSegmentRenderStale(render: VideoProject['segments'][SegmentId]['render']): void {
+  render.verified = false;
+  render.stale = Boolean(render.mp4Url || render.threeGpUrl);
+  render.encodingStatus = render.stale ? 'stale' : 'not_rendered';
+  render.encodingError = null;
+}
+
+function markFullRenderStale(project: VideoProject): void {
+  project.fullRender.verified = false;
+  project.fullRender.encodingStatus = hasRenderArtifact(project.fullRender) ? 'stale' : 'not_rendered';
+  project.fullRender.encodingError = null;
+}
+
+function invalidateExistingProjectRenders(project: VideoProject): void {
+  (['opening', 'main', 'closing'] as SegmentId[]).forEach((segmentId) => {
+    const render = project.segments[segmentId].render;
+    if (hasRenderArtifact(render)) markSegmentRenderStale(render);
+  });
+  markFullRenderStale(project);
+}
+
 async function startServer() {
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
+  app.use('/api/google-drive', googleDriveRouter);
+
+  // AINUN voice capability registry (catalogue only; never exposes secrets)
+  app.get('/api/ainun/voice/providers', (req, res) => {
+    const includeCatalogOnly = req.query.includeCatalogOnly === 'true';
+    const providers = getAinunVoiceCandidates({ allowPaid: false, includeCatalogOnly });
+    res.json({
+      policy: AINUN_VOICE_POLICY,
+      providers,
+      fallback: AINUN_BROWSER_FALLBACK,
+      totalCatalogued: AINUN_VOICE_PROVIDERS.length,
+      liveIntegrations: 0,
+      note: 'Catalog entries are not live integrations. Paid providers remain disabled pending CEO approval.',
+    });
+  });
 
   // System health endpoint (never exposes secrets)
   app.get('/api/health', async (_req, res) => {
@@ -135,7 +181,7 @@ async function startServer() {
 
   app.post('/api/projects', (req, res) => {
     try {
-      const title = String(req.body?.title ?? '').trim() || 'LIYCEUM | IX Educational Session';
+      const title = String(req.body?.title ?? '').trim() || 'LYCEUM | IX Educational Session';
       const subject = String(req.body?.subject ?? '').trim() || title;
       const gradeLevel = String(req.body?.gradeLevel ?? '').trim() || 'Secondary / Academy';
       const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
@@ -254,31 +300,11 @@ async function startServer() {
             nextSeg.energyEnvelope,
           );
         }
-        const changed =
-          prevSeg.script !== nextSeg.script ||
-          prevSeg.slideTitle !== nextSeg.slideTitle ||
-          prevSeg.targetDurationSec !== nextSeg.targetDurationSec ||
-          JSON.stringify(prevSeg.slideBullets) !== JSON.stringify(nextSeg.slideBullets) ||
-          JSON.stringify(prevSeg.subtitles) !== JSON.stringify(nextSeg.subtitles) ||
-          JSON.stringify(prevSeg.animation) !== JSON.stringify(nextSeg.animation) ||
-          JSON.stringify(prevSeg.trioScene) !== JSON.stringify(nextSeg.trioScene) ||
-          existing.subtitleLanguage !== updated.subtitleLanguage ||
-          (existing.aspectRatio ?? '16:9') !== updated.aspectRatio ||
-          existing.title !== updated.title ||
-          JSON.stringify(existing.landmarkCalibration) !== JSON.stringify(updated.landmarkCalibration);
+        const changed = hasSegmentRenderInputsChanged(prevSeg, nextSeg, existing, updated);
 
-        if (changed && (prevSeg.render.verified || prevSeg.render.mp4Url)) {
-          nextSeg.render = {
-            ...nextSeg.render,
-            verified: false,
-            stale: true,
-            encodingStatus: 'stale',
-          };
-          updated.fullRender = {
-            ...updated.fullRender,
-            verified: false,
-            encodingStatus: updated.fullRender.mp4Url ? 'stale' : 'not_rendered',
-          };
+        if (changed) {
+          if (hasRenderArtifact(prevSeg.render)) markSegmentRenderStale(nextSeg.render);
+          markFullRenderStale(updated);
         }
       });
 
@@ -312,8 +338,14 @@ async function startServer() {
       }
       if (req.body?.resetToOfficial) {
         const officialPath = resolvePublicAssetFile(OFFICIAL_ASSETS.portrait);
+        const previousPortraitUrl = project.referencePortraitUrl;
+        const previousPortraitHash = project.referencePortraitHash;
         project.referencePortraitUrl = OFFICIAL_ASSETS.portrait;
         project.referencePortraitHash = computeFileHash(officialPath);
+        if (
+          project.referencePortraitUrl !== previousPortraitUrl ||
+          project.referencePortraitHash !== previousPortraitHash
+        ) invalidateExistingProjectRenders(project);
         saveProject(project);
         res.json({ project });
         return;
@@ -328,10 +360,16 @@ async function startServer() {
       const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
       const fileName = `pak_guru_aidan_${project.id}.${ext}`;
       const targetPath = resolveSafeSubpath(ASSETS_DIR, fileName);
+      const previousPortraitUrl = project.referencePortraitUrl;
+      const previousPortraitHash = project.referencePortraitHash;
       fs.writeFileSync(targetPath, Buffer.from(match[2], 'base64'));
 
       project.referencePortraitUrl = `/api/assets/${fileName}?v=${Date.now()}`;
       project.referencePortraitHash = computeFileHash(targetPath);
+      if (
+        project.referencePortraitUrl !== previousPortraitUrl ||
+        project.referencePortraitHash !== previousPortraitHash
+      ) invalidateExistingProjectRenders(project);
       saveProject(project);
       res.json({ project });
     } catch (err) {
@@ -351,7 +389,7 @@ async function startServer() {
       const segment = project.segments[segId];
       if (segment.masterBlueprintLocked) {
         res.status(400).json({
-          error: 'This segment uses a locked official LIYCEUM | IX Master Blueprint. Unlock it explicitly before editing.',
+          error: 'This segment uses a locked official LYCEUM | IX Master Blueprint. Unlock it explicitly before editing.',
         });
         return;
       }
@@ -371,11 +409,8 @@ async function startServer() {
         project.subtitleLanguage,
         segment.energyEnvelope,
       );
-      if (segment.render.mp4Url) {
-        segment.render.verified = false;
-        segment.render.stale = true;
-        project.fullRender.verified = false;
-      }
+      if (hasRenderArtifact(segment.render)) markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
       saveProject(project);
       res.json({ project, script });
     } catch (err) {
@@ -422,7 +457,6 @@ async function startServer() {
       });
     }
   });
-
   app.post('/api/ainun/jobs', async (req, res) => {
     try {
       const projectId = String(req.body?.projectId ?? '');
@@ -528,8 +562,10 @@ async function startServer() {
               'Uploaded audio appears to be silence or monotone buzz rather than spoken dialogue.',
           );
         }
-        fs.renameSync(stagedMaster, masterWavPath);
-        fs.renameSync(stagedWav, wavPath);
+        promoteFilesWithRollback([
+          { stagedPath: stagedMaster, targetPath: masterWavPath },
+          { stagedPath: stagedWav, targetPath: wavPath },
+        ]);
       } finally {
         if (fs.existsSync(rawPath)) fs.unlinkSync(rawPath);
         if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
@@ -550,11 +586,8 @@ async function startServer() {
         project.subtitleLanguage,
         energyEnvelope,
       );
-      segment.render.verified = false;
-      segment.render.stale = Boolean(segment.render.mp4Url);
-      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
-      project.fullRender.verified = false;
-      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+      markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
 
       saveProject(project);
       res.json({ project });
@@ -581,21 +614,37 @@ async function startServer() {
       const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
 
       if (!fs.existsSync(wavPath) && !fs.existsSync(masterWavPath)) {
-        segment.paceRate = Number(newPace.toFixed(2));
+        const normalizedPace = Number(newPace.toFixed(2));
+        if (segment.paceRate !== normalizedPace) {
+          segment.paceRate = normalizedPace;
+          if (hasRenderArtifact(segment.render)) markSegmentRenderStale(segment.render);
+          markFullRenderStale(project);
+        }
         saveProject(project);
         res.json({ project });
         return;
       }
 
-      if (!fs.existsSync(masterWavPath) && fs.existsSync(wavPath)) {
-        // Bootstrap _master.wav cleanly if project predates _master.wav
-        const inverse = 1 / Math.max(0.75, segment.paceRate);
-        await normalizeAudioToWav(wavPath, masterWavPath, inverse);
-      }
-
-      await normalizeAudioToWav(masterWavPath, wavPath, newPace);
-
-      const { durationSec, energyEnvelope, analysis } = extractWavAnalysis(wavPath, 24);
+      const stageId = `${Date.now()}`;
+      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_master_${stageId}.wav`);
+      const stagedWav = resolveSafeSubpath(audioDir, `${segId}.staged_pace_${stageId}.wav`);
+      try {
+        if (!fs.existsSync(masterWavPath) && fs.existsSync(wavPath)) {
+          // Bootstrap legacy master audio through a temporary file before promotion.
+          const inverse = 1 / Math.max(0.75, segment.paceRate);
+          await normalizeAudioToWav(wavPath, stagedMaster, inverse);
+          promoteFilesWithRollback([{ stagedPath: stagedMaster, targetPath: masterWavPath }]);
+        }
+        if (!fs.existsSync(masterWavPath)) {
+          throw new Error('Master narration audio is missing; regenerate or upload narration first.');
+        }
+        await normalizeAudioToWav(masterWavPath, stagedWav, newPace);
+        const stagedAnalysis = extractWavAnalysis(stagedWav, 24);
+        if (!stagedAnalysis.analysis.isSpeechLike) {
+          throw new Error(stagedAnalysis.analysis.rejectionReason || 'Paced audio failed speech validation.');
+        }
+        promoteFilesWithRollback([{ stagedPath: stagedWav, targetPath: wavPath }]);
+        const { durationSec, energyEnvelope, analysis } = stagedAnalysis;
       segment.paceRate = Number(newPace.toFixed(2));
       segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
       segment.audioAnalysis = analysis;
@@ -607,14 +656,15 @@ async function startServer() {
         project.subtitleLanguage,
         energyEnvelope,
       );
-      segment.render.verified = false;
-      segment.render.stale = Boolean(segment.render.mp4Url);
-      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
-      project.fullRender.verified = false;
-      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+      markSegmentRenderStale(segment.render);
+      markFullRenderStale(project);
 
       saveProject(project);
       res.json({ project });
+      } finally {
+        if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
+        if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
+      }
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to adjust audio pacing.' });
     }
@@ -1004,9 +1054,15 @@ async function startServer() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Segment render failed.';
       if (project && segId) {
-        project.segments[segId].render.verified = false;
-        project.segments[segId].render.encodingStatus = 'failed';
-        project.segments[segId].render.encodingError = msg;
+        const failedSegmentRender = project.segments[segId].render;
+        failedSegmentRender.verified = false;
+        failedSegmentRender.stale = Boolean(failedSegmentRender.mp4Url || failedSegmentRender.threeGpUrl);
+        failedSegmentRender.encodingStatus = 'failed';
+        failedSegmentRender.encodingError = msg;
+
+        // A failed segment render cannot leave an earlier Full Video marked as current.
+        invalidateFullRenderAfterSegmentFailure(project);
+
         project.qualityReport = await runQualityControl(project).catch(() => project!.qualityReport);
         saveProject(project);
       }
@@ -1122,11 +1178,11 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`LIYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
+    console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start LIYCEUM | IX V2 server:', err);
+  console.error('Failed to start LYCEUM | IX V2 server:', err);
   process.exit(1);
 });

@@ -1,0 +1,410 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "acceptance_contract_only_not_qc_evidence",
+  "authority": {
+    "source_spec": "public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json",
+    "identity_reference": "Lembar Karakter Kelas Santai(2).png",
+    "proposed_master_canvas_px": [
+      1800,
+      2400
+    ],
+    "runtime_export_canvas_px": [
+      900,
+      1200
+    ],
+    "note": "Master canvas remains provisional until CEO/production confirms final artwork framing. Binary acceptance must pass separately before visual QC can be accepted."
+  },
+  "report_contract": {
+    "required_top_level": [
+      "schema_version",
+      "character",
+      "source_psd",
+      "round_trip_psd",
+      "binary_validation",
+      "review",
+      "checks",
+      "round_trip_binary_validation"
+    ],
+    "report_status_must_be": "all_pass",
+    "every_check_requires": [
+      "id",
+      "status",
+      "evidence",
+      "notes"
+    ],
+    "accepted_status": "pass",
+    "evidence_minimum_per_check": 1,
+    "evidence_record_fields": [
+      "path",
+      "sha256",
+      "description"
+    ],
+    "evidence_paths": "Relative to evidence root; absolute paths and parent traversal are forbidden.",
+    "hash_algorithm": "sha256",
+    "required_files": [
+      "source_psd.path",
+      "round_trip_psd.path",
+      "binary_validation.path",
+      "round_trip_binary_validation.path"
+    ],
+    "reviewer_fields": [
+      "reviewer",
+      "reviewed_at",
+      "editor",
+      "editor_version"
+    ]
+  },
+  "global_checks": [
+    {
+      "id": "document-editor-roundtrip",
+      "title": "PSD editor round-trip",
+      "criterion": "Open the delivered PSD in the named editor, inspect all groups/layers, save a separate round-trip copy, close the document, reopen that copy, and verify that hierarchy, names, visibility, transparency and composite appearance remain intact.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "identity-lock",
+      "title": "Canonical character identity",
+      "criterion": "Compare the full composite with the approved canonical model sheet. Preserve face shape, short side-combed black hair, dark rectangular glasses, subtle moustache/light beard, black suit and vest, white open-collar shirt, proportions and expression. No redesign.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "composite-completeness",
+      "title": "Full composite integrity",
+      "criterion": "With all intended base layers enabled and mutually exclusive variants controlled, inspect the complete character at fit-to-canvas and 100% zoom. Confirm no missing body parts, accidental gaps, stray marks, clipping or unintended overlays.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "occlusion-reconstruction",
+      "title": "Hidden anatomy and overlap reconstruction",
+      "criterion": "Inspect shoulders, elbows, wrists, neck/jaw, torso under jacket/vest, thighs beneath jacket hem and all overlap boundaries. Confirm concealed anatomy is genuinely reconstructed and remains continuous when foreground parts move.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "alpha-edge-quality",
+      "title": "Alpha edges and transparency",
+      "criterion": "Inspect every layer over light, dark and checkerboard backgrounds. Confirm clean anti-aliased edges, no matte fringe, halos, opaque background pixels, stray islands or clipped contours.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "canvas-registration",
+      "title": "Canvas and export registration",
+      "criterion": "Verify all 24 PNG exports retain the full 900x1200 canvas, common origin, alignment and transparent padding. No independent crop, trim, offset or rescale is permitted.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "hand-variant-exclusivity",
+      "title": "Hand variant exclusivity",
+      "criterion": "Test neutral, open-hand and pointing alternatives. Confirm mutually exclusive alternatives do not render simultaneously, hand-to-forearm seams remain closed and left/right naming matches the approved character-facing convention.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "pointing-pose-integrity",
+      "title": "Pointing pose anatomy",
+      "criterion": "Inspect the pointing arm and hand at full size and in the composite. Confirm the finger direction, palm silhouette, sleeve overlap and wrist connection are clean and consistent with the approved pose reference.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "color-profile",
+      "title": "Color, bit depth and profile",
+      "criterion": "Confirm the editable master is RGB 8-bit/channel with the approved sRGB profile, transparency retained, and no unexpected profile conversion or color shift in the editor round-trip.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "rig-motion-smoke-test",
+      "title": "Rig deformation smoke test",
+      "criterion": "In a disposable test scene, exercise head, shoulders, elbows, wrists and hips through approved safe ranges. Inspect for holes, doubled contours, detached joints, stretching, clipping and identity drift. Do not edit the source PSD during this test.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    },
+    {
+      "id": "psd-png-parity",
+      "title": "PSD composite and PNG export parity",
+      "criterion": "Compare the intended PSD composite with the assembled 24-layer PNG export at identical canvas size and origin. Record any differences; reject unintended color, position, alpha or silhouette changes.",
+      "evidence_required": [
+        "At least one screenshot or recorded visual evidence supporting the full criterion.",
+        "For editor round-trip, include editor identity/version and a screenshot after reopening the saved copy."
+      ]
+    }
+  ],
+  "per_layer_checks": [
+    {
+      "id": "layer-leg-left",
+      "layer_id": "leg-left",
+      "layer_name": "leg-left",
+      "criterion": "Inspect leg-left in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-leg-right",
+      "layer_id": "leg-right",
+      "layer_name": "leg-right",
+      "criterion": "Inspect leg-right in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-torso",
+      "layer_id": "torso",
+      "layer_name": "torso",
+      "criterion": "Inspect torso in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-shirt",
+      "layer_id": "shirt",
+      "layer_name": "shirt",
+      "criterion": "Inspect shirt in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-vest",
+      "layer_id": "vest",
+      "layer_name": "vest",
+      "criterion": "Inspect vest in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-jacket-back",
+      "layer_id": "jacket-back",
+      "layer_name": "jacket-back",
+      "criterion": "Inspect jacket-back in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-arm-left-upper",
+      "layer_id": "arm-left-upper",
+      "layer_name": "arm-left-upper",
+      "criterion": "Inspect arm-left-upper in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-arm-right-upper",
+      "layer_id": "arm-right-upper",
+      "layer_name": "arm-right-upper",
+      "criterion": "Inspect arm-right-upper in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-arm-left-fore",
+      "layer_id": "arm-left-fore",
+      "layer_name": "arm-left-fore",
+      "criterion": "Inspect arm-left-fore in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-arm-right-fore",
+      "layer_id": "arm-right-fore",
+      "layer_name": "arm-right-fore",
+      "criterion": "Inspect arm-right-fore in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-hand-left",
+      "layer_id": "hand-left",
+      "layer_name": "hand-left",
+      "criterion": "Inspect hand-left in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-hand-right",
+      "layer_id": "hand-right",
+      "layer_name": "hand-right",
+      "criterion": "Inspect hand-right in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-hand-left-open",
+      "layer_id": "hand-left-open",
+      "layer_name": "hand-left-open",
+      "criterion": "Inspect hand-left-open in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-hand-right-open",
+      "layer_id": "hand-right-open",
+      "layer_name": "hand-right-open",
+      "criterion": "Inspect hand-right-open in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-hand-right-point",
+      "layer_id": "hand-right-point",
+      "layer_name": "hand-right-point",
+      "criterion": "Inspect hand-right-point in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-neck",
+      "layer_id": "neck",
+      "layer_name": "neck",
+      "criterion": "Inspect neck in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-head-base",
+      "layer_id": "head-base",
+      "layer_name": "head-base",
+      "criterion": "Inspect head-base in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-hair",
+      "layer_id": "hair",
+      "layer_name": "hair",
+      "criterion": "Inspect hair in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-eyebrows",
+      "layer_id": "eyebrows",
+      "layer_name": "eyebrows",
+      "criterion": "Inspect eyebrows in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-eyes",
+      "layer_id": "eyes",
+      "layer_name": "eyes",
+      "criterion": "Inspect eyes in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-glasses",
+      "layer_id": "glasses",
+      "layer_name": "glasses",
+      "criterion": "Inspect glasses in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-nose",
+      "layer_id": "nose",
+      "layer_name": "nose",
+      "criterion": "Inspect nose in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-mouth",
+      "layer_id": "mouth",
+      "layer_name": "mouth",
+      "criterion": "Inspect mouth in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    },
+    {
+      "id": "layer-facial-hair",
+      "layer_id": "facial-hair",
+      "layer_name": "facial-hair",
+      "criterion": "Inspect facial-hair in isolation and in the assembled composite. Confirm correct artwork, clean alpha, no unintended pixels, full-canvas alignment, expected occlusion coverage, and no visible seam when adjoining parts are enabled.",
+      "evidence_required": [
+        "Isolated layer view over checkerboard or contrasting backgrounds.",
+        "Composite view showing the layer correctly aligned with adjoining parts."
+      ]
+    }
+  ],
+  "acceptance_rules": [
+    "The binary PSD validator must independently report ok=true for the exact source PSD and its SHA-256 must match the report.",
+    "The source PSD and editor round-trip PSD must both exist and their SHA-256 hashes must match the report.",
+    "All global and per-layer checks must appear exactly once and have status pass.",
+    "Every check must have at least one existing evidence file with a matching SHA-256 digest and a non-empty description.",
+    "The editor round-trip copy must be reopened after saving; merely saving or taking a screenshot before reopening is insufficient.",
+    "No reviewer may mark a criterion pass without inspecting the real source artwork and evidence.",
+    "Passing visual QC does not itself authorize runtime manifest release; PNG export, measured pivots, animation QC and release approval remain separate gates."
+  ]
+}

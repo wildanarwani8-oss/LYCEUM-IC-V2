@@ -1,0 +1,530 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "construction_plan_only_no_artwork_created_no_design_changes",
+  "authority": {
+    "canonical_references": [
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal owner-approved canonical poster reference"
+      },
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal owner-approved canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; no longer active canonical authority"
+    },
+    "owner_confirmation": "Both Kelas Santai posters have identical face likeness and visual design style and are approved together as co-equal canonical visual authority.",
+    "source_rule": "Preserve all three source files unchanged. Use the approved poster pair for identity and artwork decisions; use the archived sheet only as supporting historical reference. No redesign, pose invention, face alteration, costume alteration, proportion change, or color change."
+  },
+  "fixed_output": {
+    "content_layers": 24,
+    "folders": 5,
+    "runtime_png_canvas_px": [
+      900,
+      1200
+    ],
+    "runtime_png_mode": "RGBA",
+    "same_canvas_origin": true,
+    "master_canvas_proposal_px": [
+      1800,
+      2400
+    ],
+    "master_canvas_status": "proposed_not_approved_until_framing_review",
+    "prohibited": [
+      "SVG",
+      "flattened cutouts presented as separated layers",
+      "guessed pivot coordinates"
+    ]
+  },
+  "build_sequence": [
+    {
+      "phase": 1,
+      "name": "Silhouette and hidden base anatomy",
+      "layers": [
+        "leg-left",
+        "leg-right",
+        "torso",
+        "neck",
+        "head-base"
+      ],
+      "purpose": "Establish body volume and continuous hidden anatomy under clothing and head details; preserve approved silhouette."
+    },
+    {
+      "phase": 2,
+      "name": "Clothing core and back mass",
+      "layers": [
+        "shirt",
+        "vest",
+        "jacket-back"
+      ],
+      "purpose": "Separate visible shirt, vest and rear jacket surfaces without changing tailoring, folds, buttons or palette."
+    },
+    {
+      "phase": 3,
+      "name": "Upper limbs and articulation",
+      "layers": [
+        "arm-left-upper",
+        "arm-right-upper",
+        "arm-left-fore",
+        "arm-right-fore"
+      ],
+      "purpose": "Build upper-arm and forearm sleeve pieces with overlap allowances at shoulder and elbow; retain the approved neutral/gesture forms."
+    },
+    {
+      "phase": 4,
+      "name": "Hands and mutually exclusive variants",
+      "layers": [
+        "hand-left",
+        "hand-right",
+        "hand-left-open",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "purpose": "Separate wrist-connected hands; keep alternate poses independently toggleable and confirm left/right convention from character-facing view."
+    },
+    {
+      "phase": 5,
+      "name": "Head finish and identity details",
+      "layers": [
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "purpose": "Separate approved face details while preserving exact identity, hair silhouette, glasses fit, moustache/beard and expression."
+    }
+  ],
+  "stack_order_back_to_front": [
+    "leg-left",
+    "leg-right",
+    "torso",
+    "shirt",
+    "vest",
+    "jacket-back",
+    "arm-left-upper",
+    "arm-right-upper",
+    "arm-left-fore",
+    "arm-right-fore",
+    "hand-left",
+    "hand-right",
+    "hand-left-open",
+    "hand-right-open",
+    "hand-right-point",
+    "neck",
+    "head-base",
+    "hair",
+    "eyebrows",
+    "eyes",
+    "glasses",
+    "nose",
+    "mouth",
+    "facial-hair"
+  ],
+  "layer_build_notes": [
+    {
+      "id": "leg-left",
+      "group": "lower-body",
+      "stack_rank_back_to_front": 1,
+      "construction_requirement": "rear leg silhouette; hidden thigh and knee under jacket",
+      "overlap_or_reconstruction_note": "Extend hidden upper leg/thigh behind jacket and into hip overlap; retain sufficient material under jacket hem."
+    },
+    {
+      "id": "leg-right",
+      "group": "lower-body",
+      "stack_rank_back_to_front": 2,
+      "construction_requirement": "front leg silhouette; reconstruct upper thigh behind jacket hem",
+      "overlap_or_reconstruction_note": "Extend hidden upper thigh behind jacket hem; maintain continuous leg silhouette at hip."
+    },
+    {
+      "id": "torso",
+      "group": "body-core",
+      "stack_rank_back_to_front": 3,
+      "construction_requirement": "body silhouette beneath shirt, vest and jacket",
+      "overlap_or_reconstruction_note": "Continuous torso base beneath shirt, vest and jacket; include hidden shoulder/chest/waist volume needed to avoid holes during modest torso motion."
+    },
+    {
+      "id": "shirt",
+      "group": "body-core",
+      "stack_rank_back_to_front": 4,
+      "construction_requirement": "collar, placket and visible shirt panels",
+      "overlap_or_reconstruction_note": "Preserve collar/placket and visible panels; continue shirt underneath vest and jacket edges where exposed during movement."
+    },
+    {
+      "id": "vest",
+      "group": "body-core",
+      "stack_rank_back_to_front": 5,
+      "construction_requirement": "vest front, buttons and lower hem",
+      "overlap_or_reconstruction_note": "Preserve front panels, buttons and hem; extend concealed side/shoulder/waist areas beneath jacket and behind arms."
+    },
+    {
+      "id": "jacket-back",
+      "group": "jacket",
+      "stack_rank_back_to_front": 6,
+      "construction_requirement": "shoulder and rear jacket mass behind torso and sleeves",
+      "overlap_or_reconstruction_note": "Continuous rear jacket/shoulder mass behind torso and sleeves; extend under upper sleeves to avoid shoulder gaps."
+    },
+    {
+      "id": "arm-left-upper",
+      "group": "arms",
+      "stack_rank_back_to_front": 7,
+      "construction_requirement": "upper sleeve behind forearm; reconstruct shoulder under jacket",
+      "overlap_or_reconstruction_note": "Reconstruct shoulder cap and upper sleeve beneath jacket overlap; provide overlap length beyond shoulder pivot."
+    },
+    {
+      "id": "arm-right-upper",
+      "group": "arms",
+      "stack_rank_back_to_front": 8,
+      "construction_requirement": "hanging sleeve from shoulder to elbow",
+      "overlap_or_reconstruction_note": "Continuous hanging upper sleeve from shoulder through elbow overlap; maintain concealed sleeve material beneath forearm."
+    },
+    {
+      "id": "arm-left-fore",
+      "group": "arms",
+      "stack_rank_back_to_front": 9,
+      "construction_requirement": "pointing sleeve/forearm; preserve overlap with torso",
+      "overlap_or_reconstruction_note": "Pointing-side forearm/sleeve segment; extend beneath upper arm at elbow and under hand/cuff connection as shown in approved art."
+    },
+    {
+      "id": "arm-right-fore",
+      "group": "arms",
+      "stack_rank_back_to_front": 10,
+      "construction_requirement": "hanging sleeve and cuff; watch sits over cuff edge",
+      "overlap_or_reconstruction_note": "Hanging forearm/sleeve with complete concealed cuff seam; preserve watch-over-cuff ordering if present in canonical design."
+    },
+    {
+      "id": "hand-left",
+      "group": "hands",
+      "stack_rank_back_to_front": 11,
+      "construction_requirement": "pointing palm and finger base; separate pointing pose detail",
+      "overlap_or_reconstruction_note": "Base pointing-side palm/finger assembly; extend under cuff to hide wrist seam."
+    },
+    {
+      "id": "hand-right",
+      "group": "hands",
+      "stack_rank_back_to_front": 12,
+      "construction_requirement": "hanging hand and fingers",
+      "overlap_or_reconstruction_note": "Base hanging hand/fingers; extend under cuff to hide wrist seam."
+    },
+    {
+      "id": "hand-left-open",
+      "group": "hands",
+      "stack_rank_back_to_front": 13,
+      "construction_requirement": "alternate open hand; pose variant, not simultaneous",
+      "overlap_or_reconstruction_note": "Alternate left open-hand pose; wrist overlap matches hand-left and shares left wrist anchor."
+    },
+    {
+      "id": "hand-right-open",
+      "group": "hands",
+      "stack_rank_back_to_front": 14,
+      "construction_requirement": "alternate open hand; pose variant, not simultaneous",
+      "overlap_or_reconstruction_note": "Alternate right open-hand pose; wrist overlap matches hand-right and shares right wrist anchor."
+    },
+    {
+      "id": "hand-right-point",
+      "group": "hands",
+      "stack_rank_back_to_front": 15,
+      "construction_requirement": "alternate pointing hand; verify side naming against final pose",
+      "overlap_or_reconstruction_note": "Alternate right pointing pose; verify side naming against character-facing convention; wrist overlap matches right wrist anchor."
+    },
+    {
+      "id": "neck",
+      "group": "head",
+      "stack_rank_back_to_front": 16,
+      "construction_requirement": "neck under jaw and collar; extend beneath collar for head turns",
+      "overlap_or_reconstruction_note": "Extend beneath jaw/head base and inside shirt collar; leave hidden overlap for head turns."
+    },
+    {
+      "id": "head-base",
+      "group": "head",
+      "stack_rank_back_to_front": 17,
+      "construction_requirement": "face and ears; reconstruct behind hair, glasses and facial features",
+      "overlap_or_reconstruction_note": "Complete face/head base including concealed skin areas behind hair, glasses and facial hair; retain ears where shown in approved source."
+    },
+    {
+      "id": "hair",
+      "group": "head",
+      "stack_rank_back_to_front": 18,
+      "construction_requirement": "hair silhouette and internal fringe; extend under head edge",
+      "overlap_or_reconstruction_note": "Preserve side-combed silhouette; extend hair under head edge and behind facial contour as needed to prevent gaps."
+    },
+    {
+      "id": "eyebrows",
+      "group": "face-details",
+      "stack_rank_back_to_front": 19,
+      "construction_requirement": "left/right brows; keep independent if expressions need it",
+      "overlap_or_reconstruction_note": "Separate only the existing approved brow shapes; maintain exact placement relative to eyes and glasses."
+    },
+    {
+      "id": "eyes",
+      "group": "face-details",
+      "stack_rank_back_to_front": 20,
+      "construction_requirement": "eye whites, irises and lids; support blink/visemes",
+      "overlap_or_reconstruction_note": "Separate existing eye artwork only; keep eye alignment under glasses; blinking variants are future scope, not part of these 24 layers unless separately approved."
+    },
+    {
+      "id": "glasses",
+      "group": "face-details",
+      "stack_rank_back_to_front": 21,
+      "construction_requirement": "frame and temples; maintain alignment with eyes",
+      "overlap_or_reconstruction_note": "Preserve frame and temples exactly; align to existing eyes and face; no lens or frame redesign."
+    },
+    {
+      "id": "nose",
+      "group": "face-details",
+      "stack_rank_back_to_front": 22,
+      "construction_requirement": "nose shading/shape",
+      "overlap_or_reconstruction_note": "Preserve approved nose shape/shading and alignment; no new contour invention."
+    },
+    {
+      "id": "mouth",
+      "group": "face-details",
+      "stack_rank_back_to_front": 23,
+      "construction_requirement": "mouth shapes; viseme-ready variants required later",
+      "overlap_or_reconstruction_note": "Preserve neutral mouth from approved reference; future viseme artwork is additional scope and not implied by this layer alone."
+    },
+    {
+      "id": "facial-hair",
+      "group": "face-details",
+      "stack_rank_back_to_front": 24,
+      "construction_requirement": "moustache and beard; maintain identity across expressions",
+      "overlap_or_reconstruction_note": "Preserve approved moustache/light beard shape and density; extend naturally beneath any overlapping facial contour without changing identity."
+    }
+  ],
+  "joint_seam_map": [
+    {
+      "joint": "hip",
+      "parent": "root",
+      "interface_layers": [
+        "torso",
+        "leg-left",
+        "leg-right",
+        "shirt",
+        "vest",
+        "jacket-back"
+      ],
+      "hidden_artwork": [
+        "upper thighs behind jacket hem",
+        "pelvis/waist base beneath clothing"
+      ],
+      "seam_risk": "Gap at jacket hem or exposed waist during leg rotation.",
+      "qc": "Rotate legs within existing rig contract; inspect waist and hem for holes or detached silhouette."
+    },
+    {
+      "joint": "neck",
+      "parent": "torso",
+      "interface_layers": [
+        "torso",
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair",
+        "shirt"
+      ],
+      "hidden_artwork": [
+        "neck beneath jaw",
+        "neck beneath shirt collar",
+        "skin/head base behind hairline"
+      ],
+      "seam_risk": "Gap between jaw, neck and collar during head rotation.",
+      "qc": "Apply small head turns within rig contract; inspect jaw, collar and hairline."
+    },
+    {
+      "joint": "shoulder-left",
+      "parent": "torso",
+      "interface_layers": [
+        "torso",
+        "jacket-back",
+        "arm-left-upper",
+        "shirt",
+        "vest"
+      ],
+      "hidden_artwork": [
+        "shoulder cap beneath jacket",
+        "upper arm under sleeve/torso overlap"
+      ],
+      "seam_risk": "Shoulder hole or sleeve detachment.",
+      "qc": "Rotate upper arm; inspect shoulder silhouette and jacket overlap."
+    },
+    {
+      "joint": "elbow-left",
+      "parent": "arm-left-upper",
+      "interface_layers": [
+        "arm-left-upper",
+        "arm-left-fore"
+      ],
+      "hidden_artwork": [
+        "upper sleeve beneath forearm",
+        "forearm sleeve beneath upper sleeve"
+      ],
+      "seam_risk": "Elbow slit, pinched sleeve or broken fold continuity.",
+      "qc": "Bend elbow through contract range; inspect both sides of sleeve seam."
+    },
+    {
+      "joint": "wrist-left",
+      "parent": "arm-left-fore",
+      "interface_layers": [
+        "arm-left-fore",
+        "hand-left",
+        "hand-left-open"
+      ],
+      "hidden_artwork": [
+        "palm/wrist base beneath cuff"
+      ],
+      "seam_risk": "Visible gap when switching hand variant or rotating wrist.",
+      "qc": "Toggle left hand variants one at a time; rotate wrist and inspect cuff."
+    },
+    {
+      "joint": "shoulder-right",
+      "parent": "torso",
+      "interface_layers": [
+        "torso",
+        "jacket-back",
+        "arm-right-upper",
+        "shirt",
+        "vest"
+      ],
+      "hidden_artwork": [
+        "shoulder cap beneath jacket",
+        "upper arm under sleeve/torso overlap"
+      ],
+      "seam_risk": "Shoulder hole or sleeve detachment.",
+      "qc": "Rotate upper arm; inspect shoulder silhouette and jacket overlap."
+    },
+    {
+      "joint": "elbow-right",
+      "parent": "arm-right-upper",
+      "interface_layers": [
+        "arm-right-upper",
+        "arm-right-fore"
+      ],
+      "hidden_artwork": [
+        "upper sleeve beneath forearm",
+        "forearm sleeve beneath upper sleeve"
+      ],
+      "seam_risk": "Elbow slit, pinched sleeve or broken cuff/watch continuity.",
+      "qc": "Bend elbow through contract range; inspect sleeve seam and approved watch/cuff overlap."
+    },
+    {
+      "joint": "wrist-right",
+      "parent": "arm-right-fore",
+      "interface_layers": [
+        "arm-right-fore",
+        "hand-right",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "hidden_artwork": [
+        "hand base beneath cuff",
+        "wrist skin/hand connection hidden under cuff"
+      ],
+      "seam_risk": "Gap when switching among right-hand poses.",
+      "qc": "Toggle right-hand variants one at a time; rotate wrist and inspect cuff."
+    }
+  ],
+  "hidden_anatomy_register": [
+    {
+      "area": "pelvis and upper thighs",
+      "required_under": [
+        "torso",
+        "shirt",
+        "vest",
+        "jacket-back"
+      ],
+      "risk": "Leg movement exposes missing body beneath jacket hem."
+    },
+    {
+      "area": "shoulder caps and proximal upper arms",
+      "required_under": [
+        "jacket-back",
+        "arm-left-upper",
+        "arm-right-upper"
+      ],
+      "risk": "Shoulder rotation reveals cutout gaps."
+    },
+    {
+      "area": "elbow overlap zones",
+      "required_under": [
+        "arm-left-upper",
+        "arm-left-fore",
+        "arm-right-upper",
+        "arm-right-fore"
+      ],
+      "risk": "Bending reveals missing sleeve pixels or abrupt seams."
+    },
+    {
+      "area": "wrists and palm bases",
+      "required_under": [
+        "arm-left-fore",
+        "arm-right-fore",
+        "hand-left",
+        "hand-right"
+      ],
+      "risk": "Hand switching/rotation reveals transparent gaps at cuffs."
+    },
+    {
+      "area": "neck under jaw and collar",
+      "required_under": [
+        "neck",
+        "head-base",
+        "shirt"
+      ],
+      "risk": "Head turn reveals missing neck or collar interior."
+    },
+    {
+      "area": "head/face behind hair and facial features",
+      "required_under": [
+        "head-base",
+        "hair",
+        "glasses",
+        "facial-hair"
+      ],
+      "risk": "Head movement or edge overlap reveals unpainted skin/head base."
+    }
+  ],
+  "hand_variant_rules": {
+    "left": [
+      "hand-left",
+      "hand-left-open"
+    ],
+    "right": [
+      "hand-right",
+      "hand-right-open",
+      "hand-right-point"
+    ],
+    "rule": "Within each side, show only the selected pose variant at a time. Do not change the locked 24-layer count. Confirm character-facing left/right mapping against canonical pose before production export."
+  },
+  "production_gates": [
+    "Verify canonical source bytes and metadata; do not use the supplementary alignment proof as identity authority.",
+    "Review all five approved references and resolve character-facing left/right before drawing.",
+    "Approve full-body framing and safe margins before locking the proposed master canvas.",
+    "Construct actual independent artwork for all 24 named layers; no placeholder or duplicated flattened cutout.",
+    "Reassemble all layers at the shared origin and compare against the canonical design.",
+    "Test all eight joints for holes, detached seams, clipping and silhouette tearing.",
+    "Export 24 non-empty RGBA PNGs at 900x1200 with identical canvas and origin.",
+    "Measure pivots only after final art and exports, following pivot-measurement-contract.json."
+  ],
+  "explicit_non_goals": [
+    "No redesign or stylistic reinterpretation.",
+    "No new costume details, facial features, expressions or colors.",
+    "No pivot coordinates guessed at this stage.",
+    "No PSD, PNG or runtime manifest falsely marked complete."
+  ]
+}

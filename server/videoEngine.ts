@@ -29,6 +29,156 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Promote a related set of staged artifacts as one recoverable operation.
+ * Existing outputs are moved aside first and restored if any promotion fails.
+ */
+export function promoteFilesWithRollback(files: Array<{ stagedPath: string; targetPath: string }>): void {
+  if (files.length === 0) return;
+  files.forEach(({ stagedPath }) => {
+    if (!fs.existsSync(stagedPath)) throw new Error(`Staged artifact is missing: ${path.basename(stagedPath)}`);
+  });
+
+  const backups: Array<{ targetPath: string; backupPath: string }> = [];
+  const promoted: string[] = [];
+  let committed = false;
+  try {
+    files.forEach(({ targetPath }, index) => {
+      if (!fs.existsSync(targetPath)) return;
+      let backupPath = `${targetPath}.backup-${process.pid}-${Date.now()}-${index}`;
+      while (fs.existsSync(backupPath)) backupPath += '-next';
+      fs.renameSync(targetPath, backupPath);
+      backups.push({ targetPath, backupPath });
+    });
+    files.forEach(({ stagedPath, targetPath }) => {
+      fs.renameSync(stagedPath, targetPath);
+      promoted.push(targetPath);
+    });
+    committed = true;
+  } catch (error) {
+    promoted.reverse().forEach((targetPath) => {
+      if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
+    });
+    backups.reverse().forEach(({ targetPath, backupPath }) => {
+      if (fs.existsSync(backupPath)) fs.renameSync(backupPath, targetPath);
+    });
+    throw error;
+  } finally {
+    if (committed) {
+      backups.forEach(({ backupPath }) => {
+        if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+      });
+    }
+  }
+}
+
+
+type SegmentRenderContext = Pick<
+  VideoProject,
+  'videoLanguage' | 'subtitleLanguage' | 'aspectRatio' | 'title' | 'subject' | 'gradeLevel' | 'referencePortraitUrl' | 'referencePortraitHash' | 'landmarkCalibration'
+>;
+
+/** Mark a previously exported Full Video as unusable after a segment render failure. */
+export function invalidateFullRenderAfterSegmentFailure(
+  project: Pick<VideoProject, 'fullRender'>,
+): void {
+  project.fullRender.verified = false;
+  project.fullRender.encodingStatus =
+    project.fullRender.mp4Url || project.fullRender.threeGpUrl ? 'stale' : 'not_rendered';
+}
+
+/** True when a saved segment render no longer represents its current inputs. */
+/** Segments rendered from the server fallback use a still portrait, not the animated canvas rig. */
+export function getUnanimatedRenderSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
+  return (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
+    const render = project.segments[segmentId].render;
+    return Boolean(render.mp4Url || render.verified) && render.renderMethod !== 'browser_canvas_ffmpeg';
+  });
+}
+
+export function isCompleteFrameSequence(
+  frameNames: string[],
+  durationSec: number,
+  fps: number,
+): boolean {
+  if (!Number.isFinite(durationSec) || durationSec <= 0 || !Number.isFinite(fps) || fps <= 0) {
+    return false;
+  }
+  const expectedMinFrames = Math.max(12, Math.floor(durationSec * fps * 0.9));
+  if (frameNames.length < expectedMinFrames) return false;
+  return frameNames.every((name, index) => name === `frame_${String(index).padStart(5, '0')}.jpg`);
+}
+
+export function getStaticFallbackSegments(project: Pick<VideoProject, 'segments'>): SegmentId[] {
+  return (['opening', 'main', 'closing'] as SegmentId[]).filter((segmentId) => {
+    const render = project.segments[segmentId].render;
+    return render.renderMethod === 'server_ffmpeg' && Boolean(render.mp4Url || render.verified);
+  });
+}
+
+export function hasSegmentRenderInputsChanged(
+  previous: VideoSegment,
+  next: VideoSegment,
+  previousProject: SegmentRenderContext,
+  nextProject: SegmentRenderContext,
+): boolean {
+  return (
+    previous.script !== next.script ||
+    JSON.stringify(previous.visemeCues) !== JSON.stringify(next.visemeCues) ||
+    previous.slideTitle !== next.slideTitle ||
+    previous.targetDurationSec !== next.targetDurationSec ||
+    JSON.stringify(previous.slideBullets) !== JSON.stringify(next.slideBullets) ||
+    JSON.stringify(previous.subtitles) !== JSON.stringify(next.subtitles) ||
+    JSON.stringify(previous.animation) !== JSON.stringify(next.animation) ||
+    JSON.stringify(previous.trioScene) !== JSON.stringify(next.trioScene) ||
+    previous.voiceName !== next.voiceName ||
+    previous.paceRate !== next.paceRate ||
+    previous.audioUrl !== next.audioUrl ||
+    previous.audioSource !== next.audioSource ||
+    previous.audioScriptHash !== next.audioScriptHash ||
+    previous.actualAudioDurationSec !== next.actualAudioDurationSec ||
+    JSON.stringify(previous.energyEnvelope) !== JSON.stringify(next.energyEnvelope) ||
+    previous.lipSyncMethod !== next.lipSyncMethod ||
+    previousProject.videoLanguage !== nextProject.videoLanguage ||
+    previousProject.subtitleLanguage !== nextProject.subtitleLanguage ||
+    (previousProject.aspectRatio ?? '16:9') !== (nextProject.aspectRatio ?? '16:9') ||
+    previousProject.title !== nextProject.title ||
+    previousProject.subject !== nextProject.subject ||
+    previousProject.gradeLevel !== nextProject.gradeLevel ||
+    previousProject.referencePortraitUrl !== nextProject.referencePortraitUrl ||
+    previousProject.referencePortraitHash !== nextProject.referencePortraitHash ||
+    JSON.stringify(previousProject.landmarkCalibration) !== JSON.stringify(nextProject.landmarkCalibration)
+  );
+}
+
+/** Confirm the container and both independently probed media streams match the expected timeline. */
+export function isProbeDurationSynchronized(
+  probe: ProbeInfo,
+  expectedDurationSec: number,
+  toleranceSec: number,
+): boolean {
+  return (
+    probe.exists &&
+    probe.decodeClean &&
+    Number.isFinite(expectedDurationSec) &&
+    expectedDurationSec > 0 &&
+    Number.isFinite(toleranceSec) &&
+    toleranceSec >= 0 &&
+    probe.durationSec > 0 &&
+    probe.videoDurationSec !== null &&
+    probe.audioDurationSec !== null &&
+    Math.abs(probe.durationSec - expectedDurationSec) <= toleranceSec &&
+    Math.abs(probe.videoDurationSec - expectedDurationSec) <= toleranceSec &&
+    Math.abs(probe.audioDurationSec - expectedDurationSec) <= toleranceSec
+  );
+}
+
+export function getMeasuredStreamDuration(stream: { duration?: string | number } | undefined): number | null {
+  if (!stream || stream.duration === undefined || stream.duration === null || stream.duration === '') return null;
+  const duration = Number(stream.duration);
+  return Number.isFinite(duration) && duration > 0 ? Number(duration.toFixed(3)) : null;
+}
+
 export interface ProbeInfo {
   exists: boolean;
   fileSizeBytes: number;
@@ -51,6 +201,35 @@ export interface ProbeInfo {
 
 const FFMPEG_RUN_OPTS = { timeout: 180_000, maxBuffer: 16 * 1024 * 1024 };
 
+/** Validate a probed export against the source narration before it can enter a full-video merge. */
+export function isProbeValidForNarration(
+  probe: ProbeInfo,
+  sourceAudioDurationSec: number,
+  profile: 'mp4' | '3gp',
+): boolean {
+  if (
+    !probe.exists ||
+    !probe.decodeClean ||
+    !Number.isFinite(sourceAudioDurationSec) ||
+    sourceAudioDurationSec <= 0 ||
+    !probe.videoCodec ||
+    probe.videoDurationSec === null ||
+    !probe.width ||
+    !probe.height ||
+    !probe.audioCodec ||
+    probe.audioDurationSec === null ||
+    (probe.audioMaxVolumeDb !== null && probe.audioMaxVolumeDb <= -65)
+  ) return false;
+  const videoTolerance = profile === 'mp4' ? 0.2 : 0.35;
+  const audioTolerance = profile === 'mp4' ? 0.25 : 0.4;
+  const minimumFrames = profile === 'mp4' ? 10 : 8;
+  return (
+    probe.durationSec >= sourceAudioDurationSec - videoTolerance &&
+    probe.videoDurationSec >= sourceAudioDurationSec - videoTolerance &&
+    probe.audioDurationSec >= sourceAudioDurationSec - audioTolerance &&
+    probe.videoFrameCount >= minimumFrames
+  );
+}
 export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
   if (!fs.existsSync(filePath)) {
     return {
@@ -113,8 +292,9 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
     const videoStream = streams.find((s: { codec_type?: string }) => s.codec_type === 'video');
     const audioStream = streams.find((s: { codec_type?: string }) => s.codec_type === 'audio');
     const durationSec = Number(info?.format?.duration ?? videoStream?.duration ?? 0);
-    const videoDurationRaw = Number(videoStream?.duration ?? durationSec);
-    const audioDurationRaw = Number(audioStream?.duration ?? 0);
+    // Stream durations must be measured independently; never substitute container duration.
+    const videoDurationRaw = getMeasuredStreamDuration(videoStream);
+    const audioDurationRaw = getMeasuredStreamDuration(audioStream);
     const rawFrameCount = Number(videoStream?.nb_read_frames ?? videoStream?.nb_frames ?? 0);
 
     let decodeClean = false;
@@ -157,11 +337,8 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
       fileSizeBytes: stat.size,
       formatName: info?.format?.format_name ?? null,
       durationSec: Number.isFinite(durationSec) ? Number(durationSec.toFixed(3)) : 0,
-      videoDurationSec: Number.isFinite(videoDurationRaw) ? Number(videoDurationRaw.toFixed(3)) : null,
-      audioDurationSec:
-        audioStream && Number.isFinite(audioDurationRaw) && audioDurationRaw > 0
-          ? Number(audioDurationRaw.toFixed(3))
-          : null,
+      videoDurationSec: videoDurationRaw,
+      audioDurationSec: audioDurationRaw,
       videoFrameCount: Number.isFinite(rawFrameCount) ? rawFrameCount : 0,
       videoCodec: videoStream?.codec_name ?? null,
       width: videoStream?.width ? Number(videoStream.width) : null,
@@ -339,7 +516,9 @@ export async function renderSegmentVideos(params: {
 
   const srtPath = resolveSafeSubpath(subDir, `${segmentId}.srt`);
   const assPath = resolveSafeSubpath(subDir, `${segmentId}.ass`);
-  writeSubtitleFiles(segment.subtitles, srtPath, assPath, project.subtitleLanguage, aspectRatio);
+  const tmpSrtPath = resolveSafeSubpath(subDir, `${segmentId}.tmp.srt`);
+  const tmpAssPath = resolveSafeSubpath(subDir, `${segmentId}.tmp.ass`);
+  writeSubtitleFiles(segment.subtitles, tmpSrtPath, tmpAssPath, project.subtitleLanguage, aspectRatio);
 
   const mp4Path = resolveSafeSubpath(renderDir, `${segmentId}.mp4`);
   const threeGpPath = resolveSafeSubpath(renderDir, `${segmentId}.3gp`);
@@ -349,77 +528,62 @@ export async function renderSegmentVideos(params: {
   let renderMethod: 'browser_canvas_ffmpeg' | 'server_ffmpeg' = 'server_ffmpeg';
 
   try {
-    if (framesDir && fs.existsSync(framesDir)) {
-      const expectedMinFrames = Math.max(12, Math.floor(effectiveDuration * fps * 0.9));
+    if (framesDir) {
+      if (!fs.existsSync(framesDir)) {
+        throw new Error('Browser-rendered frame batch is missing. Render the segment again from Studio.');
+      }
       const frameFiles = fs
         .readdirSync(framesDir)
         .filter((f) => /^frame_\d{5}\.jpg$/.test(f))
         .sort();
+      const sequentialValid =
+        isCompleteFrameSequence(frameFiles, effectiveDuration, fps) &&
+        frameFiles.every((fileName) =>
+          fs.statSync(path.resolve(framesDir, fileName)).size >= 500,
+        );
 
-      let sequentialValid = frameFiles.length >= expectedMinFrames;
-      if (sequentialValid) {
-        for (let i = 0; i < frameFiles.length; i++) {
-          const expectedName = `frame_${String(i).padStart(5, '0')}.jpg`;
-          if (frameFiles[i] !== expectedName) {
-            sequentialValid = false;
-            break;
-          }
-          const st = fs.statSync(path.resolve(framesDir, frameFiles[i]));
-          if (st.size < 500) {
-            sequentialValid = false;
-            break;
-          }
-        }
-      }
-
-      if (sequentialValid) {
-        renderMethod = 'browser_canvas_ffmpeg';
-        const framePattern = path.resolve(framesDir, 'frame_%05d.jpg');
-        const fadeOutStart = Math.max(0.4, effectiveDuration - 0.45).toFixed(2);
-        const padDur = Math.ceil(effectiveDuration + 3);
-        await execFileAsync(
-          'ffmpeg',
-          [
-            '-y',
-            '-framerate',
-            String(fps),
-            '-i',
-            framePattern,
-            '-i',
-            audioWavPath,
-            '-vf',
-            `scale=${targetW}:${targetH}:flags=lanczos,tpad=stop_mode=clone:stop_duration=${padDur},fade=t=in:st=0:d=0.35,fade=t=out:st=${fadeOutStart}:d=0.4,format=yuv420p`,
-            '-af',
-            'apad',
-            '-t',
-            effectiveDuration.toFixed(3),
-            '-r',
-            String(fps),
-            '-threads',
-            '2',
-            '-c:v',
-            'libx264',
-            '-preset',
-            'veryfast',
-            '-crf',
-            '20',
-            '-pix_fmt',
-            'yuv420p',
-            '-c:a',
-            'aac',
-            '-ar',
-            '24000',
-            '-ac',
-            '1',
-            '-b:a',
-            '192k',
-            '-movflags',
-            '+faststart',
-            tmpMp4Path,
-          ],
-          FFMPEG_RUN_OPTS,
+      if (!sequentialValid) {
+        throw new Error(
+          `Browser-rendered frame batch is incomplete or invalid for "${segmentId}". Retry the Studio render; static portrait fallback will not be substituted.`,
         );
       }
+
+      renderMethod = 'browser_canvas_ffmpeg';
+      const framePattern = path.resolve(framesDir, 'frame_%05d.jpg');
+      const fadeOutStart = Math.max(0.4, effectiveDuration - 0.45).toFixed(2);
+      const padDur = Math.ceil(effectiveDuration + 3);
+      await execFileAsync('ffmpeg', [
+        '-y',
+        '-framerate',
+        String(fps),
+        '-i',
+        framePattern,
+        '-i',
+        audioWavPath,
+        '-vf',
+        `scale=${targetW}:${targetH}:flags=lanczos,tpad=stop_mode=clone:stop_duration=${padDur},fade=t=in:st=0:d=0.35,fade=t=out:st=${fadeOutStart}:d=0.4,format=yuv420p`,
+        '-af',
+        'apad',
+        '-t',
+        effectiveDuration.toFixed(3),
+        '-c:v',
+        'libx264',
+        '-preset',
+        'veryfast',
+        '-crf',
+        '20',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-ar',
+        '24000',
+        '-b:a',
+        '192k',
+        '-movflags',
+        '+faststart',
+        tmpMp4Path,
+      ]);
     }
 
     if (renderMethod === 'server_ffmpeg') {
@@ -432,7 +596,7 @@ export async function renderSegmentVideos(params: {
       const overlaySvgPath = resolveSafeSubpath(renderDir, `${segmentId}_overlay.svg`);
       fs.writeFileSync(overlaySvgPath, buildOverlaySvg(project, segment), 'utf-8');
 
-      const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+      const assEscaped = tmpAssPath.replace(/\\/g, '/').replace(/:/g, '\\:');
       const presenterX = isVertical
         ? 240
         : segment.animation.presenterPosition === 'center'
@@ -614,30 +778,127 @@ export async function renderSegmentVideos(params: {
 
     const minFrames = Math.max(12, Math.floor(effectiveDuration * 20));
     if (
-      !mp4Probe.decodeClean ||
-      !threeGpProbe.decodeClean ||
-      mp4Probe.durationSec < audioDuration - 0.2 ||
-      threeGpProbe.durationSec < audioDuration - 0.35 ||
-      mp4Probe.videoFrameCount < minFrames ||
-      threeGpProbe.videoFrameCount < 8 ||
-      !mp4Probe.audioCodec ||
-      !threeGpProbe.audioCodec ||
-      (mp4Probe.audioMaxVolumeDb !== null && mp4Probe.audioMaxVolumeDb <= -65)
+      !isProbeValidForNarration(mp4Probe, audioDuration, 'mp4') ||
+      !isProbeValidForNarration(threeGpProbe, audioDuration, '3gp')
     ) {
       throw new Error(
-        `Rendered output for "${segmentId}" failed integrity verification (MP4 ${mp4Probe.durationSec}s/${mp4Probe.videoFrameCount}f, 3GP ${threeGpProbe.durationSec}s/${threeGpProbe.videoFrameCount}f, audioMax ${mp4Probe.audioMaxVolumeDb ?? 'n/a'} dB).`,
+        `Rendered output for "${segmentId}" failed integrity verification (MP4 video ${mp4Probe.videoDurationSec ?? 'n/a'}s/${mp4Probe.videoFrameCount}f, 3GP video ${threeGpProbe.videoDurationSec ?? 'n/a'}s/${threeGpProbe.videoFrameCount}f, audioMax ${mp4Probe.audioMaxVolumeDb ?? 'n/a'} dB).`,
       );
     }
 
-    // Atomic promotion only after full ffprobe + ffmpeg decode verification
-    fs.renameSync(tmpMp4Path, mp4Path);
-    fs.renameSync(tmpThreeGpPath, threeGpPath);
+    // Recoverable multi-artifact promotion only after full media verification.
+    promoteFilesWithRollback([
+      { stagedPath: tmpMp4Path, targetPath: mp4Path },
+      { stagedPath: tmpThreeGpPath, targetPath: threeGpPath },
+      { stagedPath: tmpSrtPath, targetPath: srtPath },
+      { stagedPath: tmpAssPath, targetPath: assPath },
+    ]);
 
     return { mp4Path, threeGpPath, srtPath, mp4Probe, threeGpProbe, renderMethod };
   } finally {
     if (fs.existsSync(tmpMp4Path)) fs.unlinkSync(tmpMp4Path);
     if (fs.existsSync(tmpThreeGpPath)) fs.unlinkSync(tmpThreeGpPath);
+    if (fs.existsSync(tmpSrtPath)) fs.unlinkSync(tmpSrtPath);
+    if (fs.existsSync(tmpAssPath)) fs.unlinkSync(tmpAssPath);
   }
+}
+
+export interface SrtTimelineValidation {
+  valid: boolean;
+  cueCount: number;
+  reason?: string;
+}
+
+/** Validate timestamps read back from the persisted SRT, not only in-memory subtitle cues. */
+export function validateSrtTimeline(
+  srtContent: string,
+  mediaDurationSec: number,
+  toleranceSec = 0.35,
+): SrtTimelineValidation {
+  if (!Number.isFinite(mediaDurationSec) || mediaDurationSec <= 0 ||
+      !Number.isFinite(toleranceSec) || toleranceSec < 0) {
+    return { valid: false, cueCount: 0, reason: 'Invalid media duration or tolerance.' };
+  }
+
+  const blocks = srtContent.trim() ? srtContent.trim().split(/\r?\n\s*\r?\n/) : [];
+  let previousEnd = 0;
+  let cueCount = 0;
+  const toSeconds = (stamp: string): number | null => {
+    const match = /^(\d{2,}):(\d{2}):(\d{2}),(\d{3})$/.exec(stamp);
+    if (!match) return null;
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const seconds = Number(match[3]);
+    const millis = Number(match[4]);
+    if (minutes > 59 || seconds > 59) return null;
+    return hours * 3600 + minutes * 60 + seconds + millis / 1000;
+  };
+
+  for (const block of blocks) {
+    const lines = block.split(/\r?\n/);
+    if (lines.length < 3 || !/^\d+$/.test(lines[0].trim())) {
+      return { valid: false, cueCount, reason: 'Malformed SRT cue block.' };
+    }
+    const timing = /^(\d{2,}:\d{2}:\d{2},\d{3})\s+-->\s+(\d{2,}:\d{2}:\d{2},\d{3})$/.exec(lines[1].trim());
+    if (!timing) return { valid: false, cueCount, reason: 'Malformed SRT timestamp.' };
+    const start = toSeconds(timing[1]);
+    const end = toSeconds(timing[2]);
+    if (start === null || end === null || end <= start || start < previousEnd - 0.05) {
+      return { valid: false, cueCount, reason: 'SRT cues are invalid or overlap.' };
+    }
+    if (end > mediaDurationSec + toleranceSec) {
+      return { valid: false, cueCount, reason: 'SRT cue extends beyond final media duration.' };
+    }
+    previousEnd = end;
+    cueCount += 1;
+  }
+  return { valid: true, cueCount };
+}
+
+export interface SegmentSubtitleInput {
+  segmentId: SegmentId;
+  durationSec: number;
+  subtitles: SubtitleCue[];
+}
+
+/**
+ * Shift each segment's local subtitle clock onto the full-video clock.
+ * Segment durations are the independently measured rendered durations, not targets.
+ */
+export function mergeSegmentSubtitleCues(segments: SegmentSubtitleInput[]): SubtitleCue[] {
+  let offset = 0;
+  const merged: SubtitleCue[] = [];
+
+  for (const segment of segments) {
+    if (!Number.isFinite(segment.durationSec) || segment.durationSec <= 0) {
+      throw new Error(`Invalid rendered duration for subtitle segment "${segment.segmentId}".`);
+    }
+
+    let previousEnd = 0;
+    for (const cue of segment.subtitles) {
+      if (
+        !Number.isFinite(cue.startSec) ||
+        !Number.isFinite(cue.endSec) ||
+        cue.startSec < 0 ||
+        cue.endSec <= cue.startSec ||
+        cue.startSec < previousEnd - 0.05 ||
+        cue.endSec > segment.durationSec + 0.35
+      ) {
+        throw new Error(`Invalid subtitle timing in segment "${segment.segmentId}" (cue "${cue.id}").`);
+      }
+
+      merged.push({
+        id: `full-${merged.length + 1}`,
+        startSec: Number((offset + cue.startSec).toFixed(2)),
+        endSec: Number((offset + cue.endSec).toFixed(2)),
+        text: cue.text,
+      });
+      previousEnd = cue.endSec;
+    }
+    offset += segment.durationSec;
+  }
+
+  return merged;
 }
 
 export async function renderFullProjectVideo(project: VideoProject): Promise<{
@@ -656,6 +917,13 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
   const segmentMp4Paths: string[] = [];
   const segProbes: ProbeInfo[] = [];
+
+  const unanimatedSegments = getUnanimatedRenderSegments(project);
+  if (unanimatedSegments.length > 0) {
+    throw new Error(
+      `Full Video ditolak: segmen ${unanimatedSegments.join(', ')} belum memakai render canvas animasi. Render ulang dari Studio setelah rig karakter siap.`,
+    );
+  }
 
   for (const segId of segmentOrder) {
     const seg = project.segments[segId];
@@ -685,11 +953,8 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
     }
     const [mp4P, threeGpP] = await Promise.all([inspectMediaFile(p), inspectMediaFile(p3gp)]);
     if (
-      !mp4P.decodeClean ||
-      !threeGpP.decodeClean ||
-      mp4P.durationSec < wavAnalysis.durationSec - 0.2 ||
-      mp4P.videoFrameCount < 10 ||
-      !mp4P.audioCodec
+      !isProbeValidForNarration(mp4P, wavAnalysis.durationSec, 'mp4') ||
+      !isProbeValidForNarration(threeGpP, wavAnalysis.durationSec, '3gp')
     ) {
       throw new Error(
         `Segment "${segId}" failed decode validation (${mp4P.durationSec}s, ${mp4P.videoFrameCount} frames). Re-render "${segId}" first.`,
@@ -704,30 +969,22 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   const d2 = Math.max(0.5, segProbes[2].durationSec);
   const expectedTotal = d0 + d1 + d2;
 
-  // Build merged full.srt with exact cumulative rendered segment offsets
-  const offsets = [0, d0, d0 + d1];
-  const mergedCues: SubtitleCue[] = [];
-  segmentOrder.forEach((segId, idx) => {
-    const seg = project.segments[segId];
-    const baseOffset = offsets[idx];
-    seg.subtitles.forEach((cue) => {
-      mergedCues.push({
-        id: `full-${mergedCues.length + 1}`,
-        startSec: Number((baseOffset + cue.startSec).toFixed(2)),
-        endSec: Number((baseOffset + cue.endSec).toFixed(2)),
-        text: cue.text,
-      });
-    });
-  });
+  // Merge local subtitle clocks using independently measured segment render durations.
+  const mergedCues = mergeSegmentSubtitleCues(segmentOrder.map((segmentId, index) => ({
+    segmentId,
+    durationSec: segProbes[index].durationSec,
+    subtitles: project.segments[segmentId].subtitles,
+  })));
 
   const fullSrtPath = resolveSafeSubpath(subDir, 'full.srt');
+  const tmpFullSrtPath = resolveSafeSubpath(subDir, 'full.tmp.srt');
   const fullSrtBody = mergedCues
     .map(
       (cue, i) =>
         `${i + 1}\n${formatSrtTime(cue.startSec)} --> ${formatSrtTime(cue.endSec)}\n${cue.text}\n`,
     )
     .join('\n');
-  fs.writeFileSync(fullSrtPath, fullSrtBody, 'utf-8');
+  fs.writeFileSync(tmpFullSrtPath, fullSrtBody, 'utf-8');
 
   const fullMp4Path = resolveSafeSubpath(renderDir, 'full.mp4');
   const fullThreeGpPath = resolveSafeSubpath(renderDir, 'full.3gp');
@@ -882,10 +1139,20 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
     if (
       !mp4Probe.decodeClean ||
       !threeGpProbe.decodeClean ||
+      mp4Probe.videoDurationSec === null ||
+      threeGpProbe.videoDurationSec === null ||
+      Math.abs(mp4Probe.videoDurationSec - expectedTotal) > 0.75 ||
+      Math.abs(threeGpProbe.videoDurationSec - expectedTotal) > 0.9 ||
       Math.abs(mp4Probe.durationSec - expectedTotal) > 0.75 ||
       mp4Probe.videoFrameCount < Math.floor(expectedTotal * 20) ||
       !mp4Probe.audioCodec ||
-      !threeGpProbe.audioCodec
+      !threeGpProbe.audioCodec ||
+      mp4Probe.audioDurationSec === null ||
+      threeGpProbe.audioDurationSec === null ||
+      Math.abs(mp4Probe.audioDurationSec - expectedTotal) > 0.75 ||
+      Math.abs(threeGpProbe.audioDurationSec - expectedTotal) > 0.9 ||
+      (mp4Probe.audioMaxVolumeDb !== null && mp4Probe.audioMaxVolumeDb <= -65) ||
+      (threeGpProbe.audioMaxVolumeDb !== null && threeGpProbe.audioMaxVolumeDb <= -65)
     ) {
       throw new Error(
         `Full video export failed integrity verification (got ${mp4Probe.durationSec}s vs expected ${expectedTotal.toFixed(2)}s).`,
@@ -894,12 +1161,14 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
 
     fs.renameSync(tmpFullMp4, fullMp4Path);
     fs.renameSync(tmpFullThreeGp, fullThreeGpPath);
+    fs.renameSync(tmpFullSrtPath, fullSrtPath);
 
     return { mp4Path: fullMp4Path, threeGpPath: fullThreeGpPath, srtPath: fullSrtPath, mp4Probe, threeGpProbe };
   } finally {
     if (fs.existsSync(tmpFullMp4)) fs.unlinkSync(tmpFullMp4);
     if (fs.existsSync(tmpFullThreeGp)) fs.unlinkSync(tmpFullThreeGp);
     if (fs.existsSync(concatListPath)) fs.unlinkSync(concatListPath);
+    if (fs.existsSync(tmpFullSrtPath)) fs.unlinkSync(tmpFullSrtPath);
   }
 }
 
@@ -918,12 +1187,14 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   // 1. Character consistency check
   const portraitFile = resolvePublicAssetFile(project.referencePortraitUrl);
   const actualHash = computeFileHash(portraitFile);
+  const staticFallbackSegments = getStaticFallbackSegments(project);
+  const portraitMatches = actualHash !== 'missing' && actualHash === project.referencePortraitHash;
   const charStatus: QcStatus =
-    actualHash !== 'missing' && actualHash === project.referencePortraitHash
-      ? 'PASS'
-      : actualHash !== 'missing'
+    actualHash === 'missing'
+      ? 'FAIL'
+      : !portraitMatches || staticFallbackSegments.length > 0
         ? 'WARNING'
-        : 'FAIL';
+        : 'PASS';
   checks.push({
     id: 'qc-char',
     category: 'character_consistency',
@@ -931,9 +1202,13 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     status: charStatus,
     measuredValue: `SHA256:${actualHash}`,
     detail:
-      charStatus === 'PASS'
-        ? 'Official Pak Guru Aidan reference portrait hash matches across Opening, Materi Utama, and Closing.'
-        : 'Reference portrait changed or missing; verify Pak Guru Aidan identity lock.',
+      actualHash === 'missing'
+        ? 'Reference portrait file is missing; restore the approved Pak Guru Aidan source before production.'
+        : !portraitMatches
+          ? 'Reference portrait changed; verify Pak Guru Aidan identity lock.'
+          : staticFallbackSegments.length > 0
+            ? `Static server-render fallback detected in: ${staticFallbackSegments.join(', ')}. These segments use a still portrait instead of the animated Studio canvas rig; re-render them from Studio canvas frames.`
+            : 'Official Pak Guru Aidan reference portrait hash matches and all verified segments used the Studio canvas render path.',
   });
 
   // 1B. Trio Character Animation, Costume & Presentation Props Consistency check
@@ -1030,7 +1305,9 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     const wavExists = fs.existsSync(wavPath) && fs.statSync(wavPath).size > 44;
     let wavDuration = 0;
     let speechValid = false;
-    let scriptAligned = true;
+    // A script hash proves TTS request provenance, not the spoken words themselves.
+    // Uploaded/recorded audio and missing hashes must remain unverified until ASR is available.
+    let scriptAligned = seg.audioSource === 'gemini_tts' && Boolean(seg.audioScriptHash);
 
     if (!wavExists) {
       missingAudioSegs.push(segId);
@@ -1125,6 +1402,11 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
       }
       if (!threeGpProbe.audioCodec) {
         silentOutputFiles.push(`${segId}.3gp (no audio stream)`);
+      } else if (threeGpProbe.audioMaxVolumeDb !== null && threeGpProbe.audioMaxVolumeDb <= -65) {
+        silentOutputFiles.push(`${segId}.3gp (silent ${threeGpProbe.audioMaxVolumeDb} dB)`);
+      }
+      if (threeGpProbe.audioDurationSec === null || (wavExists && threeGpProbe.audioDurationSec < wavDuration - 0.4)) {
+        truncatedRenderSegs.push(`${segId}.3gp audio stream shorter than source narration`);
       }
     }
 
@@ -1216,10 +1498,10 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     dlgDetail = `Missing narration audio for: ${missingAudioSegs.join(', ')}.`;
   } else {
     const totalSpeechSec = segResults.reduce((acc, s) => acc + s.wavDuration, 0);
-    dlgStatus = 'PASS';
-    dlgMeasured = `3/3 speech verified (${totalSpeechSec.toFixed(1)}s)`;
+    dlgStatus = 'NOT_VERIFIED';
+    dlgMeasured = `3/3 audio signals checked (${totalSpeechSec.toFixed(1)}s); words not transcribed`;
     dlgDetail =
-      'Opening, Materi Utama, and Closing all have verified spoken dialogue matching current scripts without truncation.';
+      'All three WAV files passed signal-level checks and TTS script provenance checks where available. This does not prove the spoken words match the scripts; independent speech-to-text comparison is required before Dialogue Completeness can PASS.';
   }
   checks.push({
     id: 'qc-dlg',
@@ -1300,6 +1582,16 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     inspectMediaFile(fullThreeGpPath),
   ]);
   const fullSrtExists = fs.existsSync(fullSrtPath) && fs.statSync(fullSrtPath).size > 0;
+  const fullSrtContent = fullSrtExists ? fs.readFileSync(fullSrtPath, 'utf-8') : '';
+  const fullMediaDuration = Math.min(
+    fullMp4Probe.videoDurationSec ?? 0,
+    fullMp4Probe.audioDurationSec ?? 0,
+    fullThreeGpProbe.videoDurationSec ?? 0,
+    fullThreeGpProbe.audioDurationSec ?? 0,
+  );
+  const fullSrtTimeline = fullSrtExists
+    ? validateSrtTimeline(fullSrtContent, fullMediaDuration)
+    : { valid: false, cueCount: 0, reason: 'Full SRT is missing or empty.' };
 
   if (fullMp4Probe.exists) {
     if (fullMp4Probe.fileSizeBytes <= 1000 || fullMp4Probe.durationSec < 1) {
@@ -1324,7 +1616,11 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     if (fullThreeGpProbe.width !== 352 || fullThreeGpProbe.height !== 288 || fullThreeGpProbe.videoCodec !== 'mpeg4') {
       badResolutionFiles.push(`full.3gp (${fullThreeGpProbe.width ?? 0}x${fullThreeGpProbe.height ?? 0})`);
     }
-    if (!fullThreeGpProbe.audioCodec) silentOutputFiles.push('full.3gp (no audio stream)');
+    if (!fullThreeGpProbe.audioCodec) {
+      silentOutputFiles.push('full.3gp (no audio stream)');
+    } else if (fullThreeGpProbe.audioMaxVolumeDb !== null && fullThreeGpProbe.audioMaxVolumeDb <= -65) {
+      silentOutputFiles.push(`full.3gp (silent ${fullThreeGpProbe.audioMaxVolumeDb} dB)`);
+    }
   }
 
   const anyRenderedExists = segResults.some((s) => s.mp4Probe.exists) || fullMp4Probe.exists;
@@ -1334,32 +1630,46 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
     decodeFailedFiles.length === 0 &&
     staleSegs.length === 0;
   const expectedFullDuration = segResults.reduce((acc, s) => acc + s.mp4Probe.durationSec, 0);
+  const expectedFullThreeGpDuration = segResults.reduce((acc, s) => acc + s.threeGpProbe.durationSec, 0);
   const fullDurationSynced =
-    fullMp4Probe.exists &&
-    fullMp4Probe.decodeClean &&
     expectedFullDuration > 1 &&
-    Math.abs(fullMp4Probe.durationSec - expectedFullDuration) <= 0.75;
+    expectedFullThreeGpDuration > 1 &&
+    isProbeDurationSynchronized(fullMp4Probe, expectedFullDuration, 0.75) &&
+    isProbeDurationSynchronized(fullThreeGpProbe, expectedFullThreeGpDuration, 0.9);
+
+  checks.push({
+    id: 'qc-sub-full',
+    category: 'subtitle_timing',
+    scope: 'full',
+    status: !fullSrtExists ? 'NOT_VERIFIED' : fullSrtTimeline.valid ? 'PASS' : 'FAIL',
+    measuredValue: fullSrtExists
+      ? `${fullSrtTimeline.cueCount} full-timeline cues`
+      : 'Full SRT unavailable',
+    detail: fullSrtTimeline.valid
+      ? 'Persisted full.srt is sequential and every cue ends within the shortest measured final media stream.'
+      : fullSrtTimeline.reason ?? 'Full SRT timeline validation failed.',
+  });
 
   // 7. Frame Completeness
   checks.push({
     id: 'qc-frm',
     category: 'frame_completeness',
     scope: 'full',
-    status: !anyRenderedExists
+    status: !anyRenderedExists || missingRenderSegs.length > 0 || !fullMp4Probe.exists
       ? 'NOT_VERIFIED'
-      : lowFrameFiles.length > 0
+      : lowFrameFiles.length > 0 || decodeFailedFiles.length > 0
         ? 'FAIL'
         : 'PASS',
     measuredValue: !anyRenderedExists
       ? '-'
       : lowFrameFiles.length > 0
         ? `${lowFrameFiles.length} incomplete`
-        : `${segResults.reduce((a, b) => a + b.mp4Probe.videoFrameCount, 0)} seg frames`,
-    detail: !anyRenderedExists
-      ? 'Awaiting rendered video files.'
-      : lowFrameFiles.length > 0
-        ? `Incomplete/0 frames detected: ${lowFrameFiles.join(', ')}.`
-        : 'All rendered videos contain complete decoded frame counts at target framerate.',
+        : `${segResults.reduce((a, b) => a + b.mp4Probe.videoFrameCount, 0)} segment frames + ${fullMp4Probe.videoFrameCount} full frames`,
+    detail: !anyRenderedExists || missingRenderSegs.length > 0 || !fullMp4Probe.exists
+      ? `Awaiting complete segment and Full Video renders. Missing segments: ${missingRenderSegs.join(', ') || 'none'}; Full Video: ${fullMp4Probe.exists ? 'present' : 'missing'}.`
+      : lowFrameFiles.length > 0 || decodeFailedFiles.length > 0
+        ? `Incomplete/undecodable media detected: ${[...lowFrameFiles, ...decodeFailedFiles].join(', ')}.`
+        : 'All three segment videos and Full Video contain decoded frames at the required frame rate.',
   });
 
   // 8. Video Resolution & Codecs
@@ -1420,7 +1730,13 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   const audStatus: QcStatus =
     invalidSpeechSegs.length > 0 || silentOutputFiles.length > 0
       ? 'FAIL'
-      : missingAudioSegs.length > 0 || !anyRenderedExists
+      : missingAudioSegs.length > 0 ||
+          missingRenderSegs.length > 0 ||
+          !anyRenderedExists ||
+          !fullMp4Probe.exists ||
+          !fullThreeGpProbe.exists ||
+          !fullMp4Probe.audioCodec ||
+          !fullThreeGpProbe.audioCodec
         ? 'NOT_VERIFIED'
         : 'PASS';
   checks.push({
@@ -1475,11 +1791,17 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
   });
 
   // 12. Playback Decode Verification
-  const playStatus: QcStatus = !anyRenderedExists
-    ? 'NOT_VERIFIED'
-    : decodeFailedFiles.length > 0 || brokenFiles.length > 0
+  const playStatus: QcStatus =
+    decodeFailedFiles.length > 0 || brokenFiles.length > 0 || silentOutputFiles.length > 0
       ? 'FAIL'
-      : 'PASS';
+      : !anyRenderedExists ||
+          missingRenderSegs.length > 0 ||
+          missingFullPieces.length > 0 ||
+          missingAudioSegs.length > 0 ||
+          !fullMp4Probe.audioCodec ||
+          !fullThreeGpProbe.audioCodec
+        ? 'NOT_VERIFIED'
+        : 'PASS';
   const totalCheckedFiles =
     segResults.filter((s) => s.mp4Probe.exists).length +
     segResults.filter((s) => s.threeGpProbe.exists).length +
@@ -1513,7 +1835,14 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
           !fullSrtExists ||
           !fullMp4Probe.decodeClean ||
           !fullThreeGpProbe.decodeClean ||
-          !fullDurationSynced
+          !fullMp4Probe.audioCodec ||
+          !fullThreeGpProbe.audioCodec ||
+          fullMp4Probe.audioDurationSec === null ||
+          fullThreeGpProbe.audioDurationSec === null ||
+          (fullMp4Probe.audioMaxVolumeDb !== null && fullMp4Probe.audioMaxVolumeDb <= -65) ||
+          (fullThreeGpProbe.audioMaxVolumeDb !== null && fullThreeGpProbe.audioMaxVolumeDb <= -65) ||
+          !fullDurationSynced ||
+          !fullSrtTimeline.valid
         ? 'FAIL'
         : !allThreeSegmentsRenderedClean || !project.fullRender.verified
           ? 'WARNING'
