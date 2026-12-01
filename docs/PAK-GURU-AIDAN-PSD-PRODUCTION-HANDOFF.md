@@ -185,3 +185,42 @@ The PSD authoring specification, worksheet and planning validator now cross-chec
 ## 15. Full Library PSD inventory re-check — 2026-12-01
 
 A recursive Library inventory found four Pak Guru Aidan PSD drafts. Each was materialized and parsed from original bytes. All four contain exactly one PSD layer record, including the file whose name says “2Layer”. No accepted editable 24-layer/five-folder PSD exists in the checked Library inventory or current production branch.
+
+
+## 16. Visual source comparison and PSD preparation — 2026-12-01
+
+See `docs/PAK-GURU-AIDAN-VISUAL-SOURCE-AND-PSD-PREP-2026-12-01.md` for the native-resolution comparison of both co-equal canonical posters and both 1800×2400 provisional masters.
+
+Technical recommendation only: Candidate B (Likeness Revision) is the better base for another correction pass, but it is not approved final art. Candidate A remains preserved. Both have visible alpha-edge fringe risk and neither was directly generated from the canonical poster pair. CEO approval is required before source promotion.
+
+The 24-layer/five-group PSD plan and hidden-anatomy reconstruction brief are prepared in the authoring worksheet. A left/right naming ambiguity was found: the pointing arm is the character's anatomical right arm (viewer-left), while the hanging watch arm is anatomical left (viewer-right), but legacy layer IDs label those roles the opposite way if read anatomically. Resolve the coordinate convention and check runtime schema/validators before changing IDs or exporting.
+
+No actual PSD, separated body-part art, reconstructed anatomy, PNG export pack or pivot measurements were created in this checkpoint.
+
+
+## 17. Runtime side-contract audit and migration proposal — 2026-12-01
+
+A cross-contract mismatch is now documented in `docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json`.
+
+- `characterMotion.ts` raises `armRightUpper` / `armRightFore` for the point preset and selects `handPoint`.
+- The PSD worksheet and authoring brief label the pointing arm/hand as legacy `arm-left-*` / `hand-left`.
+- `pakGuruAidanRasterRig.ts` binds legacy left-side layer IDs to left-side joint IDs, so blindly using the worksheet names would conflict with the existing motion semantics.
+- Recommended semantic convention is character-anatomical left/right. Preserve all existing IDs, filenames, render order, manifest keys and motion output properties as compatibility keys. Introduce a versioned adapter/semantic metadata mapping; do not rename files or reverse the point motion in this proposal.
+- The pointing arm maps to character-right in the proposal; the hanging/watch arm maps to character-left, pending direct pixel confirmation against both canonical posters. Leg side labels remain unresolved.
+
+The Candidate B correction brief is `docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md`. It specifies face, glasses, hair, facial hair, costume, wrist/watch, pointing pose, alpha and framing review against the co-equal canonical posters.
+
+No runtime code, tests, canonical artwork, PSD or PNG layers were changed/created in this checkpoint. Migration remains proposal-only until the owner approves the semantic convention and compatibility implementation.
+
+## 2026-12-01 — Side-adapter CI and 24-layer authoring preparation
+
+- Added the backward-compatible anatomical side adapter fixture command to `.github/workflows/ci.yml`:
+  `bun run validate:aidan-side-adapter`.
+- GitHub Actions run #764 completed successfully on commit `4cf28d821b8e17c3362fec5afdfad447a146c07a`. The dedicated step **Pak Guru Aidan backward-compatible side adapter fixture tests** passed, alongside the full CI job.
+- CI link: https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46565305705
+- Added `public/assets/characters/pak-guru-aidan/psd-24-layer-authoring-blueprint.json` with the five groups, all 24 stable legacy IDs, pose-aware anatomical annotations, layer-by-layer overlap guidance, ten hidden-anatomy reconstruction zones, mutually exclusive hand visibility rules, and production gates.
+- Updated the authoring worksheet to record the passing fixture CI and link to the blueprint.
+- Important: the fixture intentionally passes while retaining the known `hand-right-point` / `wrist-right` semantic conflict as unresolved. It verifies backward compatibility and ensures the conflict is not silently rewritten; it does **not** prove that the final wrist pivot is correct.
+- Candidate B remains provisional and unapproved. Both canonical posters remain immutable. No pixel correction, PSD, separated PNGs, reconstructed anatomy artwork, pivots, or runtime manifest were created in this preparation pass.
+- Next production work: source-aware visual correction draft and wrist-side evidence review, then actual editable PSD authoring with meaningful artwork in all 24 layers. Do not fabricate layer slices or hidden anatomy.
+- FREE-FIRST. No merge to `main`, deployment, release, or SVG final artwork.
