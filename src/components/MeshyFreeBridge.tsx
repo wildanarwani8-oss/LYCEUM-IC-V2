@@ -23,7 +23,9 @@ function loadUsage(): MeshyUsage {
       if (
         saved.month === month &&
         typeof saved.creditsRemaining === 'number' &&
-        typeof saved.downloadsRemaining === 'number'
+        Number.isFinite(saved.creditsRemaining) &&
+        typeof saved.downloadsRemaining === 'number' &&
+        Number.isFinite(saved.downloadsRemaining)
       ) {
         return {
           month,
@@ -60,6 +62,7 @@ export const MeshyFreeBridge: React.FC = () => {
     let monthResetTimer: number;
 
     const refreshMonth = () => {
+      window.clearTimeout(monthResetTimer);
       const now = new Date();
       const month = currentUtcMonth();
       setUsage((previous) =>
