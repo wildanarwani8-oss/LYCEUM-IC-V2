@@ -121,3 +121,30 @@ Intended stack order is: lower limbs and pelvis; ribcage/neck; arm bones and pal
 - Occlusion: PROVISIONAL / VISUAL REVIEW REQUIRED.
 - Dual pivot measurements: PREPARED / NOT MEASURED.
 - Animation motion tests, native editable masters, transparent exports, full QC, and MASTER handoff: HOLD.
+
+
+## Static validation and pivot discrepancy pass — 2026-12-01 (fourth pass)
+- Added `scripts/validate-asep-svg-rig.ts` and package command `bun run validate:asep-svg-rig`.
+- The script checks 38 unique SVG group IDs, 600 × 900 viewBox, balanced group tags, exact 38/38 loader-to-SVG ID mapping, preservation of the seven-group legacy loader, required back-to-front ordering constraints for jacket/sleeves/cuffs/fingers/bowtie/jaw, numeric provisional pivot metadata, and finite coordinate transforms over a ±45° sanity sweep.
+- This is a static source validator. It is not a browser run, rasterized visual review, actual collision/occlusion simulation, or animation stress test. The command has been committed but has not been executed in this environment; do not report it as passing.
+
+### Pivot metadata discrepancy findings
+A source-coordinate comparison of `data-pivot` metadata with nearby geometry landmarks found material discrepancies:
+- Left shoulder/upper arm: metadata (190,350), bone start (190,330), delta 20.0.
+- Right shoulder/upper arm: metadata (410,350), bone start (410,330), delta 20.0.
+- Left upper-leg/hip: metadata (300,635), bone start (245,625), delta 55.9.
+- Right upper-leg/hip: metadata (355,635), bone start (355,625), delta 10.0.
+- Both upper sleeves: metadata y=350 while sleeve geometry begins at y=330, delta 20.0.
+- Jaw hinge midpoint: metadata (300,282), hinge-marker midpoint (300,280), delta 2.0.
+
+These are metadata-vs-vector-geometry discrepancies, not independent canonical-reference measurements. No runtime pivots were changed. The left upper-leg mismatch is a blocking issue requiring anatomical anchor review before any motion integration.
+
+### Visual and motion validation attempt
+The connected GitHub file reader can inspect source text but does not provide a local raster/browser execution environment in this session. A direct local fetch/render attempt was unavailable. Therefore no visual proof image, browser rasterization, alpha/seam inspection, or joint-extreme render was produced. Keep these gates explicitly NOT RUN / HOLD rather than infer them from source order.
+
+### Current gate status (fourth pass)
+- Source structure and loader mapping: READY FOR STATIC VALIDATOR; not runtime-tested.
+- Static occlusion invariants: encoded in validator; not executed.
+- Visual occlusion and rotated joint seam review: NOT RUN / HOLD.
+- Dual independent pivot measurements: NOT DONE / HOLD; only metadata discrepancy audit completed.
+- PSD/AI/CDR masters, transparent production PNGs, full motion stress tests, production QC, and MASTER handoff: HOLD.
