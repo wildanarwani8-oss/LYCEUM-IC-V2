@@ -148,3 +148,32 @@ The connected GitHub file reader can inspect source text but does not provide a 
 - Visual occlusion and rotated joint seam review: NOT RUN / HOLD.
 - Dual independent pivot measurements: NOT DONE / HOLD; only metadata discrepancy audit completed.
 - PSD/AI/CDR masters, transparent production PNGs, full motion stress tests, production QC, and MASTER handoff: HOLD.
+
+
+## Pivot overlay and isolated renderer bridge — 2026-12-01 (fifth pass)
+### Artifacts added
+- `public/assets/characters/asep-sekelekton/asep-pivot-coordinate-overlay.svg`: transparent overlay with amber markers for all 38 current metadata pivots and cyan markers for six provisional geometry-origin candidates (both shoulders, both upper sleeves, both upper-leg/hip anchors).
+- `src/animation/trio/drawAsepArticulationRig.ts`: separate Canvas renderer for the 38-group rig. It draws full-canvas layer images back-to-front and applies optional per-layer radian rotations about a candidate pivot map.
+- `src/animation/trio/drawAsep.ts`: exports `drawAsepSekelektonSvgRig()` as an isolated bridge to the new renderer. The existing `drawAsepSekelekton2D()` path and all existing callers remain unchanged; no automatic switch-over has occurred.
+- `scripts/validate-asep-articulation-renderer.ts` and package command `bun run validate:asep-articulation-renderer`: static checks for all 38 pivot entries, overlay markers, candidate correction markers, shared canvas origin, rotation plumbing, and bridge export.
+
+### Pivot follow-up
+The isolated renderer uses candidate corrections for the left/right shoulder and upper-leg anchors (and corresponding upper sleeves) rather than the known-discrepant metadata values. All remain draft-only. No SVG `data-pivot` attribute was rewritten, and no Pass A / Pass B evidence exists. The renderer's candidate map is not a production manifest.
+
+### Integration and validation boundary
+- The new renderer is exposed through the existing Asep renderer module but is opt-in; current call sites are intentionally not migrated until QC passes.
+- A source-level validation script is committed but was not executed in this environment.
+- The coordinate overlay has been authored and committed, but no browser-rendered composite screenshot or pixel inspection was possible here.
+- No actual Canvas/browser raster test, rotated seam/occlusion proof, alpha inspection, or independent two-pass pivot measurement was completed.
+- MASTER remains HOLD. Existing Pak Guru Aidan and Kristoper files were not modified by this pass.
+
+### Gate status after fifth pass
+- 38-layer source/loader mapping: previously structurally verified.
+- Pivot discrepancy overlay: CREATED; visual review PENDING.
+- Candidate pivot corrections: wired only into isolated draft renderer; NOT APPROVED.
+- Isolated renderer bridge: COMMITTED; call-site migration NOT PERFORMED.
+- Runtime Canvas/rotation test: NOT RUN.
+- Visual occlusion and seam QC: NOT RUN.
+- Independent dual pivot measurement: NOT DONE.
+- PSD/AI/CDR masters and production exports: NOT CREATED / HOLD.
+- MASTER handoff: HOLD.
