@@ -177,3 +177,7 @@ The isolated renderer uses candidate corrections for the left/right shoulder and
 - Independent dual pivot measurement: NOT DONE.
 - PSD/AI/CDR masters and production exports: NOT CREATED / HOLD.
 - MASTER handoff: HOLD.
+
+
+### Renderer smoke-test enhancement — 2026-12-01
+The articulation validator now imports the isolated renderer and executes it against a recording Canvas context with 38 tagged image stubs. When run, it checks the exact 38-layer draw order and that six requested rotations (left/right shoulder, elbow, wrist) invoke the expected transform path and candidate pivot translations. This is a Canvas API call smoke test only: it does not rasterize, sample alpha, or assess pixel occlusion. The script remains unexecuted in this session.
