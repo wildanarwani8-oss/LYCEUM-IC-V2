@@ -59,3 +59,21 @@ The artwork depicts an ivory skeleton wearing a dark navy tuxedo, a light shirt 
 ## Status
 **PROTOTYPE BASELINE VERIFIED — PRODUCTION ART NOT YET ACCEPTED — MASTER HANDOFF HOLD.**
 This audit records the actual inspected state; it does not claim that production layers, editable masters, exports, or final QC have been completed.
+
+
+## Follow-on construction work — 2026-12-01
+A semantic SVG construction draft was added:
+- Path: `public/assets/characters/asep-sekelekton/asep-sekelekton-rig-draft.svg`
+- Commit: `96e162580135bb1bb8d3be797676a235c63ee9db`
+- Blob SHA: `116519aefbe8104c1adcd8bdbeee4722c0b2cdaa`
+- Canvas: 600 × 900.
+- Contains 22 uniquely named top-level semantic groups: left/right upper legs, left/right lower legs, left/right feet, provisional hidden pelvis, ribcage core, neck, left/right upper arms, left/right forearms, left/right hands, jacket back, shirt front, left/right jacket fronts, bowtie, skull cranium, and lower jaw.
+- Structural checks performed after fetching the committed file: 22 group IDs; 22 unique IDs; balanced group open/close tags; expected 600 × 900 viewBox; required semantic group IDs present.
+
+### Draft limitations — do not promote to accepted master
+- This is a vector construction draft derived from the one front-view prototype, not an approved final redraw.
+- Hidden pelvis, joint overlaps, and extended bone geometry are provisional reconstruction, not verified against a second reference.
+- Group structure was checked from fetched source text; native-app rendering, pixel-edge inspection, and visual sign-off have not been performed.
+- Pivot values in data attributes are placeholders for rig planning, not measured production pivots.
+- No PSD, AI, CDR, or transparent PNG production export has been created or verified.
+- Animation stress tests and MASTER handoff remain HOLD.
