@@ -2,6 +2,9 @@
  * PNG-only layered raster loader for the approved Pak Guru Aidan artwork.
  * PSD is the editable source master; transparent PNG layers are the runtime assets.
  */
+import { PAK_GURU_AIDAN_LAYER_SEMANTICS } from './pakGuruAidanSideAdapter';
+import type { PakGuruLayerSemantics } from './pakGuruAidanSideAdapter';
+
 export type PakGuruRigLayerId =
   | 'leg-left' | 'leg-right' | 'torso' | 'shirt' | 'vest' | 'jacket-back'
   | 'arm-left-upper' | 'arm-right-upper' | 'arm-left-fore' | 'arm-right-fore'
@@ -15,6 +18,8 @@ export type PakGuruRigJointId =
 export interface PakGuruRigImages extends Partial<Record<PakGuruRigLayerId, HTMLImageElement>> {
   /** Accepted full-canvas pivots copied from the attested runtime manifest. */
   layerPivots: Record<PakGuruRigLayerId, { x: number; y: number }>;
+  /** Additive anatomical metadata; legacy image keys and pivots remain unchanged. */
+  layerSemantics: Record<PakGuruRigLayerId, PakGuruLayerSemantics>;
 }
 
 export const PAK_GURU_AIDAN_LAYER_ORDER: PakGuruRigLayerId[] = [
@@ -171,7 +176,7 @@ async function loadPakGuruAidanRasterRig(): Promise<PakGuruRigImages | null> {
   const layerPivots = Object.fromEntries(
     PAK_GURU_AIDAN_LAYER_ORDER.map((id) => [id, manifest.layers[id].pivot]),
   ) as Record<PakGuruRigLayerId, { x: number; y: number }>;
-  const images: PakGuruRigImages = { layerPivots };
+  const images: PakGuruRigImages = { layerPivots, layerSemantics: PAK_GURU_AIDAN_LAYER_SEMANTICS };
   await Promise.all(PAK_GURU_AIDAN_LAYER_ORDER.map(async (id) => {
     const path = manifest.layers[id].path;
     const image = await imageFromRasterUrl(path);
