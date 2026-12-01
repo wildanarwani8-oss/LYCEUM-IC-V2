@@ -97,3 +97,27 @@ The committed SVG was fetched back from the target branch. Checks passed for: ro
 - No native Illustrator/Inkscape rendering or pixel-level visual review was performed in this pass.
 - No independent dual pivot measurement, PSD/AI/CDR master, transparent PNG export pack, animation stress-test evidence, or reviewer signoff exists yet.
 - QC remains IN PROGRESS / NOT ACCEPTED; MASTER handoff remains HOLD.
+
+
+## Loader integration and occlusion pass — 2026-12-01 (third pass)
+- Added `ASEP_ARTICULATION_LAYER_ORDER` with 38 explicit top-level semantic groups, ordered back-to-front for Canvas compositing.
+- Added `loadAsepArticulationRig()` targeting `asep-sekelekton-rig-draft.svg`.
+- Preserved the existing `ASEP_LAYER_ORDER` and `loadAsepRig()` seven-group prototype contract. This avoids silently changing current renderer consumers before the expanded rig is reviewed and migrated.
+- Loader fetches each named root group independently, cloning SVG defs into each isolated SVG image.
+- Structural cross-check after fetching both files from GitHub: 38 loader entries; 38 SVG groups; every loader ID exists; every SVG group is covered; no duplicate order entries; legacy loader remains present; new loader points to the draft SVG.
+
+### Occlusion / compositing review (source-structure only)
+Intended stack order is: lower limbs and pelvis; ribcage/neck; arm bones and palms; jacket back and shirt; jacket fronts; sleeve segments; cuffs; fingers; bowtie; cranium and jaw. This makes garment panels cover concealed torso/limb construction, sleeves cover arm bones, and cuffs/fingers sit above sleeve ends. This is a reasoned ordering from SVG group geometry, not a pixel-level rendered occlusion signoff. In particular, palm and finger overlap, jacket/upper-leg seam coverage, and rotated elbow/wrist seams still require visual render review.
+
+### Dual pivot preparation
+- Added `docs/asep-sekelekton/ASEP-PIVOT-REGISTER-2026-12-01.md`.
+- Register lists candidate joint anchors for shoulders, elbows, wrists, hips, knees, ankles, jaw hinges, and neck.
+- Each production pivot requires two independent passes with <=1.0 SVG-unit agreement and evidence metadata.
+- Candidate coordinates are geometry-derived draft anchors only. Existing `data-pivot` values are not approved and some do not coincide with candidate geometry anchors. They must not be consumed as runtime pivot truth.
+
+### Current gate status
+- Loader source integration: PASS (structural checks only; no browser runtime execution yet).
+- Layer-order mapping completeness: PASS (38/38 IDs mapped).
+- Occlusion: PROVISIONAL / VISUAL REVIEW REQUIRED.
+- Dual pivot measurements: PREPARED / NOT MEASURED.
+- Animation motion tests, native editable masters, transparent exports, full QC, and MASTER handoff: HOLD.
