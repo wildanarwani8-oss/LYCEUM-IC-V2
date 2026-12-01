@@ -168,3 +168,24 @@ The head recorded in section 9 (`7c2cdffd64df9364ee4c6ab10905f3b429e0e76b`) and 
 The current checkpoint commit adds documentation only. It does not contain new character artwork. No PSD, aligned independent-part PNG pack, CDR/AI companion, measured pivots, or final animation QC has been verified as produced. Candidate A remains the selected visual basis; Candidate B remains excluded.
 
 No merge, deployment, release, publication, paid activation, or production-art completion is claimed by this reconciliation.
+
+## 11. Candidate A source recovery and Library artifact verification (2026-12-01 continuation)
+
+The active Library was browsed and the following existing artifacts were located and materialized into the current working environment; no user re-upload was required:
+
+- `Kristoper-Frontview-Candidate-A-Review-2026-12-01.zip` (2,025,739 bytes): contains the Candidate A PNG and its concept-review manifest.
+- `Kristoper-Candidate-A-Contour-QC-2026-12-01.zip` (2,274,744 bytes): contains the unchanged Candidate A PNG, existing-alpha diagnostic, QC JSON, hero reference crop, and inspection-only README.
+- `Lembar Karakter Kelas Santai.png` (3,330,334 bytes): canonical visual reference sheet.
+
+Byte-level verification in the active workspace:
+
+| File | Dimensions / mode | SHA-256 |
+|---|---|---|
+| Candidate A PNG | 1024×1536 RGBA | `be62c903b74c779df1457799d613f7edb3a28d413aa2c79aa0007de625d16417` |
+| Canonical reference sheet | 1536×1024 RGBA | `60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d` |
+
+Candidate A alpha inspection reconfirmed extrema 0–254, 255 distinct alpha values, 764,853 fully transparent pixels, 808,011 nonzero/semi-transparent pixels, zero fully opaque pixels, and nonzero-alpha bounding box `[0,17,1004,1490]`. The image touches the left canvas edge. These values indicate the candidate's alpha/background treatment needs further authoring and visual QC; the existing alpha diagnostic is not a segmentation mask.
+
+**Correction to earlier operational reporting:** the QC ZIP did exist as a Library artifact even though a prior response said it could not be verified in the active workspace. It has now been located and materialized, and its contents have been inspected. It remains an inspection-only package, not cleaned artwork or a production deliverable.
+
+The canonical source and Candidate A are therefore available again for continued work without re-upload. No pixels were changed during this recovery. No anatomical segmentation, hidden-anatomy reconstruction, PSD authoring, independent PNG export, pivot measurement, CDR/AI authoring, or animation QC is claimed in this checkpoint.
