@@ -42,3 +42,19 @@ Some existing `data-pivot` attributes are intentionally provisional and do not c
 - [ ] Runtime manifest updated only after all preceding checks pass
 
 MASTER handoff remains HOLD until this register and all other production gates are complete.
+
+
+## Preliminary coordinate discrepancy audit — 2026-12-01
+This is a comparison of draft metadata against visible path-origin cues, not the required independent visual Pass A / Pass B. It is recorded to prevent provisional metadata from being mistaken for approved pivots.
+
+| Landmark | `data-pivot` metadata | Visible geometry cue | Delta (SVG units) | Disposition |
+|---|---:|---:|---:|---|
+| Character-left shoulder / upper arm | 190,350 | upper-arm bone begins 190,330 | 20.0 | HOLD — mismatch |
+| Character-right shoulder / upper arm | 410,350 | upper-arm bone begins 410,330 | 20.0 | HOLD — mismatch |
+| Character-left upper-leg / hip | 300,635 | upper-leg bone begins 245,625 | 55.9 | HOLD — major mismatch |
+| Character-right upper-leg / hip | 355,635 | upper-leg bone begins 355,625 | 10.0 | HOLD — mismatch |
+| Character-left upper sleeve | 190,350 | sleeve silhouette begins at 190,330 | 20.0 | HOLD — mismatch |
+| Character-right upper sleeve | 410,350 | sleeve silhouette begins at 410,330 | 20.0 | HOLD — mismatch |
+| Lower jaw hinge midpoint | 300,282 | midpoint of hinge markers (235,280) and (365,280) = 300,280 | 2.0 | HOLD — mismatch |
+
+These deltas are reproducible coordinate comparisons from the checked-in vector source. They are not independent measurements from a canonical rendered reference, and must not be used to approve pivots. The upper-leg left metadata mismatch is particularly significant. Leave all runtime pivot values unapproved until independent reference-based measurements are captured.
