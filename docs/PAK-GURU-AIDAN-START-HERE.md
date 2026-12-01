@@ -47,6 +47,10 @@ The 24-layer authoring worksheet is a planning contract only. Its 24 entries rem
 
 Never claim the 24-part rig is finished until the real files exist and pass visual and technical QC.
 
+## Active separation work sheet
+
+Use `docs/PAK-GURU-AIDAN-SEPARATION-EXECUTION-SHEET.md` as the current 24-layer preparation checklist. Its layer work-area labels are provisional until reconciled against the authoritative authoring worksheet; it does not claim pixel masks or final artwork exist.
+
 ## Next actions — execute in this order
 
 1. Retrieve the canonical PNG above from GitHub; do not use the latest chat WebP.
