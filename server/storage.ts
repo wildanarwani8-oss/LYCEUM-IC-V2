@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  BackdropPreset,
   LanguageCode,
   MASTER_BLUEPRINTS,
   OFFICIAL_ASSETS,
@@ -10,10 +11,10 @@ import {
   SegmentId,
   SubtitleCue,
   VideoAspectRatio,
-  BackdropPreset,
   VideoProject,
   VideoSegment,
 } from '../src/types/studio.ts';
+import { buildDefaultTrioScene } from '../src/types/trio.ts';
 import { writeSubtitleFiles } from './audioEngine.ts';
 
 export const APP_ROOT = process.cwd();
@@ -70,7 +71,8 @@ export function resolvePublicAssetFile(assetUrl: string): string {
       return candidate;
     }
   }
-  return path.resolve(APP_ROOT, OFFICIAL_ASSETS.portrait.replace(/^\/+/, ''));
+  const fallbackRel = OFFICIAL_ASSETS.portraitFallback.replace(/^\/+/, '');
+  return path.resolve(APP_ROOT, fallbackRel);
 }
 
 export function computeFileHash(filePath: string): string {
@@ -218,6 +220,7 @@ export function createEmptyQualityReport(): QualityReport {
       { id: 'qc-sub-t', category: 'subtitle_timing', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting subtitle timing check' },
       { id: 'qc-sub-s', category: 'subtitle_safe_area', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting safe area check' },
       { id: 'qc-char', category: 'character_consistency', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting reference check' },
+      { id: 'qc-trio', category: 'trio_consistency', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting Trio character & dialogue check' },
       { id: 'qc-dur', category: 'segment_duration', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting segment duration check' },
       { id: 'qc-frm', category: 'frame_completeness', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting frame count decode check' },
       { id: 'qc-res', category: 'video_resolution', scope: 'full', status: 'NOT_VERIFIED', measuredValue: '-', detail: 'Awaiting ffprobe check' },
@@ -315,6 +318,7 @@ export function buildInitialProject(params: {
       showSlideCard: true,
       presenterPosition: aspectRatio === '9:16' ? 'center' : 'left',
     },
+    trioScene: buildDefaultTrioScene(id, params.subject, params.videoLanguage, targetDurationSec, backdrop),
     render: emptyRenderArtifact(),
   });
 
@@ -368,7 +372,7 @@ export function buildInitialProject(params: {
         openingBullets,
         15,
         true,
-        'sky_studio',
+        'knowledge_library',
       ),
       main: makeSegment(
         'main',
@@ -378,7 +382,7 @@ export function buildInitialProject(params: {
         mainBullets,
         30,
         false,
-        'frost_classroom',
+        'science_lab',
       ),
       closing: makeSegment(
         'closing',
@@ -392,7 +396,7 @@ export function buildInitialProject(params: {
         ],
         15,
         true,
-        'navy_academic',
+        'history_gallery',
       ),
     },
     fullRender: {
@@ -418,6 +422,33 @@ export function buildInitialProject(params: {
   };
 }
 
+function hydrateProjectDefaults(parsed: VideoProject): VideoProject {
+  if (!parsed.aspectRatio) parsed.aspectRatio = '16:9';
+  (['opening', 'main', 'closing'] as SegmentId[]).forEach((segId) => {
+    const seg = parsed.segments[segId];
+    if (!seg) return;
+    if (!seg.trioScene) {
+      seg.trioScene = buildDefaultTrioScene(
+        segId,
+        parsed.subject,
+        parsed.videoLanguage,
+        seg.targetDurationSec,
+        seg.animation?.backdrop,
+      );
+    } else if (!seg.trioScene.presentationProps) {
+      const def = buildDefaultTrioScene(
+        segId,
+        parsed.subject,
+        parsed.videoLanguage,
+        seg.targetDurationSec,
+        seg.animation?.backdrop,
+      );
+      seg.trioScene.presentationProps = def.presentationProps;
+    }
+  });
+  return parsed;
+}
+
 export function listProjects(): VideoProject[] {
   ensureStorageDirs();
   const entries = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true });
@@ -428,8 +459,7 @@ export function listProjects(): VideoProject[] {
     if (fs.existsSync(jsonPath)) {
       try {
         const raw = fs.readFileSync(jsonPath, 'utf-8');
-        const parsed = JSON.parse(raw) as VideoProject;
-        if (!parsed.aspectRatio) parsed.aspectRatio = '16:9';
+        const parsed = hydrateProjectDefaults(JSON.parse(raw) as VideoProject);
         projects.push(parsed);
       } catch {
         // Ignore corrupted project folder
@@ -458,8 +488,7 @@ export function getProject(projectId: string): VideoProject | null {
   const dir = resolveSafeProjectDir(projectId);
   const jsonPath = resolveSafeSubpath(dir, 'project.json');
   if (!fs.existsSync(jsonPath)) return null;
-  const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf-8')) as VideoProject;
-  if (!parsed.aspectRatio) parsed.aspectRatio = '16:9';
+  const parsed = hydrateProjectDefaults(JSON.parse(fs.readFileSync(jsonPath, 'utf-8')) as VideoProject);
   return parsed;
 }
 
