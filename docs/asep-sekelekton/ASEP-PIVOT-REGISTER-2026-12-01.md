@@ -58,3 +58,21 @@ This is a comparison of draft metadata against visible path-origin cues, not the
 | Lower jaw hinge midpoint | 300,282 | midpoint of hinge markers (235,280) and (365,280) = 300,280 | 2.0 | HOLD — mismatch |
 
 These deltas are reproducible coordinate comparisons from the checked-in vector source. They are not independent measurements from a canonical rendered reference, and must not be used to approve pivots. The upper-leg left metadata mismatch is particularly significant. Leave all runtime pivot values unapproved until independent reference-based measurements are captured.
+
+
+## Coordinate overlay and candidate correction set — 2026-12-01
+Overlay asset: `public/assets/characters/asep-sekelekton/asep-pivot-coordinate-overlay.svg`.
+- Amber markers label all 38 current `data-pivot` metadata coordinates.
+- Cyan markers show six candidate geometry-origin corrections; dashed lines connect each current metadata coordinate to its candidate.
+- The overlay is a transparent coordinate guide to inspect over the source SVG, not a measurement certificate.
+
+| Group | Existing metadata | Candidate geometry anchor | Difference |
+|---|---:|---:|---:|
+| `arm-left-upper` | 190,350 | 190,330 | 20.0 |
+| `arm-right-upper` | 410,350 | 410,330 | 20.0 |
+| `sleeve-left-upper` | 190,350 | 190,330 | 20.0 |
+| `sleeve-right-upper` | 410,350 | 410,330 | 20.0 |
+| `leg-left-upper` | 300,635 | 245,625 | 55.9 |
+| `leg-right-upper` | 355,635 | 355,625 | 10.0 |
+
+These candidate corrections are used only by the isolated draft renderer to make rotation experiments anatomically closer to the visible path origins. They are still provisional and must not be written back as approved SVG metadata or production pivots. Two independent measurement passes remain pending for every pivot.
