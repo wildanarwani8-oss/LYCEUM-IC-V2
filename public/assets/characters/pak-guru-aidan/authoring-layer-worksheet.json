@@ -376,5 +376,153 @@
       "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
       "role": "unchanged archived supporting reference; not active canonical authority"
     }
+  },
+  "visual_source_audit": {
+    "audit_report": "docs/PAK-GURU-AIDAN-VISUAL-SOURCE-AND-PSD-PREP-2026-12-01.md",
+    "audited_at": "2026-12-01",
+    "candidate_A": {
+      "file": "Pak Guru Aidan - Provisional Raster Master 1800x2400 2026-12-01.png",
+      "sha256": "b32b1ad5d1697268891e7b8593c6c9528140418833da712b30b9818c7a6aa92e",
+      "dimensions": [
+        1800,
+        2400
+      ],
+      "mode": "RGBA",
+      "alpha_bbox": [
+        521,
+        18,
+        1332,
+        2371
+      ],
+      "partial_alpha_pixels": 42741,
+      "decision": "preserve_as_alternate_provisional_not_approved"
+    },
+    "candidate_B": {
+      "file": "Pak Guru Aidan - Likeness Revision Provisional Master 1800x2400 2026-12-01.png",
+      "sha256": "7d92f87a69084990169015cf8e75fb77593badba77d0accf43f0a07b2f0fb5c9",
+      "dimensions": [
+        1800,
+        2400
+      ],
+      "mode": "RGBA",
+      "alpha_bbox": [
+        520,
+        11,
+        1328,
+        2371
+      ],
+      "partial_alpha_pixels": 55176,
+      "decision": "recommended_for_next_correction_pass_only_not_approved"
+    },
+    "canonical_pair": {
+      "status": "co_equal_owner_approved_immutable",
+      "pointing": {
+        "filename": "Poster Karakter Kelas Santai Pak Guru Aidan.png",
+        "sha256": "00ecfac25e1b6180216b70c84eb7813fab548705679608c2d5f6f4123e706c75",
+        "dimensions": [
+          1672,
+          941
+        ]
+      },
+      "arms_crossed": {
+        "filename": "Poster Karakter Kelas Santai Pak Guru Aidan(1).png",
+        "sha256": "ba2e47b2a3cf399132f689cdd98af22a67e3a7a5bf711fec9a2b3587d843bfbc",
+        "dimensions": [
+          1672,
+          941
+        ]
+      }
+    },
+    "ceo_approval_required": true,
+    "final_art_approved": false
+  },
+  "coordinate_convention_review": {
+    "status": "blocking_before_export",
+    "recommendation": "character_anatomical_left_right",
+    "finding": "Existing worksheet assigns pointing arm to IDs ending/starting left and hanging watch arm to right. In the frontal pointing view, pointing arm is character-right (viewer-left); watch/hanging arm is character-left (viewer-right).",
+    "rule": "Do not silently rename IDs. Check runtime rig schema and validators; then consistently migrate IDs or formally document viewer-side convention before PSD authoring/export."
+  },
+  "hidden_anatomy_reconstruction_plan": [
+    {
+      "area": "head-and-hair",
+      "tasks": [
+        "complete scalp/forehead beneath hair",
+        "rebuild ears and temples beneath hair/glasses"
+      ],
+      "qc": "no gaps during head turn"
+    },
+    {
+      "area": "face-overlays",
+      "tasks": [
+        "continuous face base beneath brows, eyes, glasses, nose, mouth and facial hair"
+      ],
+      "qc": "no holes during blink/viseme swaps"
+    },
+    {
+      "area": "neck-and-collar",
+      "tasks": [
+        "extend neck beneath jaw and shirt collar"
+      ],
+      "qc": "no neck gap during head turns"
+    },
+    {
+      "area": "shoulders-and-jacket",
+      "tasks": [
+        "continuous torso and jacket-back beneath shoulder caps and sleeves"
+      ],
+      "qc": "no holes during shoulder rotation"
+    },
+    {
+      "area": "upper-arms-and-elbows",
+      "tasks": [
+        "extend sleeves beneath shoulder seams",
+        "overlap forearms at elbows"
+      ],
+      "qc": "no elbow gaps at test angles"
+    },
+    {
+      "area": "forearms-and-wrists",
+      "tasks": [
+        "extend forearm/sleeve beneath cuffs",
+        "hand overlaps cuff; watch attached to correct anatomical wrist"
+      ],
+      "qc": "no wrist gap or watch drift"
+    },
+    {
+      "area": "hands",
+      "tasks": [
+        "reconstruct palm/finger bases beneath pointing and open-hand variants"
+      ],
+      "qc": "no clipped fingers or seams during pose swap"
+    },
+    {
+      "area": "torso-and-vest",
+      "tasks": [
+        "extend torso beneath shirt, vest, lapels and arms"
+      ],
+      "qc": "arm movement never exposes transparent holes"
+    },
+    {
+      "area": "hips-and-jacket-hem",
+      "tasks": [
+        "reconstruct pelvis and upper thighs beneath jacket hem"
+      ],
+      "qc": "no gaps during torso/hip movement"
+    },
+    {
+      "area": "legs",
+      "tasks": [
+        "extend both trouser legs through concealed upper thighs and knees"
+      ],
+      "qc": "continuous silhouette during leg rotation"
+    }
+  ],
+  "production_preparation_status": {
+    "final_master": "not_approved",
+    "editable_24_layer_psd": "not_created",
+    "reconstructed_hidden_anatomy": "plan_prepared_artwork_not_created",
+    "aligned_24_png_exports": "not_created",
+    "pivots": "not_measured",
+    "runtime_manifest": "not_created"
   }
 }
