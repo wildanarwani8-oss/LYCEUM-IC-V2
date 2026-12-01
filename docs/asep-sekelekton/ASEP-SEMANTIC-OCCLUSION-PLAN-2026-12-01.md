@@ -127,3 +127,37 @@ This document is an authoring plan, not a pixel-accurate occlusion map and not a
 | MASTER handoff | HOLD |
 
 No Pak Guru Aidan or Kristoper assets were modified.
+
+## Timeline checkpoint — 2026-12-01 (latest continuation)
+Recorded after the latest attempted execution, preserving the exact stop point:
+- 10:44:18Z — branch checkpoint `01dfb8b2d227c250c8513e127e954c6c352c01aa` verified on `ainun/phase-2-integration`; this was the current HEAD at time of recording.
+- Canonical source was re-materialized locally at `/mnt/data/asep-work/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png`; byte size 3,662,557 and SHA-256 matches the locked canonical hash above.
+- Local processing capabilities checked: ImageMagick, Pillow, OpenCV and NumPy available; `psd_tools` and GIMP unavailable.
+- Asep panel inspection image was opened and visually checked. Hero pose, neutral turnaround and four head/expression studies are visible in the canonical panel.
+- Attempted provisional hero-contour extraction through the user-visible Python processing service; execution was rejected by service rate limiting. No contour PNG, alpha validation image, semantic layer, or PSD was produced by that attempt.
+- A previous reference-study PSD exists at `/mnt/data/asep-native-stage/ASEP_REFERENCE_LAYER_STUDY.psd` (SHA-256 `21c61bba1ec6743e07ede80a1c40e683c7bc657fe53d2f4f481442b14dfbd161`); it is only a reference study/source-plate file, not a semantic layer master.
+
+### Exact resume point
+1. Use the local container/Python route (Pillow + OpenCV + NumPy) as the next available image-processing path; do not retry the rate-limited user-visible Python service in the same request cycle.
+2. Re-inspect the hero-pose ROI against the canonical sheet, then create a clearly labelled provisional hero contour mask/cutout only if the extracted silhouette is visually sound.
+3. Verify the output file actually exists; check 1536×1024 canvas, RGBA mode, alpha-zero exterior, nonzero-alpha bounds/count, SHA-256, and light/dark edge composites. Open and inspect the result before reporting it.
+4. Treat this as contour proof only. Do not call it anatomy/costume separation. Semantic segmentation, reconstructed occluded areas, validated alpha, PSD authoring, pivots and renderer migration remain pending.
+5. If a genuine layered PSD cannot be authored and reopened/verified with available tooling, report that limitation and keep PSD/master gate on HOLD. Do not relabel the reference-study PSD as production.
+6. Do not modify Pak Guru Aidan or Kristoper. Do not change canonical references. Keep MASTER HOLD until all production QC gates pass.
+
+### Latest gate status
+| Deliverable | Status |
+|---|---|
+| Current branch HEAD verified | PASS — `01dfb8b2d227c250c8513e127e954c6c352c01aa` |
+| Canonical source locally available and hash matched | PASS |
+| Asep panel visually inspected | PASS |
+| Provisional hero contour extraction | BLOCKED — user-visible processing service rate limit; no output created |
+| Local container processing route | AVAILABLE — next execution path |
+| Pixel-derived contour proof | NOT CREATED |
+| Anatomy/costume semantic layers | NOT CREATED |
+| Alpha edge validation | NOT DONE |
+| Editable semantic PSD master | NOT CREATED |
+| Pivot validation / renderer migration | NOT DONE |
+| MASTER handoff | HOLD |
+
+This checkpoint records the actual timeline and must be used as the continuation anchor. Do not restart source discovery or ask for re-upload.
