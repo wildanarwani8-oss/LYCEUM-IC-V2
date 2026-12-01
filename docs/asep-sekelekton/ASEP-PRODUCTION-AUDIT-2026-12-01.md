@@ -1,0 +1,61 @@
+# Asep Sekelekton — Production Audit
+Date: 2026-12-01
+Project scope: Asep Sekelekton only. Pak Guru Aidan and Kristoper are explicitly out of scope.
+
+## Repository baseline
+- Repository: `wildanarwani8-oss/LYCEUM-IC-V2`
+- Working branch: `ainun/phase-2-integration`
+- Latest repository commit observed during this audit: `bfa39992aa716bca769d7059b05619193fe1e41c`
+- Canonical source inspected: `public/assets/characters/asep-sekelekton/asep-sekelekton-front.svg`
+- Source blob SHA: `d81c9801a2aa6401e4c6730bb41893431376df84`
+- Source canvas: SVG viewBox `0 0 600 900`
+
+## Verified baseline facts
+The source SVG contains seven top-level semantic groups:
+1. `legs`
+2. `arms`
+3. `ribcage`
+4. `tuxedo`
+5. `skull`
+6. `jaw`
+7. `bowtie`
+
+The artwork depicts an ivory skeleton wearing a dark navy tuxedo, a light shirt front, and a red bowtie. The existing runtime loader expects the seven group IDs above. The existing motion code provides prototype bob/head-tilt/appendage-swing/jaw-open behavior.
+
+## Production gate status
+| Gate | Status | Evidence / reason |
+|---|---|---|
+| Source SVG baseline located | PASS | Exact repository path and blob SHA recorded above |
+| Seven-group SVG structure | PASS | Source XML inspected; IDs listed above |
+| Existing runtime loader compatibility | PASS (prototype only) | Loader expects the seven IDs |
+| Independent anatomy layers | BLOCKED | Arms and legs are combined groups; no independent upper/lower segments, hands, feet, or articulated fingers |
+| Hidden anatomy / occlusion reconstruction | NOT VERIFIED | Source is a single front-view composite; concealed bone/joint geometry is not established |
+| Tuxedo garment separation | NOT VERIFIED | Tuxedo and ribcage overlap; garment panels/backing are not independently authored |
+| Dual-measured pivots (<=1 px agreement) | NOT DONE | Existing renderer constants are provisional, not independent measurements |
+| Animation stress tests at joint extremes | NOT DONE | Prototype motion helper is not proof of independently articulated geometry |
+| PSD editable master | ABSENT / NOT VERIFIED | No accepted layered PSD was verified |
+| AI editable master | ABSENT / NOT VERIFIED | No accepted Illustrator master was verified |
+| CDR editable master | ABSENT / NOT VERIFIED | No accepted CorelDRAW master was verified |
+| Transparent PNG part exports | NOT DONE | No production part-export set was verified |
+| Full visual + technical QC | HOLD | Upstream anatomy, pivot, master, and export gates remain open |
+| MASTER handoff | HOLD | Must remain on hold until all required gates pass |
+
+## Production constraints
+- PSD, AI, and CDR are the required editable production-master formats.
+- PNG is only for transparent part exports and previews; it is not the editable master.
+- Preserve the approved Asep identity, skeletal proportions, tuxedo, navy/ivory/red palette, and distinctive details.
+- Do not alter Pak Guru Aidan or Kristoper.
+- Do not mark QC accepted or hand off to MASTER until every required gate has evidence and passes.
+
+## Next executable work
+1. Establish and inspect the canonical full-resolution Asep reference(s) available in the repository before redrawing concealed geometry.
+2. Author genuinely independent semantic parts: skull/cranium, jaw/teeth, neck, ribcage, pelvis, left/right upper arms, left/right forearms, left/right hands, tuxedo jacket fronts/back, shirt, bowtie, left/right upper legs, left/right lower legs, and left/right feet/shoes.
+3. Reconstruct hidden anatomy behind garment and limb overlaps; do not crop the flattened composite into fake independent parts.
+4. Establish pivot coordinates with two independent measurements and retain evidence; require <=1 px agreement.
+5. Build PSD, AI, and CDR masters, then export transparent PNG parts/previews from those masters.
+6. Validate alpha, canvas registration, layer semantics, pivots, occlusion, silhouette, clipping, joint extremes, and export/master parity.
+7. Only after all gates pass, publish the verified asset set and handoff evidence to MASTER.
+
+## Status
+**PROTOTYPE BASELINE VERIFIED — PRODUCTION ART NOT YET ACCEPTED — MASTER HANDOFF HOLD.**
+This audit records the actual inspected state; it does not claim that production layers, editable masters, exports, or final QC have been completed.
