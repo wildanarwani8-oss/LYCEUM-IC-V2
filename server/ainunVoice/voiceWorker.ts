@@ -53,6 +53,9 @@ async function executeJobInternal(jobId: string): Promise<{ job: VoiceJob; proje
     }
 
     await assertProviderCallable(initialJob.providerId, { allowExperimentalBenchmark: false });
+    if (initialJob.providerId !== 'gemini_tts' && initialJob.providerId !== 'espeak_local') {
+      throw new Error(`Provider "${initialJob.providerId}" is not supported by the AINUN voice worker.`);
+    }
 
     const projectDir = resolveSafeProjectDir(project.id);
     const audioDir = resolveSafeSubpath(projectDir, 'audio');
