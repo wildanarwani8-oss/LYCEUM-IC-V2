@@ -2,7 +2,7 @@ import { SegmentId, VideoProject } from '../../src/types/studio.ts';
 import { computeScriptAudioHash } from '../audioEngine.ts';
 import { getProject } from '../storage.ts';
 import { enqueueVoiceJob, getQueueSummary, getVoiceJob, listVoiceJobs } from './jobQueue.ts';
-import { assertProviderCallable, getRegisteredProviders } from './providerRegistry.ts';
+import { assertProviderCallable, getRegisteredProviders, isMeteredGeminiTtsExplicitlyApproved } from './providerRegistry.ts';
 import { AinunVoiceStatusPayload, TtsProviderId, VoiceJob } from './types.ts';
 import { getLatestRegressionReport, listBenchmarkRuns } from './voiceBenchmark.ts';
 import { scheduleWorkerJob } from './voiceWorker.ts';
@@ -13,18 +13,11 @@ export async function dispatchVoiceJob(params: {
   providerId?: TtsProviderId;
 }): Promise<{ job: VoiceJob; completion: Promise<{ job: VoiceJob; project: VideoProject }> }> {
   const project = getProject(params.projectId);
-  if (!project) {
-    throw new Error(`Project "${params.projectId}" not found.`);
-  }
+  if (!project) throw new Error(`Project "${params.projectId}" not found.`);
   const segment = project.segments[params.segmentId];
-  if (!segment) {
-    throw new Error(`Segment "${params.segmentId}" not found.`);
-  }
-  if (!segment.script.trim()) {
-    throw new Error('Segment script is empty. Enter dialogue before generating narration.');
-  }
+  if (!segment) throw new Error(`Segment "${params.segmentId}" not found.`);
+  if (!segment.script.trim()) throw new Error('Segment script is empty. Enter dialogue before generating narration.');
 
-  // Gemini remains production adapter under FREE-FIRST policy
   const providerId: TtsProviderId = params.providerId ?? 'gemini_tts';
   await assertProviderCallable(providerId, { allowExperimentalBenchmark: false });
 
@@ -55,9 +48,10 @@ export async function synthesizeSegmentAndWait(params: {
 
 export async function getAinunVoiceStatus(): Promise<AinunVoiceStatusPayload> {
   const providers = await getRegisteredProviders();
+  const active = providers.find((provider) => provider.id === 'gemini_tts' && provider.enabled);
   return {
     freeFirstEnforced: true,
-    activeProductionProvider: 'gemini_tts',
+    activeProductionProvider: active?.id ?? null,
     providers,
     queueSummary: getQueueSummary(),
     recentJobs: listVoiceJobs(20),
