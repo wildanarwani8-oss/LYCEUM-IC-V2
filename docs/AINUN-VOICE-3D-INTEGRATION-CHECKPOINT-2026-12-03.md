@@ -19,7 +19,7 @@
 
 ## Important limitations
 - No local test/build command was executed in this environment.
-- Initial GitHub Actions trigger gap was traced to the base branch filter. The workflow on `ainun/p0-single-studio-shell` now includes that branch in `pull_request.branches` (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, also visible in PR #18). A fresh PR #19 head update is still required to trigger the workflow; CI remains NOT VERIFIED until a run is observed.
+- CI trigger gap remediation: added `ainun/p0-single-studio-shell` to the base branch `pull_request.branches` filter (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, in PR #18) and added the PR #19 working branch to its own push filter. The first PR #19 CI run exposed `TS2322` in `voiceWorker.ts` because `TtsProviderId` also includes the blocked `paid_cloud_tts`; fixed by explicitly narrowing worker-supported IDs to `gemini_tts` and `espeak_local` (commit `c97959235f1db43911b1887b4a1f0b66b6978c55`). A fresh validation run for that commit is in progress; CI is NOT VERIFIED until it completes successfully.
 - The 3D work is an internal capability probe plus asset validation foundation. It is not yet a file-upload endpoint, production importer, model generator, rigging engine, or animation engine.
 - eSpeak remains experimental and is not promoted to production without language-quality benchmark/QC.
 - With the Rp0 guard active, automated cloud TTS intentionally stops and asks for supplied narration audio or explicit owner approval; this branch does not silently fall back to a metered service.
