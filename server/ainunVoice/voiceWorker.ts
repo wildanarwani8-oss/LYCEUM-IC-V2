@@ -92,7 +92,7 @@ async function executeJobInternal(jobId: string): Promise<{ job: VoiceJob; proje
     const latestProject = getProject(project.id) ?? project;
     const latestSeg = latestProject.segments[initialJob.segmentId];
     latestSeg.audioUrl = `/api/projects/${latestProject.id}/media/audio/${initialJob.segmentId}.wav?v=${Date.now()}`;
-    latestSeg.audioSource = 'gemini_tts';
+    latestSeg.audioSource = initialJob.providerId;
     latestSeg.audioScriptHash = computeScriptAudioHash(
       latestSeg.script,
       latestProject.videoLanguage,
