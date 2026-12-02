@@ -9,14 +9,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { AinunVoicePanel } from './components/AinunVoicePanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
 import { SettingsView } from './components/SettingsModal';
-import { MeshyFreeBridge } from './components/MeshyFreeBridge';
 import { StudioCanvasHandle, StudioCanvasStage } from './components/StudioCanvasStage';
 import { TimelineOverview } from './components/TimelineOverview';
 import { getTimelineSegmentDuration } from './utils/segmentTimeline';
@@ -33,7 +31,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy';
+type ActiveTab = 'studio' | 'timeline' | 'qc' | 'profile' | 'settings';
 
 function rebuildClientSubtitles(
   script: string,
@@ -722,10 +720,8 @@ export default function App() {
               { id: 'studio', label: t.navStudio },
               { id: 'timeline', label: t.navTimeline },
               { id: 'qc', label: t.navQc },
-              { id: 'ainun', label: t.navAinun },
               { id: 'profile', label: t.navProfile },
               { id: 'settings', label: t.navSettings },
-              { id: 'meshy', label: 'Meshy 3D' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
             <button
@@ -762,10 +758,8 @@ export default function App() {
             { id: 'studio', label: t.navStudio },
             { id: 'timeline', label: t.navTimeline },
             { id: 'qc', label: t.navQc },
-            { id: 'ainun', label: t.navAinun },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
-              { id: 'meshy', label: 'Meshy 3D' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
@@ -1174,14 +1168,6 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'ainun' && (
-                <AinunVoicePanel
-                  t={t}
-                  projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
-                  voiceName={activeProject?.segments[activeSegmentId].voiceName ?? 'Charon'}
-                />
-              )}
-
               {activeTab === 'profile' && (
                 <CompanyProfileView
                   project={activeProject}
@@ -1208,7 +1194,6 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'meshy' && <MeshyFreeBridge />}
             </>
           )}
         </main>
