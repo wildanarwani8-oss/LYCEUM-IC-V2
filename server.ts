@@ -6,6 +6,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import express from 'express';
 import { googleDriveRouter } from './server/googleDrive.ts';
+import { getAinunBrainStatus, runAinunBrain } from './server/ainunBrain/orchestrator.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { createServer as createViteServer } from 'vite';
 import {
@@ -18,7 +19,7 @@ import {
 } from './src/types/studio.ts';
 import { buildDefaultTrioScene } from './src/types/trio.ts';
 import {
-  assistScriptWithGemini,
+  // assistScriptWithGemini replaced by AINUN hybrid brain orchestration
   computeScriptAudioHash,
   extractWavAnalysis,
   generateGeminiTtsNarration,
@@ -377,6 +378,11 @@ async function startServer() {
     }
   });
 
+  // AINUN Superbrain hybrid routing status (never exposes credentials)
+  app.get('/api/ainun/brain/status', (_req, res) => {
+    res.json(getAinunBrainStatus());
+  });
+
   // Optional AI script assistance (does not modify locked master blueprints)
   app.post('/api/projects/:id/segments/:segId/script-assist', async (req, res) => {
     try {
@@ -394,13 +400,24 @@ async function startServer() {
         return;
       }
       const instruction = String(req.body?.instruction ?? 'Improve clarity and structured pedagogical flow.');
-      const script = await assistScriptWithGemini({
-        subject: project.subject,
-        gradeLevel: project.gradeLevel,
-        language: project.videoLanguage,
-        currentScript: segment.script,
-        instruction,
+      const languageNames: Record<LanguageCode, string> = {
+        id: 'Bahasa Indonesia', su: 'Basa Sunda', en: 'English', ar: 'Arabic',
+        ja: 'Japanese', ko: 'Korean', ru: 'Russian',
+      };
+      const brainResult = await runAinunBrain({
+        task: 'writing',
+        systemInstruction: 'You are AINUN, the LYCEUM | IX educational script assistant. Preserve factual accuracy, use an engaging educational tone, and return only clean spoken narration prose.',
+        prompt: [
+          'Write or refine a spoken educational narration script for Pak Guru Aidan.',
+          'Topic: ' + project.subject,
+          'Level: ' + project.gradeLevel,
+          'Output language: ' + languageNames[project.videoLanguage],
+          'Instruction: ' + instruction,
+          'Existing script: ' + segment.script,
+          'Use education + entertainment + measured humor + critical thinking. Keep the result suitable for a 20–35 second core lesson segment.',
+        ].join('\\n'),
       });
+      const script = brainResult.text;
       segment.script = script;
       const baseDur = segment.actualAudioDurationSec ?? segment.targetDurationSec;
       segment.subtitles = buildAutoSubtitles(

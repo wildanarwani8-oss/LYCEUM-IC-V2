@@ -34,7 +34,8 @@
     "test:aidan-psd-visual-qc": "bun run scripts/test-aidan-psd-visual-qc.ts",
     "validate:aidan-side-adapter": "bun run scripts/validate-aidan-side-adapter.ts",
     "validate:asep-svg-rig": "bun run scripts/validate-asep-svg-rig.ts",
-    "validate:asep-articulation-renderer": "bun run scripts/validate-asep-articulation-renderer.ts"
+    "validate:asep-articulation-renderer": "bun run scripts/validate-asep-articulation-renderer.ts",
+    "validate:ainun-brain": "bun run scripts/validate-ainun-brain.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
