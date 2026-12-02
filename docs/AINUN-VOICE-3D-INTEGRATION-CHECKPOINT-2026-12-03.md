@@ -14,13 +14,16 @@
 - Voice worker stores the actual provider ID as the segment audio source; `espeak_local` is included in the audio-source type.
 - Added an internal 3D capability adapter and `GET /api/ainun/3d/status`.
 - The adapter detects local Blender and Assimp availability, reports Meshy API as unavailable, and explicitly reports text-to-3D, auto-rigging, and auto-animation as unavailable until implemented.
-- Added bounded GLB/glTF/OBJ/FBX format recognition and basic signature/size validation (100 MiB default intake ceiling).
+- Added bounded GLB/glTF/OBJ/FBX format recognition and basic signature/size validation.
+- Added an internal project-scoped 3D asset intake API: `POST /api/projects/:id/3d-assets`, `GET /api/projects/:id/3d-assets`, and `GET /api/projects/:id/3d-assets/:assetId`.
+- Intake accepts base64 data URLs with strict MIME/extension checks, canonical base64 validation, signature checks, and a 40 MiB raw-file limit (chosen to fit the existing 60 MB JSON parser limit). Files are stored under each project's ignored `storage/projects/<projectId>/3d-assets/` directory with a SHA-256 manifest; filenames are generated server-side.
+- Added validator fixtures for valid GLB data URL decoding and rejection of unsupported extensions, MIME mismatch, malformed base64, and file-format mismatch. CI now runs this validator.
 - Added `bun run validate:ainun-production-guards` for policy and asset-validation fixtures.
 
 ## Important limitations
 - No local test/build command was executed in this environment.
-- CI trigger gap remediation: added `ainun/p0-single-studio-shell` to the base branch `pull_request.branches` filter (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, in PR #18) and added the PR #19 working branch to its own push filter. The first PR #19 CI run exposed `TS2322` in `voiceWorker.ts` because `TtsProviderId` also includes the blocked `paid_cloud_tts`; fixed by explicitly narrowing worker-supported IDs to `gemini_tts` and `espeak_local` (commit `c97959235f1db43911b1887b4a1f0b66b6978c55`). A fresh validation run for that commit is in progress; CI is NOT VERIFIED until it completes successfully.
-- The 3D work is an internal capability probe plus asset validation foundation. It is not yet a file-upload endpoint, production importer, model generator, rigging engine, or animation engine.
+- CI trigger gap remediation: added `ainun/p0-single-studio-shell` to the base branch `pull_request.branches` filter (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, in PR #18) and the PR #19 branch to its push filter. The initial CI run exposed `TS2322` in `voiceWorker.ts` because the provider union includes blocked `paid_cloud_tts`; the worker now narrows executable IDs to `gemini_tts` and `espeak_local` (commit `c97959235f1db43911b1887b4a1f0b66b6978c55`). Full CI and production build passed on checkpoint commit `93aa2e2c482141bc4556b0c56dac28cf1c479d5b` (run https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46960741448). The new 3D intake implementation and validator additions were committed after that successful run and require a fresh CI run.
+- The 3D upload endpoint is a safe intake/storage foundation only. It does not yet deeply parse imported model graphs, resolve external dependencies, execute Blender/Assimp, generate models, rig characters, or animate them. No archive extraction is performed.
 - eSpeak remains experimental and is not promoted to production without language-quality benchmark/QC.
 - With the Rp0 guard active, automated cloud TTS intentionally stops and asks for supplied narration audio or explicit owner approval; this branch does not silently fall back to a metered service.
 
@@ -31,8 +34,8 @@
 - Existing Studio remains the user-facing workspace; no new panel/tab was added.
 
 ## Next actions
-1. Run the new validator, TypeScript lint, and production build in CI or an authorized local checkout.
-2. Fix any reported compile/test regressions.
-3. Extend the 3D adapter with safe asset intake/storage and actual local Blender/Assimp execution only after engine availability is verified.
+1. Run CI after the new 3D intake implementation and tests; fix any reported compile/test regressions.
+2. Add deep model inspection and reference-dependency policy before allowing Blender/Assimp to open uploaded assets.
+3. Verify local Blender/Assimp availability in the target runtime before adding actual processing jobs.
 4. Benchmark local TTS for Indonesian and other required languages before production promotion.
 5. Keep PR #19 draft until validation is complete; do not merge without explicit CEO approval.
