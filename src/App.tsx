@@ -424,92 +424,118 @@ export default function App() {
     }
   };
 
+  // AINUN Production Orchestrator — one-click FREE-FIRST production pipeline.
+  // Browser canvas remains the frame producer; existing server workers handle TTS, FFmpeg render and QC.
   const handleRenderAllSegments = async () => {
     if (!activeProject) return;
     const projectId = activeProject.id;
     const segmentOrder: SegmentId[] = ['opening', 'main', 'closing'];
-    const missingAudio = segmentOrder.filter((segmentId) => !activeProject.segments[segmentId].audioUrl);
-    if (missingAudio.length > 0) {
-      setBanner({
-        type: 'error',
-        message: `Audio narasi belum tersedia untuk: ${missingAudio.join(', ')}. Lengkapi audio ketiga segmen sebelum render antrean.`,
-      });
-      return;
-    }
     setBanner(null);
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
-    setBusyAction('render:all');
-    setRenderProgress(0);
+    setActiveTab('studio');
+    setBusyAction('production:all');
+    setRenderProgress(2);
 
-    const failures: string[] = [];
     try {
-      if (!stageRef.current) {
-        setActiveTab('studio');
-        for (let attempt = 0; attempt < 20 && !stageRef.current; attempt += 1) {
-          await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
-        }
-      }
-      if (!stageRef.current) {
-        throw new Error('Studio canvas belum siap. Buka tab Studio Video lalu coba lagi.');
-      }
-
+      // Persist the exact editor snapshot before any production worker reads it.
       const saveResp = await fetch(`/api/projects/${projectId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(activeProject),
       });
       const saveData = await saveResp.json();
-      if (!saveResp.ok) throw new Error(saveData.error || 'Failed to save project before rendering.');
-      if (saveData.project) replaceProjectInList(saveData.project);
+      if (!saveResp.ok) throw new Error(saveData.error || 'Failed to save project before production.');
+      let projectSnapshot: VideoProject = saveData.project;
+      replaceProjectInList(projectSnapshot);
+      setRenderProgress(8);
 
+      // Generate only missing narration; never overwrite audio the user already supplied.
+      const missingAudio = segmentOrder.filter(
+        (segmentId) => !projectSnapshot.segments[segmentId].audioUrl,
+      );
+      for (const [index, segmentId] of missingAudio.entries()) {
+        const segment = projectSnapshot.segments[segmentId];
+        if (!segment.script.trim()) {
+          throw new Error(`Naskah ${segmentId} masih kosong. Lengkapi naskah sebelum produksi.`);
+        }
+        const ttsResp = await fetch(`/api/projects/${projectId}/segments/${segmentId}/tts`, {
+          method: 'POST',
+        });
+        const ttsData = await ttsResp.json();
+        if (!ttsResp.ok) {
+          throw new Error(ttsData.error || `AINUN Voice gagal membuat narasi ${segmentId}.`);
+        }
+        projectSnapshot = ttsData.project;
+        replaceProjectInList(projectSnapshot);
+        setRenderProgress(10 + Math.round(((index + 1) / missingAudio.length) * 20));
+      }
+      if (missingAudio.length === 0) setRenderProgress(30);
+
+      // Allow React to commit the latest project/audio state before exporting canvas frames.
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      if (!stageRef.current) {
+        throw new Error('Studio Canvas belum siap. Pastikan Studio Video sudah terbuka lalu coba lagi.');
+      }
+
+      // Produce and render each segment in order. Any failure blocks full-video assembly.
       for (const [index, segmentId] of segmentOrder.entries()) {
-        try {
-          let frameBatch: { batchId: string; fps: number } | null = null;
-          if (stageRef.current) {
-            frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) => {
-              setRenderProgress(Math.round(((index + pct / 100) / segmentOrder.length) * 100));
-            });
-          }
-
-          const resp = await fetch(`/api/projects/${projectId}/segments/${segmentId}/render`, {
+        const frameBatch = await stageRef.current.exportSegmentFrames(segmentId, (pct) => {
+          setRenderProgress(30 + Math.round(((index + pct / 100) / segmentOrder.length) * 52));
+        });
+        const renderResp = await fetch(
+          `/api/projects/${projectId}/segments/${segmentId}/render`,
+          {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(frameBatch ? { batchId: frameBatch.batchId, fps: frameBatch.fps } : {}),
-          });
-          const data = await resp.json();
-          if (data.project) replaceProjectInList(data.project);
-          if (!resp.ok) throw new Error(data.error || 'Segment rendering failed.');
-        } catch (error) {
-          failures.push(
-            `${segmentId}: ${error instanceof Error ? error.message : 'Unknown render error.'}`,
-          );
-        } finally {
-          setRenderProgress(Math.round(((index + 1) / segmentOrder.length) * 100));
+            body: JSON.stringify({ batchId: frameBatch.batchId, fps: frameBatch.fps }),
+          },
+        );
+        const renderData = await renderResp.json();
+        if (renderData.project) {
+          projectSnapshot = renderData.project;
+          replaceProjectInList(projectSnapshot);
         }
+        if (!renderResp.ok) {
+          throw new Error(renderData.error || `Render segmen ${segmentId} gagal.`);
+        }
+        setRenderProgress(30 + Math.round(((index + 1) / segmentOrder.length) * 55));
       }
 
-      if (failures.length > 0) {
-        setBanner({
-          type: 'error',
-          message: `Render antrean selesai, tetapi ${failures.length} segmen gagal: ${failures.join(' | ')}`,
-        });
-      } else {
-        setBanner({
-          type: 'info',
-          message: 'Opening, Materi Utama, dan Closing berhasil dirender. Kamu dapat melanjutkan ke Render Full Video.',
-        });
+      // Assemble final video only after all three segment renders have succeeded.
+      setRenderProgress(88);
+      const fullResp = await fetch(`/api/projects/${projectId}/render-full`, { method: 'POST' });
+      const fullData = await fullResp.json();
+      if (fullData.project) {
+        projectSnapshot = fullData.project;
+        replaceProjectInList(projectSnapshot);
       }
+      if (!fullResp.ok) {
+        throw new Error(fullData.error || 'Perakitan Full Video gagal.');
+      }
+
+      // Run the final explicit QC pass and expose its verified project report.
+      setRenderProgress(96);
+      const qcResp = await fetch(`/api/projects/${projectId}/qc/verify`, { method: 'POST' });
+      const qcData = await qcResp.json();
+      if (qcData.project) replaceProjectInList(qcData.project);
+      if (!qcResp.ok) throw new Error(qcData.error || 'Pemeriksaan kualitas akhir gagal.');
+
+      setRenderProgress(100);
+      setBanner({
+        type: 'info',
+        message: 'Produksi AINUN selesai: narasi yang diperlukan dibuat, tiga segmen dirender, Full Video dirakit, dan pemeriksaan QC dijalankan.',
+      });
     } catch (error) {
       setBanner({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Render queue failed.',
+        message: error instanceof Error ? error.message : 'Produksi otomatis AINUN gagal.',
       });
     } finally {
       setBusyAction(null);
-      window.setTimeout(() => setRenderProgress(0), 900);
+      window.setTimeout(() => setRenderProgress(0), 1200);
     }
   };
 
