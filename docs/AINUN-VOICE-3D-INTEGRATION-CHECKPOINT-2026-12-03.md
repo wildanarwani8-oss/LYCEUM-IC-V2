@@ -22,7 +22,7 @@
 
 ## Important limitations
 - No local test/build command was executed in this environment; validation was performed by GitHub Actions.
-- CI trigger gap remediation: added `ainun/p0-single-studio-shell` to the base branch `pull_request.branches` filter (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, in PR #18) and the PR #19 branch to its push filter. The initial CI run exposed `TS2322` in `voiceWorker.ts` because the provider union includes blocked `paid_cloud_tts`; the worker now narrows executable IDs to `gemini_tts` and `espeak_local` (commit `c97959235f1db43911b1887b4a1f0b66b6978c55`). Full CI and production build passed on commit `1cd75f5bb17fd6c56b240b593f7b906031aaedb0` (PR run https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46962174534), including the new 3D intake validator and strict GLB declared-length check. Windows/Unix engine-discovery portability was added after that run; latest code commit `5462a6d02bc8b11f15760f938dc45a320c67b047` is undergoing a fresh CI run.
+- CI trigger gap remediation: added `ainun/p0-single-studio-shell` to the base branch `pull_request.branches` filter (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, in PR #18) and the PR #19 branch to its push filter. The initial CI run exposed `TS2322` in `voiceWorker.ts` because the provider union includes blocked `paid_cloud_tts`; the worker now narrows executable IDs to `gemini_tts` and `espeak_local` (commit `c97959235f1db43911b1887b4a1f0b66b6978c55`). Full CI and production build passed on commit `1cd75f5bb17fd6c56b240b593f7b906031aaedb0` (PR run https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46962174534), including the new 3D intake validator and strict GLB declared-length check. Windows/Unix engine-discovery portability passed full CI on code commit `5462a6d02bc8b11f15760f938dc45a320c67b047` (run https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46962290136). The latest checkpoint/document commit `79ecaa369ddcfa477e26a7371d78ab8588031fb6` also passed the complete pull-request CI and production build (run https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46962378962).
 - The 3D upload endpoint is a safe intake/storage foundation only. It does not yet deeply parse imported model graphs, resolve external dependencies, execute Blender/Assimp, generate models, rig characters, or animate them. No archive extraction is performed.
 - eSpeak remains experimental and is not promoted to production without language-quality benchmark/QC.
 - With the Rp0 guard active, automated cloud TTS intentionally stops and asks for supplied narration audio or explicit owner approval; this branch does not silently fall back to a metered service.
@@ -34,7 +34,7 @@
 - Existing Studio remains the user-facing workspace; no new panel/tab was added.
 
 ## Next actions
-1. Confirm the fresh CI run for commit `5462a6d02bc8b11f15760f938dc45a320c67b047` succeeds; fix any reported compile/test regressions.
+1. Continue with deep model dependency inspection and execution gating; current CI and production build are green.
 2. Add deep model inspection and reference-dependency policy before allowing Blender/Assimp to open uploaded assets.
 3. Verify local Blender/Assimp availability in the target runtime before adding actual processing jobs.
 4. Benchmark local TTS for Indonesian and other required languages before production promotion.
