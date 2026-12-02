@@ -19,7 +19,6 @@ import {
 } from './src/types/studio.ts';
 import { buildDefaultTrioScene } from './src/types/trio.ts';
 import {
-  // assistScriptWithGemini replaced by AINUN hybrid brain orchestration
   computeScriptAudioHash,
   extractWavAnalysis,
   generateGeminiTtsNarration,
@@ -415,7 +414,7 @@ async function startServer() {
           'Instruction: ' + instruction,
           'Existing script: ' + segment.script,
           'Use education + entertainment + measured humor + critical thinking. Keep the result suitable for a 20–35 second core lesson segment.',
-        ].join('\\n'),
+        ].join('\n'),
       });
       const script = brainResult.text;
       segment.script = script;
