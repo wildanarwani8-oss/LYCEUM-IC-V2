@@ -1,5 +1,6 @@
 import { isMeteredGeminiTtsExplicitlyApproved } from '../server/ainunVoice/providerRegistry.ts';
 import { AINUN_3D_IMPORT_FORMATS, getAinun3DImportFormat, validateAinun3DAsset } from '../server/ainun3d/capability.ts';
+import { decodeAinun3DDataUrl } from '../server/ainun3d/intake.ts';
 
 const original = process.env.AINUN_ALLOW_METERED_GEMINI_TTS;
 try {
@@ -31,6 +32,23 @@ if (!validateAinun3DAsset('model.fbx', utf8('Kaydara FBX Binary')).valid) throw 
 if (validateAinun3DAsset('model.glb', utf8('not a GLB')).valid) throw new Error('Invalid GLB signature was accepted.');
 if (validateAinun3DAsset('model.obj', new Uint8Array(0)).valid) throw new Error('Empty 3D asset was accepted.');
 if (validateAinun3DAsset('model.obj', new Uint8Array(16), 8).valid) throw new Error('Oversized 3D asset was accepted.');
+
+const validGlbDataUrl = `data:model/gltf-binary;base64,${Buffer.from(glb).toString('base64')}`;
+const decodedGlb = decodeAinun3DDataUrl('model.glb', validGlbDataUrl);
+if (decodedGlb.format !== 'glb' || decodedGlb.bytes.byteLength !== glb.byteLength) {
+  throw new Error('Valid GLB data URL was not decoded correctly.');
+}
+for (const [filename, dataUrl] of [
+  ['model.exe', validGlbDataUrl],
+  ['model.glb', 'data:text/html;base64,PHNjcmlwdD4='],
+  ['model.glb', 'data:model/gltf-binary;base64,not-valid-base64!'],
+  ['model.obj', validGlbDataUrl],
+] as const) {
+  let rejected = false;
+  try { decodeAinun3DDataUrl(filename, dataUrl); } catch { rejected = true; }
+  if (!rejected) throw new Error(`Unsafe 3D intake payload was accepted: ${filename}`);
+}
+
 
 
 console.log('AINUN production guards passed: metered TTS is opt-in; 3D format recognition is bounded.');
