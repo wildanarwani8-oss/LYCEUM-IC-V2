@@ -1,8 +1,35 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Upload } from 'lucide-react';
+import { drawBackdrop2D } from '../animation/trio/drawBackdrop2D';
 import { TranslationBundle } from '../i18n/translations';
-import { LandmarkCalibration, OFFICIAL_ASSETS, OFFICIAL_PERSONA, VideoProject } from '../types/studio';
+import { BackdropPreset, LandmarkCalibration, OFFICIAL_ASSETS, OFFICIAL_PERSONA, VideoProject } from '../types/studio';
+import { PRESENTATION_PROP_CATALOG, TRIO_CHARACTER_SPECS, TRIO_VISUAL_REFERENCES } from '../types/trio';
 import { AquilaEmblem } from './AquilaEmblem';
+
+const BackdropPreviewCanvas: React.FC<{ backdrop: BackdropPreset }> = ({ backdrop }) => {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    drawBackdrop2D({
+      ctx,
+      width: canvas.width,
+      height: canvas.height,
+      backdrop,
+      timeSec: 1.5,
+    });
+  }, [backdrop]);
+  return (
+    <canvas
+      ref={ref}
+      width={480}
+      height={270}
+      className="w-full aspect-video object-cover rounded-lg border border-[#d6e6f5] dark:border-[#1f3659]"
+    />
+  );
+};
 
 interface CompanyProfileViewProps {
   project: VideoProject | null;
@@ -87,24 +114,29 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
             </div>
           </section>
 
-          {/* Studio Backdrop Reference Strip */}
+          {/* Studio Backdrop Reference Strip (3 Latar Presentasi Resmi) */}
           <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {t.backdropLabel}
+              {t.backdropLabel} (3 Latar Resmi + 8 Aset Presentasi)
             </h3>
             <div className="grid grid-cols-3 gap-3">
-              {(['sky_studio', 'frost_classroom', 'navy_academic'] as const).map((key) => (
+              {(['science_lab', 'history_gallery', 'knowledge_library'] as const).map((key) => (
                 <div key={key} className="space-y-1.5">
-                  <img
-                    src={OFFICIAL_ASSETS.backdrops[key]}
-                    alt={t.backdropOptions[key]}
-                    referrerPolicy="no-referrer"
-                    className="w-full aspect-video object-cover rounded-lg border border-[#d6e6f5] dark:border-[#1f3659]"
-                  />
-                  <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                  <BackdropPreviewCanvas backdrop={key} />
+                  <p className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
                     {t.backdropOptions[key]}
                   </p>
                 </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {Object.values(PRESENTATION_PROP_CATALOG).map((prop) => (
+                <span
+                  key={prop.type}
+                  className="px-2 py-0.5 rounded-md bg-[#f1f7fd] dark:bg-[#081121] border border-[#d6e6f5] dark:border-[#1f3659] text-[11px] text-slate-700 dark:text-slate-300"
+                >
+                  {prop.name}
+                </span>
               ))}
             </div>
           </section>
@@ -126,7 +158,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
               {!imgError ? (
                 <img
                   src={portraitSrc}
-                  alt="Pak Guru Aidan — LIYCEUM | IX"
+                  alt="Pak Guru Aidan — LYCEUM | IX"
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover object-top"
@@ -237,6 +269,85 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
           </section>
         </div>
       </div>
+
+      {/* Official Trio Cast Specs & 11 Audited Visual References */}
+      <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-6 space-y-5">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            Referensi Visual Resmi Trio Kelas Santai LYCEUM | IX (11 Aset Ter-audit)
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Seluruh 11 gambar referensi disimpan sebagai acuan resmi konsistensi Pak Guru Aidan, Kristoper Asnawi (busana Baduy), dan Asep Sekelekton (tuksedo resmi). Catatan audit teknis: gambar lembar karakter bersifat rata (rgb24 non-alpha), sehingga animasi produksi memakai Rig Hybrid 2D berlapis.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(['aidan', 'kristoper', 'asep'] as const).map((cid) => {
+            const spec = TRIO_CHARACTER_SPECS[cid];
+            return (
+              <div
+                key={cid}
+                className="rounded-lg border border-[#d6e6f5] dark:border-[#1f3659] bg-[#f8fbff] dark:bg-[#081121] p-4 space-y-2"
+              >
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  {spec.name} · <span className="text-sky-600 dark:text-sky-400">{spec.nickname}</span>
+                </div>
+                <ul className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-disc list-inside">
+                  {spec.visualTraits.slice(0, 2).map((tr) => (
+                    <li key={tr}>{tr}</li>
+                  ))}
+                  {spec.costumeRules.slice(0, 2).map((cr) => (
+                    <li key={cr}>{cr}</li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {TRIO_VISUAL_REFERENCES.map((refItem) => (
+            <div
+              key={refItem.id}
+              className="rounded-lg border border-[#e3eef9] dark:border-[#1c3254] bg-[#f9fcff] dark:bg-[#081121] overflow-hidden flex flex-col"
+            >
+              <img
+                src={refItem.url}
+                alt={refItem.label}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full aspect-video object-cover border-b border-[#e3eef9] dark:border-[#1c3254]"
+              />
+              <div className="p-3 space-y-1 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    {refItem.label}
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                    {refItem.note}
+                  </p>
+                </div>
+                <div className="pt-2 flex items-center justify-between text-[10px] font-mono-num text-slate-500 dark:text-slate-400">
+                  <span>{refItem.resolution}</span>
+                  <span
+                    className={
+                      refItem.auditStatus === 'valid_reference'
+                        ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
+                        : 'text-amber-700 dark:text-amber-300 font-semibold'
+                    }
+                  >
+                    {refItem.auditStatus === 'valid_reference'
+                      ? 'REFERENSI RESMI'
+                      : refItem.auditStatus === 'minor_inconsistency'
+                        ? 'CATATAN MINOR'
+                        : 'VARIAN ALTERNATIF'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

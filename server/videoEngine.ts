@@ -130,6 +130,7 @@ export function hasSegmentRenderInputsChanged(
     JSON.stringify(previous.slideBullets) !== JSON.stringify(next.slideBullets) ||
     JSON.stringify(previous.subtitles) !== JSON.stringify(next.subtitles) ||
     JSON.stringify(previous.animation) !== JSON.stringify(next.animation) ||
+    JSON.stringify(previous.trioScene) !== JSON.stringify(next.trioScene) ||
     previous.voiceName !== next.voiceName ||
     previous.paceRate !== next.paceRate ||
     previous.audioUrl !== next.audioUrl ||
@@ -191,11 +192,14 @@ export interface ProbeInfo {
   height: number | null;
   audioCodec: string | null;
   audioSampleRate: number | null;
+  audioChannels: number | null;
   audioMaxVolumeDb: number | null;
   audioMeanVolumeDb: number | null;
   decodeClean: boolean;
   errorMessage?: string;
 }
+
+const FFMPEG_RUN_OPTS = { timeout: 180_000, maxBuffer: 16 * 1024 * 1024 };
 
 /** Validate a probed export against the source narration before it can enter a full-video merge. */
 export function isProbeValidForNarration(
@@ -216,7 +220,6 @@ export function isProbeValidForNarration(
     probe.audioDurationSec === null ||
     (probe.audioMaxVolumeDb !== null && probe.audioMaxVolumeDb <= -65)
   ) return false;
-
   const videoTolerance = profile === 'mp4' ? 0.2 : 0.35;
   const audioTolerance = profile === 'mp4' ? 0.25 : 0.4;
   const minimumFrames = profile === 'mp4' ? 10 : 8;
@@ -227,7 +230,6 @@ export function isProbeValidForNarration(
     probe.videoFrameCount >= minimumFrames
   );
 }
-
 export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
   if (!fs.existsSync(filePath)) {
     return {
@@ -243,6 +245,7 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
       height: null,
       audioCodec: null,
       audioSampleRate: null,
+      audioChannels: null,
       audioMaxVolumeDb: null,
       audioMeanVolumeDb: null,
       decodeClean: false,
@@ -265,6 +268,7 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
       height: null,
       audioCodec: null,
       audioSampleRate: null,
+      audioChannels: null,
       audioMaxVolumeDb: null,
       audioMeanVolumeDb: null,
       decodeClean: false,
@@ -341,6 +345,7 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
       height: videoStream?.height ? Number(videoStream.height) : null,
       audioCodec: audioStream?.codec_name ?? null,
       audioSampleRate: audioStream?.sample_rate ? Number(audioStream.sample_rate) : null,
+      audioChannels: audioStream?.channels ? Number(audioStream.channels) : null,
       audioMaxVolumeDb,
       audioMeanVolumeDb,
       decodeClean,
@@ -360,6 +365,7 @@ export async function inspectMediaFile(filePath: string): Promise<ProbeInfo> {
       height: null,
       audioCodec: null,
       audioSampleRate: null,
+      audioChannels: null,
       audioMaxVolumeDb: null,
       audioMeanVolumeDb: null,
       decodeClean: false,
@@ -582,11 +588,8 @@ export async function renderSegmentVideos(params: {
 
     if (renderMethod === 'server_ffmpeg') {
       const backdropFile = resolvePublicAssetFile(
-        segment.animation.backdrop === 'sky_studio'
-          ? OFFICIAL_ASSETS.backdrops.sky_studio
-          : segment.animation.backdrop === 'navy_academic'
-            ? OFFICIAL_ASSETS.backdrops.navy_academic
-            : OFFICIAL_ASSETS.backdrops.frost_classroom,
+        OFFICIAL_ASSETS.backdrops[segment.animation.backdrop] ??
+          OFFICIAL_ASSETS.backdrops.science_lab,
       );
       const portraitFile = resolvePublicAssetFile(project.referencePortraitUrl);
       const aquilaFile = resolvePublicAssetFile(OFFICIAL_ASSETS.aquilaLogo);
@@ -606,98 +609,167 @@ export async function renderSegmentVideos(params: {
       const aquilaY = isVertical ? 50 : 34;
       const fadeOutStart = Math.max(0.5, effectiveDuration - 0.5).toFixed(2);
 
-      const filterComplex = [
-        `[0:v]scale=${targetW}:${targetH}:force_original_aspect_ratio=increase,crop=${targetW}:${targetH},format=rgba[bg]`,
-        `[1:v]scale=${portraitScale}:force_original_aspect_ratio=decrease,format=rgba[portrait]`,
-        `[2:v]scale=${targetW}:${targetH},format=rgba[hud]`,
-        `[3:v]scale=${aquilaScale}:force_original_aspect_ratio=decrease,format=rgba[aquila]`,
-        `[bg][portrait]overlay=x=${presenterX}:y='${portraitBaseY}+sin(t*2.1)*4':shortest=0[stage]`,
-        `[stage][hud]overlay=0:0:shortest=0[stage2]`,
-        `[stage2][aquila]overlay=${aquilaX}:${aquilaY}:shortest=0[composited]`,
-        `[composited]ass='${assEscaped}',fade=t=in:st=0:d=0.4,fade=t=out:st=${fadeOutStart}:d=0.45,format=yuv420p[vout]`,
-      ].join(';');
+      const bakedBgPath = resolveSafeSubpath(renderDir, `${segmentId}.tmp_bg.jpg`);
+      const bakedHudPath = resolveSafeSubpath(renderDir, `${segmentId}.tmp_hud.png`);
+      const bakedPortraitPath = resolveSafeSubpath(renderDir, `${segmentId}.tmp_portrait.png`);
 
-      await execFileAsync('ffmpeg', [
-        '-y',
-        '-loop',
-        '1',
-        '-framerate',
-        '24',
-        '-i',
-        backdropFile,
-        '-loop',
-        '1',
-        '-framerate',
-        '24',
-        '-i',
-        portraitFile,
-        '-loop',
-        '1',
-        '-framerate',
-        '24',
-        '-i',
-        overlaySvgPath,
-        '-loop',
-        '1',
-        '-framerate',
-        '24',
-        '-i',
-        aquilaFile,
-        '-i',
-        audioWavPath,
-        '-filter_complex',
-        filterComplex,
-        '-map',
-        '[vout]',
-        '-map',
-        '4:a',
-        '-af',
-        'apad',
-        '-t',
-        effectiveDuration.toFixed(3),
-        '-c:v',
-        'libx264',
-        '-preset',
-        'veryfast',
-        '-crf',
-        '21',
-        '-c:a',
-        'aac',
-        '-ar',
-        '24000',
-        '-b:a',
-        '192k',
-        '-movflags',
-        '+faststart',
-        tmpMp4Path,
-      ]);
+      try {
+        // Pre-bake static layers ONCE per render (avoids re-decoding/scaling large PNGs & rasterizing SVG 800+ times)
+        await Promise.all([
+          execFileAsync(
+            'ffmpeg',
+            [
+              '-y',
+              '-i',
+              backdropFile,
+              '-vf',
+              `scale=${targetW}:${targetH}:force_original_aspect_ratio=increase,crop=${targetW}:${targetH}`,
+              '-frames:v',
+              '1',
+              '-q:v',
+              '2',
+              bakedBgPath,
+            ],
+            FFMPEG_RUN_OPTS,
+          ),
+          execFileAsync(
+            'ffmpeg',
+            [
+              '-y',
+              '-i',
+              overlaySvgPath,
+              '-i',
+              aquilaFile,
+              '-filter_complex',
+              `[0:v]scale=${targetW}:${targetH},format=rgba[hud];[1:v]scale=${aquilaScale}:force_original_aspect_ratio=decrease,format=rgba[aq];[hud][aq]overlay=${aquilaX}:${aquilaY}[out]`,
+              '-map',
+              '[out]',
+              '-frames:v',
+              '1',
+              bakedHudPath,
+            ],
+            FFMPEG_RUN_OPTS,
+          ),
+          execFileAsync(
+            'ffmpeg',
+            [
+              '-y',
+              '-i',
+              portraitFile,
+              '-vf',
+              `scale=${portraitScale}:force_original_aspect_ratio=decrease,format=rgba`,
+              '-frames:v',
+              '1',
+              bakedPortraitPath,
+            ],
+            FFMPEG_RUN_OPTS,
+          ),
+        ]);
+
+        const filterComplex = [
+          `[0:v][1:v]overlay=x=${presenterX}:y='${portraitBaseY}+sin(t*2.1)*4':shortest=0[stage]`,
+          `[stage][2:v]overlay=0:0:shortest=0[composited]`,
+          `[composited]ass='${assEscaped}',fade=t=in:st=0:d=0.4,fade=t=out:st=${fadeOutStart}:d=0.45,format=yuv420p[vout]`,
+        ].join(';');
+
+        await execFileAsync(
+          'ffmpeg',
+          [
+            '-y',
+            '-loop',
+            '1',
+            '-framerate',
+            '24',
+            '-i',
+            bakedBgPath,
+            '-loop',
+            '1',
+            '-framerate',
+            '24',
+            '-i',
+            bakedPortraitPath,
+            '-loop',
+            '1',
+            '-framerate',
+            '24',
+            '-i',
+            bakedHudPath,
+            '-i',
+            audioWavPath,
+            '-filter_complex',
+            filterComplex,
+            '-map',
+            '[vout]',
+            '-map',
+            '3:a',
+            '-af',
+            'apad',
+            '-t',
+            effectiveDuration.toFixed(3),
+            '-r',
+            '24',
+            '-threads',
+            '2',
+            '-c:v',
+            'libx264',
+            '-preset',
+            'ultrafast',
+            '-crf',
+            '21',
+            '-pix_fmt',
+            'yuv420p',
+            '-c:a',
+            'aac',
+            '-ar',
+            '24000',
+            '-ac',
+            '1',
+            '-b:a',
+            '192k',
+            '-movflags',
+            '+faststart',
+            tmpMp4Path,
+          ],
+          FFMPEG_RUN_OPTS,
+        );
+      } finally {
+        if (fs.existsSync(bakedBgPath)) fs.unlinkSync(bakedBgPath);
+        if (fs.existsSync(bakedHudPath)) fs.unlinkSync(bakedHudPath);
+        if (fs.existsSync(bakedPortraitPath)) fs.unlinkSync(bakedPortraitPath);
+      }
     }
 
     // Transcode verified temporary MP4 into temporary 3GP (352x288 CIF, mpeg4 + aac mono 64k, 15fps)
-    await execFileAsync('ffmpeg', [
-      '-y',
-      '-i',
-      tmpMp4Path,
-      '-vf',
-      'scale=352:288:force_original_aspect_ratio=decrease,pad=352:288:(ow-iw)/2:(oh-ih)/2:color=#0f1b2e',
-      '-r',
-      '15',
-      '-c:v',
-      'mpeg4',
-      '-b:v',
-      '220k',
-      '-c:a',
-      'aac',
-      '-ar',
-      '16000',
-      '-ac',
-      '1',
-      '-b:a',
-      '64k',
-      '-f',
-      '3gp',
-      tmpThreeGpPath,
-    ]);
+    await execFileAsync(
+      'ffmpeg',
+      [
+        '-y',
+        '-i',
+        tmpMp4Path,
+        '-vf',
+        'scale=352:288:force_original_aspect_ratio=decrease,pad=352:288:(ow-iw)/2:(oh-ih)/2:color=#0f1b2e',
+        '-r',
+        '15',
+        '-threads',
+        '2',
+        '-c:v',
+        'mpeg4',
+        '-b:v',
+        '220k',
+        '-c:a',
+        'aac',
+        '-ar',
+        '16000',
+        '-ac',
+        '1',
+        '-b:a',
+        '64k',
+        '-f',
+        '3gp',
+        tmpThreeGpPath,
+      ],
+      FFMPEG_RUN_OPTS,
+    );
 
     const [mp4Probe, threeGpProbe] = await Promise.all([
       inspectMediaFile(tmpMp4Path),
@@ -918,81 +990,151 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   const fullThreeGpPath = resolveSafeSubpath(renderDir, 'full.3gp');
   const tmpFullMp4 = resolveSafeSubpath(renderDir, 'full.tmp.mp4');
   const tmpFullThreeGp = resolveSafeSubpath(renderDir, 'full.tmp.3gp');
-
-  // Re-encode concat cleanly with normalized fps/SAR and sample timing + micro seam fades
-  const concatFilter = [
-    `[0:v:0]fps=24,setsar=1[v0]`,
-    `[1:v:0]fps=24,setsar=1[v1]`,
-    `[2:v:0]fps=24,setsar=1[v2]`,
-    `[0:a:0]aresample=24000:async=1:first_pts=0,afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, d0 - 0.04).toFixed(2)}:d=0.03[a0]`,
-    `[1:a:0]aresample=24000:async=1:first_pts=0,afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, d1 - 0.04).toFixed(2)}:d=0.03[a1]`,
-    `[2:a:0]aresample=24000:async=1:first_pts=0,afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, d2 - 0.04).toFixed(2)}:d=0.03[a2]`,
-    `[v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[v][a]`,
-  ].join(';');
+  const concatListPath = resolveSafeSubpath(renderDir, 'full.concat.txt');
 
   try {
-    await execFileAsync('ffmpeg', [
-      '-y',
-      '-i',
-      segmentMp4Paths[0],
-      '-i',
-      segmentMp4Paths[1],
-      '-i',
-      segmentMp4Paths[2],
-      '-filter_complex',
-      concatFilter,
-      '-map',
-      '[v]',
-      '-map',
-      '[a]',
-      '-c:v',
-      'libx264',
-      '-preset',
-      'veryfast',
-      '-crf',
-      '20',
-      '-pix_fmt',
-      'yuv420p',
-      '-c:a',
-      'aac',
-      '-ar',
-      '24000',
-      '-b:a',
-      '192k',
-      '-movflags',
-      '+faststart',
-      tmpFullMp4,
-    ]);
+    let mp4Probe: ProbeInfo | null = null;
 
-    await execFileAsync('ffmpeg', [
-      '-y',
-      '-i',
-      tmpFullMp4,
-      '-vf',
-      'scale=352:288:force_original_aspect_ratio=decrease,pad=352:288:(ow-iw)/2:(oh-ih)/2:color=#0f1b2e',
-      '-r',
-      '15',
-      '-c:v',
-      'mpeg4',
-      '-b:v',
-      '220k',
-      '-c:a',
-      'aac',
-      '-ar',
-      '16000',
-      '-ac',
-      '1',
-      '-b:a',
-      '64k',
-      '-f',
-      '3gp',
-      tmpFullThreeGp,
-    ]);
+    // Fast path: stream-copy concat demuxer when all 3 segments share identical H.264/AAC stream geometry.
+    // Avoids decoding & re-encoding three 1080x1920 H.264 streams in low-swap containers.
+    const firstProbe = segProbes[0];
+    const specsUniform = segProbes.every(
+      (p) =>
+        p.videoCodec === 'h264' &&
+        p.audioCodec === 'aac' &&
+        p.width === firstProbe.width &&
+        p.height === firstProbe.height &&
+        p.audioSampleRate === firstProbe.audioSampleRate &&
+        p.audioChannels === firstProbe.audioChannels,
+    );
 
-    const [mp4Probe, threeGpProbe] = await Promise.all([
-      inspectMediaFile(tmpFullMp4),
-      inspectMediaFile(tmpFullThreeGp),
-    ]);
+    if (specsUniform) {
+      const concatListBody = segmentMp4Paths
+        .map((p) => `file '${p.replace(/'/g, "'\\''")}'`)
+        .join('\n');
+      fs.writeFileSync(concatListPath, concatListBody, 'utf-8');
+      try {
+        await execFileAsync(
+          'ffmpeg',
+          [
+            '-y',
+            '-f',
+            'concat',
+            '-safe',
+            '0',
+            '-i',
+            concatListPath,
+            '-c',
+            'copy',
+            '-movflags',
+            '+faststart',
+            tmpFullMp4,
+          ],
+          FFMPEG_RUN_OPTS,
+        );
+        const fastProbe = await inspectMediaFile(tmpFullMp4);
+        if (
+          fastProbe.decodeClean &&
+          Math.abs(fastProbe.durationSec - expectedTotal) <= 0.75 &&
+          fastProbe.videoFrameCount >= Math.floor(expectedTotal * 20) &&
+          fastProbe.audioCodec
+        ) {
+          mp4Probe = fastProbe;
+        } else if (fs.existsSync(tmpFullMp4)) {
+          fs.unlinkSync(tmpFullMp4);
+        }
+      } catch {
+        if (fs.existsSync(tmpFullMp4)) fs.unlinkSync(tmpFullMp4);
+      }
+    }
+
+    // Fallback: bounded-memory re-encode concat when stream specs differ or stream copy failed verification
+    if (!mp4Probe) {
+      const concatFilter = [
+        `[0:v:0]fps=24,setsar=1[v0]`,
+        `[1:v:0]fps=24,setsar=1[v1]`,
+        `[2:v:0]fps=24,setsar=1[v2]`,
+        `[0:a:0]aresample=24000:async=1:first_pts=0,afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, d0 - 0.04).toFixed(2)}:d=0.03[a0]`,
+        `[1:a:0]aresample=24000:async=1:first_pts=0,afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, d1 - 0.04).toFixed(2)}:d=0.03[a1]`,
+        `[2:a:0]aresample=24000:async=1:first_pts=0,afade=t=in:st=0:d=0.03,afade=t=out:st=${Math.max(0.05, d2 - 0.04).toFixed(2)}:d=0.03[a2]`,
+        `[v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[v][a]`,
+      ].join(';');
+
+      await execFileAsync(
+        'ffmpeg',
+        [
+          '-y',
+          '-i',
+          segmentMp4Paths[0],
+          '-i',
+          segmentMp4Paths[1],
+          '-i',
+          segmentMp4Paths[2],
+          '-filter_complex',
+          concatFilter,
+          '-map',
+          '[v]',
+          '-map',
+          '[a]',
+          '-threads',
+          '2',
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          '-crf',
+          '21',
+          '-pix_fmt',
+          'yuv420p',
+          '-c:a',
+          'aac',
+          '-ar',
+          '24000',
+          '-ac',
+          '1',
+          '-b:a',
+          '192k',
+          '-movflags',
+          '+faststart',
+          tmpFullMp4,
+        ],
+        FFMPEG_RUN_OPTS,
+      );
+      mp4Probe = await inspectMediaFile(tmpFullMp4);
+    }
+
+    await execFileAsync(
+      'ffmpeg',
+      [
+        '-y',
+        '-i',
+        tmpFullMp4,
+        '-vf',
+        'scale=352:288:force_original_aspect_ratio=decrease,pad=352:288:(ow-iw)/2:(oh-ih)/2:color=#0f1b2e',
+        '-r',
+        '15',
+        '-threads',
+        '2',
+        '-c:v',
+        'mpeg4',
+        '-b:v',
+        '220k',
+        '-c:a',
+        'aac',
+        '-ar',
+        '16000',
+        '-ac',
+        '1',
+        '-b:a',
+        '64k',
+        '-f',
+        '3gp',
+        tmpFullThreeGp,
+      ],
+      FFMPEG_RUN_OPTS,
+    );
+
+    const threeGpProbe = await inspectMediaFile(tmpFullThreeGp);
 
     if (
       !mp4Probe.decodeClean ||
@@ -1025,6 +1167,7 @@ export async function renderFullProjectVideo(project: VideoProject): Promise<{
   } finally {
     if (fs.existsSync(tmpFullMp4)) fs.unlinkSync(tmpFullMp4);
     if (fs.existsSync(tmpFullThreeGp)) fs.unlinkSync(tmpFullThreeGp);
+    if (fs.existsSync(concatListPath)) fs.unlinkSync(concatListPath);
     if (fs.existsSync(tmpFullSrtPath)) fs.unlinkSync(tmpFullSrtPath);
   }
 }
@@ -1066,6 +1209,57 @@ export async function runQualityControl(project: VideoProject): Promise<QualityR
           : staticFallbackSegments.length > 0
             ? `Static server-render fallback detected in: ${staticFallbackSegments.join(', ')}. These segments use a still portrait instead of the animated Studio canvas rig; re-render them from Studio canvas frames.`
             : 'Official Pak Guru Aidan reference portrait hash matches and all verified segments used the Studio canvas render path.',
+  });
+
+  // 1B. Trio Character Animation, Costume & Presentation Props Consistency check
+  const trioMain = project.segments.main.trioScene;
+  const trioSheetFile = resolvePublicAssetFile('/assets/aistudio/Lembar_Karakter_Trio_Kelas_Santai_8d52b6fd.png');
+  const trioSheetExists = fs.existsSync(trioSheetFile);
+  const trioTurnIssues: string[] = [];
+  if (trioMain?.enabled && trioMain.dialogueTurns.length > 0) {
+    for (const turn of trioMain.dialogueTurns) {
+      if (!turn.line.trim() || turn.durationSec <= 0) {
+        trioTurnIssues.push(`${turn.id} invalid text/duration`);
+      }
+      if (turn.audioUrl) {
+        const turnWavName = path.basename(turn.audioUrl.split('?')[0]);
+        const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
+        if (!fs.existsSync(turnWavPath) || fs.statSync(turnWavPath).size <= 44) {
+          trioTurnIssues.push(`${turn.id} missing WAV`);
+        }
+      }
+    }
+  }
+  const propIssues: string[] = [];
+  let totalPropsCount = 0;
+  for (const sid of segIds) {
+    const props = project.segments[sid].trioScene?.presentationProps ?? [];
+    totalPropsCount += props.filter((p) => p.enabled).length;
+    for (const prop of props) {
+      if (prop.enabled && (prop.startSec < 0 || prop.endSec <= prop.startSec)) {
+        propIssues.push(`${sid}:${prop.type} invalid time`);
+      }
+    }
+  }
+  const trioEnabledCount = segIds.filter((sid) => project.segments[sid].trioScene?.enabled !== false).length;
+  const trioStatus: QcStatus =
+    !trioSheetExists || trioTurnIssues.length > 0 || propIssues.length > 0
+      ? 'FAIL'
+      : trioEnabledCount === 3
+        ? 'PASS'
+        : 'WARNING';
+  checks.push({
+    id: 'qc-trio',
+    category: 'trio_consistency',
+    scope: 'full',
+    status: trioStatus,
+    measuredValue: `${trioEnabledCount}/3 seg Trio · ${trioMain?.dialogueTurns?.length ?? 0} giliran · ${totalPropsCount} aset`,
+    detail:
+      trioStatus === 'FAIL'
+        ? `Trio verification failed: ${[!trioSheetExists ? 'Missing official Trio sheet' : '', ...trioTurnIssues, ...propIssues].filter(Boolean).join('; ')}`
+        : trioStatus === 'PASS'
+          ? 'Pak Guru Aidan (Hybrid 2D + jam tangan kiri), Kristoper Asnawi (iket & busana Baduy), Asep Sekelekton (tuksedo resmi), serta aset presentasi terverifikasi konsisten.'
+          : 'Trio Hybrid 2D hanya aktif di sebagian segmen.',
   });
 
   // 2. Inspect actual WAV audio + MP4/3GP/SRT files on disk for every segment

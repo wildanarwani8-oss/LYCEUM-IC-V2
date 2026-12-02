@@ -22,7 +22,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "rear leg silhouette; hidden thigh and knee under jacket"
+      "notes": "rear leg silhouette; hidden thigh and knee under jacket",
+      "psd_folder": "01-lower-body"
     },
     {
       "id": "leg-right",
@@ -33,7 +34,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "front leg silhouette; reconstruct upper thigh behind jacket hem"
+      "notes": "front leg silhouette; reconstruct upper thigh behind jacket hem",
+      "psd_folder": "01-lower-body"
     },
     {
       "id": "torso",
@@ -44,7 +46,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "body silhouette beneath shirt, vest and jacket"
+      "notes": "body silhouette beneath shirt, vest and jacket",
+      "psd_folder": "02-body-core"
     },
     {
       "id": "shirt",
@@ -55,7 +58,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "collar, placket and visible shirt panels"
+      "notes": "collar, placket and visible shirt panels",
+      "psd_folder": "02-body-core"
     },
     {
       "id": "vest",
@@ -66,7 +70,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "vest front, buttons and lower hem"
+      "notes": "vest front, buttons and lower hem",
+      "psd_folder": "02-body-core"
     },
     {
       "id": "jacket-back",
@@ -77,7 +82,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "shoulder and rear jacket mass behind torso and sleeves"
+      "notes": "shoulder and rear jacket mass behind torso and sleeves",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-left-upper",
@@ -88,7 +94,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "upper sleeve behind forearm; reconstruct shoulder under jacket"
+      "notes": "upper sleeve behind forearm; reconstruct shoulder under jacket",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-right-upper",
@@ -99,7 +106,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hanging sleeve from shoulder to elbow"
+      "notes": "hanging sleeve from shoulder to elbow",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-left-fore",
@@ -110,7 +118,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "pointing sleeve/forearm; preserve overlap with torso"
+      "notes": "pointing sleeve/forearm; preserve overlap with torso",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "arm-right-fore",
@@ -121,7 +130,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hanging sleeve and cuff; watch sits over cuff edge"
+      "notes": "hanging sleeve and cuff; watch sits over cuff edge",
+      "psd_folder": "03-jacket-and-arms"
     },
     {
       "id": "hand-left",
@@ -132,7 +142,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "pointing palm and finger base; separate pointing pose detail"
+      "notes": "pointing palm and finger base; separate pointing pose detail",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-right",
@@ -143,7 +154,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hanging hand and fingers"
+      "notes": "hanging hand and fingers",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-left-open",
@@ -154,7 +166,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "alternate open hand; pose variant, not simultaneous"
+      "notes": "alternate open hand; pose variant, not simultaneous",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-right-open",
@@ -165,7 +178,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "alternate open hand; pose variant, not simultaneous"
+      "notes": "alternate open hand; pose variant, not simultaneous",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "hand-right-point",
@@ -176,7 +190,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "alternate pointing hand; verify side naming against final pose"
+      "notes": "alternate pointing hand; verify side naming against final pose",
+      "psd_folder": "04-hands-and-poses"
     },
     {
       "id": "neck",
@@ -187,7 +202,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "neck under jaw and collar; extend beneath collar for head turns"
+      "notes": "neck under jaw and collar; extend beneath collar for head turns",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "head-base",
@@ -198,7 +214,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "face and ears; reconstruct behind hair, glasses and facial features"
+      "notes": "face and ears; reconstruct behind hair, glasses and facial features",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "hair",
@@ -209,7 +226,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "hair silhouette and internal fringe; extend under head edge"
+      "notes": "hair silhouette and internal fringe; extend under head edge",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "eyebrows",
@@ -220,7 +238,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "left/right brows; keep independent if expressions need it"
+      "notes": "left/right brows; keep independent if expressions need it",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "eyes",
@@ -231,7 +250,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "eye whites, irises and lids; support blink/visemes"
+      "notes": "eye whites, irises and lids; support blink/visemes",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "glasses",
@@ -242,7 +262,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "frame and temples; maintain alignment with eyes"
+      "notes": "frame and temples; maintain alignment with eyes",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "nose",
@@ -253,7 +274,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "nose shading/shape"
+      "notes": "nose shading/shape",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "mouth",
@@ -264,7 +286,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "mouth shapes; viseme-ready variants required later"
+      "notes": "mouth shapes; viseme-ready variants required later",
+      "psd_folder": "05-head-and-face"
     },
     {
       "id": "facial-hair",
@@ -275,7 +298,8 @@
       "state": "pending_artwork_separation",
       "pivot_px": null,
       "alpha_mask": null,
-      "notes": "moustache and beard; maintain identity across expressions"
+      "notes": "moustache and beard; maintain identity across expressions",
+      "psd_folder": "05-head-and-face"
     }
   ],
   "authoring_rules": [
@@ -352,5 +376,208 @@
       "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
       "role": "unchanged archived supporting reference; not active canonical authority"
     }
+  },
+  "visual_source_audit": {
+    "audit_report": "docs/PAK-GURU-AIDAN-VISUAL-SOURCE-AND-PSD-PREP-2026-12-01.md",
+    "audited_at": "2026-12-01",
+    "candidate_A": {
+      "file": "Pak Guru Aidan - Provisional Raster Master 1800x2400 2026-12-01.png",
+      "sha256": "b32b1ad5d1697268891e7b8593c6c9528140418833da712b30b9818c7a6aa92e",
+      "dimensions": [
+        1800,
+        2400
+      ],
+      "mode": "RGBA",
+      "alpha_bbox": [
+        521,
+        18,
+        1332,
+        2371
+      ],
+      "partial_alpha_pixels": 42741,
+      "decision": "preserve_as_alternate_provisional_not_approved"
+    },
+    "candidate_B": {
+      "file": "Pak Guru Aidan - Likeness Revision Provisional Master 1800x2400 2026-12-01.png",
+      "sha256": "7d92f87a69084990169015cf8e75fb77593badba77d0accf43f0a07b2f0fb5c9",
+      "dimensions": [
+        1800,
+        2400
+      ],
+      "mode": "RGBA",
+      "alpha_bbox": [
+        520,
+        11,
+        1328,
+        2371
+      ],
+      "partial_alpha_pixels": 55176,
+      "decision": "recommended_for_next_correction_pass_only_not_approved"
+    },
+    "canonical_pair": {
+      "status": "co_equal_owner_approved_immutable",
+      "pointing": {
+        "filename": "Poster Karakter Kelas Santai Pak Guru Aidan.png",
+        "sha256": "00ecfac25e1b6180216b70c84eb7813fab548705679608c2d5f6f4123e706c75",
+        "dimensions": [
+          1672,
+          941
+        ]
+      },
+      "arms_crossed": {
+        "filename": "Poster Karakter Kelas Santai Pak Guru Aidan(1).png",
+        "sha256": "ba2e47b2a3cf399132f689cdd98af22a67e3a7a5bf711fec9a2b3587d843bfbc",
+        "dimensions": [
+          1672,
+          941
+        ]
+      }
+    },
+    "ceo_approval_required": true,
+    "final_art_approved": false
+  },
+  "coordinate_convention_review": {
+    "status": "semantic_side_conflict_resolved_by_explicit_pointing_hand_override",
+    "canonical_convention": "character_anatomical_left_right",
+    "finding": "Cross-contract conflict confirmed. Worksheet and PSD layer roles assign legacy arm-left/hand-left to pointing side, but src/animation/characterMotion.ts point preset drives armRightUpper/armRightFore and handPoint. src/animation/pakGuruAidanRasterRig.ts binds legacy arm-left to shoulder-left and hand-left to wrist-left. The pointing arm is treated as character-right in the semantic proposal (viewer-left in frontal view); hanging/watch arm is character-left, pending direct wrist pixel confirmation from both canonical posters.",
+    "proposal_document": "docs/PAK-GURU-AIDAN-LEFT-RIGHT-COMPATIBILITY-MIGRATION-PROPOSAL.json",
+    "migration_status": "backward_compatible_adapter_with_pose_specific_pointing_wrist_override",
+    "rule": "Preserve all 24 existing raster layer IDs, filenames, render order, pivot keys, and pose output properties as compatibility keys. Add an explicit versioned adapter mapping legacy IDs to character-anatomical semantic sides before any runtime migration. Do not silently rename or reverse characterMotion point gesture.",
+    "proposed_semantic_mapping": {
+      "arm-left-upper": "character-right-upper-arm",
+      "arm-left-fore": "character-right-forearm",
+      "arm-right-upper": "character-left-upper-arm",
+      "arm-right-fore": "character-left-forearm",
+      "hand-left": "character-right-hand",
+      "hand-left-open": "character-right-open-hand",
+      "hand-right": "character-left-hand",
+      "hand-right-open": "character-left-open-hand",
+      "hand-right-point": "character-right-point-hand",
+      "shoulder-left": "character-right-shoulder",
+      "elbow-left": "character-right-elbow",
+      "wrist-left": "character-right-wrist",
+      "shoulder-right": "character-left-shoulder",
+      "elbow-right": "character-left-elbow",
+      "wrist-right": "character-left-wrist"
+    },
+    "unresolved": "Leg anatomical sides and exact watch-side pixel evidence must be verified directly against canonical full-body artwork before production exports. Do not infer them from rear/front labels.",
+    "implementation": "src/animation/pakGuruAidanSideAdapter.ts; additive layerSemantics exposed by raster rig loader",
+    "fixture_test": "scripts/validate-aidan-side-adapter.ts",
+    "package_command": "bun run validate:aidan-side-adapter",
+    "implementation_report": "docs/PAK-GURU-AIDAN-SIDE-ADAPTER-IMPLEMENTATION-2026-12-01.md",
+    "compatibility": "all 24 legacy IDs, paths, render order, pivot keys and CharacterPose channels preserved; additive layerSemantics exposed by raster loader",
+    "blocking_conflict": "hand-right-point is anatomically character-right but retains legacy pivot wrist-right, which generic legacy joint semantics map to character-left. Adapter flags pivotSemanticConflict and unresolved-legacy-wrist-right; do not author pivots/manifest until canonical evidence resolves it.",
+    "test_execution": "GitHub Actions run 46565305705 passed; dedicated side-adapter fixture step succeeded",
+    "ci_run": "46565305705",
+    "pointing_hand_pivot": "Resolved semantically: hand-right-point retains legacy pivot key wrist-right, but semanticPivotJointId is character-right-wrist. This preserves old storage/runtime keys while associating the pointing hand with the character-right arm chain.",
+    "remaining_work": "Actual wrist pivot coordinates still require measurement from accepted final separated artwork; no coordinates are guessed."
+  },
+  "hidden_anatomy_reconstruction_plan": [
+    {
+      "area": "head-and-hair",
+      "tasks": [
+        "complete scalp/forehead beneath hair",
+        "rebuild ears and temples beneath hair/glasses"
+      ],
+      "qc": "no gaps during head turn"
+    },
+    {
+      "area": "face-overlays",
+      "tasks": [
+        "continuous face base beneath brows, eyes, glasses, nose, mouth and facial hair"
+      ],
+      "qc": "no holes during blink/viseme swaps"
+    },
+    {
+      "area": "neck-and-collar",
+      "tasks": [
+        "extend neck beneath jaw and shirt collar"
+      ],
+      "qc": "no neck gap during head turns"
+    },
+    {
+      "area": "shoulders-and-jacket",
+      "tasks": [
+        "continuous torso and jacket-back beneath shoulder caps and sleeves"
+      ],
+      "qc": "no holes during shoulder rotation"
+    },
+    {
+      "area": "upper-arms-and-elbows",
+      "tasks": [
+        "extend sleeves beneath shoulder seams",
+        "overlap forearms at elbows"
+      ],
+      "qc": "no elbow gaps at test angles"
+    },
+    {
+      "area": "forearms-and-wrists",
+      "tasks": [
+        "extend forearm/sleeve beneath cuffs",
+        "hand overlaps cuff; watch attached to correct anatomical wrist"
+      ],
+      "qc": "no wrist gap or watch drift"
+    },
+    {
+      "area": "hands",
+      "tasks": [
+        "reconstruct palm/finger bases beneath pointing and open-hand variants"
+      ],
+      "qc": "no clipped fingers or seams during pose swap"
+    },
+    {
+      "area": "torso-and-vest",
+      "tasks": [
+        "extend torso beneath shirt, vest, lapels and arms"
+      ],
+      "qc": "arm movement never exposes transparent holes"
+    },
+    {
+      "area": "hips-and-jacket-hem",
+      "tasks": [
+        "reconstruct pelvis and upper thighs beneath jacket hem"
+      ],
+      "qc": "no gaps during torso/hip movement"
+    },
+    {
+      "area": "legs",
+      "tasks": [
+        "extend both trouser legs through concealed upper thighs and knees"
+      ],
+      "qc": "continuous silhouette during leg rotation"
+    }
+  ],
+  "production_preparation_status": {
+    "final_master": "not_approved",
+    "editable_24_layer_psd": "not_created",
+    "reconstructed_hidden_anatomy": "plans_prepared_artwork_not_created_test_gate_pending",
+    "aligned_24_png_exports": "not_created",
+    "pivots": "not_measured",
+    "runtime_manifest": "not_created",
+    "left_right_migration": "backward_compatible_adapter_implemented_fixture_tests_authored_execution_pending",
+    "candidate_b_correction": "specification_written_not_executed",
+    "adapter_fixture_ci": "passed",
+    "adapter_ci_run": "https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46565305705",
+    "authoring_blueprint": "public/assets/characters/pak-guru-aidan/psd-24-layer-authoring-blueprint.json",
+    "separated_artwork": "not_created",
+    "hidden_anatomy": "blueprint_prepared_artwork_not_created",
+    "candidate_b": "provisional_not_approved_as_final",
+    "pointing_hand_wrist": "unresolved_legacy_semantic_conflict_preserved"
+  },
+  "candidate_b_correction_spec": "docs/PAK-GURU-AIDAN-CANDIDATE-B-CORRECTION-SPEC-2026-12-01.md",
+  "production": {
+    "left_right_migration": "backward_compatible_adapter_implemented_and_ci_fixture_passed",
+    "adapter_fixture_ci": "rerun_required_after_override",
+    "adapter_ci_run": "https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46565305705",
+    "authoring_blueprint": "public/assets/characters/pak-guru-aidan/psd-24-layer-authoring-blueprint.json",
+    "candidate_b_correction": "specification_only_not_executed",
+    "candidate_b_status": "provisional_not_approved_as_final",
+    "editable_24_layer_psd": "not_created",
+    "separated_artwork": "not_created",
+    "reconstructed_hidden_anatomy": "blueprint_prepared_artwork_not_created",
+    "aligned_24_png_exports": "not_created",
+    "pivots": "not_measured",
+    "runtime_manifest": "not_created",
+    "pointing_hand_wrist": "semantic_conflict_resolved_by_adapter_override; physical pivot coordinates pending final artwork"
   }
 }

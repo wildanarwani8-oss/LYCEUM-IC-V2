@@ -36,7 +36,7 @@ export const AquilaEmblem: React.FC<AquilaEmblemProps> = ({ size = 28, className
   return (
     <img
       src={OFFICIAL_ASSETS.aquilaLogo}
-      alt="LIYCEUM | IX Aquila Emblem"
+      alt="LYCEUM | IX Aquila Emblem"
       width={size}
       height={size}
       referrerPolicy="no-referrer"

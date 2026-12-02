@@ -1,10 +1,12 @@
+import type { TrioSceneConfig } from './trio';
+
 export type LanguageCode = 'id' | 'su' | 'en' | 'ar' | 'ja' | 'ko' | 'ru';
 
 export type SegmentId = 'opening' | 'main' | 'closing';
 
 export type QcStatus = 'PASS' | 'FAIL' | 'WARNING' | 'NOT_VERIFIED';
 
-export type BackdropPreset = 'sky_studio' | 'navy_academic' | 'frost_classroom' | 'science_lab' | 'history_gallery' | 'library_knowledge';
+export type BackdropPreset = 'sky_studio' | 'navy_academic' | 'frost_classroom' | 'science_lab' | 'history_gallery' | 'knowledge_library' | 'library_knowledge';
 
 export type PresenterExpression =
   | 'welcoming'
@@ -90,6 +92,7 @@ export interface VideoSegment {
   lipSyncMethod: 'audio_energy_rms' | 'none';
   subtitles: SubtitleCue[];
   animation: SegmentAnimationConfig;
+  trioScene?: TrioSceneConfig;
   render: SegmentRenderArtifact;
 }
 
@@ -101,6 +104,7 @@ export interface QualityCheckItem {
     | 'subtitle_timing'
     | 'subtitle_safe_area'
     | 'character_consistency'
+    | 'trio_consistency'
     | 'segment_duration'
     | 'video_resolution'
     | 'file_integrity'
@@ -174,6 +178,90 @@ export interface SystemHealth {
   ffprobeAvailable: boolean;
   geminiConfigured: boolean;
   storageWritable: boolean;
+  ainunVoiceReady?: boolean;
+  activeProductionProvider?: string;
+  freeFirstEnforced?: boolean;
+}
+
+export type TtsProviderId = 'gemini_tts' | 'espeak_local' | 'paid_cloud_tts';
+
+export interface TtsProviderDescriptor {
+  id: TtsProviderId;
+  name: string;
+  modelOrEngine: string;
+  tier: 'free' | 'local_free' | 'paid';
+  productionApproved: boolean;
+  requiresPaidApproval: boolean;
+  enabled: boolean;
+  status: 'active_production' | 'experimental_available' | 'unavailable' | 'blocked_paid_policy';
+  supportedLanguages: LanguageCode[];
+  notes: string;
+}
+
+export interface VoiceJobInfo {
+  id: string;
+  projectId: string;
+  segmentId: SegmentId;
+  providerId: TtsProviderId;
+  voiceName: VoiceOption;
+  language: LanguageCode;
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+  attempts: number;
+  createdAt: string;
+  completedAt: string | null;
+  latencyMs: number | null;
+  audioDurationSec: number | null;
+  audioValidation: AudioSpeechAnalysis | null;
+  ffprobeValid: boolean;
+  error: string | null;
+}
+
+export interface VoiceBenchmarkRunInfo {
+  id: string;
+  providerId: TtsProviderId;
+  providerName: string;
+  voiceName: VoiceOption;
+  language: LanguageCode;
+  timestamp: string;
+  latencyMs: number;
+  fileSizeBytes: number;
+  durationSec: number;
+  ffprobeValid: boolean;
+  audioValidation: AudioSpeechAnalysis | null;
+  score: number;
+  status: 'PASS' | 'FAIL' | 'SKIPPED';
+  notes: string;
+}
+
+export interface AudioRegressionReportInfo {
+  runAt: string;
+  overallStatus: 'PASS' | 'FAIL';
+  passedCount: number;
+  totalCount: number;
+  cases: Array<{
+    id: string;
+    name: string;
+    expectedOutcome: 'accept' | 'reject';
+    actualOutcome: 'accept' | 'reject';
+    passed: boolean;
+    detail: string;
+  }>;
+}
+
+export interface AinunVoiceStatusInfo {
+  freeFirstEnforced: boolean;
+  activeProductionProvider: TtsProviderId;
+  providers: TtsProviderDescriptor[];
+  queueSummary: {
+    queued: number;
+    processing: number;
+    completed: number;
+    failed: number;
+    total: number;
+  };
+  recentJobs: VoiceJobInfo[];
+  benchmarkRuns: VoiceBenchmarkRunInfo[];
+  regressionReport: AudioRegressionReportInfo | null;
 }
 
 export const OFFICIAL_PERSONA = {
@@ -182,19 +270,21 @@ export const OFFICIAL_PERSONA = {
   academicTitle: 'S.PD.. M, Phil.',
   lowerThird: 'Pak Guru Aidan · Dr. Anak Kiri Demograzy, S.PD.. M, Phil.',
   slogan: 'Channel edukasi biasa aja, bisa teu?',
-  visualStandard: 'LYCEUM | IX — Interactive Learning Experience',
+  visualStandard: 'LILE — LYCEUM Interactive Learning Experience',
   blueprintVersion: '1.2',
 } as const;
 
 export const OFFICIAL_ASSETS = {
   aquilaLogo: '/assets/aistudio/Lambang_Aquila_Emas_Legio_IX_Hispana_48502a6d.png',
-  portrait: '/src/assets/images/pak_guru_aidan_portrait_1795771325045.jpg',
+  portrait: '/assets/aistudio/Gemini_Generated_Image_xgo2xvxgo2xvxgo2_97d4fcfd.jpeg',
+  portraitFallback: '/src/assets/images/pak_guru_aidan_portrait_1795771325045.jpg',
   backdrops: {
+    science_lab: '/assets/presentation/backgrounds/science-lab.svg',
+    history_gallery: '/assets/presentation/backgrounds/history-gallery.svg',
+    knowledge_library: '/assets/presentation/backgrounds/library-knowledge.svg',
     sky_studio: '/src/assets/images/studio_backdrop_sky_1795771325556.jpg',
     navy_academic: '/src/assets/images/studio_backdrop_navy_1795771326947.jpg',
     frost_classroom: '/src/assets/images/studio_backdrop_light_1795771327553.jpg',
-    science_lab: '/assets/presentation/backgrounds/science-lab.svg',
-    history_gallery: '/assets/presentation/backgrounds/history-gallery.svg',
     library_knowledge: '/assets/presentation/backgrounds/library-knowledge.svg',
   } as Record<BackdropPreset, string>,
 } as const;

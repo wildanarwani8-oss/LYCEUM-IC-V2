@@ -53,6 +53,18 @@ const groupMembers = spec.layer_contract.groups.flatMap((group: any) => group.me
 assert.equal(spec.layer_contract.groups.length, 5);
 assert.equal(groupMembers.length, 24, 'PSD folders must cover all 24 content layers exactly once');
 assert.deepEqual([...groupMembers].sort(), [...PAK_GURU_AIDAN_LAYER_ORDER].sort());
+
+const folderByLayer = new Map(spec.layer_contract.groups.flatMap((group: any) =>
+  group.members.map((id: string) => [id, group.id] as const)));
+assert.equal(folderByLayer.size, 24, 'each content layer must belong to exactly one PSD folder');
+for (const entry of spec.layer_contract.entries) {
+  assert.equal(entry.psd_folder, folderByLayer.get(entry.id),
+    `${entry.id}: explicit PSD folder mapping must match the five-folder contract`);
+}
+for (const entry of worksheet.layer_entries) {
+  assert.equal(entry.psd_folder, folderByLayer.get(entry.id),
+    `${entry.id}: worksheet PSD folder mapping must match the authoring specification`);
+}
 assert.equal(new Set(groupMembers).size, 24, 'a content layer cannot belong to multiple PSD folders');
 
 const visibilitySets = spec.layer_contract.mutually_exclusive_visibility_sets;

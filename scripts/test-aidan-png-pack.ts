@@ -21,6 +21,13 @@ assert.equal(inspectRgbaPng(entries[0].data).alphaNonZero,1);
 
 const missing=validatePngPack(entries.slice(1),expected,{width:2,height:2});
 assert.equal(missing.ok,false);assert.ok(missing.errors.some(e=>e.includes('Missing PNG exports')));
+const duplicateFilename=validatePngPack([...entries,{...entries[0]}],expected,{width:2,height:2});
+assert.equal(duplicateFilename.ok,false);assert.ok(duplicateFilename.errors.some(e=>e.includes('duplicate filenames')));
+const unexpectedFilename=validatePngPack([...entries,{fileName:'unexpected.png',data:entries[0].data}],expected,{width:2,height:2});
+assert.equal(unexpectedFilename.ok,false);assert.ok(unexpectedFilename.errors.some(e=>e.includes('Unexpected PNG exports')));
+const unreadable=validatePngPack(entries.map((e,i)=>i===0?{...e,data:Buffer.from('not-a-png')}:e),expected,{width:2,height:2});
+assert.equal(unreadable.ok,false);assert.ok(unreadable.errors.some(e=>e.includes('Invalid PNG signature')));
+
 const duplicate=validatePngPack(entries.map((e,i)=>i===1?{...e,data:entries[0].data}:e),expected,{width:2,height:2});
 assert.equal(duplicate.ok,false);assert.ok(duplicate.errors.some(e=>e.includes('duplicate')));
 const transparent=validatePngPack(entries.map((e,i)=>i===0?{...e,data:png(2,2,()=>[0,0,0,0])}:e),expected,{width:2,height:2});
@@ -34,4 +41,4 @@ assert.throws(()=>inspectRgbaPng(badCrc),/CRC/);
 const rgb=png(2,2,()=>[0,0,0,255]); // RGBA is still required; the validator rejects opaque-only content.
 const opaque=validatePngPack(entries.map((e,i)=>i===0?{...e,data:rgb}:e),expected,{width:2,height:2});
 assert.equal(opaque.ok,false);assert.ok(opaque.errors.some(e=>e.includes('no transparent pixels')));
-console.log('Pak Guru Aidan PNG pack fixtures passed: 24 spec-linked names, PNG signature/chunks/CRC, zlib decode, RGBA8, dimensions, visible/transparent alpha, unique filenames and decoded pixel payloads. All fixtures are in-memory bytes; no PNG files are written.');
+console.log('Pak Guru Aidan PNG pack fixtures passed: 24 spec-linked names, PNG signature/chunks/CRC, zlib decode, RGBA8, dimensions, visible/transparent alpha, unique filenames, unexpected/missing entries and decoded pixel payloads. All fixtures are in-memory bytes; no PNG files are written.');

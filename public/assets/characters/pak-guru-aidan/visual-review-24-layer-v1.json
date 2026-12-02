@@ -2,12 +2,40 @@
   "schema_version": "1.0.0",
   "project": "LYCEUM IX – Pak Guru Aidan",
   "revision": "visual-review-v1",
-  "status": "visual_reference_reviewed_coarse_regions_only",
+  "status": "canonical_pair_visually_inspected_pose_authority_only; legacy_coarse_windows_archived_not_production_geometry",
   "canonical_reference": {
-    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
-    "branch": "main",
-    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
-    "authority": "owner-confirmed canonical; preserve unchanged"
+    "status": "owner_approved_coequal_canonical_pair",
+    "authority": "Both posters are immutable, co-equal identity references. Use pose-specific geometry independently; never combine arm geometry across poses.",
+    "references": [
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "dimensions_px": [
+          1672,
+          941
+        ],
+        "sha256": "00ecfac25e1b6180216b70c84eb7813fab548705679608c2d5f6f4123e706c75",
+        "pose_role": "canonical pointing hero pose"
+      },
+      {
+        "path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "dimensions_px": [
+          1672,
+          941
+        ],
+        "sha256": "ba2e47b2a3cf399132f689cdd98af22a67e3a7a5bf711fec9a2b3587d843bfbc",
+        "pose_role": "canonical arms-crossed hero pose and turnaround"
+      }
+    ],
+    "former_reference_archived": {
+      "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "authority": "archived supporting reference only; not current canonical authority"
+    }
   },
   "supplementary_references": [
     {
@@ -44,29 +72,28 @@
     }
   ],
   "inspected_view": {
-    "source_file": "Gemini_Generated_Image_cfxhwecfxhwecfxh.jfif",
-    "source_dimensions_px": [
-      1024,
-      1024
+    "source_files": [
+      "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+      "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png"
     ],
-    "view": "front-facing full-body figure at left side of master sheet",
-    "approximate_review_window_px": {
-      "x": 78,
-      "y": 170,
-      "width": 155,
-      "height": 470
-    },
-    "note": "The following boxes are coarse review windows around visible semantic regions, not traced alpha contours or production cut masks. They intentionally overlap where parts layer over one another."
+    "source_dimensions_px": [
+      1672,
+      941
+    ],
+    "inspection": "Both original PNG files were materialized from Library, SHA-256 verified, and visually inspected at native resolution on 2026-12-01.",
+    "role": "Identity, costume, face likeness, rendering style and pose authority only; not a production cut-mask source.",
+    "limitations": "The pointing hero is overlapped by companion characters and a title banner; the arms-crossed poster shows a separate arm pose. Insets are too small for accepted pixel-accurate part extraction."
   },
   "coordinate_policy": {
-    "origin": "top-left of the 1024x1024 supplementary master sheet",
-    "units": "pixels",
-    "bounds_type": "approximate semantic review windows",
+    "origin": null,
+    "units": "not assigned",
+    "bounds_type": "legacy approximate review windows retained for historical context only",
     "pixel_contours_approved": false,
     "alpha_masks_created": false,
     "pivots_measured": false,
-    "side_convention": "left/right layer IDs remain provisional; verify character-facing side before final export naming",
-    "production_canvas": "900x1200 RGBA aligned exports remain the locked runtime target; no export generated in this review"
+    "side_convention": "pending final isolated full-body pointing master and character-facing review",
+    "production_canvas": "900x1200 RGBA target remains a runtime contract; no production export is certified by this review.",
+    "warning": "Existing layer review windows in this file came from an archived supporting sheet. They are not canonical-poster coordinates and must not be used as production cut masks."
   },
   "groups": [
     {

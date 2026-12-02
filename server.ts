@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import express from 'express';
 import {
   allowAuthAttempt,
+  canAccessProject,
   assignUnownedProjectsToUser,
   authenticateCredentials,
   authenticateRequest,
@@ -28,6 +29,7 @@ import {
   setProjectOwner,
   setSessionCookie,
 } from './server/localAuth.ts';
+import { googleDriveRouter } from './server/googleDrive.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
 import { getTtsProviderAdapter } from './server/ttsProvider.ts';
@@ -48,8 +50,10 @@ import {
   MASTER_BLUEPRINTS,
   OFFICIAL_ASSETS,
   SegmentId,
+  SubtitleCue,
   VideoProject,
 } from './src/types/studio.ts';
+import { buildDefaultTrioScene } from './src/types/trio.ts';
 import {
   assistScriptWithGemini,
   computeScriptAudioHash,
@@ -59,6 +63,7 @@ import {
 } from './server/audioEngine.ts';
 import {
   ASSETS_DIR,
+  STORAGE_ROOT,
   buildAutoSubtitles,
   buildInitialProject,
   computeFileHash,
@@ -79,6 +84,18 @@ import {
   renderSegmentVideos,
   runQualityControl,
 } from './server/videoEngine.ts';
+import { recoverStaleProcessingJobs } from './server/ainunVoice/jobQueue.ts';
+import { runAudioRegressionTests, runLiveVoiceBenchmark } from './server/ainunVoice/voiceBenchmark.ts';
+import {
+  dispatchVoiceJob,
+  getAinunVoiceStatus,
+  getVoiceJob,
+  synthesizeSegmentAndWait,
+} from './server/ainunVoice/voiceOrchestrator.ts';
+import { TtsProviderId } from './server/ainunVoice/types.ts';
+import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
+import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
+import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -120,8 +137,10 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
 
 async function startServer() {
   ensureStorageDirs();
+  recoverStaleProcessingJobs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
+  app.use('/api/google-drive', googleDriveRouter);
   // Local-only multi-user authentication. Production remains disabled until a separate
   // identity provider and durable multi-instance storage design is reviewed.
   app.get('/api/auth/me', (req, res) => {
@@ -322,6 +341,7 @@ async function startServer() {
   app.get('/api/health', async (_req, res) => {
     let ffmpegAvailable = false;
     let ffprobeAvailable = false;
+    let storageWritable = false;
     try {
       await execFileAsync('ffmpeg', ['-version']);
       ffmpegAvailable = true;
@@ -334,13 +354,24 @@ async function startServer() {
     } catch {
       ffprobeAvailable = false;
     }
+    try {
+      const probeFile = path.resolve(STORAGE_ROOT, `.health_probe_${Date.now()}`);
+      fs.writeFileSync(probeFile, 'ok');
+      fs.unlinkSync(probeFile);
+      storageWritable = true;
+    } catch {
+      storageWritable = false;
+    }
     const apiKey = process.env.GEMINI_API_KEY;
     const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
     res.json({
       ffmpegAvailable,
       ffprobeAvailable,
       geminiConfigured,
-      storageWritable: true,
+      storageWritable,
+      ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable,
+      activeProductionProvider: 'gemini_tts',
+      freeFirstEnforced: true,
     });
   });
 
@@ -626,7 +657,7 @@ async function startServer() {
     }
   });
 
-  // Generate Gemini TTS narration for a segment
+  // Generate Gemini TTS narration for a segment via AINUN Voice Orchestrator + Job Queue + Worker
   app.post('/api/projects/:id/segments/:segId/tts', async (req, res) => {
     try {
       const project = getProject(req.params.id);
@@ -641,64 +672,107 @@ async function startServer() {
         return;
       }
 
-      const projectDir = resolveSafeProjectDir(project.id);
-      const audioDir = resolveSafeSubpath(projectDir, 'audio');
-      fs.mkdirSync(audioDir, { recursive: true });
-      const wavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
-      const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
-      const stageId = `${Date.now()}`;
-      const stagedWav = resolveSafeSubpath(audioDir, `${segId}.staged_tts_${stageId}.wav`);
-      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_tts_master_${stageId}.wav`);
-
-      let narration: Awaited<ReturnType<typeof generateGeminiTtsNarration>>;
-      try {
-        narration = await getTtsProviderAdapter('gemini').synthesize({
-          text: segment.script,
-          language: project.videoLanguage,
-          voiceName: segment.voiceName,
-          expressionStyle: segment.animation.expression,
-          paceRate: segment.paceRate,
-          outputWavPath: stagedWav,
-          masterWavPath: stagedMaster,
-        });
-        if (!fs.existsSync(stagedWav) || !fs.existsSync(stagedMaster)) {
-          throw new Error('TTS generation did not produce both validated WAV artifacts.');
-        }
-        promoteFilesWithRollback([
-          { stagedPath: stagedMaster, targetPath: masterWavPath },
-          { stagedPath: stagedWav, targetPath: wavPath },
-        ]);
-      } finally {
-        if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
-        if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
-      }
-      const { durationSec, energyEnvelope, analysis } = narration;
-
-      segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
-      segment.audioSource = 'gemini_tts';
-      segment.audioScriptHash = computeScriptAudioHash(
-        segment.script,
-        project.videoLanguage,
-        segment.voiceName,
-      );
-      segment.audioAnalysis = analysis;
-      segment.actualAudioDurationSec = durationSec;
-      segment.energyEnvelope = energyEnvelope;
-      segment.lipSyncMethod = 'audio_energy_rms';
-      segment.subtitles = buildAutoSubtitles(
-        segment.script,
-        durationSec,
-        project.subtitleLanguage,
-        energyEnvelope,
-      );
-      markSegmentRenderStale(segment.render);
-      markFullRenderStale(project);
-
-      saveProject(project);
-      res.json({ project });
+      const { job, project: updatedProject } = await synthesizeSegmentAndWait({
+        projectId: project.id,
+        segmentId: segId,
+        providerId: 'gemini_tts',
+      });
+      res.json({ project: updatedProject, voiceJob: job });
     } catch (err) {
       res.status(502).json({
         error: err instanceof Error ? err.message : 'Failed to generate TTS narration.',
+      });
+    }
+  });
+
+  // AINUN Design & Rigging Intelligence (FREE-FIRST catalogue and capability routing)
+  app.get('/api/ainun/design/registry', (_req, res) => {
+    res.json(getDesignRegistry());
+  });
+
+  app.get('/api/ainun/design/route', (req, res) => {
+    const taskKind = String(req.query.taskKind ?? '');
+    const matches = routeDesignTask(taskKind);
+    if (!matches) {
+      res.status(400).json({ error: 'Unsupported design task kind.' });
+      return;
+    }
+    res.json({ taskKind, matches, executionStarted: false, freeFirst: true });
+  });
+
+  // Local Design Bridge reports explicit status; it never probes or launches local software.
+  app.get('/api/ainun/design/bridge/status', (_req, res) => {
+    res.json(getLocalDesignBridgeStatus());
+  });
+
+  // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
+  app.get('/api/ainun/status', requireLocalRole('admin'), async (_req, res) => {
+    try {
+      const status = await getAinunVoiceStatus();
+      res.json(status);
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to read AINUN Voice Intelligence status.',
+      });
+    }
+  });
+  app.post('/api/ainun/jobs', async (req, res) => {
+    try {
+      const projectId = String(req.body?.projectId ?? '');
+      if (localAuthEnabled && !canAccessProject(req.authUser, projectId)) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(String(req.body?.segmentId ?? ''));
+      const providerId = (req.body?.providerId ?? 'gemini_tts') as TtsProviderId;
+      const { job, completion } = await dispatchVoiceJob({ projectId, segmentId: segId, providerId });
+      if (req.body?.wait === true) {
+        const done = await completion;
+        res.status(201).json({ job: done.job, project: done.project });
+        return;
+      }
+      // Keep unhandled promise caught cleanly in background async dispatch mode
+      completion.catch(() => undefined);
+      res.status(202).json({ job });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to enqueue AINUN voice job.',
+      });
+    }
+  });
+
+  app.get('/api/ainun/jobs/:jobId', (req, res) => {
+    const job = getVoiceJob(req.params.jobId);
+    if (!job || (localAuthEnabled && !canAccessProject(req.authUser, job.projectId))) {
+      res.status(404).json({ error: 'Voice job not found.' });
+      return;
+    }
+    res.json({ job });
+  });
+
+  app.post('/api/ainun/benchmark', requireLocalRole('admin'), async (req, res) => {
+    try {
+      const language = VALID_LANGUAGES.has(req.body?.language) ? (req.body.language as LanguageCode) : 'id';
+      const voiceName = req.body?.voiceName ?? 'Charon';
+      const sampleText = typeof req.body?.sampleText === 'string' ? req.body.sampleText : undefined;
+      const runs = await runLiveVoiceBenchmark({ language, voiceName, sampleText });
+      const status = await getAinunVoiceStatus();
+      res.json({ runs, status });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Voice benchmark execution failed.',
+      });
+    }
+  });
+
+  app.post('/api/ainun/regression-test', requireLocalRole('admin'), async (_req, res) => {
+    try {
+      const report = await runAudioRegressionTests();
+      const status = await getAinunVoiceStatus();
+      res.json({ report, status });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Audio regression tests failed.',
       });
     }
   });
@@ -856,6 +930,287 @@ async function startServer() {
       }
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to adjust audio pacing.' });
+    }
+  });
+
+  // Upload WAV/MP3 audio for an individual Trio dialogue turn
+  app.post('/api/projects/:id/segments/:segId/trio/turns/:turnId/audio', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+      if (!segment.trioScene) {
+        segment.trioScene = buildDefaultTrioScene(segId, project.subject, project.videoLanguage, segment.targetDurationSec);
+      }
+      const turn = segment.trioScene.dialogueTurns.find((item) => item.id === req.params.turnId);
+      if (!turn) {
+        res.status(404).json({ error: 'Dialogue turn not found.' });
+        return;
+      }
+
+      const dataUrl = String(req.body?.dataUrl ?? '');
+      const match = /^data:audio\/([a-zA-Z0-9.+-]+)(?:;[^;]+)*;base64,(.+)$/i.exec(dataUrl);
+      if (!match) {
+        res.status(400).json({ error: 'Invalid audio payload. Expected base64 audio data URL.' });
+        return;
+      }
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const audioDir = resolveSafeSubpath(projectDir, 'audio');
+      fs.mkdirSync(audioDir, { recursive: true });
+
+      const safeTurnId = turn.id.replace(/[^a-zA-Z0-9_-]/g, '');
+      const ext = match[1].includes('wav')
+        ? 'wav'
+        : match[1].includes('mpeg') || match[1].includes('mp3')
+          ? 'mp3'
+          : match[1].includes('ogg')
+            ? 'ogg'
+            : 'webm';
+      const rawPath = resolveSafeSubpath(audioDir, `trio_${segId}_${safeTurnId}_upload.${ext}`);
+      const turnWavName = `trio_${segId}_${safeTurnId}.wav`;
+      const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
+      const stagedWav = resolveSafeSubpath(audioDir, `trio_${segId}_${safeTurnId}.staged.wav`);
+
+      fs.writeFileSync(rawPath, Buffer.from(match[2], 'base64'));
+      let parsedAnalysis;
+      try {
+        await normalizeAudioToWav(rawPath, stagedWav, 1.0);
+        parsedAnalysis = extractWavAnalysis(stagedWav, 24);
+        if (!parsedAnalysis.analysis.isSpeechLike) {
+          throw new Error(
+            parsedAnalysis.analysis.rejectionReason ||
+              'Turn audio appears to be silence or monotone buzz rather than spoken dialogue.',
+          );
+        }
+        fs.renameSync(stagedWav, turnWavPath);
+      } finally {
+        if (fs.existsSync(rawPath)) fs.unlinkSync(rawPath);
+        if (fs.existsSync(stagedWav)) fs.unlinkSync(stagedWav);
+      }
+
+      turn.audioUrl = `/api/projects/${project.id}/media/audio/${turnWavName}?v=${Date.now()}`;
+      turn.audioSource = 'uploaded';
+      turn.actualAudioDurationSec = parsedAnalysis.durationSec;
+      turn.durationSec = Math.max(1.5, Number(parsedAnalysis.durationSec.toFixed(1)));
+      turn.energyEnvelope = parsedAnalysis.energyEnvelope;
+
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to upload Trio turn audio.' });
+    }
+  });
+
+  // Generate per-character Gemini TTS for an individual Trio dialogue turn (FREE-FIRST)
+  app.post('/api/projects/:id/segments/:segId/trio/turns/:turnId/tts', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+      if (!segment.trioScene) {
+        segment.trioScene = buildDefaultTrioScene(segId, project.subject, project.videoLanguage, segment.targetDurationSec);
+      }
+      const turn = segment.trioScene.dialogueTurns.find((item) => item.id === req.params.turnId);
+      if (!turn) {
+        res.status(404).json({ error: 'Dialogue turn not found.' });
+        return;
+      }
+      if (!turn.line.trim()) {
+        res.status(400).json({ error: 'Turn dialogue line is empty.' });
+        return;
+      }
+
+      await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const audioDir = resolveSafeSubpath(projectDir, 'audio');
+      fs.mkdirSync(audioDir, { recursive: true });
+
+      const safeTurnId = turn.id.replace(/[^a-zA-Z0-9_-]/g, '');
+      const turnWavName = `trio_${segId}_${safeTurnId}.wav`;
+      const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
+      const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
+
+      const result = await generateGeminiTtsNarration({
+        text: turn.line,
+        language: project.videoLanguage,
+        voiceName: charVoice,
+        expressionStyle: turn.expression,
+        paceRate: 1.0,
+        outputWavPath: turnWavPath,
+      });
+
+      turn.audioUrl = `/api/projects/${project.id}/media/audio/${turnWavName}?v=${Date.now()}`;
+      turn.audioSource = 'gemini_tts';
+      turn.actualAudioDurationSec = result.durationSec;
+      turn.durationSec = Math.max(1.5, Number(result.durationSec.toFixed(1)));
+      turn.energyEnvelope = result.energyEnvelope;
+
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : 'Trio turn TTS generation failed.' });
+    }
+  });
+
+  // Assemble all voiced Trio turns cleanly into the segment's master WAV + synced cues
+  app.post('/api/projects/:id/segments/:segId/trio/assemble-audio', async (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
+      const segId = assertSegmentId(req.params.segId);
+      const segment = project.segments[segId];
+      if (!segment.trioScene) {
+        res.status(400).json({ error: 'Trio scene is not configured on this segment.' });
+        return;
+      }
+
+      const projectDir = resolveSafeProjectDir(project.id);
+      const audioDir = resolveSafeSubpath(projectDir, 'audio');
+      fs.mkdirSync(audioDir, { recursive: true });
+
+      const voicedTurns = segment.trioScene.dialogueTurns
+        .map((turn) => {
+          const safeTurnId = turn.id.replace(/[^a-zA-Z0-9_-]/g, '');
+          const wavPath = resolveSafeSubpath(audioDir, `trio_${segId}_${safeTurnId}.wav`);
+          return { turn, wavPath };
+        })
+        .filter((item) => fs.existsSync(item.wavPath) && fs.statSync(item.wavPath).size > 44);
+
+      if (voicedTurns.length === 0) {
+        res.status(400).json({ error: 'No voiced Trio dialogue turns found. Upload WAV or generate TTS on at least one turn first.' });
+        return;
+      }
+
+      const masterWavPath = resolveSafeSubpath(audioDir, `${segId}_master.wav`);
+      const finalWavPath = resolveSafeSubpath(audioDir, `${segId}.wav`);
+      const stagedMaster = resolveSafeSubpath(audioDir, `${segId}.staged_trio_master.wav`);
+      const gapWavPath = resolveSafeSubpath(audioDir, `trio_gap_${segId}.wav`);
+      const gapSec = 0.18;
+
+      try {
+        if (voicedTurns.length === 1) {
+          fs.copyFileSync(voicedTurns[0].wavPath, stagedMaster);
+        } else {
+          await execFileAsync('ffmpeg', [
+            '-y',
+            '-f',
+            'lavfi',
+            '-i',
+            `anullsrc=r=24000:cl=mono`,
+            '-t',
+            String(gapSec),
+            '-c:a',
+            'pcm_s16le',
+            gapWavPath,
+          ]);
+
+          const ffmpegArgs = ['-y'];
+          const inputLabels: string[] = [];
+          voicedTurns.forEach((vt, idx) => {
+            ffmpegArgs.push('-i', vt.wavPath);
+            inputLabels.push(`[${idx * 2}:a]`);
+            if (idx < voicedTurns.length - 1) {
+              ffmpegArgs.push('-i', gapWavPath);
+              inputLabels.push(`[${idx * 2 + 1}:a]`);
+            }
+          });
+          const concatInputs = inputLabels.join('');
+          ffmpegArgs.push(
+            '-filter_complex',
+            `${concatInputs}concat=n=${inputLabels.length}:v=0:a=1[outa]`,
+            '-map',
+            '[outa]',
+            '-ar',
+            '24000',
+            '-ac',
+            '1',
+            '-c:a',
+            'pcm_s16le',
+            stagedMaster,
+          );
+          await execFileAsync('ffmpeg', ffmpegArgs);
+        }
+
+        await normalizeAudioToWav(stagedMaster, finalWavPath, segment.paceRate);
+        fs.renameSync(stagedMaster, masterWavPath);
+      } finally {
+        if (fs.existsSync(gapWavPath)) fs.unlinkSync(gapWavPath);
+        if (fs.existsSync(stagedMaster)) fs.unlinkSync(stagedMaster);
+      }
+
+      const assembled = extractWavAnalysis(finalWavPath, 24);
+      if (!assembled.analysis.isSpeechLike) {
+        throw new Error(assembled.analysis.rejectionReason || 'Assembled Trio audio failed speech validation.');
+      }
+
+      // Build sequential turn-aligned subtitle cues so captions match every Trio character's turn
+      const assembledCues: SubtitleCue[] = [];
+      let cursorSec = 0;
+      const pace = Math.max(0.75, segment.paceRate);
+      for (let i = 0; i < voicedTurns.length; i++) {
+        const vt = voicedTurns[i];
+        const info = extractWavAnalysis(vt.wavPath, 24);
+        const scaledTurnDur = info.durationSec / pace;
+        vt.turn.actualAudioDurationSec = Number(scaledTurnDur.toFixed(3));
+        vt.turn.durationSec = Math.max(1.5, Number(scaledTurnDur.toFixed(1)));
+        vt.turn.energyEnvelope = info.energyEnvelope;
+
+        const startSec = Number(cursorSec.toFixed(2));
+        const endSec = Number(
+          (i === voicedTurns.length - 1 ? assembled.durationSec : cursorSec + scaledTurnDur).toFixed(2),
+        );
+        const turnSubChunks = buildAutoSubtitles(
+          vt.turn.line,
+          Math.max(0.5, endSec - startSec),
+          project.subtitleLanguage,
+        );
+        turnSubChunks.forEach((cue) => {
+          assembledCues.push({
+            id: `cue-${assembledCues.length + 1}`,
+            startSec: Number((startSec + cue.startSec).toFixed(2)),
+            endSec: Number(Math.min(endSec, startSec + cue.endSec).toFixed(2)),
+            text: cue.text,
+          });
+        });
+
+        cursorSec += scaledTurnDur + gapSec / pace;
+      }
+
+      const allTts = voicedTurns.every((vt) => vt.turn.audioSource === 'gemini_tts');
+      segment.audioUrl = `/api/projects/${project.id}/media/audio/${segId}.wav?v=${Date.now()}`;
+      segment.audioSource = allTts ? 'gemini_tts' : 'uploaded';
+      segment.audioScriptHash = null;
+      segment.audioAnalysis = assembled.analysis;
+      segment.actualAudioDurationSec = assembled.durationSec;
+      segment.energyEnvelope = assembled.energyEnvelope;
+      segment.lipSyncMethod = 'audio_energy_rms';
+      if (segId === 'main' || !segment.masterBlueprintLocked) {
+        segment.script = voicedTurns.map((vt) => vt.turn.line.trim()).filter(Boolean).join(' ');
+      }
+      segment.subtitles = assembledCues;
+      segment.render.verified = false;
+      segment.render.stale = Boolean(segment.render.mp4Url);
+      segment.render.encodingStatus = segment.render.mp4Url ? 'stale' : 'not_rendered';
+      project.fullRender.verified = false;
+      if (project.fullRender.mp4Url) project.fullRender.encodingStatus = 'stale';
+
+      saveProject(project);
+      res.json({ project });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to assemble Trio audio.' });
     }
   });
 
