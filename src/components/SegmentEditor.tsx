@@ -29,6 +29,7 @@ import {
   VideoSegment,
   VoiceOption,
 } from '../types/studio';
+import { TrioStudioControls } from './TrioStudioControls';
 
 interface SegmentEditorProps {
   project: VideoProject;
@@ -43,6 +44,9 @@ interface SegmentEditorProps {
   onAssistScript: (segmentId: SegmentId) => Promise<void>;
   onRenderSegment: (segmentId: SegmentId) => Promise<void>;
   onAutoSyncSubtitles: (segmentId: SegmentId) => void;
+  onGenerateTurnTts: (segmentId: SegmentId, turnId: string) => Promise<void>;
+  onUploadTurnAudio: (segmentId: SegmentId, turnId: string, dataUrl: string) => Promise<void>;
+  onAssembleTrioAudio: (segmentId: SegmentId) => Promise<void>;
 }
 
 export const SegmentEditor: React.FC<SegmentEditorProps> = ({
@@ -58,6 +62,9 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
   onAssistScript,
   onRenderSegment,
   onAutoSyncSubtitles,
+  onGenerateTurnTts,
+  onUploadTurnAudio,
+  onAssembleTrioAudio,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scriptTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -538,6 +545,9 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
               }
               className="w-full rounded-lg border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#081121] px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
             >
+              <option value="science_lab">{t.backdropOptions.science_lab}</option>
+              <option value="history_gallery">{t.backdropOptions.history_gallery}</option>
+              <option value="knowledge_library">{t.backdropOptions.knowledge_library}</option>
               <option value="sky_studio">{t.backdropOptions.sky_studio}</option>
               <option value="navy_academic">{t.backdropOptions.navy_academic}</option>
               <option value="frost_classroom">{t.backdropOptions.frost_classroom}</option>
@@ -674,6 +684,18 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
           {t.showSlideCardLabel}
         </label>
       </section>
+
+      {/* 3B. Trio Character Animation & Dialogue Sequencer */}
+      <TrioStudioControls
+        project={project}
+        segment={segment}
+        t={t}
+        busyAction={busyAction}
+        onUpdateSegment={onUpdateSegment}
+        onGenerateTurnTts={onGenerateTurnTts}
+        onUploadTurnAudio={onUploadTurnAudio}
+        onAssembleTrioAudio={onAssembleTrioAudio}
+      />
 
       {/* 4. Subtitle Timeline Editor */}
       <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">

@@ -24,7 +24,7 @@ const enqueuePersist = orchestrator.indexOf('state.jobs.push(job)', enqueueStart
 assert.ok(enqueueGate > enqueueStart && enqueuePersist > enqueueGate, 'coordinator must gate before queue persistence');
 
 const narrationGate = coordinator.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationSynthesis = coordinator.indexOf("getTtsProviderAdapter('gemini').synthesize");
-assert.ok(narrationGate >= 0 && narrationSynthesis > narrationGate, 'video narration route must gate before Gemini synthesis');
+const narrationQueue = coordinator.indexOf('synthesizeSegmentAndWait', narrationGate);
+assert.ok(narrationGate >= 0 && narrationQueue > narrationGate, 'video narration route must gate before entering the worker-backed synthesis queue');
 
 console.log('Offline voice worker guard tests passed: no service, worker process, provider call or audio synthesis was started.');

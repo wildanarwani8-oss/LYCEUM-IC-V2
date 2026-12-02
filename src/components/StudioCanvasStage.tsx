@@ -15,6 +15,8 @@ import {
   VideoProject,
   VideoSegment,
 } from '../types/studio';
+import { drawBackdrop2D } from '../animation/trio/drawBackdrop2D';
+import { renderTrioSceneFrame } from '../animation/trio/trioSceneRenderer';
 
 export interface StudioCanvasHandle {
   exportSegmentFrames: (
@@ -106,23 +108,35 @@ export function renderStudioFrame(params: {
   } = params;
 
   const isVertical = height > width;
+  if (!segment.trioScene || segment.trioScene.enabled) {
+    renderTrioSceneFrame({
+      ctx,
+      width,
+      height,
+      project,
+      segment,
+      timeSec,
+      durationSec,
+      backdropImg,
+      portraitImg,
+      aquilaImg,
+      liveEnergy,
+      showSafeArea,
+    });
+    return;
+  }
+
   ctx.clearRect(0, 0, width, height);
 
-  // 1. Studio Backdrop
-  if (backdropImg) {
-    const scale = Math.max(width / backdropImg.width, height / backdropImg.height);
-    const dw = backdropImg.width * scale;
-    const dh = backdropImg.height * scale;
-    ctx.drawImage(backdropImg, (width - dw) / 2, (height - dh) / 2, dw, dh);
-    ctx.fillStyle = 'rgba(11, 24, 46, 0.22)';
-    ctx.fillRect(0, 0, width, height);
-  } else {
-    const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, '#e0f2fe');
-    grad.addColorStop(1, '#f8fafc');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-  }
+  // 1. Studio / Presentation Backdrop
+  drawBackdrop2D({
+    ctx,
+    width,
+    height,
+    backdrop: segment.animation.backdrop,
+    timeSec,
+    fallbackImg: backdropImg,
+  });
 
   // Scene-specific educational prop accent from the reusable transparent sprite sheet.
   if (propSpriteImg) {
@@ -133,6 +147,7 @@ export function renderStudioFrame(params: {
       science_lab: [55, 355, 265, 220],
       history_gallery: [820, 390, 300, 150],
       library_knowledge: [430, 45, 350, 200],
+      knowledge_library: [430, 45, 350, 200],
     };
     const [sx, sy, sw, sh] = propCrop[segment.animation.backdrop];
     const propW = isVertical ? 104 : 112;
@@ -817,7 +832,9 @@ export const StudioCanvasStage = React.forwardRef<StudioCanvasHandle, StudioCanv
       (async () => {
         try {
           const [portrait, rig, props, kristoperRig, asepRig, aquila, sky, navy, frost, science, history, library] = await Promise.all([
-            loadImage(project.referencePortraitUrl).catch(() => null),
+            loadImage(project.referencePortraitUrl).catch(() =>
+              loadImage(OFFICIAL_ASSETS.portraitFallback).catch(() => null),
+            ),
             loadPakGuruAidanRig().catch(() => null),
             loadImage('/assets/presentation/props/education-props-sprite.svg').catch(() => null),
             loadKristoperRig().catch(() => null),

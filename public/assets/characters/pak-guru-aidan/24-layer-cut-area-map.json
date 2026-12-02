@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "character": "Pak Guru Aidan",
-  "status": "semantic_cut_area_map_draft_pixel_inspection_pending",
+  "status": "native_resolution_visual_inspection_complete_contour_annotation_pending",
   "canonical_source": {
     "status": "owner_approved_coequal_canonical_pair",
     "references": [
@@ -27,9 +27,45 @@
     "instruction": "Preserve both poster sources unchanged. This map does not authorize redesign, repainting, new details, or guessed pixel coordinates."
   },
   "inspection_limit": {
-    "status": "binary_image_not_readable_through_current_github_file_response",
-    "note": "The two canonical poster paths and Git blob identities are verified, but the current GitHub file-content response does not expose image bytes. No pixel coordinates, exact contours, dimensions, or visual claims are asserted here.",
-    "required_next": "Open either co-equal canonical poster in a visual-capable image viewer or provide its binary through an accessible project file source; then annotate exact cut contours and bounding boxes."
+    "status": "visual_inspection_completed_from_materialized_library_images_at_native_resolution",
+    "note": "Both co-equal canonical poster references and the archived supporting character sheet were opened and visually inspected at native image resolution. The GitHub connector's binary response itself remains text-only; visual inspection used the corresponding Library image files. This confirms pose/style/identity relationships, but does not yet establish production pixel contours, alpha masks, layer bounds, or pivot coordinates.",
+    "visual_inspection": {
+      "canonical_references": [
+        {
+          "file": "Poster Karakter Kelas Santai Pak Guru Aidan.png",
+          "dimensions_px": [
+            1672,
+            941
+          ],
+          "sha256": "00ecfac25e1b6180216b70c84eb7813fab548705679608c2d5f6f4123e706c75",
+          "role": "co-equal canonical reference; central forward-pointing teacher pose"
+        },
+        {
+          "file": "Poster Karakter Kelas Santai Pak Guru Aidan(1).png",
+          "dimensions_px": [
+            1672,
+            941
+          ],
+          "sha256": "ba2e47b2a3cf399132f689cdd98af22a67e3a7a5bf711fec9a2b3587d843bfbc",
+          "role": "co-equal canonical reference; arms-crossed teacher pose plus turnaround/expression panel"
+        }
+      ],
+      "archived_supporting_reference": {
+        "file": "Lembar Karakter Pak Guru Aidan.png",
+        "dimensions_px": [
+          1536,
+          1024
+        ],
+        "role": "archived supporting sheet only; lower asset strip contains small face/eye/mouth, arm/hand, torso and leg visual examples; not native layer source and not a pixel-accurate production part pack"
+      },
+      "observations": [
+        "The canonical poster pair shows two distinct approved arm poses; do not combine arm geometry across poses.",
+        "The forward-pointing pose is the target pose for the current 24-layer authoring pass.",
+        "The second poster's arms-crossed pose is a separate alternate-pose reference.",
+        "The archived supporting sheet provides shape guidance for body-part construction but is not current canonical authority."
+      ]
+    },
+    "required_next": "Create reviewed contour annotations and pixel bounds against the actual selected full-body production artwork. Reconstruct occluded anatomy in an editable raster master; no exact bounds or pivots are inferred from the poster composite."
   },
   "coordinate_policy": {
     "pixel_bounds": null,
@@ -321,5 +357,5 @@
     "flattened whole-character cutouts mislabeled as layers",
     "unapproved redesign"
   ],
-  "next_step": "Obtain visually readable copies of both co-equal canonical posters and approved pose/reference assets, then replace semantic-only region descriptions with reviewed contour annotations and pixel bounds."
+  "next_step": "Select and author a full-body pointing-pose master at the proposed 2x canvas, using both canonical posters for identity consistency and the archived supporting sheet only for secondary shape guidance. Annotate reviewed pixel contours on that full-body master, then reconstruct occluded anatomy and build the 24 genuine PSD layers. Do not derive production cutouts or pivots by guessing from poster composites."
 }

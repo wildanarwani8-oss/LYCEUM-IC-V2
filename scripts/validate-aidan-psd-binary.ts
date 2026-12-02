@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { inflateSync } from 'node:zlib';
 
 export interface PsdLayerRecord {
   name: string;
@@ -7,6 +8,7 @@ export interface PsdLayerRecord {
   channelCount: number;
   channelIds: number[];
   channelDataLengths: number[];
+  channelPayloads: Buffer[];
   sectionDivider: number | null;
 }
 export interface PsdInspection {
@@ -99,19 +101,79 @@ export function inspectPsd(data: Buffer): PsdInspection {
     c.need(extraLength,'layer extra data');
     const extra=parseExtra(data,extraStart,extraLength,`<unnamed-${i}>`);
     c.offset=extraStart+extraLength;
-    records.push({name:extra.name,bounds:{top,left,bottom,right},channelCount,channelIds,channelDataLengths:lengths,sectionDivider:extra.sectionDivider});
+    records.push({name:extra.name,bounds:{top,left,bottom,right},channelCount,channelIds,channelDataLengths:lengths,channelPayloads:[],sectionDivider:extra.sectionDivider});
     channelDataLengths.push(lengths);
   }
   if(c.offset>layerInfoEnd) throw new Error('Layer records exceed declared layer-info section');
   // Channel payloads are part of layer-info and follow all records. Validate their
   // declared lengths without decoding pixels or pretending to inspect artwork.
-  for(const lengths of channelDataLengths) for(const n of lengths) c.skip(n,'channel image payload');
+  for(let i=0;i<channelDataLengths.length;i++) for(const n of channelDataLengths[i]) {
+    c.need(n,'channel image payload');
+    records[i].channelPayloads.push(data.subarray(c.offset,c.offset+n));
+    c.skip(n,'channel image payload');
+  }
   if(c.offset>layerInfoEnd) throw new Error('Channel payloads exceed declared layer-info section');
   c.offset=layerInfoEnd;
   c.skip(sectionEnd-c.offset,'global mask and document-level tagged blocks');
   return {version,width,height,channels,depth,colorMode,signedLayerCount,records};
 }
-export function validatePsd(data:Buffer, expected:{width:number;height:number;layerNames:string[];folderNames:string[]}) {
+function decodePackBitsRow(data:Buffer, expectedBytes:number):Buffer {
+  const out: number[]=[];
+  for(let i=0;i<data.length;) {
+    const n=data.readInt8(i++);
+    if(n>=0) {
+      const count=n+1;
+      if(i+count>data.length) throw new Error('PSD PackBits literal run exceeds its row payload');
+      for(let j=0;j<count;j++) out.push(data[i++]);
+    } else if(n>=-127) {
+      if(i>=data.length) throw new Error('PSD PackBits repeat run has no value byte');
+      const value=data[i++], count=1-n;
+      for(let j=0;j<count;j++) out.push(value);
+    }
+    if(out.length>expectedBytes) throw new Error('PSD PackBits row expands beyond its declared pixel width');
+  }
+  if(out.length!==expectedBytes) throw new Error(`PSD PackBits row decoded to ${out.length} bytes; expected ${expectedBytes}`);
+  return Buffer.from(out);
+}
+function validateChannelPayload(payload:Buffer,width:number,height:number,label:string) {
+  if(width<=0 || height<=0) throw new Error(`${label} has empty or inverted pixel bounds`);
+  if(payload.length<2) throw new Error(`${label} has no PSD compression header`);
+  const compression=payload.readUInt16BE(0), expected=width*height;
+  if(!Number.isSafeInteger(expected) || expected>900_000_000) throw new Error(`${label} pixel dimensions exceed safe validation limits`);
+  const body=payload.subarray(2);
+  if(compression===0) {
+    if(body.length!==expected) throw new Error(`${label} raw channel has ${body.length} bytes; expected ${expected}`);
+    return;
+  }
+  if(compression===1) {
+    const tableBytes=height*2;
+    if(body.length<tableBytes) throw new Error(`${label} RLE row-length table is truncated`);
+    let offset=tableBytes, decoded=0;
+    for(let row=0;row<height;row++) {
+      const rowLength=body.readUInt16BE(row*2);
+      if(offset+rowLength>body.length) throw new Error(`${label} RLE row ${row} exceeds channel payload`);
+      decoded+=decodePackBitsRow(body.subarray(offset,offset+rowLength),width).length;
+      offset+=rowLength;
+    }
+    if(offset!==body.length) throw new Error(`${label} RLE payload contains trailing bytes`);
+    if(decoded!==expected) throw new Error(`${label} RLE channel decoded to ${decoded} bytes; expected ${expected}`);
+    return;
+  }
+  if(compression===2 || compression===3) {
+    let raw:Buffer;
+    try { raw=inflateSync(body,{maxOutputLength:expected+1}); }
+    catch { throw new Error(`${label} ZIP channel payload is invalid or exceeds its expected size`); }
+    if(raw.length!==expected) throw new Error(`${label} ZIP channel decoded to ${raw.length} bytes; expected ${expected}`);
+    if(compression===3) {
+      for(let y=0;y<height;y++) for(let x=1;x<width;x++) {
+        const i=y*width+x; raw[i]=(raw[i]+raw[i-1])&255;
+      }
+    }
+    return;
+  }
+  throw new Error(`${label} uses unsupported PSD channel compression ${compression}`);
+}
+export function validatePsd(data:Buffer, expected:{width:number;height:number;layerNames:string[];folderNames:string[];folderByLayer:Record<string,string>}) {
   const psd=inspectPsd(data), errors:string[]=[];
   if(psd.colorMode!==3) errors.push(`Expected RGB color mode 3, found ${psd.colorMode}`);
   if(psd.depth!==8) errors.push(`Expected 8 bits/channel, found ${psd.depth}`);
@@ -120,7 +182,16 @@ export function validatePsd(data:Buffer, expected:{width:number;height:number;la
   const content=psd.records.filter(r=>r.sectionDivider===null);
   const folders=psd.records.filter(r=>r.sectionDivider===1 || r.sectionDivider===2);
   const dividers=psd.records.filter(r=>r.sectionDivider===3);
-  if(content.some(r=>r.channelCount<3 || ![0,1,2].every(id=>r.channelIds.includes(id)) || r.channelDataLengths.some(n=>n<=2))) errors.push('Every content layer must contain non-empty red, green and blue channel payloads');
+  for(const layer of content) {
+    if(layer.channelCount<3 || ![0,1,2].every(id=>layer.channelIds.includes(id))) errors.push(`Content layer "${layer.name}" must contain red, green and blue channels`);
+    if(new Set(layer.channelIds).size!==layer.channelIds.length) errors.push(`Content layer "${layer.name}" contains duplicate channel IDs`);
+    if(layer.channelIds.some(id=>![-1,0,1,2].includes(id))) errors.push(`Content layer "${layer.name}" contains an unsupported channel ID`);
+    if(layer.channelPayloads.length!==layer.channelCount) errors.push(`Content layer "${layer.name}" channel payload count does not match its record`);
+    for(let i=0;i<layer.channelPayloads.length;i++) {
+      try { validateChannelPayload(layer.channelPayloads[i],layer.bounds.right-layer.bounds.left,layer.bounds.bottom-layer.bounds.top,`Layer "${layer.name}" channel ${layer.channelIds[i]}`); }
+      catch(error) { errors.push(error instanceof Error?error.message:String(error)); }
+    }
+  }
   if(content.length!==expected.layerNames.length) errors.push(`Expected exactly ${expected.layerNames.length} content layer records, found ${content.length}`);
   const actualNames=content.map(r=>r.name);
   const duplicateNames=actualNames.filter((n,i)=>actualNames.indexOf(n)!==i);
@@ -138,14 +209,26 @@ export function validatePsd(data:Buffer, expected:{width:number;height:number;la
   if(unexpectedFolders.length) errors.push(`Unexpected PSD folders: ${unexpectedFolders.join(', ')}`);
   if(folders.length===expected.folderNames.length && new Set(folderNames).size!==expected.folderNames.length) errors.push('PSD folder names must be unique');
   const groupStack:string[]=[];
+  const actualFolderByLayer=new Map<string,string>();
   for(const record of psd.records) {
-    if(record.sectionDivider===1 || record.sectionDivider===2) groupStack.push(record.name);
-    else if(record.sectionDivider===3) {
+    if(record.sectionDivider===1 || record.sectionDivider===2) {
+      if(record.channelCount!==0) errors.push(`PSD folder record "${record.name}" unexpectedly contains pixel channels`);
+      groupStack.push(record.name);
+    } else if(record.sectionDivider===3) {
       if(groupStack.length===0) errors.push('Unmatched PSD bounding section divider');
       else groupStack.pop();
+    } else {
+      const folder=groupStack[groupStack.length-1];
+      if(folder) actualFolderByLayer.set(record.name,folder);
+      else errors.push(`Content layer "${record.name}" is not inside one of the five required folders`);
     }
   }
   if(groupStack.length) errors.push(`Unclosed PSD folder groups: ${groupStack.join(', ')}`);
+  for(const layerName of expected.layerNames) {
+    const wanted=expected.folderByLayer[layerName];
+    const actual=actualFolderByLayer.get(layerName);
+    if(wanted && actual!==wanted) errors.push(`Layer "${layerName}" must be inside folder "${wanted}", found "${actual ?? 'none'}"`);
+  }
   if(psd.records.some(r=>r.sectionDivider===null && r.bounds.right<r.bounds.left)) errors.push('A content layer has invalid horizontal bounds');
   if(psd.records.some(r=>r.sectionDivider===null && r.bounds.bottom<r.bounds.top)) errors.push('A content layer has invalid vertical bounds');
   return {ok:errors.length===0,errors,summary:{width:psd.width,height:psd.height,colorMode:psd.colorMode,depth:psd.depth,channels:psd.channels,contentLayerCount:content.length,folderCount:folders.length,boundingDividerCount:dividers.length,recordCount:psd.records.length}};
@@ -154,7 +237,7 @@ async function main() {
   const path=process.argv[2];
   if(!path) throw new Error('Usage: bun run scripts/validate-aidan-psd-binary.ts <path-to-real-PSD>');
   const spec=JSON.parse(await readFile('public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json','utf8'));
-  const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name)};
+  const expected={width:spec.document.proposed_master_canvas_px[0],height:spec.document.proposed_master_canvas_px[1],layerNames:spec.layer_contract.entries.map((e:any)=>e.psd_layer_name),folderNames:spec.layer_contract.groups.map((g:any)=>g.name),folderByLayer:Object.fromEntries(spec.layer_contract.groups.flatMap((g:any)=>g.members.map((id:string)=>[id,g.name])))};
   const result=validatePsd(await readFile(path),expected);
   console.log(JSON.stringify({file:path,sha256:createHash('sha256').update(await readFile(path)).digest('hex'),...result},null,2));
   if(!result.ok) process.exitCode=1;

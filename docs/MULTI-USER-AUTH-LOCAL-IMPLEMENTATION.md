@@ -1,39 +1,64 @@
-# LYCEUM Local Multi-User Authentication (Draft)
+# LYCEUM Local Multi-User Authentication
 
-## Scope
+## Scope and operating boundary
 
-This change adds an opt-in local-development authentication mode. It is not a production identity provider and does not enable Firebase, Cloud Run, paid services, or billing changes.
+This is an opt-in, local-development authentication layer. It is not a production identity provider and must not be used to expose LYCEUM as a public or multi-instance service. No paid service, billing integration, Firebase project, or deployment is part of this change.
 
-## Runtime mode
+- Development defaults to `AUTH_MODE=local` when `NODE_ENV` is not `production`.
+- Production defaults to `AUTH_MODE=disabled`; the local JSON identity store explicitly refuses to start if local mode is selected with `NODE_ENV=production`.
+- Invalid `AUTH_MODE` values fail startup instead of silently disabling authentication.
+- Set `AUTH_ALLOW_REGISTRATION=true` only on a trusted local development instance when additional local accounts are needed. The first account becomes administrator; later accounts are members.
+- Session lifetime is configurable from 1 to 30 days (default 7).
+- Identity and project-owner metadata live under ignored `storage/auth/identity.json` unless `AUTH_STORE_PATH` is set.
 
-- Non-production defaults to AUTH_MODE=local.
-- Production defaults to AUTH_MODE=disabled. Invalid AUTH_MODE values fail startup, and AUTH_MODE=local is explicitly rejected in production. Production must not be exposed as a multi-user service until a separately reviewed production identity and persistent-storage design is approved.
-- Set AUTH_MODE=local explicitly to enable the local authentication implementation.
-- AUTH_ALLOW_REGISTRATION=true permits local member registration. The first account is always the local administrator; subsequent accounts are members.
-- AUTH_SESSION_TTL_DAYS controls session lifetime (1–30 days, default 7).
-- AUTH_STORE_PATH can point to an isolated test store. The default store is storage/auth/identity.json.
+## Authentication and session controls
 
-## Credentials and sessions
+- Passwords are stored as salted scrypt-derived hashes; plaintext passwords are not persisted.
+- Sessions use 256-bit random opaque tokens in HttpOnly, SameSite=Strict cookies. Only SHA-256 token digests are stored.
+- Sessions expire and can be revoked on logout.
+- Unsafe API methods require a same-origin Origin header.
+- Login and registration attempts are rate-limited in process memory.
+- Authentication responses are not cached.
 
-Passwords are salted and derived with Node.js scrypt. Raw passwords are never persisted. Sessions use random opaque bearer secrets in HttpOnly, SameSite=Strict cookies; only SHA-256 digests are stored. Session records expire and can be revoked on logout. Cookies use Secure in production mode.
+## Authorization and data isolation
 
-The session-introspection endpoint sends Cache-Control: no-store. Unsafe API methods require a same-origin Origin header. This is a local-development CSRF baseline, not a substitute for a reviewed production CSRF and reverse-proxy configuration.
+- All API routes are protected in local mode except the auth endpoints, health endpoint, and public AINUN voice-provider catalogue.
+- Project-specific API routes and AINUN voice-job creation/status enforce administrator-or-owner access.
+- Global AINUN status, live benchmark, and regression endpoints are administrator-only because they expose shared job/benchmark data or trigger shared workloads.
+- Members can retrieve only voice jobs belonging to projects they own; administrators can inspect all jobs.
+- Members see only projects assigned to their user ID. Administrators can see all projects.
+- The first administrator claims legacy projects that do not yet have owner metadata.
+- New projects are assigned to their creator; deleting a project also removes its owner record.
+- User-specific Pak Guru Aidan portrait assets are checked against project ownership.
+- Existing project JSON files are not rewritten as part of authentication setup.
 
-## Authorization and project isolation
+## Explicit limitations / production blockers
 
-All API routes except authentication, health, and the public voice-provider catalogue require a local session when local mode is enabled. Project subroutes additionally check ownership. Administrators can access all projects; members can access only projects assigned to their user ID. The ownership rule is centralized in a shared authorization helper and covered by member/admin/unauthenticated tests. The AINUN voice-provider catalogue remains intentionally public because it exposes only the free-first provider catalogue and no credentials or job data. The first administrator claims legacy projects that have no owner record. New projects are assigned to their creator.
+- JSON storage is single-process local development only. It has no transactional concurrency control and is not safe for multiple server processes, replicas, or multiple hosts.
+- Rate limiting is in-memory and resets on process restart; it is not distributed.
+- Registration is not invitation-based. Anyone who can reach a trusted development instance while registration is open may create an account. Do not expose this mode to an untrusted network.
+- No admin user-management UI, password reset, email verification, MFA, account recovery, or audit-retention workflow is included.
+- Shared media storage remains on the local host; production requires durable object storage with explicit ownership controls.
+- Production authentication requires a separately reviewed identity provider, durable transactional database, invitation/registration policy, CSRF strategy, reverse-proxy trust policy, distributed rate limiting, migration plan, and security review.
 
-Ownership metadata and account/session records are stored under the ignored storage directory. Project JSON formats are not modified.
+## Validation
 
-## Limitations requiring review before production
+Run:
 
-- The local JSON identity store is intended for one local Node process and is not safe for multi-instance or multi-host concurrent writes.
-- Local rate limiting is in-memory and resets when the process restarts.
-- Local registration is not invitation-based. Keep AUTH_ALLOW_REGISTRATION unset/false after creating the required local accounts if registration should close.
-- Administrator management, password reset, email verification, MFA, audit retention, account recovery, and cross-device session management are not included.
-- The application media filesystem remains shared on the local host. API access is authenticated and project-scoped, but a future production migration must move media to durable object storage with explicit ownership metadata.
-- Production mode remains disabled by default. Do not change this default without an independently reviewed identity provider, persistent database, CSRF strategy, proxy trust policy, rate limiting, and migration plan.
+```sh
+bun install
+bun run lint
+bun run test:auth
+bun run build
+```
 
-## Local validation
+Then verify in a local development instance:
+1. First account bootstrap and administrator role.
+2. Additional account registration and member role.
+3. Login, session persistence, logout, and expired-session rejection.
+4. Member access to their own project and denial of another member's project.
+5. Administrator access to legacy projects and owner assignment.
+6. Cross-origin unsafe requests are rejected.
+7. Production startup rejects `AUTH_MODE=local`.
 
-Run bun run test:auth and bun run lint. Then start the app in development mode and verify first-user bootstrap, member registration, logout, expiry, and cross-user project denial. These checks must be run in the target development environment before approval.
+A passing unit test or CI build does not establish production readiness.

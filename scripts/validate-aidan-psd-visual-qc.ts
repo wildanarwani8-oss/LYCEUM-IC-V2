@@ -27,7 +27,7 @@ async function verifyFile(root:string,entry:{path:string;sha256:string},label:st
   assert(digest.toLowerCase()===entry.sha256.toLowerCase(),`${label}: SHA-256 mismatch for ${entry.path}`);
   return file;
 }
-function validateContract(contract:any,spec:any) {
+export function validateContract(contract:any,spec:any) {
   assert(contract.schema_version==='1.0.0','Unsupported visual QC contract schema');
   assert(contract.character==='Pak Guru Aidan','Wrong character contract');
   assert(contract.status==='acceptance_contract_only_not_qc_evidence','Contract must not be represented as completed QC');
@@ -36,6 +36,7 @@ function validateContract(contract:any,spec:any) {
   assert(Array.isArray(contract.global_checks) && contract.global_checks.length===11,'Exactly 11 global visual/editor QC checks are required');
   assert(Array.isArray(contract.per_layer_checks) && contract.per_layer_checks.length===24,'Exactly 24 per-layer QC checks are required');
   assert(Array.isArray(contract.acceptance_rules) && contract.acceptance_rules.length>=1,'Acceptance rules are missing');
+  assert(Array.isArray(contract.report_contract?.every_check_requires) && ['id','status','evidence','notes'].every((field:string)=>contract.report_contract.every_check_requires.includes(field)),'Report contract must require id, status, evidence and notes for every check');
   const ids=[...contract.global_checks,...contract.per_layer_checks].map((x:any)=>x.id);
   assert(new Set(ids).size===ids.length,'QC check IDs must be unique');
   for(const item of [...contract.global_checks,...contract.per_layer_checks]) {
@@ -51,7 +52,7 @@ function validateContract(contract:any,spec:any) {
   assert(specNames.every((x:any)=>typeof x==='string' && x.length>0),'Per-layer names must be non-empty');
   return {globalCheckCount:contract.global_checks.length,perLayerCheckCount:contract.per_layer_checks.length,totalChecks:ids.length};
 }
-async function validateReport(reportPath:string,evidenceRootArg:string,contract:any) {
+export async function validateReport(reportPath:string,evidenceRootArg:string,contract:any) {
   const root=await realpath(path.resolve(evidenceRootArg));
   const report=JSON.parse(await readFile(reportPath,'utf8'));
   assert(report.schema_version==='1.0.0','Unsupported QC report schema_version');
@@ -61,6 +62,7 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
   assert(Number.isFinite(Date.parse(report.review.reviewed_at)),'review.reviewed_at must be a valid ISO date/time');
   const source=await verifyFile(root,report.source_psd,'source_psd');
   const roundTrip=await verifyFile(root,report.round_trip_psd,'round_trip_psd');
+  assert(source!==roundTrip,'source_psd and round_trip_psd must resolve to two distinct files; a self-reference is not an editor round-trip');
   const binaryPath=await verifyFile(root,report.binary_validation,'binary_validation');
   const roundTripBinaryPath=await verifyFile(root,report.round_trip_binary_validation,'round_trip_binary_validation');
   const binary=JSON.parse(await readFile(binaryPath,'utf8'));
@@ -70,6 +72,10 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
   assert(typeof binary.sha256==='string' && binary.sha256.toLowerCase()===report.source_psd.sha256.toLowerCase(),'Source binary validation SHA-256 must match the exact source PSD');
   assert(typeof roundTripBinary.sha256==='string' && roundTripBinary.sha256.toLowerCase()===report.round_trip_psd.sha256.toLowerCase(),'Round-trip binary validation SHA-256 must match the exact round-trip PSD');
   assert(binary.file && typeof binary.file==='string' && roundTripBinary.file && typeof roundTripBinary.file==='string','Both binary reports must identify their inspected PSD files');
+  const binarySource=await resolveInside(root,binary.file,'binary_validation.file');
+  const binaryRoundTrip=await resolveInside(root,roundTripBinary.file,'round_trip_binary_validation.file');
+  assert(binarySource===source,'Source binary validation report must identify the exact source_psd file');
+  assert(binaryRoundTrip===roundTrip,'Round-trip binary validation report must identify the exact round_trip_psd file');
   const [expectedWidth,expectedHeight]=contract.authority.proposed_master_canvas_px;
   for(const [label,result] of [['source',binary],['round-trip',roundTripBinary]] as const) {
     assert(result.summary?.width===expectedWidth && result.summary?.height===expectedHeight, `${label} binary report dimensions do not match the current provisional master canvas`);
@@ -85,6 +91,7 @@ async function validateReport(reportPath:string,evidenceRootArg:string,contract:
   assert(unexpected.length===0,`Unexpected QC checks: ${unexpected.join(', ')}`);
   for(const check of report.checks as Check[]) {
     assert(check.status==='pass',`${check.id}: status must be pass; got ${check.status}`);
+    assert(typeof check.notes==='string' && check.notes.trim().length>0,`${check.id}: non-empty reviewer notes are required by the report contract`);
     assert(Array.isArray(check.evidence) && check.evidence.length>=1,`${check.id}: at least one evidence file is required`);
     for(let i=0;i<check.evidence.length;i++) {
       const ev=check.evidence[i];
@@ -109,4 +116,4 @@ async function main() {
   const result=await validateReport(path.resolve(args[reportIndex+1]),args[evidenceIndex+1],contract);
   console.log(JSON.stringify({mode:'real-evidence-report',...result},null,2));
 }
-main().catch(error=>{console.error(error instanceof Error?error.message:String(error));process.exitCode=1;});
+if(import.meta.main) main().catch(error=>{console.error(error instanceof Error?error.message:String(error));process.exitCode=1;});

@@ -63,8 +63,8 @@ assert.ok(orchestrationSource.includes("if (task === 'speech-generation') return
 assert.ok(orchestrationSource.includes("rankEligibleProviders(\n    'speech-generation'"), 'only the gated route may call the private TTS ranking function');
 const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
 const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationAdapterAt = serverSource.indexOf("getTtsProviderAdapter('gemini').synthesize");
-assert.ok(narrationGateAt >= 0 && narrationAdapterAt > narrationGateAt, 'video narration route gates before Gemini adapter');
+const narrationQueueAt = serverSource.indexOf('synthesizeSegmentAndWait', narrationGateAt);
+assert.ok(narrationGateAt >= 0 && narrationQueueAt > narrationGateAt, 'video narration route gates before worker-backed synthesis queue');
 
 const queueSource = fs.readFileSync(new URL('../server/voiceOrchestrator.ts', import.meta.url), 'utf8');
 const queueGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch');
@@ -84,4 +84,4 @@ assert.ok(queueClientSource.includes('/api/ainun/voice/jobs'));
 assert.ok(queueClientSource.includes('const voiceId = process.argv[3]'), 'queue CLI requires an explicit voice ID');
 assert.ok(queueClientSource.includes('const language = process.argv[4]'), 'queue CLI requires an explicit language');
 assert.ok(!queueClientSource.includes('synthesizeKokoro') && !queueClientSource.includes('synthesizePiper'));
-console.log('AINUN TTS dispatch audit passed: direct narration, enqueue, legacy claim and worker dispatch fail closed; synthetic ALLOW control passes.');
+console.log('AINUN TTS dispatch audit passed: narration queue, enqueue, legacy claim and worker dispatch fail closed; synthetic ALLOW control passes.');

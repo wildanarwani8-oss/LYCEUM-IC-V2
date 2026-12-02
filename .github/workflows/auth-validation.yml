@@ -1,0 +1,29 @@
+name: Local authentication validation
+
+on:
+  push:
+    branches:
+      - ainun/multi-user-auth-local-review
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install
+      - name: TypeScript validation
+        run: bun run lint
+      - name: Local authentication tests
+        run: bun run test:auth
+      - name: Production build
+        run: bun run build

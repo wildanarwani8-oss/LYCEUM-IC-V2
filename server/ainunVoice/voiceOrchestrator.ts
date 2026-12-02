@@ -1,0 +1,69 @@
+import { SegmentId, VideoProject } from '../../src/types/studio.ts';
+import { computeScriptAudioHash } from '../audioEngine.ts';
+import { getProject } from '../storage.ts';
+import { enqueueVoiceJob, getQueueSummary, getVoiceJob, listVoiceJobs } from './jobQueue.ts';
+import { assertProviderCallable, getRegisteredProviders } from './providerRegistry.ts';
+import { AinunVoiceStatusPayload, TtsProviderId, VoiceJob } from './types.ts';
+import { getLatestRegressionReport, listBenchmarkRuns } from './voiceBenchmark.ts';
+import { scheduleWorkerJob } from './voiceWorker.ts';
+
+export async function dispatchVoiceJob(params: {
+  projectId: string;
+  segmentId: SegmentId;
+  providerId?: TtsProviderId;
+}): Promise<{ job: VoiceJob; completion: Promise<{ job: VoiceJob; project: VideoProject }> }> {
+  const project = getProject(params.projectId);
+  if (!project) {
+    throw new Error(`Project "${params.projectId}" not found.`);
+  }
+  const segment = project.segments[params.segmentId];
+  if (!segment) {
+    throw new Error(`Segment "${params.segmentId}" not found.`);
+  }
+  if (!segment.script.trim()) {
+    throw new Error('Segment script is empty. Enter dialogue before generating narration.');
+  }
+
+  // Gemini remains production adapter under FREE-FIRST policy
+  const providerId: TtsProviderId = params.providerId ?? 'gemini_tts';
+  await assertProviderCallable(providerId, { allowExperimentalBenchmark: false });
+
+  const job = enqueueVoiceJob({
+    projectId: project.id,
+    segmentId: params.segmentId,
+    providerId,
+    voiceName: segment.voiceName,
+    language: project.videoLanguage,
+    expressionStyle: segment.animation.expression,
+    paceRate: segment.paceRate,
+    text: segment.script,
+    scriptHash: computeScriptAudioHash(segment.script, project.videoLanguage, segment.voiceName),
+  });
+
+  const completion = scheduleWorkerJob(job.id);
+  return { job, completion };
+}
+
+export async function synthesizeSegmentAndWait(params: {
+  projectId: string;
+  segmentId: SegmentId;
+  providerId?: TtsProviderId;
+}): Promise<{ job: VoiceJob; project: VideoProject }> {
+  const { completion } = await dispatchVoiceJob(params);
+  return completion;
+}
+
+export async function getAinunVoiceStatus(): Promise<AinunVoiceStatusPayload> {
+  const providers = await getRegisteredProviders();
+  return {
+    freeFirstEnforced: true,
+    activeProductionProvider: 'gemini_tts',
+    providers,
+    queueSummary: getQueueSummary(),
+    recentJobs: listVoiceJobs(20),
+    benchmarkRuns: listBenchmarkRuns(15),
+    regressionReport: getLatestRegressionReport(),
+  };
+}
+
+export { getVoiceJob };

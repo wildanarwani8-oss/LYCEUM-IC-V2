@@ -12,6 +12,7 @@ interface TimelineOverviewProps {
   renderProgress: number;
   onSelectSegment: (segId: SegmentId) => void;
   onRenderFullVideo: () => Promise<void>;
+  onApplyTotalProductionDuration?: (totalSec: number) => void;
   onRenderAllSegments: () => Promise<void>;
 }
 
@@ -28,6 +29,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
   renderProgress,
   onSelectSegment,
   onRenderFullVideo,
+  onApplyTotalProductionDuration,
   onRenderAllSegments,
 }) => {
   const order: SegmentId[] = ['opening', 'main', 'closing'];
@@ -73,11 +75,30 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
               {t.navTimeline}
             </h3>
           </div>
-          <div className="text-xs text-slate-600 dark:text-slate-300 font-mono-num">
-            {t.totalProjectDurationLabel}:{' '}
-            <span className="font-semibold text-slate-900 dark:text-white">
-              {formatTs(totalDuration)} ({totalDuration.toFixed(2)}s)
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {onApplyTotalProductionDuration && (
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-slate-500 dark:text-slate-400">
+                  {t.totalProductionTargetLabel}:
+                </span>
+                {[60, 90, 120, 180].map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => onApplyTotalProductionDuration(sec)}
+                    className="px-2 py-1 rounded-md border border-[#c2daf0] dark:border-[#264168] bg-[#f5f9fe] dark:bg-[#081121] text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-[#142642] font-mono-num transition-colors"
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="text-xs text-slate-600 dark:text-slate-300 font-mono-num">
+              {t.totalProjectDurationLabel}:{' '}
+              <span className="font-semibold text-slate-900 dark:text-white">
+                {formatTs(totalDuration)} ({totalDuration.toFixed(2)}s)
+              </span>
+            </div>
           </div>
         </div>
 
@@ -112,6 +133,7 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
             <thead>
               <tr className="border-b border-[#d6e6f5] dark:border-[#1f3659] text-slate-500 dark:text-slate-400">
                 <th className="py-2.5 pr-4 font-medium">{t.qcColScope}</th>
+                <th className="py-2.5 px-3 font-medium">Karakter / Trio</th>
                 <th className="py-2.5 px-3 font-medium">{t.startEndLabel}</th>
                 <th className="py-2.5 px-3 font-medium text-right">{t.targetDurationLabel}</th>
                 <th className="py-2.5 px-3 font-medium text-right">{t.actualNarrationLabel}</th>
@@ -128,6 +150,22 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
                 >
                   <td className="py-3 pr-4 font-medium text-slate-900 dark:text-slate-100">
                     {t.segmentNames[segId]}
+                  </td>
+                  <td className="py-3 px-3 text-[11px] text-slate-600 dark:text-slate-300">
+                    {seg.trioScene?.enabled === false ? (
+                      <span>Solo Potret</span>
+                    ) : (
+                      <span>
+                        {seg.trioScene?.layoutPreset === 'solo_aidan'
+                          ? 'Aidan Solo'
+                          : seg.trioScene?.characters.asep.enabled && seg.trioScene?.layoutPreset === 'trio_classroom'
+                            ? 'Trio (Aidan + Oren + Asep)'
+                            : 'Duo (Aidan + Oren)'}
+                        {(seg.trioScene?.dialogueTurns?.length ?? 0) > 0
+                          ? ` · ${seg.trioScene?.dialogueTurns.length} giliran`
+                          : ''}
+                      </span>
+                    )}
                   </td>
                   <td className="py-3 px-3 font-mono-num text-slate-600 dark:text-slate-300">
                     {formatTs(startSec)} — {formatTs(endSec)}
