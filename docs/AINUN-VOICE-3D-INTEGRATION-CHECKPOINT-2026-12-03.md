@@ -39,3 +39,12 @@
 3. Verify local Blender/Assimp availability in the target runtime before adding actual processing jobs.
 4. Benchmark local TTS for Indonesian and other required languages before production promotion.
 5. Keep PR #19 draft until validation is complete; do not merge without explicit CEO approval.
+
+## Latest timeline checkpoint — 2026-12-03 (live re-verification)
+- Verified PR #19 head: `a04fc87573cbb26a23d7f3f6fc38158f7cd9ef9b`.
+- PR remains OPEN / DRAFT / NOT MERGED; base remains `ainun/p0-single-studio-shell` at `8f2f6f9105fa3443063185d4d8e7cfa363e62c67`.
+- Latest workflow: **LYCEUM IX CI**, run #894 / ID `46962539590`, event `pull_request`, completed **SUCCESS** on the exact PR HEAD above.
+- Current PR metadata at checkpoint: 32 commits, 12 changed files, 435 additions, 40 deletions.
+- This green run validates the latest documentation-only HEAD; the prior implementation and Windows/Unix engine-discovery changes also have their own successful full CI/build runs linked above.
+- No governance state changed: FREE-FIRST/Rp0 remains active; no paid provider, merge, deployment, release, or production asset replacement.
+- Resume point: deep model dependency inspection and execution gating; then verify target-runtime Blender/Assimp availability before controlled processing jobs; benchmark Indonesian eSpeak/local TTS before production promotion; continue integrating capabilities behind the existing Studio through AINUN CORE.
