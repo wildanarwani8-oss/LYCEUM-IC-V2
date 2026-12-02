@@ -6,6 +6,7 @@ on:
       - main
       - feat/trio-character-animation
       - ainun/phase-2-integration
+      - ainun/voice-cost-guard-3d-foundation
   pull_request:
     branches:
       - main
