@@ -1,5 +1,5 @@
 import { isMeteredGeminiTtsExplicitlyApproved } from '../server/ainunVoice/providerRegistry.ts';
-import { AINUN_3D_IMPORT_FORMATS, getAinun3DImportFormat } from '../server/ainun3d/capability.ts';
+import { AINUN_3D_IMPORT_FORMATS, getAinun3DImportFormat, validateAinun3DAsset } from '../server/ainun3d/capability.ts';
 
 const original = process.env.AINUN_ALLOW_METERED_GEMINI_TTS;
 try {
@@ -19,5 +19,18 @@ for (const ext of AINUN_3D_IMPORT_FORMATS) {
 }
 if (getAinun3DImportFormat('character.psd') !== null) throw new Error('2D PSD must not be treated as a 3D model.');
 if (getAinun3DImportFormat('character.exe') !== null) throw new Error('Unsupported executable was accepted.');
+const utf8 = (value: string) => new TextEncoder().encode(value);
+const glb = new Uint8Array(12);
+glb.set(utf8('glTF'), 0);
+new DataView(glb.buffer).setUint32(4, 2, true);
+new DataView(glb.buffer).setUint32(8, 12, true);
+if (!validateAinun3DAsset('model.glb', glb).valid) throw new Error('Valid GLB header was rejected.');
+if (!validateAinun3DAsset('model.gltf', utf8('{"asset":{"version":"2.0"}}')).valid) throw new Error('Valid glTF JSON was rejected.');
+if (!validateAinun3DAsset('model.obj', utf8('v 0 0 0\\nf 1 1 1\\n')).valid) throw new Error('Valid OBJ header was rejected.');
+if (!validateAinun3DAsset('model.fbx', utf8('Kaydara FBX Binary')).valid) throw new Error('Valid FBX header was rejected.');
+if (validateAinun3DAsset('model.glb', utf8('not a GLB')).valid) throw new Error('Invalid GLB signature was accepted.');
+if (validateAinun3DAsset('model.obj', new Uint8Array(0)).valid) throw new Error('Empty 3D asset was accepted.');
+if (validateAinun3DAsset('model.obj', new Uint8Array(16), 8).valid) throw new Error('Oversized 3D asset was accepted.');
+
 
 console.log('AINUN production guards passed: metered TTS is opt-in; 3D format recognition is bounded.');
