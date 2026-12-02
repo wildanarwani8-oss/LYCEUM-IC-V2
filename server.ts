@@ -5,6 +5,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import express from 'express';
+import {
+  allowAuthAttempt,
+  canAccessProject,
+  assignUnownedProjectsToUser,
+  authenticateCredentials,
+  authenticateRequest,
+  clearAuthAttempts,
+  clearSessionCookie,
+  createSession,
+  createUser,
+  getProjectOwnerId,
+  isSameOriginRequest,
+  localAuthEnabled,
+  localAuthMiddleware,
+  LocalAuthError,
+  registrationAllowed,
+  removeProjectOwner,
+  requireProjectAccess,
+  requireLocalRole,
+  revokeSessionToken,
+  sessionTokenFromRequest,
+  setProjectOwner,
+  setSessionCookie,
+} from './server/localAuth.ts';
 import { googleDriveRouter } from './server/googleDrive.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
 import { createServer as createViteServer } from 'vite';
@@ -119,6 +143,89 @@ async function startServer() {
     });
   });
 
+  // Local-first multi-user authentication. Production is explicitly disabled by default.
+  app.get('/api/auth/me', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!localAuthEnabled) {
+      res.json({ enabled: false, user: null, registrationAllowed: false });
+      return;
+    }
+    res.json({
+      enabled: true,
+      user: authenticateRequest(req),
+      registrationAllowed: registrationAllowed(),
+    });
+  });
+
+  app.post('/api/auth/register', (req, res) => {
+    if (!localAuthEnabled) {
+      res.status(404).json({ error: 'Local authentication is disabled.' });
+      return;
+    }
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Cross-origin request rejected.' });
+      return;
+    }
+    if (!allowAuthAttempt(req, 'register')) {
+      res.status(429).json({ error: 'Too many registration attempts. Try again later.' });
+      return;
+    }
+    try {
+      const user = createUser(req.body?.email, req.body?.password, req.body?.name);
+      if (user.role === 'admin') {
+        const legacyProjects = listProjects();
+        assignUnownedProjectsToUser(legacyProjects.map((project) => project.id), user.id);
+      }
+      setSessionCookie(res, createSession(user.id));
+      clearAuthAttempts(req, 'register');
+      res.status(201).json({ user });
+    } catch (error) {
+      const status = error instanceof LocalAuthError ? error.statusCode : 500;
+      res.status(status).json({ error: error instanceof Error ? error.message : 'Registration failed.' });
+    }
+  });
+
+  app.post('/api/auth/login', (req, res) => {
+    if (!localAuthEnabled) {
+      res.status(404).json({ error: 'Local authentication is disabled.' });
+      return;
+    }
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Cross-origin request rejected.' });
+      return;
+    }
+    if (!allowAuthAttempt(req, 'login')) {
+      res.status(429).json({ error: 'Too many sign-in attempts. Try again later.' });
+      return;
+    }
+    const user = authenticateCredentials(req.body?.email, req.body?.password);
+    if (!user) {
+      res.status(401).json({ error: 'Email or password is incorrect.' });
+      return;
+    }
+    setSessionCookie(res, createSession(user.id));
+    clearAuthAttempts(req, 'login');
+    res.json({ user });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    if (!localAuthEnabled) {
+      res.status(204).end();
+      return;
+    }
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: 'Cross-origin request rejected.' });
+      return;
+    }
+    revokeSessionToken(sessionTokenFromRequest(req));
+    clearSessionCookie(res);
+    res.status(204).end();
+  });
+
+  // Protect every API endpoint by default; project subroutes add owner-level authorization.
+  app.use('/api', localAuthMiddleware);
+  app.use('/api/projects/:id', requireProjectAccess);
+
   // System health endpoint (never exposes secrets)
   app.get('/api/health', async (_req, res) => {
     let ffmpegAvailable = false;
@@ -161,6 +268,16 @@ async function startServer() {
   app.get('/api/assets/:filename', (req, res) => {
     try {
       const safeName = path.basename(req.params.filename);
+      const ownedPortrait = /^pak_guru_aidan_(.+)\.(?:png|jpe?g|webp)$/i.exec(safeName);
+      if (
+        localAuthEnabled &&
+        ownedPortrait &&
+        req.authUser?.role !== 'admin' &&
+        getProjectOwnerId(ownedPortrait[1]) !== req.authUser?.id
+      ) {
+        res.status(404).json({ error: 'Asset not found.' });
+        return;
+      }
       const filePath = resolveSafeSubpath(ASSETS_DIR, safeName);
       if (!fs.existsSync(filePath)) {
         res.status(404).json({ error: 'Asset not found.' });
@@ -173,9 +290,16 @@ async function startServer() {
   });
 
   // Projects CRUD
-  app.get('/api/projects', (_req, res) => {
+  app.get('/api/projects', (req, res) => {
     try {
-      res.json({ projects: listProjects() });
+      const allProjects = listProjects();
+      if (localAuthEnabled && req.authUser?.role === 'admin') {
+        assignUnownedProjectsToUser(allProjects.map((project) => project.id), req.authUser.id);
+      }
+      const projects = !localAuthEnabled || req.authUser?.role === 'admin'
+        ? allProjects
+        : allProjects.filter((project) => getProjectOwnerId(project.id) === req.authUser?.id);
+      res.json({ projects });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to list projects.' });
     }
@@ -207,6 +331,7 @@ async function startServer() {
         pilotPreset,
       });
       saveProject(project);
+      if (localAuthEnabled && req.authUser) setProjectOwner(project.id, req.authUser.id);
       res.status(201).json({ project });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to create project.' });
@@ -324,6 +449,7 @@ async function startServer() {
         res.status(404).json({ error: 'Project not found.' });
         return;
       }
+      if (localAuthEnabled) removeProjectOwner(req.params.id);
       res.json({ deleted: true });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to delete project.' });
@@ -469,7 +595,7 @@ async function startServer() {
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
-  app.get('/api/ainun/status', async (_req, res) => {
+  app.get('/api/ainun/status', requireLocalRole('admin'), async (_req, res) => {
     try {
       const status = await getAinunVoiceStatus();
       res.json(status);
@@ -482,6 +608,10 @@ async function startServer() {
   app.post('/api/ainun/jobs', async (req, res) => {
     try {
       const projectId = String(req.body?.projectId ?? '');
+      if (localAuthEnabled && !canAccessProject(req.authUser, projectId)) {
+        res.status(404).json({ error: 'Project not found.' });
+        return;
+      }
       const segId = assertSegmentId(String(req.body?.segmentId ?? ''));
       const providerId = (req.body?.providerId ?? 'gemini_tts') as TtsProviderId;
       const { job, completion } = await dispatchVoiceJob({ projectId, segmentId: segId, providerId });
@@ -502,14 +632,14 @@ async function startServer() {
 
   app.get('/api/ainun/jobs/:jobId', (req, res) => {
     const job = getVoiceJob(req.params.jobId);
-    if (!job) {
+    if (!job || (localAuthEnabled && !canAccessProject(req.authUser, job.projectId))) {
       res.status(404).json({ error: 'Voice job not found.' });
       return;
     }
     res.json({ job });
   });
 
-  app.post('/api/ainun/benchmark', async (req, res) => {
+  app.post('/api/ainun/benchmark', requireLocalRole('admin'), async (req, res) => {
     try {
       const language = VALID_LANGUAGES.has(req.body?.language) ? (req.body.language as LanguageCode) : 'id';
       const voiceName = req.body?.voiceName ?? 'Charon';
@@ -524,7 +654,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/ainun/regression-test', async (_req, res) => {
+  app.post('/api/ainun/regression-test', requireLocalRole('admin'), async (_req, res) => {
     try {
       const report = await runAudioRegressionTests();
       const status = await getAinunVoiceStatus();

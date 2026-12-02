@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AuthGate } from './components/AuthGate';
 import {
   AlertCircle,
   CheckCircle2,
@@ -115,7 +116,7 @@ function rebuildClientSubtitles(
   });
 }
 
-export default function App() {
+function StudioApp() {
   const [uiLanguage, setUiLanguage] = useState<LanguageCode>(() => {
     const saved = localStorage.getItem('liyceum_ui_lang') as LanguageCode | null;
     return saved && saved in LANGUAGE_META ? saved : 'id';
@@ -1230,5 +1231,14 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+
+export default function App() {
+  return (
+    <AuthGate>
+      <StudioApp />
+    </AuthGate>
   );
 }

@@ -36,7 +36,8 @@
     "test:ainun-design": "tsx scripts/verify-ainun-design-registry.ts",
     "ainun:companion": "node companion/server.mjs",
     "test:ainun-companion": "node --test companion/server.test.mjs",
-    "test:ainun-psd": "tsx --test server/ainunDesign/adapters/psdPreflight.test.ts server/ainunDesign/adapters/psdLayers.test.ts"
+    "test:ainun-psd": "tsx --test server/ainunDesign/adapters/psdPreflight.test.ts server/ainunDesign/adapters/psdLayers.test.ts",
+    "test:auth": "bun run scripts/test-local-auth.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
