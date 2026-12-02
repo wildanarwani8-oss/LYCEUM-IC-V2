@@ -57,6 +57,8 @@ import {
 } from './server/ainunVoice/voiceOrchestrator.ts';
 import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
+import { getAinun3DCapabilityStatus } from './server/ainun3d/capability.ts';
+import { isMeteredGeminiTtsExplicitlyApproved } from './server/ainunVoice/providerRegistry.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -144,13 +146,14 @@ async function startServer() {
     }
     const apiKey = process.env.GEMINI_API_KEY;
     const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
+    const geminiTtsApproved = geminiConfigured && isMeteredGeminiTtsExplicitlyApproved();
     res.json({
       ffmpegAvailable,
       ffprobeAvailable,
       geminiConfigured,
       storageWritable,
-      ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable,
-      activeProductionProvider: 'gemini_tts',
+      ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable && geminiTtsApproved,
+      activeProductionProvider: geminiTtsApproved ? 'gemini_tts' : null,
       freeFirstEnforced: true,
     });
   });
@@ -459,6 +462,15 @@ async function startServer() {
       res.status(502).json({
         error: err instanceof Error ? err.message : 'Failed to generate TTS narration.',
       });
+    }
+  });
+
+  // Internal AINUN 3D capability probe; no separate user-facing tool panel.
+  app.get('/api/ainun/3d/status', async (_req, res) => {
+    try {
+      res.json(await getAinun3DCapabilityStatus());
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to inspect AINUN 3D capabilities.' });
     }
   });
 
