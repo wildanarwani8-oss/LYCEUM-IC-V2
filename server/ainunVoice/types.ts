@@ -2,7 +2,7 @@ import { AudioSpeechAnalysis, LanguageCode, SegmentId, VoiceOption } from '../..
 
 export type TtsProviderId = 'gemini_tts' | 'espeak_local' | 'paid_cloud_tts';
 
-export type ProviderTier = 'free' | 'local_free' | 'paid';
+export type ProviderTier = 'free' | 'local_free' | 'metered' | 'paid';
 
 export type ProviderAdapterStatus =
   | 'active_production'
@@ -85,7 +85,7 @@ export interface AudioRegressionSuiteReport {
 
 export interface AinunVoiceStatusPayload {
   freeFirstEnforced: boolean;
-  activeProductionProvider: TtsProviderId;
+  activeProductionProvider: TtsProviderId | null;
   providers: TtsProviderDescriptor[];
   queueSummary: {
     queued: number;
