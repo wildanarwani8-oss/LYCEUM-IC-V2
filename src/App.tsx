@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { AinunVoicePanel } from './components/AinunVoicePanel';
+import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { NewProjectModal } from './components/NewProjectModal';
@@ -1149,11 +1150,14 @@ export default function App() {
               )}
 
               {activeTab === 'ainun' && (
-                <AinunVoicePanel
-                  t={t}
-                  projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
-                  voiceName={activeProject?.segments[activeSegmentId].voiceName ?? 'Charon'}
-                />
+                <div className="space-y-6">
+                  <AinunVoicePanel
+                    t={t}
+                    projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
+                    voiceName={activeProject?.segments[activeSegmentId].voiceName ?? 'Charon'}
+                  />
+                  <AinunDesignRiggingPanel />
+                </div>
               )}
 
               {activeTab === 'profile' && (

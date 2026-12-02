@@ -32,7 +32,11 @@
     "test:aidan-pivots": "bun run scripts/test-aidan-pivot-measurements.ts",
     "validate:google-drive": "bun run scripts/validate-google-drive-integration.ts",
     "test:aidan-psd-visual-qc": "bun run scripts/test-aidan-psd-visual-qc.ts",
-    "validate:aidan-side-adapter": "bun run scripts/validate-aidan-side-adapter.ts"
+    "validate:aidan-side-adapter": "bun run scripts/validate-aidan-side-adapter.ts",
+    "test:ainun-design": "tsx scripts/verify-ainun-design-registry.ts",
+    "ainun:companion": "node companion/server.mjs",
+    "test:ainun-companion": "node --test companion/server.test.mjs",
+    "test:ainun-psd": "tsx --test server/ainunDesign/adapters/psdPreflight.test.ts server/ainunDesign/adapters/psdLayers.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
