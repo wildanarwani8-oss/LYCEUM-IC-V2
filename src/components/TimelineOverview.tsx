@@ -246,13 +246,13 @@ export const TimelineOverview: React.FC<TimelineOverviewProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={busyAction !== null || !allSegmentsHaveAudio}
-              title={!allSegmentsHaveAudio ? 'Lengkapi audio narasi Opening, Materi Utama, dan Closing terlebih dahulu.' : undefined}
+              disabled={busyAction !== null}
+              title="AINUN akan membuat audio yang belum tersedia, merender semua segmen, merakit Full Video, lalu menjalankan QC."
               onClick={onRenderAllSegments}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors disabled:opacity-50 whitespace-nowrap"
             >
               <Film className="w-4 h-4" />
-              {busyAction === 'render:all' ? 'Merender antrean segmen…' : 'Render Semua Segmen'}
+              {busyAction === 'production:all' ? 'AINUN sedang memproduksi…' : 'Produksi Otomatis AINUN'}
             </button>
             <button
               type="button"
