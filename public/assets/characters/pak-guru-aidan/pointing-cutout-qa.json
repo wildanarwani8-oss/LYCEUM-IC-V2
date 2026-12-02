@@ -1,0 +1,19 @@
+{
+  "character": "Pak Guru Aidan",
+  "asset_status": "provisional_artwork_review_only",
+  "file": "Pak-Guru-Aidan-Pointing-Cutout-Cleaned.png",
+  "format": "PNG",
+  "mode": "RGBA",
+  "canvas": {"width":900,"height":1200},
+  "alpha": {"transparent_pixels":841831,"opaque_pixels":134682,"partial_alpha_pixels":103487},
+  "sha256": "9b98c20dff6260ac8f69024ed349c5091a6fe2a95cf2e7d0078f4d471cd3c928",
+  "rig_ready": false,
+  "independent_body_parts_exported": false,
+  "pivot_metadata_created": false,
+  "notes": [
+    "Checkerboard field removed from the cutout by boundary-connected neutral-background segmentation.",
+    "Reviewed over dark and light backgrounds.",
+    "Character remains a single flattened layer; do not use as a production rig.",
+    "Identity and costume require final comparison against the five approved references."
+  ]
+}

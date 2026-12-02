@@ -1,37 +1,78 @@
-name: LYCEUM CI
+name: LYCEUM IX CI
 
 on:
+  push:
+    branches:
+      - main
+      - feat/trio-character-animation
+      - ainun/phase-2-integration
   pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches:
+      - main
+      - ainun/phase-2-integration
 
 permissions:
   contents: read
 
-concurrency:
-  group: lyceum-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build-and-typecheck:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
+          bun-version: latest
       - name: Install dependencies
-        run: npm install --no-package-lock --no-audit --no-fund
-      - name: TypeScript check
-        run: npm run lint
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run lint
+      - name: PNG integrity fixture tests
+        run: bun run test:png-integrity
+      - name: Character motion tests
+        run: bun run validate:motion
+      - name: AINUN registry validation
+        run: bun run validate:ainun
+      - name: AINUN orchestration validation
+        run: bun run validate:ainun-router
+      - name: Trio secondary motion tests
+        run: bun run validate:trio-motion
+      - name: Speech viseme validation
+        run: bun run validate:visemes
+      - name: Presentation asset validation
+        run: bun run validate:assets
+      - name: Raster rig manifest validation
+        run: bun run validate:raster-rig
+      - name: Pak Guru Aidan backward-compatible side adapter fixture tests
+        run: bun run validate:aidan-side-adapter
+      - name: Pak Guru Aidan PSD authoring contract validation
+        run: bun run validate:aidan-psd-spec
+      - name: Pak Guru Aidan PSD binary structure regression tests
+        run: bun run test:aidan-psd-binary
+      - name: Pak Guru Aidan PSD visual QC contract validation
+        run: bun run validate:aidan-psd-visual-qc
+      - name: Pak Guru Aidan PSD visual QC evidence regression tests
+        run: bun run test:aidan-psd-visual-qc
+      - name: Pak Guru Aidan PNG pack regression tests
+        run: bun run test:aidan-png-pack
+      - name: Pak Guru Aidan pivot measurement contract validation
+        run: bun run validate:aidan-pivots
+      - name: Pak Guru Aidan pivot measurement validator fixture tests
+        run: bun run test:aidan-pivots
+      - name: Segment render invalidation validation
+        run: bun run validate:render-invalidation
+      - name: Full-video segment media integrity validation
+        run: bun run validate:render-integrity
+      - name: Segment timeline duration validation
+        run: bun run validate:timeline
+      - name: Google Drive integration security contract validation
+        run: bun run validate:google-drive
       - name: AINUN design registry checks
-        run: npm run test:ainun-design
+        run: bun run test:ainun-design
       - name: AINUN local companion security checks
-        run: npm run test:ainun-companion
+        run: bun run test:ainun-companion
       - name: AINUN PSD preflight tests
-        run: npm run test:ainun-psd
+        run: bun run test:ainun-psd
       - name: Production build
-        run: npm run build
+        run: bun run build

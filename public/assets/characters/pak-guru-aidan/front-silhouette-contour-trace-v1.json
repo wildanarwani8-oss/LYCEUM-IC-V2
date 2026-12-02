@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "project": "LYCEUM IX – Pak Guru Aidan",
+  "revision": "front-silhouette-contour-review-2026-11-30",
+  "status": "outer_silhouette_contour_extracted_internal_24_layer_separation_pending",
+  "canonical_reference": {
+    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+    "branch": "main",
+    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+    "authority": "owner-confirmed canonical; unchanged"
+  },
+  "working_view": {
+    "file": "Gemini_Generated_Image_cfxhwecfxhwecfxh.jfif",
+    "view": "front-facing full-body Pak Guru Aidan, left side of Master Character Sheet Ver. 1.2",
+    "dimensions_px": [1024, 1024],
+    "sha256": "c063b16ce6d0fe054342e97a6d87277b316bfdca3aa9ffdaaee14e1f9075636c",
+    "source_crop_xyxy": [65, 155, 245, 650],
+    "figure_bbox_xyxy": [79, 172, 234, 631],
+    "figure_bbox_width_height": [155, 459],
+    "outer_contour_polygon_px": [[150,172],[143,178],[136,180],[128,194],[128,218],[136,226],[139,237],[130,246],[96,259],[91,277],[84,325],[79,376],[80,432],[85,442],[91,447],[99,447],[105,442],[107,443],[110,484],[108,591],[110,599],[105,608],[92,620],[91,627],[98,630],[111,630],[121,626],[125,620],[133,617],[140,521],[155,432],[171,521],[178,617],[186,621],[192,628],[212,630],[219,628],[220,624],[218,619],[205,607],[202,601],[203,584],[201,581],[201,487],[204,443],[209,446],[218,447],[225,442],[230,432],[229,414],[233,404],[228,333],[220,271],[216,259],[190,250],[174,239],[173,235],[177,225],[182,221],[185,214],[183,207],[184,193],[180,184],[171,176],[161,172]],
+    "contour_method": "OpenCV GrabCut foreground segmentation on the isolated full-body review crop, followed by 1.5 px polygon simplification",
+    "contour_point_count": 65,
+    "contour_is_final_cut_mask": false,
+    "limitations": [
+      "This is the outer silhouette of the complete flattened figure only.",
+      "It does not separate clothing, limbs, hands, face features, or hidden anatomy.",
+      "The source sheet is low-resolution relative to the planned runtime artwork; inspect at native scale before any final edge cleanup.",
+      "Small internal gaps and antialiased edge pixels require manual review."
+    ]
+  },
+  "layer_contract": {
+    "count": 24,
+    "folders": {
+      "Lower Body": ["leg-left","leg-right"],
+      "Body Core": ["torso","shirt","vest"],
+      "Jacket & Arms": ["jacket-back","arm-left-upper","arm-right-upper","arm-left-fore","arm-right-fore"],
+      "Hands & Pose Variants": ["hand-left","hand-right","hand-left-open","hand-right-open","hand-right-point"],
+      "Head & Face": ["neck","head-base","hair","eyebrows","eyes","glasses","nose","mouth","facial-hair"]
+    },
+    "layers": [
+      {"id":"leg-left","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"leg-right","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"torso","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"shirt","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"vest","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"jacket-back","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"arm-left-upper","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"arm-right-upper","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"arm-left-fore","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"arm-right-fore","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"hand-left","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"hand-right","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"hand-left-open","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"hand-right-open","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"hand-right-point","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"neck","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"head-base","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"hair","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"eyebrows","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"eyes","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"glasses","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"nose","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"mouth","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"},
+      {"id":"facial-hair","state":"not_independently_separated","contour_status":"internal_part_contour_not_yet_traced"}
+    ]
+  },
+  "production_constraints": {
+    "preserve_canonical_source": true,
+    "no_redesign": true,
+    "runtime_export_target": "900x1200 RGBA aligned canvas; confirm framing before production export",
+    "approved_formats": ["PSD","PNG","CDR","AI"],
+    "svg_prohibited": true,
+    "pivot_measurement": "only after actual separated layers are assembled and joints tested"
+  },
+  "next_actions": [
+    "Trace internal boundaries for the 24 semantic layers on a high-resolution clean source.",
+    "Reconstruct concealed anatomy only where supported by approved pose references.",
+    "Create independent transparent artwork for all 24 parts, retaining original antialiasing and overlap.",
+    "Assemble neutral pose and compare pixel-for-pixel visually against the canonical design before pivot measurement."
+  ]
+}

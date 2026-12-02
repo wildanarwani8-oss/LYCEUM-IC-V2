@@ -74,6 +74,7 @@ export interface TranslationBundle {
     sky_studio: string;
     navy_academic: string;
     frost_classroom: string;
+    library_knowledge: string;
   };
   expressionLabel: string;
   expressionOptions: {
@@ -273,6 +274,7 @@ const id: TranslationBundle = {
     sky_studio: 'Studio Biru Langit',
     navy_academic: 'Studio Akademik Navy',
     frost_classroom: 'Ruang Kelas Putih Embun',
+    library_knowledge: 'Perpustakaan Pengetahuan',
   },
   expressionLabel: 'Ekspresi Wajah',
   expressionOptions: {
@@ -492,6 +494,7 @@ const su: TranslationBundle = {
     sky_studio: 'Studio Biru Langit',
     navy_academic: 'Studio Akademik Navy',
     frost_classroom: 'Rohangan Kelas Bodas Embun',
+    library_knowledge: 'Perpustakaan Pangaweruh',
   },
   expressionLabel: 'Éksprési Raray',
   expressionOptions: {
@@ -711,6 +714,7 @@ const en: TranslationBundle = {
     sky_studio: 'Sky Blue Studio',
     navy_academic: 'Deep Navy Academic',
     frost_classroom: 'Frost White Classroom',
+    library_knowledge: 'Knowledge Library',
   },
   expressionLabel: 'Facial Expression',
   expressionOptions: {
@@ -930,6 +934,7 @@ const ar: TranslationBundle = {
     sky_studio: 'استوديو أزرق سماوي',
     navy_academic: 'استوديو أكاديمي كحلي',
     frost_classroom: 'فصل أبيض جليدي',
+    library_knowledge: 'مكتبة المعرفة',
   },
   expressionLabel: 'تعبير الوجه',
   expressionOptions: {
@@ -1149,6 +1154,7 @@ const ja: TranslationBundle = {
     sky_studio: 'スカイブルースタジオ',
     navy_academic: 'ディープネイビー講堂',
     frost_classroom: 'フロストホワイト教室',
+    library_knowledge: '知識の図書館',
   },
   expressionLabel: '表情',
   expressionOptions: {
@@ -1368,6 +1374,7 @@ const ko: TranslationBundle = {
     sky_studio: '스카이 블루 스튜디오',
     navy_academic: '딥 네이비 강당',
     frost_classroom: '프로스트 화이트 교실',
+    library_knowledge: '지식 도서관',
   },
   expressionLabel: '표정',
   expressionOptions: {
@@ -1587,6 +1594,7 @@ const ru: TranslationBundle = {
     sky_studio: 'Небесно-голубая студия',
     navy_academic: 'Тёмно-синий академический зал',
     frost_classroom: 'Светлый учебный класс',
+    library_knowledge: 'Библиотека знаний',
   },
   expressionLabel: 'Выражение лица',
   expressionOptions: {

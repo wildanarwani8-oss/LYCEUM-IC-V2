@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0.0",
+  "characterId": "pak-guru-aidan",
+  "status": "implemented_backward_compatible_semantic_adapter_with_pointing_hand_override",
+  "auditedBranch": "ainun/phase-2-integration",
+  "runtimeContract": {
+    "rasterLoader": "src/animation/pakGuruAidanRasterRig.ts",
+    "rasterLoaderLayerIdCount": 24,
+    "runtimePoseSource": "src/animation/characterMotion.ts",
+    "modelMetadata": "src/animation/characterModel.ts",
+    "validationScripts": [
+      "scripts/validate-raster-rig.ts",
+      "scripts/validate-character-motion.ts",
+      "scripts/validate-aidan-psd-authoring-spec.ts",
+      "scripts/validate-aidan-pivot-measurements.ts"
+    ],
+    "runtimeCanvas": [
+      900,
+      1200
+    ],
+    "layerIdsAndPivotBindingsAreLegacyPublicContract": true,
+    "productionRasterManifestPresent": false,
+    "actualPsdAnd24PngExportsPresent": false
+  },
+  "conventions": {
+    "canonical": "character_anatomical_left_right",
+    "definition": "left/right are the character's own anatomical sides, not viewer sides.",
+    "frontViewMapping": "character-right appears on viewer-left; character-left appears on viewer-right.",
+    "poseEvidence": "Current pointing pose and characterMotion.ts point preset raise armRightUpper/armRightFore and select handPoint. The worksheet and PSD contract currently label the same pointing arm as arm-left and hand-left. This is a cross-contract naming inconsistency, not a visual redesign.",
+    "pointingSide": "character-right",
+    "hangingWatchSide": "character-left",
+    "watchSideMustBeConfirmedAgainstBothCanonicalPostersBeforeArtworkSeparation": true
+  },
+  "legacyToSemantic": {
+    "arm-left-upper": "arm-right-upper",
+    "arm-left-fore": "arm-right-fore",
+    "arm-right-upper": "arm-left-upper",
+    "arm-right-fore": "arm-left-fore",
+    "hand-left": "hand-right",
+    "hand-left-open": "hand-right-open",
+    "hand-right": "hand-left",
+    "hand-right-open": "hand-left-open",
+    "hand-right-point": "hand-right-point",
+    "shoulder-left": "shoulder-right",
+    "elbow-left": "elbow-right",
+    "wrist-left": "wrist-right",
+    "shoulder-right": "shoulder-left",
+    "elbow-right": "elbow-left",
+    "wrist-right": "wrist-left"
+  },
+  "proposedCompatibilityStrategy": [
+    "Do not rename or delete any existing public layer IDs, file names, TypeScript union members, manifest keys, pivot joint IDs, or motion output properties in this migration phase.",
+    "Add a versioned side-semantics adapter that maps legacy raster IDs and joints to character-anatomical semantic IDs.",
+    "Keep render order and file paths unchanged; side mapping affects semantic interpretation and joint association only.",
+    "At the next explicitly approved schema migration, add semanticSide metadata (character-left or character-right) and poseRole metadata (pointing, hanging-watch, neutral, alternate) to the layer manifest/spec. Keep legacy ids as stable storage keys.",
+    "Add a contract validator that asserts pointing semantic side is character-right and hanging/watch semantic side is character-left, while confirming all 24 legacy IDs still exist exactly once.",
+    "Add fixture tests for both old manifest shape and new metadata adapter before any runtime consumer is migrated.",
+    "Only after compatibility tests pass may runtime pose-to-layer bindings be switched to the adapter; do not reverse the actual point gesture values in characterMotion.ts.",
+    "Treat leg-left/right as unresolved until the full-body source clearly establishes anatomical side; do not infer from rear-leg/front-leg labels.",
+    "Keep eyes as a combined layer per current 24-layer contract; do not create unapproved extra eye layers in this migration."
+  ],
+  "blockingRisks": [
+    "Worksheet role metadata labels arm-left as pointing, but motion preset points with armRightUpper/armRightFore.",
+    "Raster loader binds arm-left to shoulder-left and hand-left to wrist-left; this conflicts with the pointing-side interpretation above.",
+    "Leg side labels and watch-side pixel location need canonical source review before export.",
+    "Physical wrist pivot coordinates remain unmeasured until the genuine PSD and aligned PNG artwork pass QC; do not infer coordinates from this semantic mapping."
+  ],
+  "acceptance": [
+    "All 24 stable legacy IDs remain unchanged and unique.",
+    "Semantic mapping is explicit and test-covered.",
+    "Point motion selects character-right upper arm, forearm and pointing hand as one connected chain.",
+    "Watch remains on character-left wrist/forearm in the pointing pose.",
+    "No source PNG/PSD, canonical reference, layer order or pivot is modified by the mapping-only change.",
+    "No runtime manifest is published until real PSD, PNG pack, measured pivots and QC are accepted."
+  ],
+  "resolution": {
+    "status": "resolved_in_adapter",
+    "detail": "hand-right-point preserves the legacy wrist-right pivot key but has a pose-specific semantic pivot override to character-right-wrist. This follows the character-right pointing arm chain without renaming legacy keys or changing runtime pose values.",
+    "runtimePivotCoordinates": "not changed or measured; final coordinates must come from accepted separated PSD artwork",
+    "regressionTest": "scripts/validate-aidan-side-adapter.ts asserts both legacyPivotJointId=wrist-right and semanticPivotJointId=character-right-wrist, with pivotSemanticConflict=false."
+  }
+}

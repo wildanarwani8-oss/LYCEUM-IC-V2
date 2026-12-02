@@ -1,20 +1,17 @@
 # LYCEUM | IX — Visual Asset Library
 
-This directory is the shared archive for project-specific visual assets.
+Shared archive for project-specific visual assets.
 
-## Rules
+- Archive every project-specific generated or supplied visual in GitHub during the same task whenever a verified binary transfer path is available. Never claim a preview or Library-only file is archived.
+- Preserve original/master bytes; revisions receive new versioned filenames.
+- Work on a development branch; use PR review. No direct `main` commits without CEO approval.
+- Mark each asset `draft`, `review`, or `approved`. Only CEO-approved references are authoritative.
+- Keep unused candidates for now; cleanup is deferred.
+- Record source, date, version, intended use, status, and provenance/hash in `manifests/visual-assets.json` when the first binary batch is archived.
 
-- Archive every LYCEUM | IX image generated or supplied for project work as part of the same task whenever its binary file is available.
-- Keep master/original files intact; revisions get new versioned filenames.
-- Work on a feature branch and use a PR for review. No direct commits to `main` without CEO approval.
-- Mark assets as `draft`, `review`, or `approved`; only CEO-approved references are authoritative.
-- Keep unused candidates for now. Cleanup is deferred.
-- Record source, date, version, intended use, and any reference dependencies in `manifests/visual-assets.json` (create the manifest when the first binary asset is archived).
+See [the full archive policy](../docs/ASSET_ARCHIVE_POLICY.md).
 
-See [the full asset archiving policy](../docs/ASSET_ARCHIVE_POLICY.md).
-
-## Suggested layout
-
+Suggested paths:
 - `generated/characters/pak-guru-aidan/`
 - `generated/characters/kristoper-asnawi/`
 - `generated/characters/asep-sekelekton/`
@@ -28,8 +25,4 @@ See [the full asset archiving policy](../docs/ASSET_ARCHIVE_POLICY.md).
 - `reference/source-notes/`
 - `manifests/`
 
-Create folders as needed; avoid empty placeholder directories.
-
-## Important implementation note
-
-A rendered preview is not the same as a committed repository file. The archive step is complete only after the exact binary file is present in GitHub and its path/commit has been verified. If binary bytes are not available to the assistant's GitHub workflow, report the blocker and request an upload rather than claiming success.
+Create folders only when actual files are ready. A preview is not an archived binary: completion requires a verified GitHub file path, commit, and binary hash. If the current tool path cannot transfer original bytes, state the blocker and preserve the source unchanged.

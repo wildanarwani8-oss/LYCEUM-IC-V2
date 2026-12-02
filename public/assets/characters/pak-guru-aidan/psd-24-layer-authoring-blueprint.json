@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "branch": "ainun/phase-2-integration",
+  "status": "psd_authoring_blueprint_preparation_only_not_artwork",
+  "source_authority": {
+    "pointing_pose": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+    "co_equal_identity_and_turnaround": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+    "provisional_working_candidate": "Pak Guru Aidan - Likeness Revision Provisional Master 1800x2400 2026-12-01.png",
+    "provisional_candidate_sha256": "7d92f87a69084990169015cf8e75fb77593badba77d0accf43f0a07b2f0fb5c9",
+    "rule": "Both posters remain immutable and co-equal. Candidate B is an unapproved provisional guide only; no source promotion or pixel edit is implied."
+  },
+  "compatibility": {
+    "adapter": "src/animation/pakGuruAidanSideAdapter.ts",
+    "test": "scripts/validate-aidan-side-adapter.ts",
+    "ci_run": 46565305705,
+    "ci_head": "4cf28d821b8e17c3362fec5afdfad447a146c07a",
+    "result": "passed",
+    "legacy_contract": "Preserve all 24 IDs, file names, stack ranks, runtime pose channels and legacy pivot keys.",
+    "unresolved_conflict": "Resolved in the semantic adapter with an explicit per-layer override: hand-right-point keeps legacyPivotJointId wrist-right for storage/runtime compatibility, but semanticPivotJointId is character-right-wrist because it belongs to the character-right pointing chain. No runtime pivot coordinates or legacy keys are changed.",
+    "pointing_hand_override": {
+      "legacyLayerId": "hand-right-point",
+      "legacyPivotKey": "wrist-right",
+      "semanticPivotJoint": "character-right-wrist",
+      "reason": "The pointing gesture drives the character-right arm chain. The legacy wrist-right key is retained unchanged, while this pose-specific layer is semantically attached to the character-right wrist.",
+      "pivotCoordinates": "not measured; must be measured from accepted final artwork"
+    }
+  },
+  "canvas_proposal": {
+    "psd_width": 1800,
+    "psd_height": 2400,
+    "psd_status": "provisional_not_locked",
+    "runtime_width": 900,
+    "runtime_height": 1200,
+    "runtime_status": "export_contract"
+  },
+  "groups": [
+    {
+      "name": "01 — Lower Body",
+      "folder": "01-lower-body",
+      "layers": [
+        "leg-left",
+        "leg-right"
+      ]
+    },
+    {
+      "name": "02 — Body Core",
+      "folder": "02-body-core",
+      "layers": [
+        "torso",
+        "shirt",
+        "vest"
+      ]
+    },
+    {
+      "name": "03 — Jacket & Arms",
+      "folder": "03-jacket-and-arms",
+      "layers": [
+        "jacket-back",
+        "arm-left-upper",
+        "arm-right-upper",
+        "arm-left-fore",
+        "arm-right-fore"
+      ]
+    },
+    {
+      "name": "04 — Hands & Pose Variants",
+      "folder": "04-hands-and-poses",
+      "layers": [
+        "hand-left",
+        "hand-right",
+        "hand-left-open",
+        "hand-right-open",
+        "hand-right-point"
+      ]
+    },
+    {
+      "name": "05 — Head & Face",
+      "folder": "05-head-and-face",
+      "layers": [
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ]
+    }
+  ],
+  "layer_authoring_rules": {
+    "leg_left": "Preserve legacy ID. Anatomical side and front/rear depth remain unverified until direct source inspection. Reconstruct concealed upper leg behind jacket hem only from approved proportions.",
+    "leg_right": "Preserve legacy ID. Anatomical side and front/rear depth remain unverified until direct source inspection. Reconstruct concealed upper leg behind jacket hem only from approved proportions.",
+    "torso": "Continuous torso base beneath shirt, vest, jacket and both arms; hidden shoulder/waist contours must support motion without changing silhouette.",
+    "shirt": "Maintain open collar, placket and visible shirt panels; extend under vest and jacket overlaps.",
+    "vest": "Preserve buttons, neckline and lower hem; reconstruct concealed center/side panels under jacket where required.",
+    "jacket_back": "Continuous rear jacket mass behind torso and sleeves; reconstruct shoulder and side seams under overlapping arms.",
+    "arm-left-upper": "Legacy ID maps to character-right pointing upper arm under current adapter. Keep shoulder cap beneath jacket/torso and extend through elbow overlap.",
+    "arm-right-upper": "Legacy ID maps to character-left hanging upper arm under current adapter. Preserve continuity into hanging forearm.",
+    "arm-left-fore": "Legacy ID maps to character-right pointing forearm under current adapter. Keep pointing pose geometry from pointing poster only; connect elbow and wrist overlap.",
+    "arm-right-fore": "Legacy ID maps to character-left hanging/watch forearm under current adapter. Confirm watch-side and cuff from canonical pixels before contour approval.",
+    "hand_left": "Legacy ID maps to character-right neutral/base hand; do not assume it is the pointing hand variant.",
+    "hand_right": "Legacy ID maps to character-left hanging hand.",
+    "hand_left_open": "Character-right open-hand alternative; mutually exclusive with hand-left.",
+    "hand_right_open": "Character-left open-hand alternative; mutually exclusive with hand-right.",
+    "hand_right_point": "Pointing hand is character-right, but legacy wrist-right binding is a flagged semantic conflict. Keep hand geometry separate and pivot unresolved until reviewed.",
+    "neck": "Continuous neck volume beneath jaw and inside collar; enough concealed neck for modest head turns.",
+    "head_base": "Face/ears base under hair and facial overlays; preserve canonical face likeness and exact facial proportions.",
+    "hair": "Side-combed silhouette with underlap beyond head boundary; no fringe invented to conceal matte defects.",
+    "eyebrows": "Preserve brow shape/spacing; expression variants can be designed later, not silently substituted.",
+    "eyes": "Preserve eye spacing and iris/lid geometry; blink-ready separation is a future expression-state extension, not extra content layers in this 24-layer count.",
+    "glasses": "Keep frame/temples aligned to canonical eye positions; preserve transparent eye visibility.",
+    "nose": "Preserve nose bridge and width; no redesign or unsupported shading.",
+    "mouth": "Neutral mouth base; viseme variants require a separately versioned expression-state scheme and do not increase the 24 base content-layer count.",
+    "facial-hair": "Preserve canonical moustache/beard density, shape and placement."
+  },
+  "hidden_anatomy_reconstruction_zones": [
+    {
+      "zone": "head-and-hair",
+      "reconstruct": "head contour beneath hairline and temples",
+      "evidence": "canonical face/turnaround",
+      "avoid": "invented skull or hair silhouette"
+    },
+    {
+      "zone": "face-overlays",
+      "reconstruct": "skin continuity under glasses, nose, mouth and facial hair",
+      "evidence": "canonical face",
+      "avoid": "changing eye spacing, jaw, or facial proportions"
+    },
+    {
+      "zone": "neck-and-collar",
+      "reconstruct": "neck below jaw and behind collar",
+      "evidence": "canonical torso/costume views",
+      "avoid": "guessing neck width beyond observed silhouette"
+    },
+    {
+      "zone": "shoulders-and-jacket",
+      "reconstruct": "jacket shoulder mass beneath sleeves and torso",
+      "evidence": "pointing pose plus turnaround",
+      "avoid": "grafting crossed-arm geometry"
+    },
+    {
+      "zone": "upper-arms-and-elbows",
+      "reconstruct": "continuous upper sleeves beneath forearms",
+      "evidence": "pointing pose authority",
+      "avoid": "mirroring or swapping gesture chain"
+    },
+    {
+      "zone": "forearms-and-wrists",
+      "reconstruct": "sleeve tubes and cuff overlap through rotation range",
+      "evidence": "pointing poster and watch pixels",
+      "avoid": "final pivot until pixel measurement"
+    },
+    {
+      "zone": "hands",
+      "reconstruct": "palm/finger bases beneath cuff and pose variants",
+      "evidence": "pointing hand pixels",
+      "avoid": "fabricating hidden fingers without source-supported shape"
+    },
+    {
+      "zone": "torso-and-vest",
+      "reconstruct": "torso and vest panels under jacket/arms",
+      "evidence": "canonical outfit and turnaround",
+      "avoid": "inventing button count or lapel geometry"
+    },
+    {
+      "zone": "hips-and-jacket-hem",
+      "reconstruct": "waist/upper trousers behind jacket hem",
+      "evidence": "full-body candidate cross-checked with canonical proportions",
+      "avoid": "using candidate B as final authority"
+    },
+    {
+      "zone": "legs",
+      "reconstruct": "continuous upper legs behind jacket and knee continuity",
+      "evidence": "visible lower-body source pixels",
+      "avoid": "assigning left/right or depth from filename alone"
+    }
+  ],
+  "hand_visibility_constraints": [
+    {
+      "slot": "character-right",
+      "exclusive_layers": [
+        "hand-left",
+        "hand-left-open",
+        "hand-right-point"
+      ],
+      "rule": "exactly one visible for a given pose; pointing pose selects hand-right-point"
+    },
+    {
+      "slot": "character-left",
+      "exclusive_layers": [
+        "hand-right",
+        "hand-right-open"
+      ],
+      "rule": "exactly one visible"
+    }
+  ],
+  "production_gates": [
+    "CEO selects/approves working visual source; Candidate B is not final by default.",
+    "Create source-aware correction draft with original source hashes preserved.",
+    "Resolve pointing-hand legacy wrist semantic conflict from canonical pixel evidence.",
+    "Perform native-scale full-body and face comparison, watch-side check, and alpha-edge review.",
+    "Author real editable PSD with exactly 24 meaningful content layers in five groups.",
+    "Reconstruct concealed anatomy and prove each part has useful independent artwork.",
+    "Reopen PSD in a native-compatible editor and verify binary structure and layer count.",
+    "Export 24 aligned 900x1200 RGBA PNGs with common origin and non-empty alpha.",
+    "Composite PNG exports and compare with approved master.",
+    "Only after art acceptance measure eight pivots; do not guess coordinates.",
+    "Run visual QC and animation rotation/seam tests before creating runtime manifest."
+  ],
+  "non_goals": [
+    "No SVG final artwork.",
+    "No flattened whole-character duplicate layers.",
+    "No fake 24-way slicing of a composite poster.",
+    "No pivot coordinates or runtime manifest at preparation stage.",
+    "No source overwrite, candidate promotion, merge to main, deployment or paid dependency."
+  ],
+  "status_note": "This blueprint is authoring preparation only. It creates no pixels, PSD, separated PNGs, hidden-anatomy artwork, pivots, or final master."
+}

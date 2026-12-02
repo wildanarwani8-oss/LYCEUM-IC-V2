@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "brand": "LYCEUM | IX",
+  "visualSystem": {
+    "style": "2D cartoon vector / flat design with soft 3D-gradient accents",
+    "outline": "bold dark outlines",
+    "palette": [
+      "sky-blue",
+      "navy",
+      "white",
+      "gold",
+      "warm-accent"
+    ],
+    "lighting": "soft studio lighting with restrained shadows",
+    "safeArea": {
+      "horizontal": 0.08,
+      "vertical": 0.08
+    },
+    "supportedAspectRatios": [
+      "16:9",
+      "9:16"
+    ],
+    "frameRate": 24
+  },
+  "scenePresets": [
+    {
+      "id": "sky-classroom",
+      "name": "Sky Digital Classroom",
+      "purpose": "default teaching scene",
+      "backdrop": "studio_backdrop_sky",
+      "layers": [
+        "soft-gradient-wall",
+        "floating-learning-panels",
+        "subtle-grid",
+        "ambient-stars"
+      ],
+      "props": [
+        "digital-whiteboard",
+        "floating-book",
+        "topic-card",
+        "progress-orbit"
+      ],
+      "characterLayout": {
+        "primary": "left-or-center",
+        "companion": "shoulder-perch",
+        "secondary": "right-entry"
+      }
+    },
+    {
+      "id": "navy-academy",
+      "name": "Navy Academic Hall",
+      "purpose": "formal and authoritative lessons",
+      "backdrop": "studio_backdrop_navy",
+      "layers": [
+        "navy-depth-panels",
+        "gold-linework",
+        "soft-vignette"
+      ],
+      "props": [
+        "aquila-emblem",
+        "gold-title-plaque",
+        "academic-column",
+        "citation-card"
+      ],
+      "characterLayout": {
+        "primary": "center-left",
+        "companion": "shoulder-perch",
+        "secondary": "right"
+      }
+    },
+    {
+      "id": "frost-classroom",
+      "name": "Frost Interactive Classroom",
+      "purpose": "bright explainer and diagram scenes",
+      "backdrop": "studio_backdrop_light",
+      "layers": [
+        "frosted-glass-panels",
+        "soft-blue-shapes",
+        "light-grid"
+      ],
+      "props": [
+        "diagram-board",
+        "formula-card",
+        "icon-cloud",
+        "quiz-panel"
+      ],
+      "characterLayout": {
+        "primary": "left",
+        "companion": "shoulder-perch",
+        "secondary": "right"
+      }
+    },
+    {
+      "id": "science-lab",
+      "name": "Interactive Science Lab",
+      "purpose": "science and technology lessons",
+      "backdrop": "/assets/presentation/backgrounds/science-lab.svg",
+      "layers": [
+        "clean-lab-wall",
+        "soft-cyan-glow",
+        "transparent-hud"
+      ],
+      "props": [
+        "microscope",
+        "atom-model",
+        "molecule-kit",
+        "telescope",
+        "measurement-gauge",
+        "safety-goggles"
+      ],
+      "characterLayout": {
+        "primary": "left",
+        "companion": "shoulder-perch",
+        "secondary": "right"
+      }
+    },
+    {
+      "id": "history-gallery",
+      "name": "History and Civilization Gallery",
+      "purpose": "history, culture and civilization lessons",
+      "backdrop": "/assets/presentation/backgrounds/history-gallery.svg",
+      "layers": [
+        "museum-wall",
+        "timeline-rail",
+        "warm-spotlight"
+      ],
+      "props": [
+        "timeline-scroll",
+        "artifact-pedestal",
+        "map-panel",
+        "parchment-card",
+        "laurel-emblem"
+      ],
+      "characterLayout": {
+        "primary": "left",
+        "companion": "shoulder-perch",
+        "secondary": "right"
+      }
+    },
+    {
+      "id": "library-knowledge",
+      "name": "Library of Knowledge",
+      "purpose": "literature, philosophy and research",
+      "backdrop": "/assets/presentation/backgrounds/library-knowledge.svg",
+      "layers": [
+        "book-wall",
+        "warm-reading-lights",
+        "floating-dust-particles"
+      ],
+      "props": [
+        "stack-of-books",
+        "open-book",
+        "magnifier",
+        "quotation-panel",
+        "reference-card"
+      ],
+      "characterLayout": {
+        "primary": "center-left",
+        "companion": "shoulder-perch",
+        "secondary": "right"
+      }
+    }
+  ],
+  "reusableProps": [
+    "digital-whiteboard",
+    "floating-book",
+    "open-book",
+    "stack-of-books",
+    "topic-card",
+    "quiz-panel",
+    "formula-card",
+    "diagram-board",
+    "timeline-scroll",
+    "map-panel",
+    "magnifier",
+    "microscope",
+    "atom-model",
+    "molecule-kit",
+    "telescope",
+    "measurement-gauge",
+    "citation-card",
+    "progress-orbit",
+    "speech-bubble",
+    "lightbulb",
+    "star-burst",
+    "check-mark",
+    "warning-marker",
+    "chapter-divider",
+    "lower-third",
+    "subtitle-panel",
+    "Aquila-emblem"
+  ],
+  "motionPresets": [
+    "fade-in",
+    "slide-up",
+    "float",
+    "gentle-orbit",
+    "pop-in",
+    "draw-on",
+    "highlight-sweep",
+    "parallax-drift",
+    "soft-pulse"
+  ],
+  "transitionPresets": [
+    "cut",
+    "crossfade",
+    "slide",
+    "wipe",
+    "chapter-dissolve"
+  ],
+  "audioCues": [
+    "soft-intro-sting",
+    "chapter-transition",
+    "success-chime",
+    "subtle-whoosh",
+    "soft-outro-sting"
+  ],
+  "accessibility": {
+    "subtitleContrast": "high",
+    "avoidTextOverCharacterFace": true,
+    "respectSafeArea": true,
+    "avoidRapidFlashing": true,
+    "keepImportantTextReadableOnMobile": true
+  },
+  "productionStatus": {
+    "existingBackdrops": [
+      "sky_studio",
+      "navy_academic",
+      "frost_classroom"
+    ],
+    "sceneBackgroundsNotYetCreated": [],
+    "propsAreCatalogDefinitionsNotRenderedArtwork": true,
+    "requireAssetQcBeforeProduction": true,
+    "createdSceneBackgrounds": [
+      "science-lab",
+      "history-gallery",
+      "library-knowledge"
+    ]
+  }
+}

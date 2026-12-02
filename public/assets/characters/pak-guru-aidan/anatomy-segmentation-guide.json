@@ -1,0 +1,20 @@
+{
+  "character": "Pak Guru Aidan",
+  "status": "anatomy_segmentation_planning_guide_only",
+  "source": "Pak-Guru-Aidan-Pointing-Cutout-Cleaned.png",
+  "canvas": {"width": 900, "height": 1200},
+  "regions": [
+    {"id":"region_1","label":"HEAD + NECK","bounds_px":{"x":333,"y":35,"width":177,"height":250},"bounds_normalized":{"x":0.37,"y":0.0292,"width":0.1967,"height":0.2083},"color":"#38BDF8"},
+    {"id":"region_2","label":"POINTING ARM + HAND","bounds_px":{"x":260,"y":190,"width":163,"height":200},"bounds_normalized":{"x":0.2889,"y":0.1583,"width":0.1811,"height":0.1667},"color":"#F59E0B"},
+    {"id":"region_3","label":"TORSO + JACKET","bounds_px":{"x":285,"y":175,"width":315,"height":465},"bounds_normalized":{"x":0.3167,"y":0.1458,"width":0.35,"height":0.3875},"color":"#34D399"},
+    {"id":"region_4","label":"HANGING ARM + WATCH","bounds_px":{"x":535,"y":360,"width":100,"height":350},"bounds_normalized":{"x":0.5944,"y":0.3,"width":0.1111,"height":0.2917},"color":"#C084FC"},
+    {"id":"region_5","label":"LOWER BODY + SHOES","bounds_px":{"x":270,"y":590,"width":400,"height":600},"bounds_normalized":{"x":0.3,"y":0.4917,"width":0.4444,"height":0.5},"color":"#F472B6"}
+  ],
+  "limitations": [
+    "Bounds are broad visual work zones, not pixel-accurate masks.",
+    "Zones overlap by design and are not independently movable PNG parts.",
+    "No hidden anatomy/occlusion has been reconstructed.",
+    "No pivot coordinates or runtime layer metadata are declared.",
+    "Do not load this guide as a rig manifest."
+  ]
+}

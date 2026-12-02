@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "characterId": "pak-guru-aidan",
+  "title": "Production segmentation brief — pointing pose",
+  "status": "planning_only_not_runtime_manifest",
+  "canvas": {
+    "width": 900,
+    "height": 1200,
+    "alignment": "all part exports retain this exact canvas and original coordinates"
+  },
+  "sourceArtworkStatus": "The available pointing artwork is a flattened, provisional full-character cutout. This brief does not claim any pixel-accurate masks or reconstructed hidden anatomy.",
+  "globalRules": [
+    "Preserve canonical face, hairstyle, rectangular glasses, facial hair, black suit and vest, white open-collar shirt, proportions and watch.",
+    "Do not redesign the character to fit the provisional generated illustration; compare every reconstruction against the locked canonical model sheet.",
+    "Create separate PSD layers and transparent RGBA PNG exports only for genuinely independent animated parts.",
+    "Reconstruct concealed anatomy behind overlaps before separating foreground pieces; do not leave holes when an arm, hand, jacket or head moves.",
+    "Keep all exports at 900x1200 with identical alignment and transparent padding; never crop each part independently.",
+    "Pivots must be measured on the final artwork and expressed in shared-canvas pixel coordinates; do not copy placeholder pivot values from test fixtures.",
+    "The pointing pose is a pose asset, not a substitute for the neutral front model master."
+  ],
+  "layerGroups": [
+    {
+      "group": "01_body_foundation",
+      "parts": [
+        "leg-left",
+        "leg-right",
+        "torso",
+        "neck"
+      ],
+      "purpose": "Stable body structure and independent lower-body/torso motion."
+    },
+    {
+      "group": "02_clothing",
+      "parts": [
+        "shirt",
+        "vest",
+        "jacket-back"
+      ],
+      "purpose": "Separate visible clothing surfaces; jacket-back must continue behind arms and torso where required."
+    },
+    {
+      "group": "03_arms_and_hands",
+      "parts": [
+        "arm-left-upper",
+        "arm-right-upper",
+        "arm-left-fore",
+        "arm-right-fore",
+        "hand-left",
+        "hand-right",
+        "hand-left-open",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "purpose": "Shoulder/elbow/wrist articulation and gesture variants; avoid simultaneously rendering mutually exclusive hand poses."
+    },
+    {
+      "group": "04_head_and_face",
+      "parts": [
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "purpose": "Head acting, blink, expression and Indonesian speech-viseme support."
+    }
+  ],
+  "parts": [
+    {
+      "id": "leg-left",
+      "task": "Separate left trouser leg and shoe silhouette; reconstruct concealed hip/crotch edge behind torso.",
+      "occlusion": "under torso and jacket hem"
+    },
+    {
+      "id": "leg-right",
+      "task": "Separate right trouser leg and shoe silhouette; preserve trouser fold continuity.",
+      "occlusion": "under torso and jacket hem"
+    },
+    {
+      "id": "torso",
+      "task": "Build continuous body/undershirt foundation behind vest and jacket; include hidden shoulder/waist coverage.",
+      "occlusion": "behind shirt/vest/jacket and arms"
+    },
+    {
+      "id": "shirt",
+      "task": "Separate white shirt front, collar and visible cuffs; keep collar geometry continuous beneath neck and jacket.",
+      "occlusion": "behind neck, vest and jacket lapels"
+    },
+    {
+      "id": "vest",
+      "task": "Separate vest body, front opening, buttons and lower edge; reconstruct under jacket overlap.",
+      "occlusion": "over shirt, under jacket front"
+    },
+    {
+      "id": "jacket-back",
+      "task": "Separate jacket rear/body panels and shoulder silhouette; extend under torso/arms for safe rotation.",
+      "occlusion": "behind torso, upper arms and jacket-front surfaces"
+    },
+    {
+      "id": "arm-left-upper",
+      "task": "Upper arm from shoulder to elbow; extend hidden shoulder cap beneath jacket/torso.",
+      "occlusion": "shoulder under torso/jacket"
+    },
+    {
+      "id": "arm-right-upper",
+      "task": "Upper arm from shoulder to elbow; extend hidden shoulder cap beneath jacket/torso.",
+      "occlusion": "shoulder under torso/jacket"
+    },
+    {
+      "id": "arm-left-fore",
+      "task": "Forearm from elbow to wrist; maintain sleeve seam and cuff continuity.",
+      "occlusion": "connects upper arm to hand"
+    },
+    {
+      "id": "arm-right-fore",
+      "task": "Forearm from elbow to wrist; maintain sleeve seam and cuff continuity.",
+      "occlusion": "connects upper arm to hand"
+    },
+    {
+      "id": "hand-left",
+      "task": "Neutral/closed left hand variant with clean wrist overlap.",
+      "occlusion": "wrist overlaps forearm"
+    },
+    {
+      "id": "hand-right",
+      "task": "Neutral/closed right hand variant with clean wrist overlap.",
+      "occlusion": "wrist overlaps forearm"
+    },
+    {
+      "id": "hand-left-open",
+      "task": "Open left hand gesture variant; same wrist pivot as hand-left.",
+      "occlusion": "mutually exclusive with hand-left"
+    },
+    {
+      "id": "hand-right-open",
+      "task": "Open right hand gesture variant; same wrist pivot as hand-right.",
+      "occlusion": "mutually exclusive with hand-right"
+    },
+    {
+      "id": "hand-right-point",
+      "task": "Pointing right-hand variant with complete finger silhouettes; reconstruct palm area hidden by sleeve.",
+      "occlusion": "mutually exclusive with other right-hand variants"
+    },
+    {
+      "id": "neck",
+      "task": "Neck cylinder/base with hidden extension beneath collar and jaw.",
+      "occlusion": "head above; shirt collar below"
+    },
+    {
+      "id": "head-base",
+      "task": "Face and ears as a continuous base; reconstruct hairline/temple areas behind hair and glasses.",
+      "occlusion": "hair and facial overlays above"
+    },
+    {
+      "id": "hair",
+      "task": "Separate hair mass with full side-combed silhouette and hidden temple coverage.",
+      "occlusion": "above head-base"
+    },
+    {
+      "id": "eyebrows",
+      "task": "Independent left/right brow shapes or grouped layer with separable sublayers if expression system requires.",
+      "occlusion": "above eyes; below hair fringe"
+    },
+    {
+      "id": "eyes",
+      "task": "Independent eye/eyelid shapes for blink and gaze; retain closed-eye variants.",
+      "occlusion": "under glasses"
+    },
+    {
+      "id": "glasses",
+      "task": "Separate complete frame and bridge; ensure frame does not erase eye pixels in source.",
+      "occlusion": "above eyes"
+    },
+    {
+      "id": "nose",
+      "task": "Nose shading/linework as separate facial detail only if required by expression rig.",
+      "occlusion": "above head-base"
+    },
+    {
+      "id": "mouth",
+      "task": "Neutral mouth plus viseme/expression variants; separate mouth interior/teeth/tongue if needed for speaking.",
+      "occlusion": "above head-base and below moustache only where overlap applies"
+    },
+    {
+      "id": "facial-hair",
+      "task": "Moustache and beard/goatee as separate transparent detail; preserve canonical shape.",
+      "occlusion": "above face; verify exact overlap with mouth"
+    }
+  ],
+  "occlusionChecklist": [
+    "Head base extends behind hair, ears and facial overlays.",
+    "Neck extends behind jaw and shirt collar.",
+    "Torso foundation extends behind jacket, vest and arms.",
+    "Jacket-back extends beneath shoulder and arm joints.",
+    "Upper arms extend beneath shoulder caps; forearms overlap upper arms at elbows.",
+    "Hands overlap sleeve cuffs at wrists with no transparent gaps.",
+    "Trouser legs extend behind jacket hem and torso.",
+    "Alternative hand poses share pivots and are visibility-switched, not composited simultaneously."
+  ],
+  "exportGate": {
+    "psd": "Named editable layers grouped by body system; no flattened-only PSD accepted.",
+    "png": "One transparent RGBA PNG per independently animated layer; all 900x1200 and aligned.",
+    "manifest": "Only after final artwork exists: unique paths, measured pivots, explicit draw order, validated dependencies.",
+    "qc": "Inspect each part over light/dark backgrounds, composite reconstruction, blink/viseme/gesture tests, 16:9 and 9:16 preview."
+  }
+}
