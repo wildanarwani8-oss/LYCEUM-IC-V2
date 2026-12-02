@@ -59,7 +59,8 @@ export function validateAinun3DAsset(
 
 async function commandExists(command: string): Promise<boolean> {
   try {
-    await execFileAsync('which', [command]);
+    const locator = process.platform === 'win32' ? 'where.exe' : 'which';
+    await execFileAsync(locator, [command]);
     return true;
   } catch {
     return false;
