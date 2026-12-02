@@ -12,6 +12,48 @@ export function getAinun3DImportFormat(filename: string): Ainun3DImportFormat | 
     : null;
 }
 
+export interface Ainun3DAssetValidation {
+  valid: boolean;
+  format: Ainun3DImportFormat | null;
+  sizeBytes: number;
+  error: string | null;
+}
+
+/** Validate basic container signatures before an asset can enter the internal pipeline. */
+export function validateAinun3DAsset(
+  filename: string,
+  bytes: Uint8Array,
+  maxBytes = 100 * 1024 * 1024,
+): Ainun3DAssetValidation {
+  const format = getAinun3DImportFormat(filename);
+  const fail = (error: string): Ainun3DAssetValidation => ({
+    valid: false, format, sizeBytes: bytes.byteLength, error,
+  });
+  if (!format) return fail('Unsupported 3D asset extension. Accepted: GLB, glTF, OBJ, FBX.');
+  if (bytes.byteLength === 0) return fail('3D asset is empty.');
+  if (bytes.byteLength > maxBytes) return fail(`3D asset exceeds the ${maxBytes}-byte intake limit.`);
+
+  const header = new TextDecoder().decode(bytes.slice(0, Math.min(bytes.byteLength, 64)));
+  let signatureValid = false;
+  if (format === 'glb') {
+    signatureValid = bytes.byteLength >= 12 && header.slice(0, 4) === 'glTF' && new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true) === 2;
+  } else if (format === 'gltf') {
+    try {
+      const doc = JSON.parse(new TextDecoder().decode(bytes)) as { asset?: { version?: string } };
+      signatureValid = typeof doc.asset?.version === 'string' && doc.asset.version.startsWith('2.');
+    } catch {
+      signatureValid = false;
+    }
+  } else if (format === 'obj') {
+    signatureValid = /^(v|vn|vt|f|o|g|mtllib)\\s/m.test(new TextDecoder().decode(bytes.slice(0, 8192)));
+  } else if (format === 'fbx') {
+    signatureValid = header.startsWith('Kaydara FBX Binary') || header.startsWith('; FBX');
+  }
+  return signatureValid
+    ? { valid: true, format, sizeBytes: bytes.byteLength, error: null }
+    : fail(`File content does not match a valid ${format.toUpperCase()} header.`);
+}
+
 async function commandExists(command: string): Promise<boolean> {
   try {
     await execFileAsync('which', [command]);
