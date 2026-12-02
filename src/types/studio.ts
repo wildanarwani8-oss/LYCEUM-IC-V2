@@ -84,7 +84,7 @@ export interface VideoSegment {
   paceRate: number; // 0.85 to 1.35
   voiceName: VoiceOption;
   audioUrl: string | null;
-  audioSource: 'none' | 'gemini_tts' | 'uploaded' | 'recorded';
+  audioSource: 'none' | 'gemini_tts' | 'espeak_local' | 'uploaded' | 'recorded';
   audioScriptHash?: string | null;
   audioAnalysis?: AudioSpeechAnalysis | null;
   actualAudioDurationSec: number | null;
