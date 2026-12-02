@@ -24,10 +24,11 @@ This checkpoint records a read-only repository audit. It does not claim that the
 
 - Front-view SVG exists at `public/assets/characters/kristoper-asnawi/kristoper-asnawi-front.svg`.
 - It contains eight named top-level groups: tail, body, hind-paws, head, stripes, face, headband, beads.
-- The renderer imports `loadKristoperRig()`, so the eight semantic SVG groups are available to the existing Canvas layer-render path.
-- This verifies a layered vector prototype and code integration only. It does not verify approved final artwork, authentic accessory review, clean articulation pivots, or visual QC in Google AI Studio.
+- `StudioCanvasStage` imports `loadKristoperRig()`, and the legacy canvas renderer can draw the eight semantic SVG groups.
+- Important routing finding: when `segment.trioScene` is absent or enabled, `StudioCanvasStage` returns early into `renderTrioSceneFrame()`. That scene renderer instead calls `drawKristoperAsnawi2D()` and `drawAsepSekelekton2D()`; it does not consume the layered SVG loaders. Therefore the eight-layer SVG rig is integrated into the legacy path, but is not yet proven active in the normal trio-scene path.
+- This verifies a layered vector prototype and partial code integration only. It does not verify approved final artwork, authentic accessory review, clean articulation pivots, or visual QC in Google AI Studio.
 
-**Next Kristoper gate:** inspect the rendered companion on Aidan's shoulder at 16:9 and 9:16, verify orange Siberian-tiger identity and visible stripes, check Baduy-inspired iket/headband and necklace details, then test tail follow-through and head movement for seams/overlap defects.
+**Next Kristoper gate:** inspect the actual trio-scene renderer's `drawKristoperAsnawi2D()` output on Aidan's shoulder at 16:9 and 9:16. Decide whether to migrate the approved layered SVG rig into that path; do not call the legacy SVG loader integration complete for trio-scene mode. Verify orange Siberian-tiger identity, visible stripes, Baduy-inspired iket/headband and necklace, and motion seams.
 
 ## 3. Asep Sekelekton
 
@@ -36,12 +37,12 @@ This checkpoint records a read-only repository audit. It does not claim that the
 - `src/animation/trioCharacterSvgRig.ts` defines the 38-group articulation order and `loadAsepArticulationRig()`, but the current StudioCanvasStage imports/calls `loadAsepRig()` (the seven-group prototype loader). The 38-group draft is therefore not yet the active renderer rig.
 - The draft itself describes hidden anatomy and pivots as provisional. Its group count is a structural check, not evidence of visual acceptance or motion quality.
 
-**Next Asep gate:** review all 38 groups for semantic coverage, stacking/occlusion and pivot suitability; correct any defects; then migrate renderer consumers to the expanded rig with tests. Do not switch the production renderer to provisional geometry before visual review.
+**Next Asep gate:** review all 38 groups for semantic coverage, stacking/occlusion and pivot suitability; correct any defects; then migrate the active `drawAsepSekelekton2D()` trio-scene renderer to the accepted rig with tests. The legacy seven-group SVG path is not sufficient for the active trio-scene. Do not switch production rendering to provisional geometry before visual review.
 
 ## 4. Integration and collaboration
 
 - Kristoper/Asep Canvas integration commit exists: `2883da3c64c5f4396f554a67a9be81faf30462d4`.
-- Current StudioCanvasStage has a separate trio-scene renderer path; verify actual preview behavior for both legacy and trio-scene modes.
+- Current StudioCanvasStage has a separate trio-scene renderer path that bypasses both layered SVG loaders; the scene uses standalone 2D drawing functions. Renderer migration is therefore a real integration task, not merely a loader addition.
 - PR #16 (Pak Guru Aidan collaborator priority) remains Draft/open and review-only; its handoff requests named workstream claims. No verified claim/handoff from the three collaborator accounts is recorded in this audit.
 - The repository default branch already contains the Phase 2 integration merge recorded on 2026-12-01. This checkpoint creates no additional merge and does not authorize any further merge.
 
