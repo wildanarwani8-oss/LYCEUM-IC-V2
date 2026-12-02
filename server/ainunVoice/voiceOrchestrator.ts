@@ -2,7 +2,7 @@ import { SegmentId, VideoProject } from '../../src/types/studio.ts';
 import { computeScriptAudioHash } from '../audioEngine.ts';
 import { getProject } from '../storage.ts';
 import { enqueueVoiceJob, getQueueSummary, getVoiceJob, listVoiceJobs } from './jobQueue.ts';
-import { assertProviderCallable, getRegisteredProviders, isMeteredGeminiTtsExplicitlyApproved } from './providerRegistry.ts';
+import { assertProviderCallable, getRegisteredProviders } from './providerRegistry.ts';
 import { AinunVoiceStatusPayload, TtsProviderId, VoiceJob } from './types.ts';
 import { getLatestRegressionReport, listBenchmarkRuns } from './voiceBenchmark.ts';
 import { scheduleWorkerJob } from './voiceWorker.ts';
