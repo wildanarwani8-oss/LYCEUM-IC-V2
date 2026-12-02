@@ -1,6 +1,6 @@
 # LYCEUM | IX — Project Continuity Checkpoint
 
-> Last verified: 2026-11-30 (Asia/Jakarta)
+> Last verified: 2026-12-02 (Asia/Jakarta)
 > Purpose: durable handoff for new ChatGPT sessions. Re-check repository state before acting; this document is a checkpoint, not proof that unverified work passed.
 
 ## Resume protocol
@@ -315,3 +315,11 @@ For a fresh chat, the CEO can use:
 - Image-generation attempt for the next high-resolution Aidan artwork candidate was blocked by the tool's package quota. No image was generated. Continue FREE-FIRST non-image work until image generation is available; do not claim a reset beyond the tool's stated availability.
 - Production artwork gate remains NOT VERIFIED: the two co-equal canonical poster PNGs are identity authority, but their binary bytes remain unavailable through the GitHub connector for native-pixel contour tracing in this workflow. No final editable 24-layer PSD, 24 independent RGBA PNG exports, measured pivots, or production rig-raster-manifest.json exists.
 - Next: when image generation is available, create a high-resolution neutral/front Pak Guru Aidan artwork candidate against the two approved canonical posters, then review before authoring the real 24-layer PSD. In parallel, preserve the binary/PNG/QC validators and do not fabricate contours, masks, pivots, or production exports.
+
+### 2026-12-02 — Correct repository resume audit
+
+- Correct target repository confirmed: `wildanarwani8-oss/LYCEUM-IC-V2`; work continued on approved branch `ainun/phase-2-integration`, HEAD before this entry `8721dbb0f1296f23e4e9063c08397946b08dffa5`.
+- Re-read this checkpoint, `docs/TRIO-CHARACTER-ANIMATION.md`, `docs/PHASE-2-INTEGRATION-QA.md`, the character pack manifest, trio renderer, trio motion helpers, and SVG rig loader. The trio renderer and deterministic prototype motion are present, but the project policy still prohibits SVG as production/runtime artwork.
+- Executed with `npx tsx` because Bun is unavailable in this sandbox: `scripts/validate-character-motion.ts` PASS (7 assertions); `scripts/validate-trio-motion.ts` PASS; `scripts/validate-speech-visemes.ts` PASS; `scripts/validate-raster-rig.ts` PASS; `npm run lint` PASS; `npm run build` PASS.
+- `scripts/validate-raster-rig-assets.ts` remains **NOT VERIFIED / BLOCKED** because `public/assets/characters/pak-guru-aidan/rig-raster-manifest.json` and the required aligned 24-part 900×1200 RGBA PNG exports are absent. This is the expected production-art gate, not a validator regression.
+- No PSD, PNG layer, pivot, runtime manifest, SVG replacement, merge, deployment, release, or paid service was created. The three-character production acceptance gate remains **NOT VERIFIED**. Next valid action remains approved high-resolution Aidan artwork, then real PSD/PNG separation and QC before moving to Kristoper and Asep.
