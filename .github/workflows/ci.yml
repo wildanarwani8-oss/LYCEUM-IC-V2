@@ -10,6 +10,7 @@ on:
     branches:
       - main
       - ainun/phase-2-integration
+      - ainun/p0-single-studio-shell
 
 permissions:
   contents: read
