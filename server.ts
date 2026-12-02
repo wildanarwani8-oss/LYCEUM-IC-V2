@@ -544,7 +544,7 @@ async function startServer() {
         return;
       }
       const filename = String(req.body?.filename ?? '').trim();
-      if (!filename || filename.length > 180 || path.basename(filename) !== filename || /[\\/\\0]/.test(filename)) {
+      if (!filename || filename.length > 180 || path.basename(filename) !== filename || filename.includes('/') || filename.includes('\\\\') || filename.includes('\\0')) {
         res.status(400).json({ error: 'Provide a plain 3D filename without path components (maximum 180 characters).' });
         return;
       }
