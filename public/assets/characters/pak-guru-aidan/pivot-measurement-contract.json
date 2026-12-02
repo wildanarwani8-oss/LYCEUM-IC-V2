@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "measurement_protocol_only_no_coordinates",
+  "authority": {
+    "authoring_spec": "public/assets/characters/pak-guru-aidan/psd-master-authoring-spec.json",
+    "rig_spec": "public/assets/characters/pak-guru-aidan/rig-spec.json",
+    "source_artwork": "Approved final separated artwork in editable PSD and its 24 aligned runtime PNG exports",
+    "identity_reference": [
+      "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+      "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png"
+    ],
+    "rule": "The two owner-approved Kelas Santai Pak Guru Aidan posters are co-equal identity references. The former Lembar Karakter sheet is archived supporting material only. Pivot coordinates must still be measured only on the approved final separated artwork; do not infer from any reference image.",
+    "identity_reference_git_blob_sha": [
+      "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+      "6511b6ab434dfcfe7422a8983a3ba47438cac123"
+    ],
+    "archived_former_reference": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png"
+  },
+  "coordinate_system": {
+    "units": "runtime_export_canvas_pixels",
+    "origin": "top-left",
+    "canvas_px": [
+      900,
+      1200
+    ],
+    "valid_range": {
+      "x": [
+        0,
+        899
+      ],
+      "y": [
+        0,
+        1199
+      ]
+    },
+    "measurement_surface": "Final approved 900x1200 aligned PNG composite opened with pixel-coordinate ruler/grid; all part PNGs preserve this canvas and origin."
+  },
+  "measurement_method": {
+    "required_independent_passes": 2,
+    "measurer_ids_must_differ": true,
+    "max_distance_between_passes_px": 1,
+    "accepted_coordinate_rule": "Arithmetic mean of the two independent observations, rounded to 2 decimal places. Report must match this derived value exactly; no manual adjustment.",
+    "landmarks": "Mark the anatomical rotation center on the final composite, not the edge of a bounding box. Record a visible landmark/crosshair on an evidence capture with pixel ruler or coordinate readout.",
+    "evidence_per_measurement": 1,
+    "motion_test_per_joint": 1,
+    "reject_if_occluded_or_ambiguous": true,
+    "reject_if_source_hash_changes": true,
+    "reject_if_canvas_or_origin_changes": true,
+    "note": "If a joint center is not visually resolvable on the final separated artwork, stop and return to artwork authoring/QC. Do not fabricate a coordinate."
+  },
+  "required_joints": [
+    {
+      "id": "hip",
+      "parent": "root",
+      "controls": [
+        "leg-left",
+        "leg-right",
+        "torso",
+        "shirt",
+        "vest",
+        "jacket-back"
+      ],
+      "landmark": "Anatomical hip/pelvis rotation center where the two leg assemblies articulate relative to the torso; locate from the final separated composite."
+    },
+    {
+      "id": "neck",
+      "parent": "torso",
+      "controls": [
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "landmark": "Center of head rotation at the neck-to-head articulation, visible on the final composite."
+    },
+    {
+      "id": "shoulder-left",
+      "parent": "torso",
+      "controls": [
+        "arm-left-upper"
+      ],
+      "landmark": "Center of left shoulder articulation where the upper arm rotates from the torso; confirm left/right using character-facing convention."
+    },
+    {
+      "id": "elbow-left",
+      "parent": "arm-left-upper",
+      "controls": [
+        "arm-left-fore"
+      ],
+      "landmark": "Center of left elbow articulation between upper arm and forearm."
+    },
+    {
+      "id": "wrist-left",
+      "parent": "arm-left-fore",
+      "controls": [
+        "hand-left",
+        "hand-left-open"
+      ],
+      "landmark": "Center of left wrist articulation at the forearm/hand connection; shared by both left-hand variants."
+    },
+    {
+      "id": "shoulder-right",
+      "parent": "torso",
+      "controls": [
+        "arm-right-upper"
+      ],
+      "landmark": "Center of right shoulder articulation where the upper arm rotates from the torso; confirm left/right using character-facing convention."
+    },
+    {
+      "id": "elbow-right",
+      "parent": "arm-right-upper",
+      "controls": [
+        "arm-right-fore"
+      ],
+      "landmark": "Center of right elbow articulation between upper arm and forearm."
+    },
+    {
+      "id": "wrist-right",
+      "parent": "arm-right-fore",
+      "controls": [
+        "hand-right",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "landmark": "Center of right wrist articulation at the forearm/hand connection; shared by all right-hand variants."
+    }
+  ],
+  "layer_pivot_binding": {
+    "leg-left": "hip",
+    "leg-right": "hip",
+    "torso": "hip",
+    "shirt": "hip",
+    "vest": "hip",
+    "jacket-back": "hip",
+    "arm-left-upper": "shoulder-left",
+    "arm-right-upper": "shoulder-right",
+    "arm-left-fore": "elbow-left",
+    "arm-right-fore": "elbow-right",
+    "hand-left": "wrist-left",
+    "hand-right": "wrist-right",
+    "hand-left-open": "wrist-left",
+    "hand-right-open": "wrist-right",
+    "hand-right-point": "wrist-right",
+    "neck": "neck",
+    "head-base": "neck",
+    "hair": "neck",
+    "eyebrows": "neck",
+    "eyes": "neck",
+    "glasses": "neck",
+    "nose": "neck",
+    "mouth": "neck",
+    "facial-hair": "neck"
+  },
+  "root_pivot_joint": "hip",
+  "report_contract": {
+    "required_top_level": [
+      "schema_version",
+      "character",
+      "status",
+      "assets",
+      "review",
+      "measurements",
+      "layer_bindings"
+    ],
+    "accepted_status": "all_pass",
+    "required_asset_records": [
+      "source_psd",
+      "psd_binary_validation",
+      "png_pack_validation",
+      "png_layers"
+    ],
+    "every_asset_record_fields": [
+      "path",
+      "sha256"
+    ],
+    "png_layer_count": 24,
+    "review_fields": [
+      "reviewer",
+      "reviewed_at",
+      "editor",
+      "editor_version",
+      "measurement_tool",
+      "measurement_tool_version"
+    ],
+    "each_measurement_fields": [
+      "measurer_id",
+      "measured_at",
+      "coordinate_px",
+      "evidence"
+    ],
+    "evidence_fields": [
+      "path",
+      "sha256",
+      "description"
+    ],
+    "each_joint_fields": [
+      "joint_id",
+      "measurements",
+      "accepted_coordinate_px",
+      "motion_test"
+    ],
+    "motion_test_fields": [
+      "status",
+      "evidence"
+    ],
+    "all_evidence_relative_to_evidence_root": true,
+    "sha256_required": true
+  },
+  "acceptance_gates": [
+    "The final editable PSD binary validator passes and its exact source hash is recorded.",
+    "All 24 real PNG exports pass the PNG pack validator; each export file hash is recorded.",
+    "The measurement canvas is the exact aligned 900x1200 runtime composite with top-left origin.",
+    "Every one of the eight required joints has two independent, evidence-backed measurements by distinct measurer IDs.",
+    "The two observations for each joint differ by no more than 1 pixel; accepted coordinate equals their arithmetic mean rounded to two decimals.",
+    "Each evidence capture visibly identifies the landmark and coordinate readout on the final artwork.",
+    "Each joint has a passing rotation/connection test with evidence showing no gaps, detached seams, clipping or silhouette tearing.",
+    "Every layer's pivot binding references the prescribed measured joint; hand variants share their wrist anchor.",
+    "Reviewer confirms left/right naming and anatomy against canonical character-facing convention.",
+    "No rig-raster-manifest.json is created or released until all gates pass."
+  ],
+  "release_rule": "This file is a measurement protocol only. It contains no measured coordinates and is not a runtime rig manifest. Do not populate rig-spec pivots or generate rig-raster-manifest.json until a real report passes the validator and human visual QC.",
+  "layer_export_filename": {
+    "leg-left": "leg-left.png",
+    "leg-right": "leg-right.png",
+    "torso": "torso.png",
+    "shirt": "shirt.png",
+    "vest": "vest.png",
+    "jacket-back": "jacket-back.png",
+    "arm-left-upper": "arm-left-upper.png",
+    "arm-right-upper": "arm-right-upper.png",
+    "arm-left-fore": "arm-left-fore.png",
+    "arm-right-fore": "arm-right-fore.png",
+    "hand-left": "hand-left.png",
+    "hand-right": "hand-right.png",
+    "hand-left-open": "hand-left-open.png",
+    "hand-right-open": "hand-right-open.png",
+    "hand-right-point": "hand-right-point.png",
+    "neck": "neck.png",
+    "head-base": "head-base.png",
+    "hair": "hair.png",
+    "eyebrows": "eyebrows.png",
+    "eyes": "eyes.png",
+    "glasses": "glasses.png",
+    "nose": "nose.png",
+    "mouth": "mouth.png",
+    "facial-hair": "facial-hair.png"
+  }
+}

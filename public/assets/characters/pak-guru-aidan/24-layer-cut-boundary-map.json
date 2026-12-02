@@ -1,0 +1,286 @@
+{
+  "schema_version": "1.0.0",
+  "project": "LYCEUM IX – Pak Guru Aidan",
+  "document": "24-layer cut-boundary planning map",
+  "status": "planning_only_not_pixel_masks_not_production_exports",
+  "canonical_reference": {
+    "path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+    "ref": "main",
+    "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+    "immutable": true
+  },
+  "source_access_audit": {
+    "repository_file_identity_confirmed": true,
+    "binary_pixels_available_for_this_review": false,
+    "consequence": "No pixel coordinates, alpha masks, or visual boundary claims are fabricated. All layer boundaries remain semantic guides pending direct pixel-level inspection of the canonical image."
+  },
+  "fixed_constraints": {
+    "content_layers": 24,
+    "groups": 5,
+    "runtime_canvas_px": [
+      900,
+      1200
+    ],
+    "runtime_mode": "RGBA",
+    "common_canvas_origin": true,
+    "svg_prohibited": true,
+    "no_redesign": true
+  },
+  "orientation_rule": "Character-facing left/right mapping must be confirmed from the canonical full-body image before assigning left/right limb and hand cut masks.",
+  "layer_boundary_guides": [
+    {
+      "id": "leg-left",
+      "group": "lower-body",
+      "boundary_guide": "Batas atas masuk tersembunyi di bawah hem jaket/pelvis; batas samping mengikuti kontur celana sisi kiri karakter; batas bawah mencakup sepatu utuh.",
+      "joint_overlap": "Sambungan pinggul; overlap di bawah hem jaket.",
+      "visual_verification_note": "Tunda koordinat dan sisi kiri-kanan final sampai dicocokkan dengan tampilan karakter.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "leg-right",
+      "group": "lower-body",
+      "boundary_guide": "Batas atas masuk tersembunyi di bawah hem jaket/pelvis; kontur mengikuti kaki sisi kanan karakter hingga sepatu.",
+      "joint_overlap": "Sambungan pinggul; overlap paha di bawah jaket.",
+      "visual_verification_note": "Tunda koordinat dan sisi kiri-kanan final sampai dicocokkan dengan tampilan karakter.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "torso",
+      "group": "body-core",
+      "boundary_guide": "Base tubuh dari bahu ke pinggang, berada di bawah kemeja/rompi/jaket; sisakan volume tersembunyi untuk gerak kecil.",
+      "joint_overlap": "Hip dan kedua bahu; menjadi dasar pakaian.",
+      "visual_verification_note": "Batas mengikuti siluet asli; area tertutup direkonstruksi tanpa detail baru.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "shirt",
+      "group": "body-core",
+      "boundary_guide": "Hanya bidang kemeja putih yang tampak, termasuk kerah dan plaket; teruskan sedikit di bawah rompi/jaket untuk menutup celah.",
+      "joint_overlap": "Kerah bertemu leher; tertutup rompi dan jaket.",
+      "visual_verification_note": "Jangan menggambar ulang bentuk kerah atau lipatan sebelum inspeksi piksel.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "vest",
+      "group": "body-core",
+      "boundary_guide": "Bidang rompi hitam di atas kemeja, dari bahu/dada ke hem rompi; pertahankan kancing yang tampak.",
+      "joint_overlap": "Tumpang tindih kemeja dan bagian dalam jaket.",
+      "visual_verification_note": "Kancing dan tepi harus mengikuti sumber kanonis.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "jacket-back",
+      "group": "jacket",
+      "boundary_guide": "Massa belakang jaket dan area bahu yang tertutup lengan; tidak mengambil panel depan yang perlu terpisah secara visual.",
+      "joint_overlap": "Di belakang torso dan lengan atas.",
+      "visual_verification_note": "Batas panel belakang/depan perlu verifikasi visual.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "arm-left-upper",
+      "group": "arms",
+      "boundary_guide": "Segmen lengan atas dari bahu sampai area siku; masukkan overlap tersembunyi di bawah jaket dan lengan bawah.",
+      "joint_overlap": "Bahu kiri dan siku kiri.",
+      "visual_verification_note": "Konvensi kiri karakter belum diverifikasi terhadap arah hadap.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "arm-right-upper",
+      "group": "arms",
+      "boundary_guide": "Segmen lengan atas dari bahu sampai area siku; masukkan overlap tersembunyi di bawah jaket dan lengan bawah.",
+      "joint_overlap": "Bahu kanan dan siku kanan.",
+      "visual_verification_note": "Konvensi kanan karakter belum diverifikasi terhadap arah hadap.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "arm-left-fore",
+      "group": "arms",
+      "boundary_guide": "Segmen lengan bawah dari siku ke manset; pertahankan kontur lengan jas dan detail manset yang memang terlihat.",
+      "joint_overlap": "Siku kiri dan pergelangan kiri.",
+      "visual_verification_note": "Pastikan sisi dan pose yang dirujuk cocok dengan lembar kanonis.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "arm-right-fore",
+      "group": "arms",
+      "boundary_guide": "Segmen lengan bawah dari siku ke manset; pertahankan detail jam/manset hanya jika terlihat pada sumber kanonis.",
+      "joint_overlap": "Siku kanan dan pergelangan kanan.",
+      "visual_verification_note": "Posisi jam dan sisi lengan perlu verifikasi visual.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "hand-left",
+      "group": "hands",
+      "boundary_guide": "Tangan dasar sisi kiri, dari pergelangan masuk sedikit ke bawah manset; bentuk jari mengikuti pose sumber.",
+      "joint_overlap": "Pergelangan kiri; varian eksklusif dengan hand-left-open.",
+      "visual_verification_note": "Jangan mengasumsikan tangan menunjuk berada di sisi ini.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "hand-right",
+      "group": "hands",
+      "boundary_guide": "Tangan dasar sisi kanan, dari pergelangan masuk sedikit ke bawah manset; bentuk jari mengikuti pose sumber.",
+      "joint_overlap": "Pergelangan kanan; varian eksklusif dengan hand-right-open/point.",
+      "visual_verification_note": "Jangan mengasumsikan tangan menggantung berada di sisi ini.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "hand-left-open",
+      "group": "hands",
+      "boundary_guide": "Varian tangan terbuka sisi kiri; gunakan anchor pergelangan yang sama dengan hand-left.",
+      "joint_overlap": "Pergelangan kiri; tampilkan satu varian saja.",
+      "visual_verification_note": "Bentuk pose hanya boleh diambil dari referensi pose yang disetujui.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "hand-right-open",
+      "group": "hands",
+      "boundary_guide": "Varian tangan terbuka sisi kanan; gunakan anchor pergelangan yang sama dengan hand-right.",
+      "joint_overlap": "Pergelangan kanan; tampilkan satu varian saja.",
+      "visual_verification_note": "Bentuk pose hanya boleh diambil dari referensi pose yang disetujui.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "hand-right-point",
+      "group": "hands",
+      "boundary_guide": "Varian tangan menunjuk; sambungan masuk di bawah manset dan memakai anchor pergelangan sisi yang benar setelah orientasi dikonfirmasi.",
+      "joint_overlap": "Pergelangan; varian eksklusif terhadap tangan lain pada sisi yang sama.",
+      "visual_verification_note": "Label right masih perlu konfirmasi terhadap orientasi karakter.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "neck",
+      "group": "head",
+      "boundary_guide": "Area leher dari bawah rahang ke dalam kerah; sisakan overlap tersembunyi di bawah kepala dan kerah.",
+      "joint_overlap": "Kepala dan kerah kemeja.",
+      "visual_verification_note": "Warna dan kontur kulit harus menyalin sumber.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "head-base",
+      "group": "head",
+      "boundary_guide": "Bentuk dasar kepala/wajah dan telinga yang tampak; isi area yang tertutup rambut, kacamata, dan rambut wajah untuk mencegah lubang.",
+      "joint_overlap": "Leher; menjadi alas detail wajah.",
+      "visual_verification_note": "Jangan mengubah bentuk wajah atau proporsi.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "hair",
+      "group": "head",
+      "boundary_guide": "Siluet rambut hitam tersisir samping; batas luar mengikuti kontur asli, termasuk area rambut yang menutup dahi.",
+      "joint_overlap": "Di atas head-base; overlap di garis rambut.",
+      "visual_verification_note": "Siluet rambut wajib dicocokkan langsung ke sumber.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "eyebrows",
+      "group": "face-details",
+      "boundary_guide": "Alis yang tampak, dipisahkan dari head-base dan tidak melebar keluar bentuk aslinya.",
+      "joint_overlap": "Di atas head-base; selaras dengan mata/kacamata.",
+      "visual_verification_note": "Posisi dan ketebalan belum diukur.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "eyes",
+      "group": "face-details",
+      "boundary_guide": "Mata dan kelopak yang terlihat di dalam bingkai kacamata; jaga masing-masing tetap sejajar dengan sumber.",
+      "joint_overlap": "Di atas head-base; di bawah kacamata.",
+      "visual_verification_note": "Tidak menambah bentuk blink/viseme dalam layer ini.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "glasses",
+      "group": "face-details",
+      "boundary_guide": "Bingkai dan gagang kacamata sebagai satu elemen sesuai sumber; batas mengikuti kontur frame asli.",
+      "joint_overlap": "Di depan mata dan head-base.",
+      "visual_verification_note": "Geometri frame dan posisi tidak boleh ditebak.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "nose",
+      "group": "face-details",
+      "boundary_guide": "Bentuk/arsiran hidung yang benar-benar tampak; potong rapat tanpa mengubah kontur.",
+      "joint_overlap": "Di atas head-base; hubungan tumpang tindih mengikuti sumber.",
+      "visual_verification_note": "Batas piksel dan urutan detail perlu inspeksi.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "mouth",
+      "group": "face-details",
+      "boundary_guide": "Mulut netral sesuai sumber; pertahankan area tepi yang diperlukan untuk komposit bersih.",
+      "joint_overlap": "Di atas head-base; selaras dengan kumis/janggut.",
+      "visual_verification_note": "Viseme bukan bagian dari pemetaan ini.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    },
+    {
+      "id": "facial-hair",
+      "group": "face-details",
+      "boundary_guide": "Kumis dan rambut/janggut tipis yang tampak; ambil hanya bentuk asli tanpa menebalkan atau mengubah densitas.",
+      "joint_overlap": "Di depan head-base; hubungan dengan mulut mengikuti sumber.",
+      "visual_verification_note": "Kontur halus perlu inspeksi piksel resolusi penuh.",
+      "exact_pixel_mask": null,
+      "exact_bounds_px": null,
+      "visual_status": "pending_canonical_pixel_inspection"
+    }
+  ],
+  "group_names": [
+    "Lower Body",
+    "Body Core",
+    "Jacket & Arms",
+    "Hands & Pose Variants",
+    "Head & Face"
+  ],
+  "acceptance_before_pixel_masks": [
+    "Load the exact canonical PNG bytes and verify dimensions, color mode, and alpha.",
+    "Inspect full-resolution source and confirm character-facing left/right.",
+    "Overlay each proposed boundary on a review copy without altering the canonical source.",
+    "Review and approve the boundary overlay before creating masks or separated artwork.",
+    "Preserve hidden overlap at all eight joints and compare reassembled layers against the canonical source."
+  ]
+}

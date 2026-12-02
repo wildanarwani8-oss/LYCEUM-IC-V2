@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "audit_date": "2026-11-30",
+  "status": "source_artwork_audit_only_not_production_art",
+  "canonical_reference": {
+    "status": "owner_approved_coequal_canonical_pair",
+    "references": [
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal owner-approved canonical poster reference; preserve unchanged"
+      },
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal owner-approved canonical poster reference; preserve unchanged"
+      }
+    ],
+    "former_canonical_archived": {
+      "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "archived supporting reference only; no longer active canonical authority"
+    }
+  },
+  "stage_2a_reference_package": {
+    "filename": "Pak-Guru-Aidan-Stage-2A-Reference-QC.zip",
+    "library_file_id": "file_00000000663c8207ab6a33fd07de48bb",
+    "bytes": 4431842,
+    "sha256": "2a1954c27f4bf9872843cdf23025641b708bf0d552f8f7531ebcee4135e153d3",
+    "contents": [
+      "Aidan-Reference-Atlas-QC.jpg",
+      "aidan-primary-face-reference.png",
+      "aidan-front-turnaround-source-panel.png",
+      "aidan-expression-reference-strip.png",
+      "aidan-gesture-reference-panel.png",
+      "pak-guru-aidan-front-turnaround.png",
+      "Pak-Guru-Aidan-Working-Master.psd",
+      "PRODUCTION-STATUS.md"
+    ]
+  },
+  "working_master_psd": {
+    "filename": "Pak-Guru-Aidan-Working-Master.psd",
+    "bytes": 4380499,
+    "sha256": "7eff8512438d1c8438bd7004156faa2f0805489c312c72ff4dc27ee9c98e7d7d",
+    "dimensions_px": [
+      1536,
+      1024
+    ],
+    "color_mode": "RGB",
+    "bit_depth": 8,
+    "channels": 3,
+    "binary_layer_record_count": 1,
+    "audit_method": "Read PSD header and layer/mask section length; parsed signed layer count from layer-info section",
+    "verdict": "flattened_single_layer_psd_not_editable_character_master",
+    "discrepancy": "The bundled PRODUCTION-STATUS.md describes separate canonical-reference and extracted-character layers, but the PSD binary contains one layer record. The binary takes precedence for editability claims."
+  },
+  "provisional_cutout": {
+    "filename": "Pak-Guru-Aidan-Pointing-Cutout-Cleaned.png",
+    "library_file_id": "file_0000000090488207a3d1b61ac7294b12",
+    "bytes": 742943,
+    "sha256": "9b98c20dff6260ac8f69024ed349c5091a6fe2a95cf2e7d0078f4d471cd3c928",
+    "dimensions_px": [
+      900,
+      1200
+    ],
+    "color_mode": "RGBA",
+    "status": "flattened_whole_character_review_cutout"
+  },
+  "production_readiness": {
+    "editable_psd_master": false,
+    "independent_body_part_layers": 0,
+    "independent_png_exports": 0,
+    "reconstructed_occlusion": false,
+    "measured_pivots": false,
+    "runtime_manifest": false,
+    "production_asset_integrity": "NOT_VERIFIED"
+  },
+  "next_gate": [
+    "Use both owner-approved Kelas Santai posters as co-equal canonical visual authority for all subsequent artwork and layer extraction; do not alter either source.",
+    "Create a high-resolution neutral/front master from the locked canonical references; do not upscale the tiny turnaround crop as final art.",
+    "Build 24 meaningful named PSD layers in the approved draw order.",
+    "Reconstruct concealed anatomy at shoulders, elbows, wrists, neck/collar, torso/jacket, hips and trouser overlaps.",
+    "Keep mutually exclusive hand variants as visibility-controlled alternatives.",
+    "Export 24 aligned transparent RGBA PNGs at 900x1200.",
+    "Measure pivots from the final artwork, then create the runtime manifest.",
+    "Perform composite, edge, identity, expression, gesture and framing QC before integration."
+  ],
+  "previous_canonical_reference": {
+    "filename": "Lembar Karakter Pak Guru Aidan.png / Lembar Karakter Kelas Santai(2).png",
+    "sha256": "fb16a597207ded368688579f18be884cca3209f454cd7927ee8b1e189e603967 / 60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+    "role": "Earlier inventory records; not assigned to the currently owner-confirmed GitHub canonical source."
+  },
+  "available_review_assets": {
+    "full_body_alignment_proof": {
+      "filename": "Aidan-FullBody-900x1200-Alignment-Proof.png",
+      "library_file_id": "file_00000000c9188211b779ca8adf5245cb",
+      "library_path": "/Aidan-FullBody-900x1200-Alignment-Proof.png",
+      "committed_to_repository": false,
+      "bytes": 508907,
+      "sha256": "01f1ee5ddf8f98aae165ea32f6f7fb09bd2042bac01ddcc7ed99e619122f51c8",
+      "dimensions_px": [
+        900,
+        1200
+      ],
+      "color_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "nontransparent_bbox_xyxy": [
+        223,
+        1,
+        677,
+        1190
+      ],
+      "visual_role": "Full-body frontal alignment/review proof; may guide canvas framing and preliminary art planning only. It is not the owner-confirmed canonical identity source and is not a separated layer pack.",
+      "status": "review_reference_only",
+      "framing_assessment": {
+        "horizontal_centering": "approximately centered; transparent side margins are about 223 px each",
+        "vertical_clearance": "very tight; nontransparent artwork begins at y=1 and ends at y=1189",
+        "decision": "do_not_lock_master_canvas_or_scale_from_this_proof_alone",
+        "required_before_canvas_lock": "Inspect the owner-confirmed canonical model sheet and approve a full-body production master with intentional head, shoe, and motion-safe margins."
+      },
+      "pose_assessment": {
+        "observed_pose": "neutral frontal stance with both arms hanging; hands relaxed at sides",
+        "not_evidenced_by_this_asset": [
+          "pointing arm pose",
+          "alternate open-hand poses",
+          "elbow/wrist articulation under rotation"
+        ],
+        "production_use": "neutral full-body alignment reference only; use the owner-confirmed canonical model sheet and its approved pose references for pose-specific construction"
+      }
+    }
+  },
+  "canonical_references": {
+    "status": "owner_approved_coequal_canonical_pair",
+    "approval_date": "2026-11-30",
+    "owner_confirmation": "Both Kelas Santai posters are identical in face likeness and visual design style; owner approves both as the active canonical references.",
+    "references": [
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "git_branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal canonical poster reference"
+      },
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "git_branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "git_branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; no longer active canonical authority"
+    }
+  },
+  "psd_draft_binary_audit": {
+    "status": "four_library_psd_drafts_materialized_and_binary_inspected; no production_master_found",
+    "inspection_method": "Original PSD bytes materialized from Library and parsed from PSD v1 layer records; byte lengths and SHA-256 computed locally.",
+    "files": [
+      {
+        "name": "Pak-Guru-Aidan-Pointing-Cleaned-PSD-Draft.psd",
+        "bytes": 2833581,
+        "sha256": "f0c8e51a227aaaea59cac8ff27e5d83ce605ca35b10b909bada8b0cd895633b8",
+        "canvas_px": [
+          900,
+          1200
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 4,
+        "layer_record_count": 1,
+        "layer_names": [
+          "01 - OFFICIAL MODEL SHEET - REFERENCE ONLY"
+        ],
+        "classification": "single-layer reference draft"
+      },
+      {
+        "name": "Pak-Guru-Aidan-Pointing-Pose-PSD-Draft.psd",
+        "bytes": 2706057,
+        "sha256": "ea3eea5b633bd28d8ebaa09d3391101def0c132732cc556ae25c66b71ebd1150",
+        "canvas_px": [
+          900,
+          1200
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 4,
+        "layer_record_count": 1,
+        "layer_names": [
+          "01 - OFFICIAL REFERENCE (REFERENCE ONLY)"
+        ],
+        "classification": "single-layer reference draft"
+      },
+      {
+        "name": "Pak-Guru-Aidan-Provisional-2Layer-PSD.psd",
+        "bytes": 2034594,
+        "sha256": "cbb4f1da7d0e67847651c5905d7baf18ec77f2c7edcbc0266ac41313b89de93a",
+        "canvas_px": [
+          900,
+          1200
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 4,
+        "layer_record_count": 1,
+        "layer_names": [
+          "01 - CANONICAL REFERENCE (LOCKED)"
+        ],
+        "classification": "single-layer reference draft; filename is not evidence of two layers"
+      },
+      {
+        "name": "Pak-Guru-Aidan-Working-Master.psd",
+        "bytes": 4380499,
+        "sha256": "7eff8512438d1c8438bd7004156faa2f0805489c312c72ff4dc27ee9c98e7d7d",
+        "canvas_px": [
+          1536,
+          1024
+        ],
+        "mode": "RGB",
+        "depth_bits": 8,
+        "document_channels": 3,
+        "layer_record_count": 1,
+        "layer_names": [
+          "PAK GURU AIDAN - FRONT TURNAROUND EXTRACTION - PROVISIONAL"
+        ],
+        "classification": "single-layer provisional working master"
+      }
+    ],
+    "acceptance": "All four files are valid PSD v1 containers, but each contains exactly one layer record. None satisfies the 24 genuine content layers plus five group folders production requirement."
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "native_resolution_visual_inspection_complete_contour_annotation_pending",
+  "canonical_source": {
+    "status": "owner_approved_coequal_canonical_pair",
+    "references": [
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_00ecfac2.png",
+        "git_branch": "main",
+        "git_blob_sha": "a8032288b98c7193dfcf4de54c2152ba3f779fb3",
+        "role": "co-equal owner-approved canonical poster reference"
+      },
+      {
+        "repository_path": "public/assets/aistudio/Poster_Karakter_Kelas_Santai_Pak_Guru_Aidan_1__ba2e47b2.png",
+        "git_branch": "main",
+        "git_blob_sha": "6511b6ab434dfcfe7422a8983a3ba47438cac123",
+        "role": "co-equal owner-approved canonical poster reference"
+      }
+    ],
+    "former_canonical_archived": {
+      "repository_path": "public/assets/aistudio/Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+      "git_branch": "main",
+      "git_blob_sha": "c0ad04d3570a943811954b2cead8528e511ad820",
+      "role": "unchanged archived supporting reference; not active canonical authority"
+    },
+    "instruction": "Preserve both poster sources unchanged. This map does not authorize redesign, repainting, new details, or guessed pixel coordinates."
+  },
+  "inspection_limit": {
+    "status": "visual_inspection_completed_from_materialized_library_images_at_native_resolution",
+    "note": "Both co-equal canonical poster references and the archived supporting character sheet were opened and visually inspected at native image resolution. The GitHub connector's binary response itself remains text-only; visual inspection used the corresponding Library image files. This confirms pose/style/identity relationships, but does not yet establish production pixel contours, alpha masks, layer bounds, or pivot coordinates.",
+    "visual_inspection": {
+      "canonical_references": [
+        {
+          "file": "Poster Karakter Kelas Santai Pak Guru Aidan.png",
+          "dimensions_px": [
+            1672,
+            941
+          ],
+          "sha256": "00ecfac25e1b6180216b70c84eb7813fab548705679608c2d5f6f4123e706c75",
+          "role": "co-equal canonical reference; central forward-pointing teacher pose"
+        },
+        {
+          "file": "Poster Karakter Kelas Santai Pak Guru Aidan(1).png",
+          "dimensions_px": [
+            1672,
+            941
+          ],
+          "sha256": "ba2e47b2a3cf399132f689cdd98af22a67e3a7a5bf711fec9a2b3587d843bfbc",
+          "role": "co-equal canonical reference; arms-crossed teacher pose plus turnaround/expression panel"
+        }
+      ],
+      "archived_supporting_reference": {
+        "file": "Lembar Karakter Pak Guru Aidan.png",
+        "dimensions_px": [
+          1536,
+          1024
+        ],
+        "role": "archived supporting sheet only; lower asset strip contains small face/eye/mouth, arm/hand, torso and leg visual examples; not native layer source and not a pixel-accurate production part pack"
+      },
+      "observations": [
+        "The canonical poster pair shows two distinct approved arm poses; do not combine arm geometry across poses.",
+        "The forward-pointing pose is the target pose for the current 24-layer authoring pass.",
+        "The second poster's arms-crossed pose is a separate alternate-pose reference.",
+        "The archived supporting sheet provides shape guidance for body-part construction but is not current canonical authority."
+      ]
+    },
+    "required_next": "Create reviewed contour annotations and pixel bounds against the actual selected full-body production artwork. Reconstruct occluded anatomy in an editable raster master; no exact bounds or pivots are inferred from the poster composite."
+  },
+  "coordinate_policy": {
+    "pixel_bounds": null,
+    "pivots": null,
+    "master_canvas_locked": false,
+    "rule": "Do not invent pixel bounds or pivots. All 24 exports must eventually share the approved 900x1200 canvas and origin."
+  },
+  "cut_area_convention": {
+    "view": "character-facing left/right must be verified from canonical front view before naming production exports",
+    "cut_method": "Separate visible artwork by semantic part; retain hidden continuation beneath adjacent parts to avoid transparent gaps during rotation.",
+    "edge_policy": "Keep original contour pixels and antialiasing; do not erode edges or create hard halos.",
+    "overlap_policy": "Use concealed overlap under clothing seams, cuffs, collar, hairline, and joints; no visible duplicate contours in the assembled neutral pose.",
+    "status": "planning_only"
+  },
+  "groups": [
+    {
+      "id": "lower-body",
+      "layers": [
+        "leg-left",
+        "leg-right"
+      ],
+      "review": "Confirm trouser seams, stance, shoe contours, and which leg is visually forward before assigning left/right."
+    },
+    {
+      "id": "body-core",
+      "layers": [
+        "torso",
+        "shirt",
+        "vest"
+      ],
+      "review": "Keep torso as concealed body base; shirt collar/placket and vest panels remain separate visible clothing surfaces."
+    },
+    {
+      "id": "jacket",
+      "layers": [
+        "jacket-back"
+      ],
+      "review": "Separate rear jacket mass and shoulder silhouette from visible front clothing; verify overlap direction against the canonical sheet."
+    },
+    {
+      "id": "arms",
+      "layers": [
+        "arm-left-upper",
+        "arm-right-upper",
+        "arm-left-fore",
+        "arm-right-fore"
+      ],
+      "review": "Trace shoulder-to-elbow and elbow-to-wrist sleeve divisions; retain sleeve volume under adjacent segment."
+    },
+    {
+      "id": "hands",
+      "layers": [
+        "hand-left",
+        "hand-right",
+        "hand-left-open",
+        "hand-right-open",
+        "hand-right-point"
+      ],
+      "review": "Keep pose alternatives independent and mutually exclusive per wrist; verify side convention from the front-facing character."
+    },
+    {
+      "id": "head",
+      "layers": [
+        "neck",
+        "head-base",
+        "hair"
+      ],
+      "review": "Preserve jaw, ears, hairline and neck silhouette; reconstruct concealed neck and scalp under overlaps."
+    },
+    {
+      "id": "face-details",
+      "layers": [
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "review": "Separate only existing visible features; preserve exact relative alignment and expression."
+    }
+  ],
+  "layers": [
+    {
+      "id": "leg-left",
+      "folder": "Lower Body",
+      "region_to_separate": "One complete trouser leg on character-facing left; include hidden upper-thigh continuation beneath hip/jacket overlap.",
+      "cut_boundary_and_overlap": "Hip seam stays concealed beneath torso/clothing; keep original outer trouser and shoe contour.",
+      "visual_verification": "Character-facing side and front/rear overlap pending visual confirmation.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "leg-right",
+      "folder": "Lower Body",
+      "region_to_separate": "Opposite trouser leg; separate from leg-left at the natural crotch/inner-leg seam.",
+      "cut_boundary_and_overlap": "Extend upper thigh beneath jacket hem; avoid a transparent wedge at hip.",
+      "visual_verification": "Character-facing side and front/rear overlap pending visual confirmation.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "torso",
+      "folder": "Body Core",
+      "region_to_separate": "Continuous body base beneath shirt, vest, jacket and both shoulders.",
+      "cut_boundary_and_overlap": "Continue behind clothing edges and shoulder roots; no visible torso outline should leak through clothing.",
+      "visual_verification": "Concealed anatomy extent must be drawn from source inspection, not guessed.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "shirt",
+      "folder": "Body Core",
+      "region_to_separate": "Visible white shirt, including collar, placket and exposed front/side panels.",
+      "cut_boundary_and_overlap": "Continue beneath vest and jacket; preserve collar overlap around neck.",
+      "visual_verification": "Exact visible shirt perimeter and button details pending pixel review.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "vest",
+      "folder": "Body Core",
+      "region_to_separate": "Visible vest front panels, neckline, buttons and hem.",
+      "cut_boundary_and_overlap": "Extend concealed edges under jacket and arms to prevent gaps during modest torso/arm motion.",
+      "visual_verification": "Exact vest silhouette and button count pending pixel review.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "jacket-back",
+      "folder": "Jacket & Arms",
+      "region_to_separate": "Rear jacket/shoulder mass behind torso and sleeve pieces.",
+      "cut_boundary_and_overlap": "Extend beneath upper sleeves and torso; keep front lapels on the correct visible layer if already represented by approved layer contract.",
+      "visual_verification": "Confirm jacket-back boundary versus front jacket/lapels from source.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "arm-left-upper",
+      "folder": "Jacket & Arms",
+      "region_to_separate": "Upper sleeve from shoulder to elbow on character-facing left.",
+      "cut_boundary_and_overlap": "Shoulder cap tucks beneath jacket/torso; elbow end extends beneath forearm segment.",
+      "visual_verification": "Confirm which side corresponds to gesture/pointing arm.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "arm-right-upper",
+      "folder": "Jacket & Arms",
+      "region_to_separate": "Upper sleeve from shoulder to elbow on character-facing right.",
+      "cut_boundary_and_overlap": "Shoulder cap tucks beneath jacket/torso; elbow end extends beneath forearm segment.",
+      "visual_verification": "Confirm neutral/gesture pose correspondence.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "arm-left-fore",
+      "folder": "Jacket & Arms",
+      "region_to_separate": "Forearm sleeve from elbow to cuff on character-facing left.",
+      "cut_boundary_and_overlap": "Elbow end overlaps upper sleeve; wrist end continues beneath cuff/hand.",
+      "visual_verification": "Confirm whether this arm is pointing in canonical view.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "arm-right-fore",
+      "folder": "Jacket & Arms",
+      "region_to_separate": "Forearm sleeve from elbow to cuff on character-facing right.",
+      "cut_boundary_and_overlap": "Elbow end overlaps upper sleeve; wrist end continues beneath cuff/hand; preserve any approved cuff/watch overlap.",
+      "visual_verification": "Confirm wrist accessory visibility and side.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "hand-left",
+      "folder": "Hands & Pose Variants",
+      "region_to_separate": "Base left-side hand silhouette and fingers for the approved default pose.",
+      "cut_boundary_and_overlap": "Wrist/palm extends under cuff; match wrist anchor used by hand-left-open.",
+      "visual_verification": "Confirm default hand pose and character-facing side.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "hand-right",
+      "folder": "Hands & Pose Variants",
+      "region_to_separate": "Base right-side hand silhouette and fingers for the approved default pose.",
+      "cut_boundary_and_overlap": "Wrist/palm extends under cuff; match wrist anchor used by right-side variants.",
+      "visual_verification": "Confirm default hand pose and character-facing side.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "hand-left-open",
+      "folder": "Hands & Pose Variants",
+      "region_to_separate": "Alternate open-hand artwork for left wrist only.",
+      "cut_boundary_and_overlap": "Same wrist origin and cuff overlap as hand-left; visibility mutually exclusive.",
+      "visual_verification": "Exact pose source must be one of approved references.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "hand-right-open",
+      "folder": "Hands & Pose Variants",
+      "region_to_separate": "Alternate open-hand artwork for right wrist only.",
+      "cut_boundary_and_overlap": "Same wrist origin and cuff overlap as hand-right; visibility mutually exclusive.",
+      "visual_verification": "Exact pose source must be one of approved references.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "hand-right-point",
+      "folder": "Hands & Pose Variants",
+      "region_to_separate": "Alternate pointing-hand artwork assigned to right wrist only after side verification.",
+      "cut_boundary_and_overlap": "Same wrist origin and cuff overlap as hand-right; visibility mutually exclusive.",
+      "visual_verification": "Side label is provisional until character-facing convention is checked.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "neck",
+      "folder": "Head & Face",
+      "region_to_separate": "Visible neck skin between jaw and shirt collar.",
+      "cut_boundary_and_overlap": "Extend beneath jaw/head base and inside collar to avoid gaps on head turn.",
+      "visual_verification": "Exact neck contour and collar overlap pending visual review.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "head-base",
+      "folder": "Head & Face",
+      "region_to_separate": "Face/head skin base including visible ears and all skin beneath hair, glasses and facial hair.",
+      "cut_boundary_and_overlap": "Reconstruct concealed skin behind hairline, glasses and beard/moustache; keep face contour intact.",
+      "visual_verification": "No facial feature or skin-tone changes permitted.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "hair",
+      "folder": "Head & Face",
+      "region_to_separate": "Full approved side-combed hairstyle silhouette and visible fringe.",
+      "cut_boundary_and_overlap": "Extend beneath head contour at hairline; avoid transparent slits when head moves.",
+      "visual_verification": "Preserve hairstyle and exact hair silhouette.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "eyebrows",
+      "folder": "Head & Face",
+      "region_to_separate": "Existing eyebrow shapes only.",
+      "cut_boundary_and_overlap": "Keep positioned relative to eyes; no expression edits.",
+      "visual_verification": "Separate only if clearly distinguishable in source.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "eyes",
+      "folder": "Head & Face",
+      "region_to_separate": "Existing eyes, lids and irises as one planned layer unless source separation is explicitly approved.",
+      "cut_boundary_and_overlap": "Maintain alignment under glasses; no added blink states in this 24-layer scope.",
+      "visual_verification": "Do not invent eye shape or gaze.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "glasses",
+      "folder": "Head & Face",
+      "region_to_separate": "Complete approved frame and visible temples.",
+      "cut_boundary_and_overlap": "Preserve frame alignment; keep lens/face occlusion visually clean.",
+      "visual_verification": "Do not redesign frame, lens tint or fit.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "nose",
+      "folder": "Head & Face",
+      "region_to_separate": "Existing nose contour and shading only.",
+      "cut_boundary_and_overlap": "Keep its current position relative to eyes and mouth.",
+      "visual_verification": "No new contour invention.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "mouth",
+      "folder": "Head & Face",
+      "region_to_separate": "Existing neutral mouth artwork only.",
+      "cut_boundary_and_overlap": "Preserve placement and expression; future visemes are separate scope.",
+      "visual_verification": "Do not add alternate mouth shapes without approval.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    },
+    {
+      "id": "facial-hair",
+      "folder": "Head & Face",
+      "region_to_separate": "Existing moustache and light beard artwork.",
+      "cut_boundary_and_overlap": "Preserve edge density and overlap with mouth/jaw; no facial-hair redesign.",
+      "visual_verification": "Identity-critical: match canonical source exactly.",
+      "state": "semantic_plan_only_pixel_contour_pending"
+    }
+  ],
+  "acceptance_checks": [
+    "Compare the complete assembled neutral pose against the canonical PNG at native scale.",
+    "No missing pixels, duplicate outlines, color shifts, changed proportions, or altered facial identity.",
+    "All concealed anatomy is reconstructed only where supported by approved reference artwork.",
+    "All eight joints remain covered through the approved test range.",
+    "Hand variants share wrist anchors and are mutually exclusive per side.",
+    "Only after visual inspection, add pixel bounding boxes and mask notes; only after final artwork, measure pivots."
+  ],
+  "prohibited": [
+    "SVG",
+    "invented pixel coordinates",
+    "guessed pivots",
+    "flattened whole-character cutouts mislabeled as layers",
+    "unapproved redesign"
+  ],
+  "next_step": "Select and author a full-body pointing-pose master at the proposed 2x canvas, using both canonical posters for identity consistency and the archived supporting sheet only for secondary shape guidance. Annotate reviewed pixel contours on that full-body master, then reconstruct occluded anatomy and build the 24 genuine PSD layers. Do not derive production cutouts or pivots by guessing from poster composites."
+}

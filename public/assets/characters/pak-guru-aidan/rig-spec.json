@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "characterId": "pak-guru-aidan",
+  "sourceArtwork": "layered PSD master + transparent PNG layers",
+  "status": "raster-rig-blueprint_pending_measured_pivots",
+  "coordinateSystem": {
+    "units": "png-canvas-pixels",
+    "origin": "top-left",
+    "canvas": [
+      900,
+      1200
+    ]
+  },
+  "principle": "Preserve approved V1 raster artwork and silhouette. Animate exported transparent PNG layers sourced from the layered PSD; do not use SVG character artwork.",
+  "root": {
+    "id": "root",
+    "pivot": null,
+    "children": [
+      "torso",
+      "leg-left",
+      "leg-right",
+      "arm-left-upper",
+      "arm-right-upper"
+    ],
+    "pivotStatus": "not_measured"
+  },
+  "joints": [
+    {
+      "id": "hip",
+      "parent": "root",
+      "pivot": null,
+      "controls": [
+        "legs"
+      ],
+      "rotationDeg": [
+        -8,
+        8
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "neck",
+      "parent": "torso",
+      "pivot": null,
+      "controls": [
+        "neck",
+        "head-base",
+        "hair",
+        "eyebrows",
+        "eyes",
+        "glasses",
+        "nose",
+        "mouth",
+        "facial-hair"
+      ],
+      "rotationDeg": [
+        -12,
+        12
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "shoulder-left",
+      "parent": "torso",
+      "pivot": null,
+      "controls": [
+        "arm-left-upper"
+      ],
+      "rotationDeg": [
+        -55,
+        65
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "elbow-left",
+      "parent": "arm-left-upper",
+      "pivot": null,
+      "controls": [
+        "arm-left-fore"
+      ],
+      "rotationDeg": [
+        0,
+        125
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "wrist-left",
+      "parent": "arm-left-fore",
+      "pivot": null,
+      "controls": [
+        "hands"
+      ],
+      "rotationDeg": [
+        -35,
+        35
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "shoulder-right",
+      "parent": "torso",
+      "pivot": null,
+      "controls": [
+        "arm-right-upper"
+      ],
+      "rotationDeg": [
+        -65,
+        55
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "elbow-right",
+      "parent": "arm-right-upper",
+      "pivot": null,
+      "controls": [
+        "arm-right-fore"
+      ],
+      "rotationDeg": [
+        -125,
+        0
+      ],
+      "pivotStatus": "not_measured"
+    },
+    {
+      "id": "wrist-right",
+      "parent": "arm-right-fore",
+      "pivot": null,
+      "controls": [
+        "hands"
+      ],
+      "rotationDeg": [
+        -35,
+        35
+      ],
+      "pivotStatus": "not_measured"
+    }
+  ],
+  "renderStackBackToFront": [
+    "leg-left",
+    "leg-right",
+    "torso",
+    "shirt",
+    "vest",
+    "jacket-back",
+    "arm-left-upper",
+    "arm-right-upper",
+    "arm-left-fore",
+    "arm-right-fore",
+    "hand-left",
+    "hand-right",
+    "hand-left-open",
+    "hand-right-open",
+    "hand-right-point",
+    "neck",
+    "head-base",
+    "hair",
+    "eyebrows",
+    "eyes",
+    "glasses",
+    "nose",
+    "mouth",
+    "facial-hair"
+  ],
+  "face": {
+    "neutral": "Use existing V1 face as the base pose.",
+    "eyeRig": [
+      "eyes"
+    ],
+    "browRig": [
+      "eyebrows"
+    ],
+    "mouthRig": [
+      "mouth"
+    ],
+    "visemes": [
+      "rest",
+      "AI",
+      "E",
+      "U",
+      "O",
+      "MBP",
+      "FV",
+      "L",
+      "WQ",
+      "etc"
+    ],
+    "note": "Viseme artwork is not yet created; phoneme mapping must be validated against the selected Indonesian voice."
+  },
+  "motionPresets": [
+    {
+      "id": "idle",
+      "description": "Subtle torso breathing and occasional blink; no continuous head bob."
+    },
+    {
+      "id": "talk",
+      "description": "Small head and hand emphasis synchronized to speech; preserve face identity."
+    },
+    {
+      "id": "explain-left",
+      "description": "Right hand remains relaxed while left forearm gestures outward."
+    },
+    {
+      "id": "explain-right",
+      "description": "Left hand remains relaxed while right forearm gestures outward."
+    },
+    {
+      "id": "welcome",
+      "description": "Both arms open modestly; avoid shoulder deformation."
+    }
+  ],
+  "exportTargets": [
+    "layered-psd-master",
+    "transparent-png-per-layer",
+    "character-preview-png"
+  ],
+  "gates": [
+    "CEO confirms V1 visual identity",
+    "validate layer ordering and pivots in a renderer",
+    "create independent eye and mouth shapes",
+    "create viseme atlas",
+    "test limb deformation and gesture poses",
+    "integrate only after animation QC approval"
+  ],
+  "limitations": [
+    "PSD master and complete PNG layer pack are not yet committed.",
+    "This blueprint does not itself implement a production-validated runtime rig."
+  ],
+  "layerContract": {
+    "source": "src/animation/pakGuruAidanRasterRig.ts",
+    "layerIds": [
+      "leg-left",
+      "leg-right",
+      "arm-left-upper",
+      "arm-right-upper",
+      "arm-left-fore",
+      "arm-right-fore",
+      "hand-left",
+      "hand-right",
+      "hand-left-open",
+      "hand-right-open",
+      "hand-right-point",
+      "torso",
+      "jacket-back",
+      "shirt",
+      "vest",
+      "neck",
+      "head-base",
+      "hair",
+      "eyebrows",
+      "eyes",
+      "glasses",
+      "nose",
+      "facial-hair",
+      "mouth"
+    ],
+    "orderingRule": "renderStackBackToFront must contain every raster loader layer ID exactly once; no grouped aliases such as legs or hands.",
+    "pivotRule": "Joint pivots are authored in the 900x1200 canvas coordinate system. Per-layer PNG exports must preserve the full canvas and must not be cropped independently."
+  },
+  "pivotPolicy": {
+    "sourceOfTruth": "public/assets/characters/pak-guru-aidan/pivot-measurement-contract.json",
+    "rule": "All previous numeric pivot placeholders have been invalidated. Runtime pivot values may only be populated from an accepted measurement report bound by SHA-256 to the final approved artwork and aligned 900x1200 PNG exports.",
+    "coordinateUnits": "runtime-export-canvas-pixels",
+    "coordinateOrigin": "top-left",
+    "guessedOrInterpolatedValuesAllowed": false,
+    "releaseGate": "Do not create or update rig-raster-manifest.json until pivot measurement report is accepted and all visual joint tests pass.",
+    "runtimeManifestSchemaVersion": 3,
+    "requiredManifestAttestation": [
+      "pivotAcceptance.status=accepted",
+      "pivotAcceptance.reportSha256 binds the accepted pivot measurement report",
+      "pivotAcceptance.sourcePsdSha256 binds the exact final PSD",
+      "pivotAcceptance.acceptedJoints contains all eight measured anchors",
+      "Every one of the 24 layers declares pivotJointId and a pivot exactly equal to that accepted joint coordinate"
+    ],
+    "note": "The runtime schema validator checks attestation shape and internal coordinate consistency only. The evidence acceptance workflow must independently validate report, PSD, PNG pack and evidence SHA-256 files before a manifest is created."
+  }
+}
