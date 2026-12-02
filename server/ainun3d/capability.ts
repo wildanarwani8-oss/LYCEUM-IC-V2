@@ -45,7 +45,7 @@ export function validateAinun3DAsset(
       signatureValid = false;
     }
   } else if (format === 'obj') {
-    signatureValid = /^(v|vn|vt|f|o|g|mtllib)\\s/m.test(new TextDecoder().decode(bytes.slice(0, 8192)));
+    signatureValid = /^(v|vn|vt|f|o|g|mtllib)\s/m.test(new TextDecoder().decode(bytes.slice(0, 8192)));
   } else if (format === 'fbx') {
     signatureValid = header.startsWith('Kaydara FBX Binary') || header.startsWith('; FBX');
   }
