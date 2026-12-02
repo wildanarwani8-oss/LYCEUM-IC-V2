@@ -48,3 +48,29 @@
 - This green run validates the latest documentation-only HEAD; the prior implementation and Windows/Unix engine-discovery changes also have their own successful full CI/build runs linked above.
 - No governance state changed: FREE-FIRST/Rp0 remains active; no paid provider, merge, deployment, release, or production asset replacement.
 - Resume point: deep model dependency inspection and execution gating; then verify target-runtime Blender/Assimp availability before controlled processing jobs; benchmark Indonesian eSpeak/local TTS before production promotion; continue integrating capabilities behind the existing Studio through AINUN CORE.
+
+
+## Timeline update — 2026-12-03 03:24 WIB
+
+### Live repository verification
+- PR #19 remains OPEN / DRAFT / NOT MERGED; mergeable was reported true at this check.
+- Current PR head: `a04fc87573cbb26a23d7f3f6fc38158f7cd9ef9b` on `ainun/voice-cost-guard-3d-foundation`.
+- Base remains `ainun/p0-single-studio-shell` at `8f2f6f9105fa3443063185d4d8e7cfa363e62c67`.
+- Latest CI run found for the exact current PR head: run `46962539590`, workflow `LYCEUM IX CI`, event `pull_request`, status `completed`, conclusion `success`. Run URL: https://github.com/wildanarwani8-oss/LYCEUM-IC-V2/actions/runs/46962539590.
+- Earlier documented full CI/build passes remain: `46962174534` (3D intake + strict GLB length check), `46962290136` (Windows/Unix Blender/Assimp discovery), and `46962378962` (checkpoint documentation revision). The latest exact-head run above supersedes these as the newest validation evidence.
+- The initial TypeScript provider-union mismatch in `voiceWorker.ts` was corrected by narrowing executable provider IDs to `gemini_tts` and `espeak_local`; subsequent CI runs passed.
+
+### Timeline position
+- PR #18 remains the separate single-Studio shell change; do not merge it or PR #19 without explicit CEO approval.
+- PR #19 now includes the Rp0 metered-TTS guard, internal 3D capability probe, project-scoped bounded 3D asset intake/list/retrieval, SHA-256 manifest, and platform-portable engine discovery.
+- CI is green on the exact current PR head. This confirms the repository's configured CI suite and production build for that commit; it does not prove Blender/Assimp is installed in the deployment runtime, nor prove production 3D generation, model graph/dependency safety, auto-rigging, auto-animation, or production TTS quality.
+- No paid service/API, secret, merge, deployment, release, or production asset replacement was activated/performed.
+
+### Next work — resume from here
+1. Implement deeper GLB/glTF/FBX/OBJ structural inspection and external-reference/dependency policy before any uploaded model is opened by a local engine.
+2. Verify Blender and Assimp availability in the actual target runtime; only then add a gated processing job path.
+3. Benchmark offline TTS voice quality for Indonesian and the required language set; keep eSpeak experimental until accepted.
+4. Integrate the internal capabilities into the existing Studio → AINUN CORE orchestration path without adding separate user-facing engine panels.
+5. Keep PR #19 Draft and unmerged pending further acceptance checks and explicit CEO approval.
+
+**Resume phrase:** “AINUN CORE, lanjutkan dari checkpoint 2026-12-03 03:24 WIB pada PR #19; mulai dari deep 3D dependency inspection dan execution gating. Pertahankan Rp0, Studio tunggal, dan jangan merge/deploy.”
