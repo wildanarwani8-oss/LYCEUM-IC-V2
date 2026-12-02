@@ -4,8 +4,15 @@ import { LanguageCode } from '../../src/types/studio.ts';
 import { TtsProviderDescriptor, TtsProviderId } from './types.ts';
 
 const execFileAsync = promisify(execFile);
-
 const ALL_LANGUAGES: LanguageCode[] = ['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'];
+
+/**
+ * Gemini TTS may consume quota or incur charges depending on the account/project.
+ * It is therefore OFF unless the owner explicitly opts in via server configuration.
+ */
+export function isMeteredGeminiTtsExplicitlyApproved(): boolean {
+  return process.env.AINUN_ALLOW_METERED_GEMINI_TTS === 'true';
+}
 
 async function commandExists(bin: string): Promise<boolean> {
   try {
@@ -23,23 +30,26 @@ export function isGeminiKeyConfigured(): boolean {
 
 export async function getRegisteredProviders(): Promise<TtsProviderDescriptor[]> {
   const geminiReady = isGeminiKeyConfigured();
+  const geminiApproved = isMeteredGeminiTtsExplicitlyApproved();
   const hasEspeakNg = await commandExists('espeak-ng');
   const hasEspeak = hasEspeakNg || (await commandExists('espeak'));
 
   return [
     {
       id: 'gemini_tts',
-      name: 'Gemini TTS (Production Adapter)',
+      name: 'Gemini TTS (metered cloud adapter)',
       modelOrEngine: 'gemini-3.8-flash-lite-tts',
-      tier: 'free',
-      productionApproved: true,
-      requiresPaidApproval: false,
-      enabled: geminiReady,
-      status: geminiReady ? 'active_production' : 'unavailable',
+      tier: 'metered',
+      productionApproved: geminiReady && geminiApproved,
+      requiresPaidApproval: !geminiApproved,
+      enabled: geminiReady && geminiApproved,
+      status: geminiReady && geminiApproved ? 'active_production' : 'unavailable',
       supportedLanguages: ALL_LANGUAGES,
-      notes: geminiReady
-        ? 'Active FREE-FIRST production TTS adapter verified for all 7 LYCEUM | IX languages.'
-        : 'GEMINI_API_KEY is not configured in environment secrets.',
+      notes: !geminiReady
+        ? 'GEMINI_API_KEY is not configured.'
+        : !geminiApproved
+          ? 'Blocked by Rp0 policy: cloud TTS can consume quota or incur charges. Explicit server opt-in is required.'
+          : 'Explicit metered-provider opt-in detected. Verify account billing/quota before use.',
     },
     {
       id: 'espeak_local',
@@ -50,10 +60,10 @@ export async function getRegisteredProviders(): Promise<TtsProviderDescriptor[]>
       requiresPaidApproval: false,
       enabled: hasEspeak,
       status: hasEspeak ? 'experimental_available' : 'unavailable',
-      supportedLanguages: ['id', 'en', 'su', 'ar', 'ja', 'ko', 'ru'],
+      supportedLanguages: ALL_LANGUAGES,
       notes: hasEspeak
-        ? 'Experimental free local synthesizer detected; not approved to replace Gemini in production.'
-        : 'Not installed in container environment; Gemini TTS remains primary FREE-FIRST adapter.',
+        ? 'Local offline synthesizer detected; remains experimental pending language-quality and production benchmark.'
+        : 'Neither espeak-ng nor espeak is installed.',
     },
     {
       id: 'paid_cloud_tts',
@@ -65,7 +75,7 @@ export async function getRegisteredProviders(): Promise<TtsProviderDescriptor[]>
       enabled: false,
       status: 'blocked_paid_policy',
       supportedLanguages: ALL_LANGUAGES,
-      notes: 'Disabled by FREE-FIRST CEO directive. Requires explicit CEO authorization before activation.',
+      notes: 'Disabled by FREE-FIRST directive. Requires explicit CEO authorization.',
     },
   ];
 }
@@ -76,20 +86,18 @@ export async function assertProviderCallable(
 ): Promise<TtsProviderDescriptor> {
   const providers = await getRegisteredProviders();
   const found = providers.find((p) => p.id === providerId);
-  if (!found) {
-    throw new Error(`TTS provider "${providerId}" is not registered.`);
-  }
+  if (!found) throw new Error(`TTS provider "${providerId}" is not registered.`);
   if (found.tier === 'paid' || found.requiresPaidApproval) {
     throw new Error(
-      `Provider "${found.name}" is locked under CEO FREE-FIRST policy and cannot be activated without approval.`,
+      providerId === 'gemini_tts'
+        ? 'Gemini TTS is blocked by Rp0 policy because cloud usage may consume quota or incur charges. Use supplied narration audio or obtain explicit CEO approval before enabling metered TTS.'
+        : `Provider "${found.name}" is locked under CEO FREE-FIRST policy.`,
     );
   }
-  if (!found.enabled) {
-    throw new Error(`Provider "${found.name}" is unavailable: ${found.notes}`);
-  }
+  if (!found.enabled) throw new Error(`Provider "${found.name}" is unavailable: ${found.notes}`);
   if (!found.productionApproved && !options?.allowExperimentalBenchmark) {
     throw new Error(
-      `Provider "${found.name}" is experimental only. Gemini TTS remains the active production adapter until alternatives pass benchmark approval.`,
+      `Provider "${found.name}" is experimental only; it has not passed production voice-quality approval.`,
     );
   }
   return found;
