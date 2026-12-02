@@ -36,7 +36,10 @@ export function validateAinun3DAsset(
   const header = new TextDecoder().decode(bytes.slice(0, Math.min(bytes.byteLength, 64)));
   let signatureValid = false;
   if (format === 'glb') {
-    signatureValid = bytes.byteLength >= 12 && header.slice(0, 4) === 'glTF' && new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true) === 2;
+    if (bytes.byteLength >= 12 && header.slice(0, 4) === 'glTF') {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      signatureValid = view.getUint32(4, true) === 2 && view.getUint32(8, true) === bytes.byteLength;
+    }
   } else if (format === 'gltf') {
     try {
       const doc = JSON.parse(new TextDecoder().decode(bytes)) as { asset?: { version?: string } };
