@@ -19,7 +19,7 @@
 
 ## Important limitations
 - No local test/build command was executed in this environment.
-- GitHub Actions returned no workflow runs/check-runs for the PR head. The existing CI workflow's `pull_request.branches` filter includes `main` and `ainun/phase-2-integration`, but PR #19 currently targets `ainun/p0-single-studio-shell`. Therefore CI is NOT VERIFIED; no green status is claimed.
+- Initial GitHub Actions trigger gap was traced to the base branch filter. The workflow on `ainun/p0-single-studio-shell` now includes that branch in `pull_request.branches` (commit `487f597ef930a872ad9a3c8392afa7ae5dc64c3c`, also visible in PR #18). A fresh PR #19 head update is still required to trigger the workflow; CI remains NOT VERIFIED until a run is observed.
 - The 3D work is an internal capability probe plus asset validation foundation. It is not yet a file-upload endpoint, production importer, model generator, rigging engine, or animation engine.
 - eSpeak remains experimental and is not promoted to production without language-quality benchmark/QC.
 - With the Rp0 guard active, automated cloud TTS intentionally stops and asks for supplied narration audio or explicit owner approval; this branch does not silently fall back to a metered service.
