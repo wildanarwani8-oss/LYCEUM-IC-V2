@@ -23,8 +23,11 @@ const enqueueGate = orchestrator.indexOf('evaluateAinunTtsDispatch', enqueueStar
 const enqueuePersist = orchestrator.indexOf('state.jobs.push(job)', enqueueStart);
 assert.ok(enqueueGate > enqueueStart && enqueuePersist > enqueueGate, 'coordinator must gate before queue persistence');
 
-const narrationGate = coordinator.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationQueue = coordinator.indexOf('synthesizeSegmentAndWait', narrationGate);
-assert.ok(narrationGate >= 0 && narrationQueue > narrationGate, 'video narration route must gate before entering the worker-backed synthesis queue');
+const narrationQueue = coordinator.indexOf('synthesizeSegmentAndWait');
+assert.ok(narrationQueue >= 0, 'video narration route must delegate to the worker-backed synthesis orchestrator');
+const legacyOrchestrator = fs.readFileSync(new URL('../server/ainunVoice/voiceOrchestrator.ts', import.meta.url), 'utf8');
+const legacyGate = legacyOrchestrator.indexOf('assertAinunTtsDispatchAllowed({');
+const legacyEnqueue = legacyOrchestrator.indexOf('enqueueVoiceJob(', legacyGate);
+assert.ok(legacyGate >= 0 && legacyEnqueue > legacyGate, 'delegated narration orchestrator must gate before queueing');
 
 console.log('Offline voice worker guard tests passed: no service, worker process, provider call or audio synthesis was started.');
