@@ -101,6 +101,37 @@ try {
   const manifestBody = await manifestResponse.json() as { assets: Array<{ originalFilename: string }> };
   assert.equal(manifestBody.assets.length, 3, 'atomic manifest update must retain concurrent uploads and the original asset');
 
+  // Integration: directory fsync fails after manifest rename. The API must report the committed asset,
+  // not delete the promoted file or invite a duplicate retry.
+  const durabilityOriginalFsync = fs.fsyncSync;
+  let durabilityFsyncCalls = 0;
+  Object.defineProperty(fs, 'fsyncSync', {
+    configurable: true,
+    value: (descriptor: number) => {
+      durabilityFsyncCalls += 1;
+      if (durabilityFsyncCalls === 3) {
+        const failure = new Error('injected manifest directory fsync failure') as NodeJS.ErrnoException;
+        failure.code = 'EIO';
+        throw failure;
+      }
+      return durabilityOriginalFsync(descriptor);
+    },
+  });
+  let durabilityUpload: Response;
+  try {
+    durabilityUpload = await fetch(projectAssetUrl, {
+      method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ filename: 'post-commit-fsync.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+    });
+  } finally {
+    Object.defineProperty(fs, 'fsyncSync', { configurable: true, value: durabilityOriginalFsync });
+  }
+  assert.equal(durabilityUpload!.status, 201, 'post-commit fsync failure must not turn a committed upload into a retryable failure');
+  const durabilityBody = await durabilityUpload!.json() as { asset: { id: string }; durabilityWarning?: string };
+  assert.match(durabilityBody.durabilityWarning ?? '', /committed atomically/i);
+  const committedAfterFsyncFailure = await fetch(`${projectAssetUrl}/${durabilityBody.asset.id}`, { headers: { cookie } });
+  assert.equal(committedAfterFsyncFailure.status, 200, 'manifest-committed asset must remain readable after post-commit fsync failure');
+
   // Count quota boundary: exactly 200 assets is allowed; the 201st is rejected.
   const countProjectResponse = await fetch(base + '/api/projects', {
     method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
