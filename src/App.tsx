@@ -19,6 +19,7 @@ import { CompanyProfileView } from './components/CompanyProfileView';
 import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
 import { ScriptStoryboardPanel } from './components/classroom/ScriptStoryboardPanel';
 import { TrailerWorkspace } from './components/trailer/TrailerWorkspace';
+import { ExportPackage } from './components/trailer/ExportPackage';
 import { SpecialistGrid } from './components/ainun/SpecialistGrid';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
@@ -1196,6 +1197,7 @@ function StudioApp() {
                   }}
                   onRenderAllSegments={handleRenderAllSegments}
                 />
+                <ExportPackage project={activeProject} />
                 </TrailerWorkspace>
               )}
 
