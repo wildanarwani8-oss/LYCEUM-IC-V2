@@ -139,7 +139,9 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
-  app.use(express.json({ limit: '60mb' }));
+  // Keep request bodies as bounded raw bytes until the proxy HMAC/body digest is verified.
+  // JSON decoding happens only after API authentication; local auth endpoints have a small parser.
+  app.use('/api/auth', express.json({ limit: '32kb' }));
 
   // AINUN voice capability registry (catalogue only; never exposes secrets)
   app.get('/api/ainun/voice/providers', (req, res) => {
@@ -242,8 +244,19 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.status(204).end();
   });
 
+  // Raw JSON is retained for signature verification; parsing is deferred until identity auth succeeds.
+  app.use('/api', express.raw({ type: 'application/json', limit: '60mb' }));
   // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
+  app.use('/api', (req, res, next) => {
+    if (!Buffer.isBuffer(req.body)) return next();
+    try {
+      req.body = req.body.length ? JSON.parse(req.body.toString('utf8')) : {};
+      next();
+    } catch {
+      res.status(400).json({ error: 'Malformed JSON request body.' });
+    }
+  });
   // Google Drive routes run only after LYCEUM user authentication has populated req.authUser.
   app.use('/api/google-drive', googleDriveRouter);
   app.use('/api/projects/:id', requireProjectAccess);
