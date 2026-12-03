@@ -258,6 +258,12 @@ export function authenticateRequest(req: Request): AuthUser | null {
   return getUserForSessionToken(sessionTokenFromRequest(req));
 }
 
+export function getRequestAuthUser(req: Request): AuthUser | null {
+  if (AUTH_MODE === 'proxy') return authenticateProxyRequest(req);
+  if (AUTH_MODE === 'local') return authenticateRequest(req);
+  return null;
+}
+
 export function isSameOriginRequest(req: Request): boolean {
   const origin = req.get('origin');
   const host = firstHeaderToken(req.get('host'));
