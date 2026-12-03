@@ -292,7 +292,11 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   });
 }
 
-export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVoiceJob | null {
+// Internal evaluator seam keeps lease lifecycle tests offline; HTTP callers always use the default mandatory license gate.
+export function claimDistributedBenchmarkJob(
+  nodeIdInput: string,
+  gateEvaluator: typeof evaluateAinunTtsDispatch = evaluateAinunTtsDispatch,
+): DistributedVoiceJob | null {
   return withFileLock(STATE_FILE, () => {
   const nodeId = nodeIdInput.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
   const state = refreshState(readState());
@@ -303,7 +307,7 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   let job: DistributedVoiceJob | undefined;
   for (const candidate of state.jobs.filter((item) => item.status === 'queued'
     && node.capabilities.includes(item.providerId))) {
-    const gate = evaluateAinunTtsDispatch({
+    const gate = gateEvaluator({
       providerId: candidate.providerId,
       language: candidate.language,
       voiceId: candidate.voiceId,
