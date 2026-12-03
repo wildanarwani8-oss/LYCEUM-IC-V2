@@ -11,6 +11,12 @@ const coordinator = fs.readFileSync(new URL('../server.ts', import.meta.url), 'u
 
 const workerGate = worker.indexOf("job.licenseGateDecision !== 'ALLOW'");
 const workerSynthesis = worker.indexOf('synthesizeJob(job)');
+assert.ok(worker.includes('leaseToken: job.leaseToken'), 'worker must return its claim fencing token on completion');
+assert.ok(worker.includes('{ leaseToken: job.leaseToken }'), 'worker must renew with the exact fencing token');
+const queueCli = fs.readFileSync(new URL('./queue-voice-benchmark.ts', import.meta.url), 'utf8');
+assert.ok(queueCli.includes('AINUN_ADMIN_SESSION_TOKEN'), 'CLI enqueue must use an explicit admin session credential');
+assert.ok(queueCli.includes('cookie: `lyceum_session=${adminSession}`'), 'CLI enqueue must authenticate as an admin session');
+assert.ok(!queueCli.includes('x-ainun-node-token'), 'worker credentials must never be used for admin enqueue');
 assert.ok(workerGate >= 0 && workerSynthesis > workerGate, 'worker must reject missing/non-ALLOW gate result before synthesis');
 
 const claimStart = orchestrator.indexOf('export function claimDistributedBenchmarkJob');
