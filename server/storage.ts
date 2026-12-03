@@ -449,24 +449,40 @@ function hydrateProjectDefaults(parsed: VideoProject): VideoProject {
   return parsed;
 }
 
+export function readProjectsFromDirectory(projectsDir: string): VideoProject[] {
+  const entries = fs.readdirSync(projectsDir, { withFileTypes: true });
+  const projectEntries = entries.filter((entry) => entry.isDirectory());
+  const projects: VideoProject[] = [];
+
+  for (const entry of projectEntries) {
+    const jsonPath = path.resolve(projectsDir, entry.name, 'project.json');
+    if (!fs.existsSync(jsonPath)) {
+      throw new Error(`Project data is missing: ${entry.name}/project.json. The project folder was preserved; no fallback data was created.`);
+    }
+
+    try {
+      const raw = fs.readFileSync(jsonPath, 'utf-8');
+      const parsed = hydrateProjectDefaults(JSON.parse(raw) as VideoProject);
+      if (!parsed || typeof parsed.id !== 'string' || !parsed.id || !parsed.segments) {
+        throw new Error('Project JSON does not contain the required project structure.');
+      }
+      projects.push(parsed);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`Unable to load project "${entry.name}": ${detail}. Original data was left untouched; no demo fallback was created.`);
+    }
+  }
+  return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
 export function listProjects(): VideoProject[] {
   ensureStorageDirs();
   const entries = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true });
-  const projects: VideoProject[] = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const jsonPath = path.resolve(PROJECTS_DIR, entry.name, 'project.json');
-    if (fs.existsSync(jsonPath)) {
-      try {
-        const raw = fs.readFileSync(jsonPath, 'utf-8');
-        const parsed = hydrateProjectDefaults(JSON.parse(raw) as VideoProject);
-        projects.push(parsed);
-      } catch {
-        // Ignore corrupted project folder
-      }
-    }
+  const projectDirectories = entries.filter((entry) => entry.isDirectory());
+  if (projectDirectories.length > 0) {
+    return readProjectsFromDirectory(PROJECTS_DIR);
   }
-  if (projects.length === 0) {
+  const projects: VideoProject[] = [];
     const starter = buildInitialProject({
       id: 'proj-liyceum-demo-01',
       title: 'Mengenal Sistem Peredaran Darah Manusia',
