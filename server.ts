@@ -874,7 +874,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         }
         // Include crash-leftover files, but the new upload is not staged/promoted until after this check.
         for (const filenameOnDisk of fs.readdirSync(assetDir)) {
-          if (!/^(?:[a-f0-9-]{36}\\.(?:glb|gltf|obj|fbx)|\\.[a-f0-9-]{36}\\.upload\\.tmp)$/i.test(filenameOnDisk)) continue;
+          if (!/^(?:[a-f0-9-]{36}\.(?:glb|gltf|obj|fbx)|\.[a-f0-9-]{36}\.upload\.tmp)$/i.test(filenameOnDisk)) continue;
           const filePath = resolveSafeSubpath(assetDir, filenameOnDisk);
           const stats = fs.statSync(filePath);
           if (!stats.isFile()) continue;
