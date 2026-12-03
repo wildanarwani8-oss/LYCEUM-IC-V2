@@ -19,6 +19,7 @@ import {
   getProjectOwnerId,
   isSameOriginRequest,
   localAuthEnabled,
+  localCredentialAuthEnabled,
   localAuthMiddleware,
   LocalAuthError,
   registrationAllowed,
@@ -138,7 +139,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   recoverStaleProcessingJobs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
-  app.use('/api/google-drive', googleDriveRouter);
 
   // AINUN voice capability registry (catalogue only; never exposes secrets)
   app.get('/api/ainun/voice/providers', (req, res) => {
@@ -157,7 +157,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // Local-first multi-user authentication. Production is explicitly disabled by default.
   app.get('/api/auth/me', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!localAuthEnabled) {
+    if (!localCredentialAuthEnabled) {
       res.json({ enabled: false, user: null, registrationAllowed: false });
       return;
     }
@@ -170,7 +170,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.post('/api/auth/register', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!localAuthEnabled) {
+    if (!localCredentialAuthEnabled) {
       res.status(404).json({ error: 'Local authentication is disabled.' });
       return;
     }
@@ -199,7 +199,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.post('/api/auth/login', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!localAuthEnabled) {
+    if (!localCredentialAuthEnabled) {
       res.status(404).json({ error: 'Local authentication is disabled.' });
       return;
     }
@@ -223,7 +223,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   app.post('/api/auth/logout', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!localAuthEnabled) {
+    if (!localCredentialAuthEnabled) {
       res.status(204).end();
       return;
     }
@@ -238,6 +238,8 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
+  // Google Drive routes run only after LYCEUM user authentication has populated req.authUser.
+  app.use('/api/google-drive', googleDriveRouter);
   app.use('/api/projects/:id', requireProjectAccess);
 
   // Voice Lab uses the existing AINUN catalogue as the source of truth.
