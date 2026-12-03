@@ -858,6 +858,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         sha256: crypto.createHash('sha256').update(decoded.bytes).digest('hex'),
         createdAt: new Date().toISOString(),
       };
+      let manifestDurabilityWarning = false;
       withFileLock(manifestPath, () => {
         const manifest = fs.existsSync(manifestPath)
           ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
@@ -893,7 +894,16 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
           fs.writeFileSync(stagedPath, decoded.bytes, { flag: 'wx' });
           fs.renameSync(stagedPath, targetPath);
           promoted = true;
-          atomicWriteFile(manifestPath, JSON.stringify([...manifest, record], null, 2));
+          try {
+            atomicWriteFile(manifestPath, JSON.stringify([...manifest, record], null, 2));
+          } catch (error) {
+            if (error instanceof AtomicWriteError && error.committed) {
+              // The manifest rename succeeded. Report the accepted asset rather than inviting a duplicate retry.
+              manifestDurabilityWarning = true;
+            } else {
+              throw error;
+            }
+          }
         } catch (error) {
           const manifestCommitted = error instanceof AtomicWriteError && error.committed;
           if (promoted && !manifestCommitted) {
@@ -906,6 +916,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       res.status(201).json({
         asset: { ...record, assetUrl: `/api/projects/${project.id}/3d-assets/${id}` },
         note: 'Asset accepted for internal AINUN processing. Import execution, rigging and animation are not implied.',
+        ...(manifestDurabilityWarning ? { durabilityWarning: 'Manifest committed atomically, but directory fsync durability could not be confirmed.' } : {}),
       });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : '3D asset intake failed.' });
