@@ -430,9 +430,11 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       ffprobeAvailable,
       geminiConfigured,
       storageWritable,
-      ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable,
-      activeProductionProvider: geminiConfigured && process.env.AINUN_ALLOW_METERED_GEMINI_TTS === 'true' ? 'gemini_tts' : null,
+      // No production TTS provider is currently certified by an exact voice manifest and runtime gate.
+      ainunVoiceReady: false,
+      activeProductionProvider: null,
       freeFirstEnforced: true,
+      voiceDispatchGate: 'fail_closed_until_exact_voice_manifest_and_runtime_approval',
     });
   });
 
