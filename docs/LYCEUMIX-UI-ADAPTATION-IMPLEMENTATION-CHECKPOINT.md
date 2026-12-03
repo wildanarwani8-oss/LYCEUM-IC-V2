@@ -1,0 +1,37 @@
+# LYCEUMIX UI Adaptation — Implementation Checkpoint
+Date: 2026-12-04
+
+## Current branch
+`feat/lyceumix-ui-adaptation-2026-12-04`
+
+## Implemented in this branch
+- Added `docs/LYCEUMIX-UI-ADAPTATION-BLUEPRINT.md` with design source-of-truth, navigation hierarchy, interaction contract, repository mapping, responsive strategy, acceptance criteria, and governance.
+- Reworked primary desktop and mobile navigation in `src/App.tsx` to three workspaces: Trailer, Ruang Kelas, and AINUN Superbrain.
+- Added a compact language selector and light/dark theme toggle in the top bar.
+- Preserved secondary access to QC, Profile, Settings, Voice Lab, and Meshy 3D in a contextual tool strip.
+- Added `ImperialAcademyWorkspace` as a presentation-only UI frame around the existing Studio Canvas. This deliberately does not draw into the video canvas or alter exported frames.
+- Added explicit visible hierarchy for Aquila / AINUN forehead mark / IMPERIAL ACADEMY facade title and the founder plaque text.
+- Added the Persib sky identity as two distinct lines, with exactly five stars beneath PERSIB SANG PENAKLUK and PERSIB CAHAYA ASIA as a separate line.
+- Added the agreed Roman and Sundanese mottos in the classroom workspace frame.
+- Added a Dialogue Dock container around the existing TrioStudioControls, retaining its current project state and audio callbacks.
+- Added AINUN Superbrain SpecialistGrid and surfaced existing Voice, Design & Rigging, and Voice Intelligence panels there.
+
+## Existing functions intentionally reused
+- `StudioCanvasStage`, `SegmentEditor`, `TrioStudioControls`, `TimelineOverview`, `QualityControlPanel`, `AinunVoicePanel`, `AinunDesignRiggingPanel`, `VoiceIntelligencePanel`, and `SettingsView`.
+- Existing render/export handlers remain in their existing components. No new fake export or simulated AI response was introduced.
+
+## Not yet verified / remaining
+- The cinematic Imperial Academy image concept is not yet committed as a production backdrop asset. Current classroom frame uses HTML/CSS UI chrome around the existing canvas; the final background asset still needs explicit visual QC and placement review.
+- The small AINUN engraving on the Aquila itself, facade lettering on the image, Einstein statue, white tiger guardians, and Pak Guru Aidan right-chest nameplate are documented as asset requirements but are not yet composited into a final generated image or character art.
+- Expression controls remain in the existing trio controls; they have not yet been extracted into a standalone Expression Drawer.
+- Script/storyboard remains based on the existing SegmentEditor; a dedicated storyboard board view is not yet implemented.
+- Trailer workspace currently routes to the existing Timeline view. A separate visual trailer viewer/slot composer is not yet implemented.
+- No browser-level visual or mobile device QA has been run.
+- No build/typecheck was run in this environment. GitHub Actions reported zero workflow runs for this branch at the time checked. CI/build status is therefore UNKNOWN, not passed.
+
+## Safety and governance
+- Base branch `main` was observed at `2af3e9ddc4ace57f235d376132e5acc2223b48c9`.
+- All changes are isolated to this feature branch.
+- No main-branch change, merge, deployment, paid tool, or provider activation.
+- PR #16 — Aidan and PR #24 — Backend were not modified.
+- Keep the branch unmerged pending visual review and explicit CEO approval.
