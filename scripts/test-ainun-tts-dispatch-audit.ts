@@ -69,9 +69,12 @@ const queueSource = fs.readFileSync(new URL('../server/voiceOrchestrator.ts', im
 const queueGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch');
 const queuePersistAt = queueSource.indexOf('state.jobs.push(job)');
 assert.ok(queueGateAt >= 0 && queuePersistAt > queueGateAt, 'queue creation gates before persistence');
-const claimGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch', queueSource.indexOf('export function claimDistributedBenchmarkJob'));
+const claimFunctionAt = queueSource.indexOf('export function claimDistributedBenchmarkJob');
+const claimGateAt = queueSource.indexOf('const gate = gateEvaluator', claimFunctionAt);
+const claimDefaultGateAt = queueSource.indexOf('gateEvaluator: typeof evaluateAinunTtsDispatch = evaluateAinunTtsDispatch', claimFunctionAt);
 const claimDispatchAt = queueSource.indexOf("job.status = 'running'", claimGateAt);
-assert.ok(claimGateAt >= 0 && claimDispatchAt > claimGateAt, 'claim re-evaluates gate before assigning worker');
+assert.ok(claimFunctionAt >= 0 && claimDefaultGateAt > claimFunctionAt && claimGateAt > claimDefaultGateAt && claimDispatchAt > claimGateAt,
+  'worker claim re-evaluates the mandatory default TTS gate before assigning a job');
 
 const workerSource = fs.readFileSync(new URL('../scripts/voice-worker.ts', import.meta.url), 'utf8');
 const workerGateAt = workerSource.indexOf("job.licenseGateDecision !== 'ALLOW'");
