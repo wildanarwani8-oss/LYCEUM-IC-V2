@@ -26,6 +26,7 @@ fs.writeFileSync(legacyTokenPath, 'legacy-shared-token-must-not-be-read-or-modif
 
 let server: Server | undefined;
 const observedDriveTokens: string[] = [];
+const observedFolderQueries: string[] = [];
 try {
   const { createApp } = await import('../server.ts');
   const auth = await import('../server/localAuth.ts');
@@ -57,6 +58,8 @@ try {
 
   const anonymous = await fetch(base + '/api/google-drive/status');
   assert.equal(anonymous.status, 401, 'all Drive endpoints must require an authenticated LYCEUM identity');
+  assert.equal(anonymous.headers.get('cache-control'), 'private, no-store',
+    'even rejected Drive responses must never be cached');
 
   const start = async (cookie: string) => {
     const response = await fetch(base + '/api/google-drive/auth/start', {
@@ -89,9 +92,23 @@ try {
     if (url.startsWith('https://www.googleapis.com/drive/v3/files')) {
       const headers = new Headers(init?.headers);
       observedDriveTokens.push(headers.get('authorization') ?? '');
-      return new Response(JSON.stringify({ files: [] }), {
-        status: 200, headers: { 'content-type': 'application/json' },
-      });
+      const parsed = new URL(url);
+      if ((init?.method ?? 'GET') === 'GET') {
+        const query = parsed.searchParams.get('q') ?? '';
+        if (query) observedFolderQueries.push(query);
+        return new Response(JSON.stringify({ files: [] }), {
+          status: 200, headers: { 'content-type': 'application/json' },
+        });
+      }
+      const metadata = JSON.parse(String(init?.body ?? '{}')) as { name?: string; mimeType?: string };
+      return new Response(JSON.stringify({ id: 'folder-' + (metadata.name ?? 'unknown').replace(/[^a-z0-9]/gi, '-'), name: metadata.name }),
+        { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (url.startsWith('https://www.googleapis.com/upload/drive/v3/files')) {
+      const headers = new Headers(init?.headers);
+      observedDriveTokens.push(headers.get('authorization') ?? '');
+      return new Response(JSON.stringify({ id: 'generated-image-file', name: 'fixture.png', mimeType: 'image/png' }),
+        { status: 200, headers: { 'content-type': 'application/json' } });
     }
     return originalFetch(input, init);
   };
@@ -110,6 +127,8 @@ try {
   const status = async (cookie: string) => {
     const response = await fetch(base + '/api/google-drive/status', { headers: { cookie } });
     assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store',
+      'Drive status responses must be private and non-cacheable');
     return await response.json() as { connected: boolean };
   };
   assert.equal((await status(adminCookie)).connected, true);
@@ -120,6 +139,24 @@ try {
   assert.ok(observedDriveTokens.includes('Bearer access-admin-code'));
   assert.ok(observedDriveTokens.includes('Bearer access-member-code'));
   assert.equal(observedDriveTokens.length, 2, 'each LYCEUM user must use only their own Drive OAuth token');
+
+  const fileListing = await fetch(base + '/api/google-drive/files?q=admin', { headers: { cookie: adminCookie } });
+  assert.equal(fileListing.status, 200);
+  assert.equal(fileListing.headers.get('cache-control'), 'private, no-store',
+    'Drive file listing responses must be private and non-cacheable');
+
+  const archive = await fetch(base + '/api/google-drive/archive-generated', {
+    method: 'POST',
+    headers: { cookie: adminCookie, origin: base, 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'fixture.png', mimeType: 'image/png', base64: Buffer.from('png-fixture').toString('base64') }),
+  });
+  assert.equal(archive.status, 201, 'generated-image archive must create/find folders and upload the file');
+  assert.equal(archive.headers.get('cache-control'), 'private, no-store',
+    'Drive archive responses must be private and non-cacheable');
+  assert.ok(observedFolderQueries.some((query) => query === "name='LYCEUM | IX' and mimeType='application/vnd.google-apps.folder' and trashed=false"),
+    'root folder lookup must use a syntactically valid Drive query');
+  assert.ok(observedFolderQueries.some((query) => query === "name='Generated Images' and mimeType='application/vnd.google-apps.folder' and trashed=false and 'folder-LYCEUM---IX' in parents"),
+    'nested folder lookup must use a syntactically valid Drive query and parent filter');
 
   const userTokenDir = path.join(temporaryRoot, 'storage', 'google-drive', 'users');
   const tokenFiles = fs.readdirSync(userTokenDir).filter((name) => name.endsWith('.enc'));
@@ -132,6 +169,8 @@ try {
     method: 'POST', headers: { cookie: adminCookie, origin: base },
   });
   assert.equal(disconnectAdmin.status, 200);
+  assert.equal(disconnectAdmin.headers.get('cache-control'), 'private, no-store',
+    'Drive disconnect responses must be private and non-cacheable');
   assert.equal((await status(adminCookie)).connected, false, 'disconnect removes only the current user token');
   assert.equal((await status(memberCookie)).connected, true, 'disconnect must not affect another user connection');
   assert.equal(fs.readFileSync(legacyTokenPath, 'utf8'), 'legacy-shared-token-must-not-be-read-or-modified',
