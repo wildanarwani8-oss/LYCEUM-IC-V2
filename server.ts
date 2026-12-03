@@ -380,14 +380,14 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   app.post('/api/ainun/voice/jobs/:jobId/renew', (req, res) => {
     const worker = authenticateWorker(req, res);
     if (!worker) return;
-    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, worker.id) }); }
+    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, worker.id, String(req.body?.leaseToken ?? '')) }); }
     catch (err) { res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperpanjang lease.' }); }
   });
 
   app.post('/api/ainun/voice/jobs/:jobId/complete', (req, res) => {
     const worker = authenticateWorker(req, res);
     if (!worker) return;
-    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, worker.id, req.body) }); }
+    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, worker.id, req.body, String(req.body?.leaseToken ?? '')) }); }
     catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' }); }
   });
 
@@ -760,6 +760,19 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
+  // Project-owned 3D assets fail closed if authentication or identity is unavailable.
+  const require3DProjectIdentity: express.RequestHandler = (_req, res, next) => {
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: '3D asset access is unavailable while authentication is disabled.' });
+      return;
+    }
+    if (!_req.authUser) {
+      res.status(401).json({ error: 'Authentication required for project 3D assets.' });
+      return;
+    }
+    next();
+  };
+
   // Internal AINUN 3D capability probe; does not claim generation or rigging is available.
   app.get('/api/ainun/3d/status', async (_req, res) => {
     try {
@@ -770,7 +783,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   });
 
   // Project-level access is enforced by requireProjectAccess mounted above these routes.
-  app.get('/api/projects/:id/3d-assets', (req, res) => {
+  app.get('/api/projects/:id/3d-assets', require3DProjectIdentity, (req, res) => {
     try {
       const project = getProject(req.params.id);
       if (!project) return res.status(404).json({ error: 'Project not found.' });
@@ -790,7 +803,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
-  app.get('/api/projects/:id/3d-assets/:assetId', (req, res) => {
+  app.get('/api/projects/:id/3d-assets/:assetId', require3DProjectIdentity, (req, res) => {
     try {
       const project = getProject(req.params.id);
       if (!project) return res.status(404).json({ error: 'Project not found.' });
@@ -813,7 +826,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
-  app.post('/api/projects/:id/3d-assets', (req, res) => {
+  app.post('/api/projects/:id/3d-assets', require3DProjectIdentity, (req, res) => {
     try {
       const project = getProject(req.params.id);
       if (!project) return res.status(404).json({ error: 'Project not found.' });

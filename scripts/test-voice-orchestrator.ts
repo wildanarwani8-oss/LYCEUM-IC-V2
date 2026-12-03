@@ -80,17 +80,17 @@ try {
   const runningJob = {
     ...legacyQueued, id: 'vjob-11111111-1111-4111-8111-111111111111',
     status: 'running', assignedNodeId: 'node-local-01',
-    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), leaseToken: 'b'.repeat(64), leaseEpoch: 1, leaseToken: 'a'.repeat(64), leaseEpoch: 1,
   };
   state.jobs.push(runningJob);
   fs.writeFileSync(statePath, JSON.stringify(state));
-  const renewed = orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01');
+  const renewed = orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01', 'a'.repeat(64));
   assert.equal(renewed.id, runningJob.id);
   assert.ok(renewed.leaseExpiresAt);
   assert.throws(
     () => orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
       status: 'completed', result: { format: 'mp3', audioBase64: wav.toString('base64') },
-    }),
+    }, 'a'.repeat(64)),
     /harus WAV/i,
   );
   const malformedWav = Buffer.from(wav);
@@ -98,7 +98,7 @@ try {
   assert.throws(
     () => orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
       status: 'completed', result: { format: 'wav', audioBase64: malformedWav.toString('base64') },
-    }),
+    }, 'a'.repeat(64)),
     /WAV tidak valid/i,
   );
   const completed = orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
@@ -107,7 +107,7 @@ try {
       format: 'wav', audioBase64: wav.toString('base64'), sampleRate: 24000,
       channels: 1, durationSec: 1 / 24000, voiceId: 'local-test', modelVersion: 'fixture-1',
     },
-  });
+  }, 'a'.repeat(64));
   assert.equal(completed.status, 'completed');
   assert.equal(completed.result?.audioBytes, wav.length);
   const audioPath = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio', `${runningJob.id}.wav`);
@@ -123,10 +123,11 @@ try {
   fs.writeFileSync(statePath, JSON.stringify(state));
   const failed = orchestrator.completeDistributedBenchmarkJob(failedJob.id, 'node-local-01', {
     status: 'failed', error: 'Local inference runtime unavailable.',
-  });
+  }, 'b'.repeat(64));
   assert.equal(failed.status, 'failed');
   assert.equal(failed.result, null);
 
+  assert.throws(() => orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01', 'c'.repeat(64)), /fencing token/i, 'stale lease token must be rejected');
   const status = orchestrator.getVoiceOrchestrationStatus();
   assert.equal(status.freeFirst, true);
   assert.equal(status.cloudProvidersEnabled, false);

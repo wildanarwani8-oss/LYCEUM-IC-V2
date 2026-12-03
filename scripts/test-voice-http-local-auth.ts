@@ -186,24 +186,24 @@ try {
     text: 'Synthetic lease ownership fixture', language: 'id', voiceId: 'fixture-voice',
     paceRate: 1, expressionStyle: 'neutral', status: 'running',
     assignedNodeId: provisioned.node.id, createdAt: fixtureNow, updatedAt: fixtureNow,
-    leaseExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+    leaseExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString(), leaseToken: 'd'.repeat(64), leaseEpoch: 1,
     result: null, error: null, licenseGateDecision: 'ALLOW', licenseGateReasonCodes: [],
   });
   fs.writeFileSync(orchestrationPath, JSON.stringify(orchestrationState, null, 2));
 
   const wrongOwnerRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
-    method: 'POST', headers: secondHeaders, body: JSON.stringify({ nodeId: provisioned.node.id }),
+    method: 'POST', headers: secondHeaders, body: JSON.stringify({ nodeId: provisioned.node.id, leaseToken: 'd'.repeat(64) }),
   });
   assert.equal(wrongOwnerRenewal.status, 409, 'another provisioned node cannot renew this node lease');
 
   const rightfulRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
-    method: 'POST', headers: workerHeaders, body: JSON.stringify({}),
+    method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'd'.repeat(64) }),
   });
   assert.equal(rightfulRenewal.status, 200, 'the credential owner can renew its own synthetic lease fixture');
 
   const completeFixture = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/complete`, {
     method: 'POST', headers: workerHeaders,
-    body: JSON.stringify({ status: 'completed', result: { voiceId: 'fixture-voice', modelVersion: 'fixture-only' } }),
+    body: JSON.stringify({ status: 'completed', leaseToken: 'd'.repeat(64), result: { voiceId: 'fixture-voice', modelVersion: 'fixture-only' } }),
   });
   assert.equal(completeFixture.status, 200, 'synthetic lease fixture can complete under its owner credential');
 

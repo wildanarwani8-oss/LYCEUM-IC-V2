@@ -30,6 +30,8 @@ export type DistributedVoiceJob = {
   createdAt: string;
   updatedAt: string;
   leaseExpiresAt: string | null;
+  leaseToken?: string | null;
+  leaseEpoch?: number;
   result: Record<string, unknown> | null;
   error: string | null;
   licenseGateDecision?: 'ALLOW';
@@ -63,6 +65,13 @@ function writeState(state: OrchestrationState): void {
   const temp = `${STATE_FILE}.tmp`;
   fs.writeFileSync(temp, JSON.stringify(state, null, 2), { mode: 0o600 });
   fs.renameSync(temp, STATE_FILE);
+}
+
+function matchesLeaseToken(expected: string | null | undefined, supplied: string): boolean {
+  if (!expected || typeof supplied !== 'string' || !/^[a-f0-9]{64}$/i.test(supplied)) return false;
+  const left = Buffer.from(expected, 'hex');
+  const right = Buffer.from(supplied, 'hex');
+  return left.length === 32 && right.length === 32 && crypto.timingSafeEqual(left, right);
 }
 
 function isValidWavContainer(audio: Buffer): boolean {
@@ -106,6 +115,7 @@ function refreshState(state: OrchestrationState): OrchestrationState {
       job.status = 'queued';
       job.assignedNodeId = null;
       job.leaseExpiresAt = null;
+      job.leaseToken = null;
       job.error = 'Lease expired; returned to queue.';
       job.updatedAt = new Date(now).toISOString();
     }
@@ -260,30 +270,37 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   job.status = 'running';
   job.assignedNodeId = nodeId;
   job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
+  job.leaseEpoch = (job.leaseEpoch ?? 0) + 1;
+  job.leaseToken = crypto.randomBytes(32).toString('hex');
   job.updatedAt = new Date(now).toISOString();
   node.activeJobs = active + 1;
   writeState(state);
   return job;
 }
 
-export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string): DistributedVoiceJob {
+export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string, leaseToken: string): DistributedVoiceJob {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
-  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
-    throw new Error('Job bukan milik node ini atau lease sudah berakhir.');
-  }
   const now = Date.now();
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId
+    || !job.leaseExpiresAt || Date.parse(job.leaseExpiresAt) <= now
+    || !matchesLeaseToken(job.leaseToken, leaseToken)) {
+    throw new Error('Job bukan milik lease aktif node ini atau fencing token tidak valid.');
+  }
   job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
   job.updatedAt = new Date(now).toISOString();
   writeState(state);
   return job;
 }
 
-export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown): DistributedVoiceJob {
+export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown, leaseToken: string): DistributedVoiceJob {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
-  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
-    throw new Error('Job tidak ditemukan, bukan milik node ini, atau lease sudah berakhir.');
+  const now = Date.now();
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId
+    || !job.leaseExpiresAt || Date.parse(job.leaseExpiresAt) <= now
+    || !matchesLeaseToken(job.leaseToken, leaseToken)) {
+    throw new Error('Job tidak ditemukan, lease sudah berakhir, atau fencing token tidak valid.');
   }
   if (!input || typeof input !== 'object') throw new Error('Hasil job tidak valid.');
   const value = input as Record<string, unknown>;
@@ -331,6 +348,7 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
   job.error = status === 'failed' ? String(value.error ?? 'Worker reported failure.').slice(0, 1000) : null;
   job.updatedAt = new Date().toISOString();
   job.leaseExpiresAt = null;
+  job.leaseToken = null;
   const node = state.nodes.find((item) => item.id === nodeId);
   if (node) node.activeJobs = Math.max(0, node.activeJobs - 1);
   writeState(state);
