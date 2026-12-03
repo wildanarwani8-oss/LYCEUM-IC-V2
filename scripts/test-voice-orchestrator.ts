@@ -36,7 +36,7 @@ try {
       atomicWriteFile(file, JSON.stringify({ count: current.count + 1 }));
     });`;
   const runLockWriter = () => new Promise<void>((resolve, reject) => {
-    const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', childSource], {
+    const child = spawn('node', ['--import', 'tsx', '--input-type=module', '-e', childSource], {
       cwd: originalCwd, stdio: 'ignore',
     });
     child.once('error', reject);
