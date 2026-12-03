@@ -16,6 +16,7 @@ import { AinunVoicePanel } from './components/AinunVoicePanel';
 import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
+import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
@@ -1130,13 +1131,15 @@ function StudioApp() {
                   </div>
 
                   {/* Interactive 16:9 Stage Preview */}
-                  <StudioCanvasStage
-                    ref={stageRef}
-                    project={activeProject}
-                    activeSegmentId={activeSegmentId}
-                    t={t}
-                    onActivePreviewSegmentChange={setActiveSegmentId}
-                  />
+                  <ImperialAcademyWorkspace>
+                    <StudioCanvasStage
+                      ref={stageRef}
+                      project={activeProject}
+                      activeSegmentId={activeSegmentId}
+                      t={t}
+                      onActivePreviewSegmentChange={setActiveSegmentId}
+                    />
+                  </ImperialAcademyWorkspace>
 
                   {/* Active Segment Production Controls */}
                   <SegmentEditor
