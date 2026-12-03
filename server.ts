@@ -659,7 +659,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const project = getProject(req.params.id);
       if (!project) return res.status(404).json({ error: 'Project not found.' });
       const filename = String(req.body?.filename ?? '').trim();
-      if (!filename || filename.length > 180 || path.basename(filename) !== filename || filename.includes('/') || filename.includes('\\\\') || filename.includes('\\0')) {
+      if (!filename || filename.length > 180 || path.basename(filename) !== filename || filename.includes('/') || filename.includes(String.fromCharCode(92)) || filename.includes(String.fromCharCode(0))) {
         return res.status(400).json({ error: 'Provide a plain 3D filename without path components (maximum 180 characters).' });
       }
       const decoded = decodeAinun3DDataUrl(filename, String(req.body?.dataUrl ?? ''));
