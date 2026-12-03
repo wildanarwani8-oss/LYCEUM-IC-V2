@@ -319,11 +319,18 @@ function trustedProxyRequest(req: Request): boolean {
   return PROXY_TRUSTED_IPS.has(remote);
 }
 
+function requestBodySha256(req: Request): string {
+  const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  return crypto.createHash('sha256').update(body).digest('hex');
+}
+
 function proxyIdentitySignature(req: Request, fields: {
   userId: string; email: string; name: string; role: string; timestamp: string;
+  nonce: string; bodySha256: string;
 }): string {
   const canonical = [
-    fields.timestamp, req.method.toUpperCase(), req.originalUrl,
+    fields.timestamp, fields.nonce, fields.bodySha256,
+    req.method.toUpperCase(), req.originalUrl,
     fields.userId, fields.email, fields.name, fields.role,
   ].join('\n');
   return crypto.createHmac('sha256', PROXY_AUTH_SECRET).update(canonical).digest('hex');
@@ -331,8 +338,31 @@ function proxyIdentitySignature(req: Request, fields: {
 
 export function createProxyAuthSignature(req: Request, fields: {
   userId: string; email: string; name: string; role: string; timestamp: string;
+  nonce: string; bodySha256: string;
 }): string {
   return proxyIdentitySignature(req, fields);
+}
+
+function consumeProxyNonce(nonce: string): boolean {
+  const directory = path.resolve(path.dirname(STORE_PATH), 'proxy-nonces');
+  fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+  const now = Date.now();
+  try {
+    for (const entry of fs.readdirSync(directory)) {
+      const target = path.join(directory, entry);
+      try {
+        if (now - fs.statSync(target).mtimeMs > 120_000) fs.unlinkSync(target);
+      } catch { /* concurrent cleanup is harmless */ }
+    }
+  } catch { return false; }
+  const target = path.join(directory, crypto.createHash('sha256').update(nonce).digest('hex') + '.nonce');
+  try {
+    fs.writeFileSync(target, String(now), { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
+    return false;
+  }
 }
 
 function authenticateProxyRequest(req: Request): AuthUser | null {
@@ -343,6 +373,8 @@ function authenticateProxyRequest(req: Request): AuthUser | null {
     name: String(req.get('x-lyceum-user-name') ?? ''),
     role: String(req.get('x-lyceum-user-role') ?? ''),
     timestamp: String(req.get('x-lyceum-auth-timestamp') ?? ''),
+    nonce: String(req.get('x-lyceum-auth-nonce') ?? ''),
+    bodySha256: String(req.get('x-lyceum-body-sha256') ?? ''),
   };
   const signature = String(req.get('x-lyceum-auth-signature') ?? '');
   if (!/^[A-Za-z0-9._:@-]{1,128}$/.test(fields.userId) ||
@@ -350,12 +382,19 @@ function authenticateProxyRequest(req: Request): AuthUser | null {
       !fields.name.trim() || fields.name.length > 80 ||
       !['admin', 'member'].includes(fields.role) ||
       !/^\d{13}$/.test(fields.timestamp) ||
+      !/^[a-f0-9]{32,128}$/i.test(fields.nonce) ||
+      !/^[a-f0-9]{64}$/i.test(fields.bodySha256) ||
       !/^[a-f0-9]{64}$/i.test(signature)) return null;
   const age = Math.abs(Date.now() - Number(fields.timestamp));
   if (!Number.isFinite(age) || age > 60_000) return null;
+  const actualBodyHash = requestBodySha256(req);
+  const suppliedBodyHash = Buffer.from(fields.bodySha256, 'hex');
+  const actualBodyDigest = Buffer.from(actualBodyHash, 'hex');
+  if (!crypto.timingSafeEqual(suppliedBodyHash, actualBodyDigest)) return null;
   const expected = Buffer.from(proxyIdentitySignature(req, fields), 'hex');
   const actual = Buffer.from(signature, 'hex');
   if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  if (!consumeProxyNonce(fields.nonce)) return null;
   return {
     id: fields.userId, email: fields.email.toLowerCase(), name: fields.name.trim(),
     role: fields.role as AuthRole, createdAt: new Date(Number(fields.timestamp)).toISOString(),
