@@ -81,6 +81,7 @@ import {
 } from './server/ainunVoice/voiceOrchestrator.ts';
 import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
+import { assertAinunTtsDispatchAllowed } from './server/ainunTtsDispatch.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
 
@@ -122,7 +123,7 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
   markFullRenderStale(project);
 }
 
-async function startServer() {
+export async function createApp(options: { includeFrontend?: boolean } = {}) {
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
@@ -262,7 +263,7 @@ async function startServer() {
       geminiConfigured,
       storageWritable,
       ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable,
-      activeProductionProvider: 'gemini_tts',
+      activeProductionProvider: geminiConfigured && process.env.AINUN_ALLOW_METERED_GEMINI_TTS === 'true' ? 'gemini_tts' : null,
       freeFirstEnforced: true,
     });
   });
@@ -921,8 +922,6 @@ async function startServer() {
         return;
       }
 
-      await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
-
       const projectDir = resolveSafeProjectDir(project.id);
       const audioDir = resolveSafeSubpath(projectDir, 'audio');
       fs.mkdirSync(audioDir, { recursive: true });
@@ -931,6 +930,15 @@ async function startServer() {
       const turnWavName = `trio_${segId}_${safeTurnId}.wav`;
       const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
       const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
+      assertAinunTtsDispatchAllowed({
+        providerId: 'gemini',
+        language: project.videoLanguage,
+        voiceId: charVoice,
+        monetizedJob: true,
+        paceRate: 1.0,
+        expressionStyle: turn.expression,
+      });
+      await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
 
       const result = await generateGeminiTtsNarration({
         text: turn.line,
@@ -1332,13 +1340,13 @@ async function startServer() {
     res.status(status).json({ error: message });
   });
 
-  if (process.env.NODE_ENV === 'production') {
+  if (options.includeFrontend !== false && process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });
-  } else {
+  } else if (options.includeFrontend !== false) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1346,6 +1354,11 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
