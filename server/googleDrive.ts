@@ -74,7 +74,7 @@ function requireUser(req: import('express').Request, res: import('express').Resp
   return user;
 }
 async function findOrCreateFolder(userId: string, name: string, parentId?: string) {
-  const query = "name='" + name.replace(/\\\\/g, '\\\\\\\\').replace(/'/g, "\\\\'") +
+  const query = "name='" + name.replaceAll("'", '') + "'" +
     "' and mimeType='application/vnd.google-apps.folder' and trashed=false" +
     (parentId ? " and '" + parentId + "' in parents" : '');
   const params = new URLSearchParams({ q: query, fields: 'files(id,name)' });
@@ -156,7 +156,7 @@ googleDriveRouter.post('/disconnect', (req, res) => {
 googleDriveRouter.get('/files', async (req, res) => {
   const user = requireUser(req, res); if (!user) return;
   try {
-    const name = String(req.query.q ?? '').slice(0, 100).replace(/['\\\\]/g, '');
+    const name = String(req.query.q ?? '').slice(0, 100).replaceAll("'", '').replaceAll(String.fromCharCode(92), '');
     const q = "trashed=false" + (name ? " and name contains '" + name + "'" : '');
     const params = new URLSearchParams({ q, pageSize: '50', orderBy: 'modifiedTime desc', fields: 'files(id,name,mimeType,modifiedTime,webViewLink,size),nextPageToken' });
     const response = await drive(user.id, 'https://www.googleapis.com/drive/v3/files?' + params);
@@ -202,7 +202,7 @@ googleDriveRouter.post('/upload', async (req, res) => {
 googleDriveRouter.post('/archive-generated', async (req, res) => {
   const user = requireUser(req, res); if (!user) return;
   try {
-    const name = String(req.body?.name ?? '').trim().replace(/[\\\\/\\\\:*?"<>|]/g, '-').slice(0, 160);
+    const name = String(req.body?.name ?? '').trim().replace(/[/:*?"<>|]/g, '-').replaceAll(String.fromCharCode(92), '-').slice(0, 160);
     const mime = String(req.body?.mimeType ?? '');
     const encoded = String(req.body?.base64 ?? '');
     const allowedMime = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
