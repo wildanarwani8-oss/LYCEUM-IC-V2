@@ -867,8 +867,25 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
             ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
             : [];
           if (!Array.isArray(manifest)) throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
-          const totalBytes = manifest.reduce((sum, asset) => sum + Math.max(0, Number(asset.sizeBytes) || 0), 0);
-          if (manifest.length >= MAX_3D_ASSETS_PER_PROJECT) {
+          const accountedAssets = new Map<string, number>();
+          for (const asset of manifest) {
+            if (!asset || typeof asset.storedFilename !== 'string'
+              || path.basename(asset.storedFilename) !== asset.storedFilename
+              || !Number.isFinite(Number(asset.sizeBytes)) || Number(asset.sizeBytes) < 0) {
+              throw new Error('3D asset manifest contains an invalid record; refusing quota calculation.');
+            }
+            accountedAssets.set(asset.storedFilename, Number(asset.sizeBytes));
+          }
+          // Count crash-leftover final/staging files too, so an unreferenced orphan cannot bypass quota.
+          for (const filenameOnDisk of fs.readdirSync(assetDir)) {
+            if (!/^(?:[a-f0-9-]{36}\.(?:glb|gltf|obj|fbx)|\.[a-f0-9-]{36}\.upload\.tmp)$/i.test(filenameOnDisk)) continue;
+            const filePath = resolveSafeSubpath(assetDir, filenameOnDisk);
+            const stats = fs.statSync(filePath);
+            if (!stats.isFile()) continue;
+            accountedAssets.set(filenameOnDisk, Math.max(accountedAssets.get(filenameOnDisk) ?? 0, stats.size));
+          }
+          const totalBytes = [...accountedAssets.values()].reduce((sum, size) => sum + size, 0);
+          if (accountedAssets.size >= MAX_3D_ASSETS_PER_PROJECT) {
             throw new Error(`Project 3D asset count limit (${MAX_3D_ASSETS_PER_PROJECT}) reached.`);
           }
           if (totalBytes + decoded.bytes.byteLength > MAX_3D_PROJECT_ASSET_BYTES) {
