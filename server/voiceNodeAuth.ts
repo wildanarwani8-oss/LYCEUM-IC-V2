@@ -20,7 +20,23 @@ const STORE_FILE = path.resolve(STORAGE_ROOT, 'voice-node-credentials.json');
 function readStore(): CredentialStore {
   try {
     const parsed = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8')) as Partial<CredentialStore>;
-    return { nodes: Array.isArray(parsed.nodes) ? parsed.nodes : [] };
+    if (!Array.isArray(parsed.nodes)) {
+      throw new Error('Voice node credential store is malformed; refusing to replace it.');
+    }
+    for (const node of parsed.nodes) {
+      if (!node || typeof node !== 'object'
+        || typeof node.id !== 'string'
+        || typeof node.name !== 'string'
+        || !Array.isArray(node.capabilities)
+        || !Number.isInteger(node.maxConcurrency)
+        || typeof node.createdAt !== 'string'
+        || !(node.revokedAt === null || typeof node.revokedAt === 'string')
+        || typeof node.tokenHash !== 'string'
+        || !/^[a-f0-9]{64}$/i.test(node.tokenHash)) {
+        throw new Error('Voice node credential record is malformed; refusing to replace it.');
+      }
+    }
+    return { nodes: parsed.nodes };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { nodes: [] };
     throw error;
