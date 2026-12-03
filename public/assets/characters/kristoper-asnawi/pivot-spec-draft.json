@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "characterId": "kristoper-asnawi",
+  "status": "draft-owner-review-pending",
+  "runtimeCanvas": [900, 1200],
+  "coordinatePolicy": {
+    "units": "runtime canvas pixels",
+    "coordinates": "null until isolated approved raster artwork is authored",
+    "measurementPassesRequired": 2,
+    "maxTolerancePx": 1,
+    "sourceViewBoxReference": "legacy SVG viewBox 600x700 is a visual landmark reference only",
+    "scaleOrOffset": "must be recomputed from final 900x1200 artwork; do not copy SVG coordinates as accepted pivots"
+  },
+  "joints": [
+    {"id":"pelvis","purpose":"body-to-hind-paw root","coordinatePx":null,"layerBindings":["body-core","belly"],"status":"pending-measurement"},
+    {"id":"hip-left","purpose":"screen-left hind paw rotation","coordinatePx":null,"layerBindings":["hind-paw-left"],"status":"pending-measurement"},
+    {"id":"hip-right","purpose":"screen-right hind paw rotation","coordinatePx":null,"layerBindings":["hind-paw-right"],"status":"pending-measurement"},
+    {"id":"shoulder-left","purpose":"screen-left foreleg root","coordinatePx":null,"layerBindings":["foreleg-left"],"status":"pending-measurement"},
+    {"id":"shoulder-right","purpose":"screen-right foreleg root","coordinatePx":null,"layerBindings":["foreleg-right"],"status":"pending-measurement"},
+    {"id":"neck","purpose":"head/body rotation anchor","coordinatePx":null,"layerBindings":["head-base","stripes-head","eyes","muzzle-nose","mouth","whiskers","beads"],"status":"pending-measurement"},
+    {"id":"ear-left","purpose":"screen-left ear reaction","coordinatePx":null,"layerBindings":["ear-left"],"status":"pending-measurement"},
+    {"id":"ear-right","purpose":"screen-right ear reaction","coordinatePx":null,"layerBindings":["ear-right"],"status":"pending-measurement"},
+    {"id":"tail-root","purpose":"tail swing root","coordinatePx":null,"layerBindings":["tail"],"status":"pending-measurement"},
+    {"id":"headband","purpose":"headband tilt/secondary motion","coordinatePx":null,"layerBindings":["headband"],"status":"pending-measurement"}
+  ],
+  "measurementEvidence": {
+    "pass1": null,
+    "pass2": null,
+    "reportSha256": null,
+    "reviewer": null
+  },
+  "motionAcceptance": [
+    "tail swing around tail-root without body detachment",
+    "ear rotations preserve head contour",
+    "foreleg rotations preserve shoulder overlap",
+    "hind-paw rotations preserve belly/body overlap",
+    "head tilt preserves neck, headband and beads",
+    "all layer bindings remain acyclic"
+  ],
+  "notes": [
+    "This is a draft pivot specification only.",
+    "No guessed coordinates may be promoted to accepted runtime pivots.",
+    "Owner/AINUN must approve the layer contract and isolated artwork before measurement."
+  ]
+}

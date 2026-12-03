@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "characterId": "pak-guru-aidan",
+  "fps": 24,
+  "durationSeconds": 10,
+  "frameCount": 240,
+  "motions": [
+    "idle",
+    "breathing",
+    "blink",
+    "talk",
+    "gesture",
+    "point",
+    "wave",
+    "walk",
+    "laugh",
+    "react"
+  ],
+  "deterministic": true,
+  "bounds": "pass"
+}

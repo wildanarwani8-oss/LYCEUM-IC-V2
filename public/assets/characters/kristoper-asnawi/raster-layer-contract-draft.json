@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "characterId": "kristoper-asnawi",
+  "status": "draft-owner-review-pending",
+  "sourceAuthority": "Locked LYCEUM | IX reference package; legacy SVG is visual reference only and is not a production source.",
+  "runtime": {
+    "format": "PNG RGBA",
+    "canvas": [900, 1200],
+    "preserveCanvasAndOrigin": true,
+    "noIndependentCropping": true,
+    "noSvgProductionOutput": true
+  },
+  "psd": {
+    "canvas": [1800, 2400],
+    "colorMode": "RGB",
+    "bitDepth": 8,
+    "folderNames": [
+      "01 — Lower Body",
+      "02 — Body Core",
+      "03 — Head & Face",
+      "04 — Tail & Costume",
+      "05 — Expression Details"
+    ]
+  },
+  "layerContract": [
+    {"id":"tail","folder":"04 — Tail & Costume","order":0,"pivotJointId":"tail-root","dependsOn":[]},
+    {"id":"hind-paw-left","folder":"01 — Lower Body","order":1,"pivotJointId":"hip-left","dependsOn":["tail"]},
+    {"id":"hind-paw-right","folder":"01 — Lower Body","order":2,"pivotJointId":"hip-right","dependsOn":["hind-paw-left"]},
+    {"id":"body-core","folder":"02 — Body Core","order":3,"pivotJointId":"pelvis","dependsOn":["hind-paw-right"]},
+    {"id":"belly","folder":"02 — Body Core","order":4,"pivotJointId":"pelvis","dependsOn":["body-core"]},
+    {"id":"foreleg-left","folder":"01 — Lower Body","order":5,"pivotJointId":"shoulder-left","dependsOn":["belly"]},
+    {"id":"foreleg-right","folder":"01 — Lower Body","order":6,"pivotJointId":"shoulder-right","dependsOn":["foreleg-left"]},
+    {"id":"head-base","folder":"03 — Head & Face","order":7,"pivotJointId":"neck","dependsOn":["foreleg-right"]},
+    {"id":"ear-left","folder":"03 — Head & Face","order":8,"pivotJointId":"ear-left","dependsOn":["head-base"]},
+    {"id":"ear-right","folder":"03 — Head & Face","order":9,"pivotJointId":"ear-right","dependsOn":["ear-left"]},
+    {"id":"stripes-body","folder":"03 — Head & Face","order":10,"pivotJointId":"neck","dependsOn":["head-base"]},
+    {"id":"stripes-head","folder":"03 — Head & Face","order":11,"pivotJointId":"neck","dependsOn":["stripes-body"]},
+    {"id":"eyes","folder":"05 — Expression Details","order":12,"pivotJointId":"neck","dependsOn":["stripes-head"]},
+    {"id":"muzzle-nose","folder":"05 — Expression Details","order":13,"pivotJointId":"neck","dependsOn":["eyes"]},
+    {"id":"mouth","folder":"05 — Expression Details","order":14,"pivotJointId":"neck","dependsOn":["muzzle-nose"]},
+    {"id":"whiskers","folder":"05 — Expression Details","order":15,"pivotJointId":"neck","dependsOn":["muzzle-nose"]},
+    {"id":"headband","folder":"04 — Tail & Costume","order":16,"pivotJointId":"headband","dependsOn":["head-base"]},
+    {"id":"beads","folder":"04 — Tail & Costume","order":17,"pivotJointId":"neck","dependsOn":["body-core"]}
+  ],
+  "variantRules": {
+    "tail": "single active tail layer; preserve striped silhouette and follow-through",
+    "expression": "eyes and mouth may later expand into mutually exclusive expression/viseme sets",
+    "costume": "headband and beads remain independently toggleable but must not change identity"
+  },
+  "acceptanceGates": [
+    "Owner-approved isolated raster authoring source",
+    "All layers contain independently usable artwork with reconstructed overlaps",
+    "18 aligned 900x1200 RGBA PNG exports",
+    "PSD reopens with exact named layers and folders",
+    "Pivot report has two measured passes with <=1 px tolerance",
+    "Tail, ear, paw and neck rotation smoke tests pass",
+    "Composite matches locked reference package",
+    "Runtime manifest passes path/order/dependency/alpha validation"
+  ],
+  "notes": [
+    "This is a draft contract, not a production manifest.",
+    "Layer order and pivots require owner/AINUN review before PSD authoring.",
+    "Do not rasterize the legacy SVG and label it as the production master."
+  ]
+}

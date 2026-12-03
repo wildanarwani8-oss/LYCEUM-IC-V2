@@ -1,6 +1,6 @@
 # LYCEUM | IX — Project Continuity Checkpoint
 
-> Last verified: 2026-12-02 (Asia/Jakarta)
+> Last verified: 2026-12-03 (Asia/Jakarta)
 > Purpose: durable handoff for new ChatGPT sessions. Re-check repository state before acting; this document is a checkpoint, not proof that unverified work passed.
 
 ## Resume protocol
@@ -352,3 +352,12 @@ For a fresh chat, the CEO can use:
 - Post-rebuild gates: PNG pack, PSD binary (24 content layers/5 folders), runtime raster assets, pivot evidence (8 joints/24 bindings), motion (7 assertions), raster manifest, side adapter (24/24), lint, and build all **PASS**. Existing Vite native-loader and chunk-size warnings remain non-blocking.
 - Reusable skill `/home/ubuntu/skills/raster-character-rig-production/SKILL.md` was updated with DFS dependency-cycle checks, visual owner-review boundaries, and dry-run rules for characters without raster production assets; its official validator passes.
 - Trio migration dry-run: Kristoper and Asep each have only a legacy front SVG prototype, zero raster part PNGs, and no runtime manifest/PSD production master. SVG is prohibited as production character source/runtime by the project policy, so no fabricated migration assets were created. Both remain **BLOCKED / PSD-PNG migration pending** until approved raster authoring sources and per-character layer contracts are available.
+
+### 2026-12-03 — deterministic timeline test and Kristoper contract draft
+
+- Added `scripts/validate-character-motion-24fps.ts`. It evaluates Pak Guru Aidan at `timeSeconds = frame / 24` for 240 frames per motion across 10 seconds, runs the full sample twice, requires exact equality, and checks finite values plus motion-safety bounds. Result: **PASS** for idle, breathing, blink, talk, gesture, point, wave, walk, laugh, and react.
+- Saved machine-readable evidence at `public/assets/characters/pak-guru-aidan/evidence/provisional-2026-12-02/deterministic-24fps-motion-report.json`; the existing `validate-character-motion.ts` also passes.
+- Added Kristoper draft contracts: `public/assets/characters/kristoper-asnawi/raster-layer-contract-draft.json` and `pivot-spec-draft.json`. They are explicitly `draft-owner-review-pending`; layer count, layer bindings and joint set are proposed, while pivot coordinates remain null until approved isolated raster artwork exists and two-pass measurement can be performed.
+- Updated `docs/TRIO-CHARACTER-ANIMATION.md` to distinguish Aidan's technical validation from pending owner/AINUN visual approval, and to record Kristoper/Asep as blocked from PSD/PNG migration. Updated the reusable raster-rig skill with the deterministic 24 fps test pattern; `quick_validate.py` reports **Skill is valid**.
+- Re-ran `validate-raster-rig.ts`, `validate-raster-rig-assets.ts`, `npm run lint`, and `npm run build`: all pass. Build reports only the existing Vite native-loader and chunk-size warnings.
+- No Kristoper/Asep production PSD, PNG pack, pivot evidence, runtime manifest, merge, deployment, or owner-approved/production-ready claim was created.
