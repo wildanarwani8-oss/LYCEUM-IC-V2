@@ -30,6 +30,7 @@ import {
   VoiceOption,
 } from '../types/studio';
 import { TrioStudioControls } from './TrioStudioControls';
+import { DialogueDock } from './dialogue/DialogueDock';
 
 interface SegmentEditorProps {
   project: VideoProject;
@@ -685,17 +686,19 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
         </label>
       </section>
 
-      {/* 3B. Trio Character Animation & Dialogue Sequencer */}
-      <TrioStudioControls
-        project={project}
-        segment={segment}
-        t={t}
-        busyAction={busyAction}
-        onUpdateSegment={onUpdateSegment}
-        onGenerateTurnTts={onGenerateTurnTts}
-        onUploadTurnAudio={onUploadTurnAudio}
-        onAssembleTrioAudio={onAssembleTrioAudio}
-      />
+      {/* 3B. Dialogue Dock: existing trio dialogue model and audio handlers */}
+      <DialogueDock>
+        <TrioStudioControls
+          project={project}
+          segment={segment}
+          t={t}
+          busyAction={busyAction}
+          onUpdateSegment={onUpdateSegment}
+          onGenerateTurnTts={onGenerateTurnTts}
+          onUploadTurnAudio={onUploadTurnAudio}
+          onAssembleTrioAudio={onAssembleTrioAudio}
+        />
+      </DialogueDock>
 
       {/* 4. Subtitle Timeline Editor */}
       <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
