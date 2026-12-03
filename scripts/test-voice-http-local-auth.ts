@@ -101,6 +101,31 @@ try {
   const manifestBody = await manifestResponse.json() as { assets: Array<{ originalFilename: string }> };
   assert.equal(manifestBody.assets.length, 3, 'atomic manifest update must retain concurrent uploads and the original asset');
 
+  // Integration: an asset-stage fsync failure must not publish an asset or add it to the manifest.
+  const assetStageOriginalFsync = fs.fsyncSync;
+  Object.defineProperty(fs, 'fsyncSync', {
+    configurable: true,
+    value: () => {
+      const failure = new Error('injected staged asset fsync failure') as NodeJS.ErrnoException;
+      failure.code = 'EIO';
+      throw failure;
+    },
+  });
+  let stagedAssetFailure: Response;
+  try {
+    stagedAssetFailure = await fetch(projectAssetUrl, {
+      method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+      body: JSON.stringify({ filename: 'staged-fsync-failure.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+    });
+  } finally {
+    Object.defineProperty(fs, 'fsyncSync', { configurable: true, value: assetStageOriginalFsync });
+  }
+  assert.equal(stagedAssetFailure!.status, 400, 'asset-stage fsync failure must reject upload before manifest publication');
+  const manifestAfterStageFailure = await fetch(projectAssetUrl, { headers: { cookie } });
+  const manifestAfterStageFailureBody = await manifestAfterStageFailure.json() as { assets: Array<{ originalFilename: string }> };
+  assert.equal(manifestAfterStageFailureBody.assets.some((asset) => asset.originalFilename === 'staged-fsync-failure.glb'), false,
+    'asset-stage fsync failure must not publish a manifest record');
+
   // Integration: directory fsync fails after manifest rename. The API must report the committed asset,
   // not delete the promoted file or invite a duplicate retry.
   const durabilityOriginalFsync = fs.fsyncSync;
@@ -109,7 +134,7 @@ try {
     configurable: true,
     value: (descriptor: number) => {
       durabilityFsyncCalls += 1;
-      if (durabilityFsyncCalls === 3) {
+      if (durabilityFsyncCalls === 4) {
         const failure = new Error('injected manifest directory fsync failure') as NodeJS.ErrnoException;
         failure.code = 'EIO';
         throw failure;
