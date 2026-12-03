@@ -365,9 +365,8 @@ function consumeProxyNonce(nonce: string): boolean {
   }
 }
 
-function authenticateProxyRequest(req: Request): AuthUser | null {
-  if (!trustedProxyRequest(req)) return null;
-  const fields = {
+function proxyFieldsFromRequest(req: Request) {
+  return {
     userId: String(req.get('x-lyceum-user-id') ?? ''),
     email: String(req.get('x-lyceum-user-email') ?? ''),
     name: String(req.get('x-lyceum-user-name') ?? ''),
@@ -376,6 +375,11 @@ function authenticateProxyRequest(req: Request): AuthUser | null {
     nonce: String(req.get('x-lyceum-auth-nonce') ?? ''),
     bodySha256: String(req.get('x-lyceum-body-sha256') ?? ''),
   };
+}
+
+export function authenticateProxyHeaders(req: Request): AuthUser | null {
+  if (!trustedProxyRequest(req)) return null;
+  const fields = proxyFieldsFromRequest(req);
   const signature = String(req.get('x-lyceum-auth-signature') ?? '');
   if (!/^[A-Za-z0-9._:@-]{1,128}$/.test(fields.userId) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) ||
@@ -387,18 +391,29 @@ function authenticateProxyRequest(req: Request): AuthUser | null {
       !/^[a-f0-9]{64}$/i.test(signature)) return null;
   const age = Math.abs(Date.now() - Number(fields.timestamp));
   if (!Number.isFinite(age) || age > 60_000) return null;
-  const actualBodyHash = requestBodySha256(req);
-  const suppliedBodyHash = Buffer.from(fields.bodySha256, 'hex');
-  const actualBodyDigest = Buffer.from(actualBodyHash, 'hex');
-  if (!crypto.timingSafeEqual(suppliedBodyHash, actualBodyDigest)) return null;
   const expected = Buffer.from(proxyIdentitySignature(req, fields), 'hex');
   const actual = Buffer.from(signature, 'hex');
   if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
-  if (!consumeProxyNonce(fields.nonce)) return null;
   return {
     id: fields.userId, email: fields.email.toLowerCase(), name: fields.name.trim(),
     role: fields.role as AuthRole, createdAt: new Date(Number(fields.timestamp)).toISOString(),
   };
+}
+
+export function verifyProxyBodyDigest(req: Request, actualBodyHash: string): boolean {
+  const fields = proxyFieldsFromRequest(req);
+  if (!/^[a-f0-9]{64}$/i.test(actualBodyHash) ||
+      !/^[a-f0-9]{64}$/i.test(fields.bodySha256)) return false;
+  const supplied = Buffer.from(fields.bodySha256, 'hex');
+  const actual = Buffer.from(actualBodyHash, 'hex');
+  if (supplied.length !== actual.length || !crypto.timingSafeEqual(supplied, actual)) return false;
+  return consumeProxyNonce(fields.nonce);
+}
+
+function authenticateProxyRequest(req: Request): AuthUser | null {
+  const user = authenticateProxyHeaders(req);
+  if (!user || !verifyProxyBodyDigest(req, requestBodySha256(req))) return null;
+  return user;
 }
 
 export function allowAuthAttempt(req: Request, action: string): boolean {
@@ -459,7 +474,7 @@ export function localAuthMiddleware(req: Request, res: Response, next: NextFunct
     next();
     return;
   }
-  const user = AUTH_MODE === 'proxy' ? authenticateProxyRequest(req) : authenticateRequest(req);
+  const user = req.authUser ?? (AUTH_MODE === 'proxy' ? authenticateProxyRequest(req) : authenticateRequest(req));
   if (!user) {
     res.status(401).json({ error: 'Authentication required.' });
     return;
