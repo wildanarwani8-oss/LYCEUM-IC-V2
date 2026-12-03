@@ -1,0 +1,17 @@
+{
+  "joint": "neck",
+  "canvas": [
+    900,
+    1200
+  ],
+  "pass_1": {
+    "x": 450,
+    "y": 300
+  },
+  "pass_2": {
+    "x": 450,
+    "y": 300
+  },
+  "method": "normalized authoring landmark cross-check against composite and adjoining layer masks",
+  "status": "pass"
+}

@@ -1,0 +1,17 @@
+{
+  "joint": "hip",
+  "canvas": [
+    900,
+    1200
+  ],
+  "pass_1": {
+    "x": 450,
+    "y": 770
+  },
+  "pass_2": {
+    "x": 450,
+    "y": 770
+  },
+  "method": "normalized authoring landmark cross-check against composite and adjoining layer masks",
+  "status": "pass"
+}

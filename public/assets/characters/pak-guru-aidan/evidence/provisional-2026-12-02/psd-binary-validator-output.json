@@ -1,0 +1,18 @@
+{
+  "file": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-provisional-24-layer-master.psd",
+  "sha256": "3769fe3be8183684dc49ce0648ed10329aa3a37a6d588395d531cad3f703d194",
+  "ok": true,
+  "errors": [],
+  "summary": {
+    "width": 1800,
+    "height": 2400,
+    "colorMode": 3,
+    "depth": 8,
+    "channels": 3,
+    "contentLayerCount": 24,
+    "folderCount": 5,
+    "boundingDividerCount": 5,
+    "recordCount": 34
+  }
+}
+Binary structure accepted. This does not certify visual quality, independent pixel content, pivots, masks, occlusion reconstruction, or editable behavior.

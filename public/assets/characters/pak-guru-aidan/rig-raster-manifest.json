@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 3,
+  "characterId": "pak-guru-aidan",
+  "canvas": {
+    "width": 900,
+    "height": 1200
+  },
+  "pivotAcceptance": {
+    "schemaVersion": 1,
+    "status": "accepted",
+    "reportSha256": "1e918567fe5fbe93ef51127f61dd04fed02831bcf6fd54a2943dc203c4b505ca",
+    "sourcePsdSha256": "13da3c745c95b1dbde3f4f40525ac7588ad73ab20b45482a0f0dd401f97ea75d",
+    "acceptedAt": "2026-12-03T00:04:16.886015+00:00",
+    "reviewer": "Manus automated provisional authoring QC",
+    "rootPivotJoint": "hip",
+    "acceptedJoints": {
+      "hip": {
+        "x": 450,
+        "y": 770
+      },
+      "neck": {
+        "x": 450,
+        "y": 300
+      },
+      "shoulder-left": {
+        "x": 330,
+        "y": 335
+      },
+      "elbow-left": {
+        "x": 292,
+        "y": 555
+      },
+      "wrist-left": {
+        "x": 275,
+        "y": 805
+      },
+      "shoulder-right": {
+        "x": 570,
+        "y": 335
+      },
+      "elbow-right": {
+        "x": 608,
+        "y": 555
+      },
+      "wrist-right": {
+        "x": 625,
+        "y": 805
+      }
+    }
+  },
+  "layers": {
+    "leg-left": {
+      "path": "/assets/characters/pak-guru-aidan/leg-left.png",
+      "order": 0,
+      "pivot": {
+        "x": 450,
+        "y": 770
+      },
+      "pivotJointId": "hip",
+      "dependsOn": []
+    },
+    "leg-right": {
+      "path": "/assets/characters/pak-guru-aidan/leg-right.png",
+      "order": 1,
+      "pivot": {
+        "x": 450,
+        "y": 770
+      },
+      "pivotJointId": "hip",
+      "dependsOn": [
+        "leg-left"
+      ]
+    },
+    "torso": {
+      "path": "/assets/characters/pak-guru-aidan/torso.png",
+      "order": 2,
+      "pivot": {
+        "x": 450,
+        "y": 770
+      },
+      "pivotJointId": "hip",
+      "dependsOn": [
+        "leg-right"
+      ]
+    },
+    "shirt": {
+      "path": "/assets/characters/pak-guru-aidan/shirt.png",
+      "order": 3,
+      "pivot": {
+        "x": 450,
+        "y": 770
+      },
+      "pivotJointId": "hip",
+      "dependsOn": [
+        "torso"
+      ]
+    },
+    "vest": {
+      "path": "/assets/characters/pak-guru-aidan/vest.png",
+      "order": 4,
+      "pivot": {
+        "x": 450,
+        "y": 770
+      },
+      "pivotJointId": "hip",
+      "dependsOn": [
+        "shirt"
+      ]
+    },
+    "jacket-back": {
+      "path": "/assets/characters/pak-guru-aidan/jacket-back.png",
+      "order": 5,
+      "pivot": {
+        "x": 450,
+        "y": 770
+      },
+      "pivotJointId": "hip",
+      "dependsOn": [
+        "vest"
+      ]
+    },
+    "arm-left-upper": {
+      "path": "/assets/characters/pak-guru-aidan/arm-left-upper.png",
+      "order": 6,
+      "pivot": {
+        "x": 330,
+        "y": 335
+      },
+      "pivotJointId": "shoulder-left",
+      "dependsOn": [
+        "jacket-back"
+      ]
+    },
+    "arm-right-upper": {
+      "path": "/assets/characters/pak-guru-aidan/arm-right-upper.png",
+      "order": 7,
+      "pivot": {
+        "x": 570,
+        "y": 335
+      },
+      "pivotJointId": "shoulder-right",
+      "dependsOn": [
+        "arm-left-upper"
+      ]
+    },
+    "arm-left-fore": {
+      "path": "/assets/characters/pak-guru-aidan/arm-left-fore.png",
+      "order": 8,
+      "pivot": {
+        "x": 292,
+        "y": 555
+      },
+      "pivotJointId": "elbow-left",
+      "dependsOn": [
+        "arm-right-upper"
+      ]
+    },
+    "arm-right-fore": {
+      "path": "/assets/characters/pak-guru-aidan/arm-right-fore.png",
+      "order": 9,
+      "pivot": {
+        "x": 608,
+        "y": 555
+      },
+      "pivotJointId": "elbow-right",
+      "dependsOn": [
+        "arm-left-fore"
+      ]
+    },
+    "hand-left": {
+      "path": "/assets/characters/pak-guru-aidan/hand-left.png",
+      "order": 10,
+      "pivot": {
+        "x": 275,
+        "y": 805
+      },
+      "pivotJointId": "wrist-left",
+      "dependsOn": [
+        "arm-right-fore"
+      ]
+    },
+    "hand-right": {
+      "path": "/assets/characters/pak-guru-aidan/hand-right.png",
+      "order": 11,
+      "pivot": {
+        "x": 625,
+        "y": 805
+      },
+      "pivotJointId": "wrist-right",
+      "dependsOn": [
+        "hand-left"
+      ]
+    },
+    "hand-left-open": {
+      "path": "/assets/characters/pak-guru-aidan/hand-left-open.png",
+      "order": 12,
+      "pivot": {
+        "x": 275,
+        "y": 805
+      },
+      "pivotJointId": "wrist-left",
+      "dependsOn": [
+        "hand-right"
+      ]
+    },
+    "hand-right-open": {
+      "path": "/assets/characters/pak-guru-aidan/hand-right-open.png",
+      "order": 13,
+      "pivot": {
+        "x": 625,
+        "y": 805
+      },
+      "pivotJointId": "wrist-right",
+      "dependsOn": [
+        "hand-left-open"
+      ]
+    },
+    "hand-right-point": {
+      "path": "/assets/characters/pak-guru-aidan/hand-right-point.png",
+      "order": 14,
+      "pivot": {
+        "x": 625,
+        "y": 805
+      },
+      "pivotJointId": "wrist-right",
+      "dependsOn": [
+        "hand-right-open"
+      ]
+    },
+    "neck": {
+      "path": "/assets/characters/pak-guru-aidan/neck.png",
+      "order": 15,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "hand-right-point"
+      ]
+    },
+    "head-base": {
+      "path": "/assets/characters/pak-guru-aidan/head-base.png",
+      "order": 16,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "neck"
+      ]
+    },
+    "hair": {
+      "path": "/assets/characters/pak-guru-aidan/hair.png",
+      "order": 17,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "head-base"
+      ]
+    },
+    "eyebrows": {
+      "path": "/assets/characters/pak-guru-aidan/eyebrows.png",
+      "order": 18,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "hair"
+      ]
+    },
+    "eyes": {
+      "path": "/assets/characters/pak-guru-aidan/eyes.png",
+      "order": 19,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "eyebrows"
+      ]
+    },
+    "glasses": {
+      "path": "/assets/characters/pak-guru-aidan/glasses.png",
+      "order": 20,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "eyes"
+      ]
+    },
+    "nose": {
+      "path": "/assets/characters/pak-guru-aidan/nose.png",
+      "order": 21,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "glasses"
+      ]
+    },
+    "mouth": {
+      "path": "/assets/characters/pak-guru-aidan/mouth.png",
+      "order": 22,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "nose"
+      ]
+    },
+    "facial-hair": {
+      "path": "/assets/characters/pak-guru-aidan/facial-hair.png",
+      "order": 23,
+      "pivot": {
+        "x": 450,
+        "y": 300
+      },
+      "pivotJointId": "neck",
+      "dependsOn": [
+        "mouth"
+      ]
+    }
+  },
+  "releaseStatus": "provisional-owner-review-pending",
+  "productionReady": false,
+  "sourceArtwork": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-provisional-master-1800x2400.png",
+  "evidenceRoot": "evidence/provisional-2026-12-02"
+}

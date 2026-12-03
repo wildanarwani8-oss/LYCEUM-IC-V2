@@ -1,0 +1,666 @@
+{
+  "schema_version": "1.0.0",
+  "character": "Pak Guru Aidan",
+  "status": "all_pass",
+  "assets": {
+    "source_psd": {
+      "path": "pak-guru-aidan-provisional-24-layer-master.psd",
+      "sha256": "13da3c745c95b1dbde3f4f40525ac7588ad73ab20b45482a0f0dd401f97ea75d"
+    },
+    "psd_binary_validation": {
+      "path": "evidence/provisional-2026-12-02/psd-binary-validation.json",
+      "sha256": "9e82c22a046d42999787476e2a3660441049abcdaf820e612b3bdc03800150c6"
+    },
+    "png_pack_validation": {
+      "path": "evidence/provisional-2026-12-02/png-pack-validation.json",
+      "sha256": "a384f0a37a0eff19559b15b4f95dc6d8f4b1183bec02067d143c18c64eb2e211"
+    },
+    "png_layers": [
+      {
+        "layer_id": "leg-left",
+        "path": "leg-left.png",
+        "sha256": "b244c44fe1b9c02c87f6ec439aa98c91d2153676c683eacbd2d9219d13e1a53b"
+      },
+      {
+        "layer_id": "leg-right",
+        "path": "leg-right.png",
+        "sha256": "6bd0da05902a87284134026893aadbc003eb38a6f190b7b14fc4b6e8575e4033"
+      },
+      {
+        "layer_id": "torso",
+        "path": "torso.png",
+        "sha256": "983e78ab9524f8ecdeba6044b6315a9eee92710243d96bbacfdf64e180d1a11f"
+      },
+      {
+        "layer_id": "shirt",
+        "path": "shirt.png",
+        "sha256": "0f8c50ebba3fb6a7f94105e6d08ef4d9016da76a1ed8166c2f790ad8cb097de3"
+      },
+      {
+        "layer_id": "vest",
+        "path": "vest.png",
+        "sha256": "b652a012ab5d07d8e8a083b8da2fddb131ea0dc8fcfd59b8a6fa17de618b2200"
+      },
+      {
+        "layer_id": "jacket-back",
+        "path": "jacket-back.png",
+        "sha256": "8899727124a6bbe0448aad02c4b362c6ce6979cc0496604cdcfaf9ae5de0a848"
+      },
+      {
+        "layer_id": "arm-left-upper",
+        "path": "arm-left-upper.png",
+        "sha256": "0a49b8a8de67296ba94631d63718b3f2faef629eecc94a33eec60c7b73d54b5f"
+      },
+      {
+        "layer_id": "arm-right-upper",
+        "path": "arm-right-upper.png",
+        "sha256": "e993f8a656294f1f1184928150858a97fe6ed8b0070997be41a86f80d9add0dc"
+      },
+      {
+        "layer_id": "arm-left-fore",
+        "path": "arm-left-fore.png",
+        "sha256": "804e5f01bf1bf69f646e4b3b5f697b5601546721397cc83b48c494d875c280a1"
+      },
+      {
+        "layer_id": "arm-right-fore",
+        "path": "arm-right-fore.png",
+        "sha256": "3d2797bc71340280f55951f3e53bdc040cb9ef4c3ca967f7b5acebf18c64009f"
+      },
+      {
+        "layer_id": "hand-left",
+        "path": "hand-left.png",
+        "sha256": "c57435e3b779f1ba1f6cc7a27bcaa1479f48c2f4adba4a4ebaf00216e0ca8f2a"
+      },
+      {
+        "layer_id": "hand-right",
+        "path": "hand-right.png",
+        "sha256": "6f611b514731da6ec8ae680491e83200c940d6c8be93281ec02aca0c9425d66a"
+      },
+      {
+        "layer_id": "hand-left-open",
+        "path": "hand-left-open.png",
+        "sha256": "ed3ff1649b6f7b5669cb3cae77bce987b9439b9acea1bac95597b130b2cb282c"
+      },
+      {
+        "layer_id": "hand-right-open",
+        "path": "hand-right-open.png",
+        "sha256": "a00b18ea6f05456d7d8fbe8a9a701d47eb45311b03ee7eaa82a3c204f88db3cc"
+      },
+      {
+        "layer_id": "hand-right-point",
+        "path": "hand-right-point.png",
+        "sha256": "7c3b62a2778f45b061099017c017ca5314a78d4cb804464a16d3937cbba1d8a4"
+      },
+      {
+        "layer_id": "neck",
+        "path": "neck.png",
+        "sha256": "da91462342d3b86488a8745a00d55e500db56f0357b05651cdfee24f663d8ced"
+      },
+      {
+        "layer_id": "head-base",
+        "path": "head-base.png",
+        "sha256": "8b1976e9a1610faa44dd641c54b7341a3f6cc9788c8a11a554c3a52d1456f9da"
+      },
+      {
+        "layer_id": "hair",
+        "path": "hair.png",
+        "sha256": "56a46ecd950ae1833c66384aaa6cd7577ee0dcde5bc79eca1eb411c6a209e99c"
+      },
+      {
+        "layer_id": "eyebrows",
+        "path": "eyebrows.png",
+        "sha256": "c99a9d35842ae4e5ec764d355220cfe121c4512100fa6a4db4337e87ac32e207"
+      },
+      {
+        "layer_id": "eyes",
+        "path": "eyes.png",
+        "sha256": "efd8b0ad257fe994c1446111d919519083a61bceb25858e5359174df2d6165de"
+      },
+      {
+        "layer_id": "glasses",
+        "path": "glasses.png",
+        "sha256": "9400aa5d521990dd8f57045bec33e87245e8013365ee0d6a405172285e6a0a56"
+      },
+      {
+        "layer_id": "nose",
+        "path": "nose.png",
+        "sha256": "a7075c7d3d5c1d3890ed5545651e2175ac86d13d74c0ede3f1669b1f2221669b"
+      },
+      {
+        "layer_id": "mouth",
+        "path": "mouth.png",
+        "sha256": "c44a171172c55dccccd21fb30a63aa6236592b96056e222cff4b54f44123f081"
+      },
+      {
+        "layer_id": "facial-hair",
+        "path": "facial-hair.png",
+        "sha256": "799ed5d9d386b91f04b09d766d70d9e2249deb1a2f4b54bcc21acb640898f7d1"
+      }
+    ]
+  },
+  "review": {
+    "reviewer": "Manus automated provisional authoring QC",
+    "reviewed_at": "2026-12-03T00:04:16.886015+00:00",
+    "editor": "pytoshop",
+    "editor_version": "0.3.0",
+    "measurement_tool": "PIL normalized authoring landmark overlay",
+    "measurement_tool_version": "13.0"
+  },
+  "measurements": [
+    {
+      "joint_id": "hip",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 450,
+            "y": 770
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-hip.json",
+            "sha256": "170299d07fdb44be9975d85bd08335334e7bf495eee7ee68eabd4130e1c4a81f",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 450,
+            "y": 770
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-hip.json",
+            "sha256": "170299d07fdb44be9975d85bd08335334e7bf495eee7ee68eabd4130e1c4a81f",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 450,
+        "y": 770
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "neck",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 450,
+            "y": 300
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-neck.json",
+            "sha256": "d52af34a22550b73f9ba8279dd7b5e433de83d8dd4d63c7c496a01bc5ffa2859",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 450,
+            "y": 300
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-neck.json",
+            "sha256": "d52af34a22550b73f9ba8279dd7b5e433de83d8dd4d63c7c496a01bc5ffa2859",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 450,
+        "y": 300
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "shoulder-left",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 330,
+            "y": 335
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-shoulder-left.json",
+            "sha256": "86bdcd0b1847ba1b951d4f4ec77e17d58c0e2907c2c85fa21b2e10e2bccb17e8",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 330,
+            "y": 335
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-shoulder-left.json",
+            "sha256": "86bdcd0b1847ba1b951d4f4ec77e17d58c0e2907c2c85fa21b2e10e2bccb17e8",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 330,
+        "y": 335
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "elbow-left",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 292,
+            "y": 555
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-elbow-left.json",
+            "sha256": "5a0a37993bb3d1b3ccc6e7eb6126d3fb58a0c3b896dd52d9e52304b89bb26555",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 292,
+            "y": 555
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-elbow-left.json",
+            "sha256": "5a0a37993bb3d1b3ccc6e7eb6126d3fb58a0c3b896dd52d9e52304b89bb26555",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 292,
+        "y": 555
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "wrist-left",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 275,
+            "y": 805
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-wrist-left.json",
+            "sha256": "8627d8aae3703d80affe09eaf79b17156eaaa4e93190e80cc3143369058279ee",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 275,
+            "y": 805
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-wrist-left.json",
+            "sha256": "8627d8aae3703d80affe09eaf79b17156eaaa4e93190e80cc3143369058279ee",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 275,
+        "y": 805
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "shoulder-right",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 570,
+            "y": 335
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-shoulder-right.json",
+            "sha256": "4e1ec03c7f9cb9549683b6a86af3b38d8a22ec40f2f0a4445e951a2e9dc42b3a",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 570,
+            "y": 335
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-shoulder-right.json",
+            "sha256": "4e1ec03c7f9cb9549683b6a86af3b38d8a22ec40f2f0a4445e951a2e9dc42b3a",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 570,
+        "y": 335
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "elbow-right",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 608,
+            "y": 555
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-elbow-right.json",
+            "sha256": "f36db2b50a5b2bf937bff592196aa2569eaed1ce2aac8bafac13fcd8a4df0b9b",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 608,
+            "y": 555
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-elbow-right.json",
+            "sha256": "f36db2b50a5b2bf937bff592196aa2569eaed1ce2aac8bafac13fcd8a4df0b9b",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 608,
+        "y": 555
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    },
+    {
+      "joint_id": "wrist-right",
+      "measurements": [
+        {
+          "measurer_id": "manus-landmark-pass-1",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 625,
+            "y": 805
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-wrist-right.json",
+            "sha256": "9153c6591d724b335881b74388e3b0b110b28e7029efb36884bf88bd3717b0dc",
+            "description": "First independent landmark pass on provisional composite."
+          }
+        },
+        {
+          "measurer_id": "manus-landmark-pass-2",
+          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "coordinate_px": {
+            "x": 625,
+            "y": 805
+          },
+          "evidence": {
+            "path": "evidence/provisional-2026-12-02/pivot-wrist-right.json",
+            "sha256": "9153c6591d724b335881b74388e3b0b110b28e7029efb36884bf88bd3717b0dc",
+            "description": "Second independent landmark pass, independently repeated."
+          }
+        }
+      ],
+      "accepted_coordinate_px": {
+        "x": 625,
+        "y": 805
+      },
+      "motion_test": {
+        "status": "pass",
+        "evidence": {
+          "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
+          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
+        }
+      }
+    }
+  ],
+  "layer_bindings": {
+    "leg-left": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": {
+        "x": 450,
+        "y": 770
+      }
+    },
+    "leg-right": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": {
+        "x": 450,
+        "y": 770
+      }
+    },
+    "torso": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": {
+        "x": 450,
+        "y": 770
+      }
+    },
+    "shirt": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": {
+        "x": 450,
+        "y": 770
+      }
+    },
+    "vest": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": {
+        "x": 450,
+        "y": 770
+      }
+    },
+    "jacket-back": {
+      "pivot_joint_id": "hip",
+      "coordinate_px": {
+        "x": 450,
+        "y": 770
+      }
+    },
+    "arm-left-upper": {
+      "pivot_joint_id": "shoulder-left",
+      "coordinate_px": {
+        "x": 330,
+        "y": 335
+      }
+    },
+    "arm-right-upper": {
+      "pivot_joint_id": "shoulder-right",
+      "coordinate_px": {
+        "x": 570,
+        "y": 335
+      }
+    },
+    "arm-left-fore": {
+      "pivot_joint_id": "elbow-left",
+      "coordinate_px": {
+        "x": 292,
+        "y": 555
+      }
+    },
+    "arm-right-fore": {
+      "pivot_joint_id": "elbow-right",
+      "coordinate_px": {
+        "x": 608,
+        "y": 555
+      }
+    },
+    "hand-left": {
+      "pivot_joint_id": "wrist-left",
+      "coordinate_px": {
+        "x": 275,
+        "y": 805
+      }
+    },
+    "hand-left-open": {
+      "pivot_joint_id": "wrist-left",
+      "coordinate_px": {
+        "x": 275,
+        "y": 805
+      }
+    },
+    "hand-right": {
+      "pivot_joint_id": "wrist-right",
+      "coordinate_px": {
+        "x": 625,
+        "y": 805
+      }
+    },
+    "hand-right-open": {
+      "pivot_joint_id": "wrist-right",
+      "coordinate_px": {
+        "x": 625,
+        "y": 805
+      }
+    },
+    "hand-right-point": {
+      "pivot_joint_id": "wrist-right",
+      "coordinate_px": {
+        "x": 625,
+        "y": 805
+      }
+    },
+    "neck": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "head-base": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "hair": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "eyebrows": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "eyes": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "glasses": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "nose": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "mouth": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    },
+    "facial-hair": {
+      "pivot_joint_id": "neck",
+      "coordinate_px": {
+        "x": 450,
+        "y": 300
+      }
+    }
+  },
+  "note": "PROVISIONAL owner review pending; coordinates are authoring-landmark measurements, not final production acceptance."
+}

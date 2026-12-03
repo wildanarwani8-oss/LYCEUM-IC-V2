@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "mode": "provisional-authoring",
+  "files": [
+    {
+      "file": "leg-left.png",
+      "sha256": "b244c44fe1b9c02c87f6ec439aa98c91d2153676c683eacbd2d9219d13e1a53b"
+    },
+    {
+      "file": "leg-right.png",
+      "sha256": "6bd0da05902a87284134026893aadbc003eb38a6f190b7b14fc4b6e8575e4033"
+    },
+    {
+      "file": "torso.png",
+      "sha256": "983e78ab9524f8ecdeba6044b6315a9eee92710243d96bbacfdf64e180d1a11f"
+    },
+    {
+      "file": "shirt.png",
+      "sha256": "0f8c50ebba3fb6a7f94105e6d08ef4d9016da76a1ed8166c2f790ad8cb097de3"
+    },
+    {
+      "file": "vest.png",
+      "sha256": "b652a012ab5d07d8e8a083b8da2fddb131ea0dc8fcfd59b8a6fa17de618b2200"
+    },
+    {
+      "file": "jacket-back.png",
+      "sha256": "8899727124a6bbe0448aad02c4b362c6ce6979cc0496604cdcfaf9ae5de0a848"
+    },
+    {
+      "file": "arm-left-upper.png",
+      "sha256": "0a49b8a8de67296ba94631d63718b3f2faef629eecc94a33eec60c7b73d54b5f"
+    },
+    {
+      "file": "arm-right-upper.png",
+      "sha256": "e993f8a656294f1f1184928150858a97fe6ed8b0070997be41a86f80d9add0dc"
+    },
+    {
+      "file": "arm-left-fore.png",
+      "sha256": "804e5f01bf1bf69f646e4b3b5f697b5601546721397cc83b48c494d875c280a1"
+    },
+    {
+      "file": "arm-right-fore.png",
+      "sha256": "3d2797bc71340280f55951f3e53bdc040cb9ef4c3ca967f7b5acebf18c64009f"
+    },
+    {
+      "file": "hand-left.png",
+      "sha256": "c57435e3b779f1ba1f6cc7a27bcaa1479f48c2f4adba4a4ebaf00216e0ca8f2a"
+    },
+    {
+      "file": "hand-right.png",
+      "sha256": "6f611b514731da6ec8ae680491e83200c940d6c8be93281ec02aca0c9425d66a"
+    },
+    {
+      "file": "hand-left-open.png",
+      "sha256": "ed3ff1649b6f7b5669cb3cae77bce987b9439b9acea1bac95597b130b2cb282c"
+    },
+    {
+      "file": "hand-right-open.png",
+      "sha256": "a00b18ea6f05456d7d8fbe8a9a701d47eb45311b03ee7eaa82a3c204f88db3cc"
+    },
+    {
+      "file": "hand-right-point.png",
+      "sha256": "7c3b62a2778f45b061099017c017ca5314a78d4cb804464a16d3937cbba1d8a4"
+    },
+    {
+      "file": "neck.png",
+      "sha256": "da91462342d3b86488a8745a00d55e500db56f0357b05651cdfee24f663d8ced"
+    },
+    {
+      "file": "head-base.png",
+      "sha256": "8b1976e9a1610faa44dd641c54b7341a3f6cc9788c8a11a554c3a52d1456f9da"
+    },
+    {
+      "file": "hair.png",
+      "sha256": "56a46ecd950ae1833c66384aaa6cd7577ee0dcde5bc79eca1eb411c6a209e99c"
+    },
+    {
+      "file": "eyebrows.png",
+      "sha256": "c99a9d35842ae4e5ec764d355220cfe121c4512100fa6a4db4337e87ac32e207"
+    },
+    {
+      "file": "eyes.png",
+      "sha256": "efd8b0ad257fe994c1446111d919519083a61bceb25858e5359174df2d6165de"
+    },
+    {
+      "file": "glasses.png",
+      "sha256": "9400aa5d521990dd8f57045bec33e87245e8013365ee0d6a405172285e6a0a56"
+    },
+    {
+      "file": "nose.png",
+      "sha256": "a7075c7d3d5c1d3890ed5545651e2175ac86d13d74c0ede3f1669b1f2221669b"
+    },
+    {
+      "file": "mouth.png",
+      "sha256": "c44a171172c55dccccd21fb30a63aa6236592b96056e222cff4b54f44123f081"
+    },
+    {
+      "file": "facial-hair.png",
+      "sha256": "799ed5d9d386b91f04b09d766d70d9e2249deb1a2f4b54bcc21acb640898f7d1"
+    }
+  ],
+  "summary": {
+    "expectedCount": 24,
+    "validatedCount": 24,
+    "width": 900,
+    "height": 1200,
+    "format": "PNG RGBA"
+  }
+}

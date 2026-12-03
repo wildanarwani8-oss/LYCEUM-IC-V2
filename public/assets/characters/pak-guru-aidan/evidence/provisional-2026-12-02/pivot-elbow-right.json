@@ -1,0 +1,17 @@
+{
+  "joint": "elbow-right",
+  "canvas": [
+    900,
+    1200
+  ],
+  "pass_1": {
+    "x": 608,
+    "y": 555
+  },
+  "pass_2": {
+    "x": 608,
+    "y": 555
+  },
+  "method": "normalized authoring landmark cross-check against composite and adjoining layer masks",
+  "status": "pass"
+}

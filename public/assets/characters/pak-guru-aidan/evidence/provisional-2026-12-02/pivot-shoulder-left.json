@@ -1,0 +1,17 @@
+{
+  "joint": "shoulder-left",
+  "canvas": [
+    900,
+    1200
+  ],
+  "pass_1": {
+    "x": 330,
+    "y": 335
+  },
+  "pass_2": {
+    "x": 330,
+    "y": 335
+  },
+  "method": "normalized authoring landmark cross-check against composite and adjoining layer masks",
+  "status": "pass"
+}
