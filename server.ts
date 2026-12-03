@@ -84,6 +84,17 @@ import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts'
 import { assertAinunTtsDispatchAllowed } from './server/ainunTtsDispatch.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
+import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
+import { provisionVoiceNode, listProvisionedVoiceNodes, authenticateVoiceNodeToken, revokeVoiceNode } from './server/voiceNodeAuth.ts';
+import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
+import {
+  claimDistributedBenchmarkJob,
+  completeDistributedBenchmarkJob,
+  createDistributedBenchmarkJob,
+  getVoiceOrchestrationStatus,
+  heartbeatVoiceNode,
+  renewDistributedBenchmarkJobLease,
+} from './server/voiceOrchestrator.ts';
 import { getAinun3DCapabilityStatus } from './server/ainun3d/capability.ts';
 import { decodeAinun3DDataUrl } from './server/ainun3d/intake.ts';
 
@@ -231,6 +242,160 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
   app.use('/api/projects/:id', requireProjectAccess);
+
+  // Voice Lab uses the existing AINUN catalogue as the source of truth.
+  // Benchmarking is restricted to the explicitly FREE-FIRST local candidates.
+  app.get('/api/ainun/voice/benchmark-providers', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      providers: VOICE_PROVIDERS.filter((provider) => ['kokoro-tts', 'piper-tts'].includes(provider.id)),
+      externalCallsEnabled: false,
+      freeFirst: true,
+    });
+  });
+
+  app.get('/api/ainun/voice/benchmarks', (_req, res) => {
+    // Benchmark labels and evaluator notes may contain project-specific information.
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Benchmark results are unavailable while authentication is disabled.' });
+      return;
+    }
+    try {
+      res.set('Cache-Control', 'no-store');
+      res.json({ results: listBenchmarkResults() });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal membaca hasil benchmark.' });
+    }
+  });
+
+  app.get('/api/ainun/voice/benchmarks/export.csv', requireLocalRole('admin'), (_req, res) => {
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Benchmark export is unavailable while authentication is disabled.' });
+      return;
+    }
+    try {
+      const csv = benchmarkResultsToCsv();
+      res.status(200).setHeader('Cache-Control', 'no-store')
+        .setHeader('Content-Type', 'text/csv; charset=utf-8')
+        .setHeader('Content-Disposition', 'attachment; filename="lyceum-ix-voice-benchmarks.csv"')
+        .send('\uFEFF' + csv);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengekspor hasil benchmark.' });
+    }
+  });
+
+  app.post('/api/ainun/voice/benchmarks', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Benchmark writes are unavailable while authentication is disabled.' });
+      return;
+    }
+    try {
+      res.status(201).json({ result: createBenchmarkResult(req.body) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyimpan hasil benchmark.' });
+    }
+  });
+
+  app.get('/api/ainun/voice/benchmarks/audio/:filename', (req, res) => {
+    // Audio contains benchmark output and must never become public merely because
+    // local session auth is disabled (including the production default).
+    if (!localAuthEnabled) {
+      res.status(503).json({ error: 'Voice benchmark audio is unavailable while authentication is disabled.' });
+      return;
+    }
+    const filename = String(req.params.filename ?? '');
+    if (!/^vjob-[a-f0-9-]{36}\.wav$/.test(filename)) {
+      res.status(400).json({ error: 'Nama sampel audio tidak valid.' });
+      return;
+    }
+    const audioDir = path.resolve(ASSETS_DIR, '..', 'voice-benchmark-audio');
+    const audioPath = path.resolve(audioDir, filename);
+    if (!audioPath.startsWith(audioDir + path.sep) || !fs.existsSync(audioPath)) {
+      res.status(404).json({ error: 'Sampel audio benchmark tidak ditemukan.' });
+      return;
+    }
+    res.type('audio/wav').setHeader('Cache-Control', 'private, no-store').sendFile(audioPath);
+  });
+
+  app.get('/api/ainun/voice/orchestration/status', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(getVoiceOrchestrationStatus());
+  });
+
+  // Worker credentials are provisioned and revoked only through admin-authenticated browser sessions.
+  app.get('/api/ainun/voice/nodes', requireLocalRole('admin'), (_req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Node management is unavailable while authentication is disabled.' });
+    res.set('Cache-Control', 'no-store').json({ nodes: listProvisionedVoiceNodes() });
+  });
+
+  app.post('/api/ainun/voice/nodes', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Node provisioning is unavailable while authentication is disabled.' });
+    try {
+      const provisioned = provisionVoiceNode(req.body);
+      res.status(201).set('Cache-Control', 'no-store').json(provisioned);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat kredensial node.' });
+    }
+  });
+
+  app.delete('/api/ainun/voice/nodes/:nodeId', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Node revocation is unavailable while authentication is disabled.' });
+    const revoked = revokeVoiceNode(req.params.nodeId);
+    res.status(revoked ? 200 : 404).json({ revoked });
+  });
+
+  // Worker routes bypass browser sessions but derive identity exclusively from an individual node credential.
+  const authenticateWorker = (req: express.Request, res: express.Response) => {
+    const node = authenticateVoiceNodeToken(req.header('x-ainun-node-token'));
+    if (!node) {
+      res.status(401).json({ error: 'Unauthorized or revoked voice worker.' });
+      return null;
+    }
+    return node;
+  };
+
+  app.post('/api/ainun/voice/nodes/heartbeat', (req, res) => {
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try {
+      res.json({ node: heartbeatVoiceNode({
+        id: worker.id, name: worker.name, capabilities: worker.capabilities,
+        maxConcurrency: worker.maxConcurrency,
+      }) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Heartbeat node gagal.' });
+    }
+  });
+
+  app.post('/api/ainun/voice/jobs', requireLocalRole('admin'), (req, res) => {
+    if (!localAuthEnabled) return res.status(503).json({ error: 'Benchmark job creation is unavailable while authentication is disabled.' });
+    try { res.status(201).json({ job: createDistributedBenchmarkJob(req.body) }); }
+    catch (err) {
+      const message = err instanceof Error ? err.message : 'Gagal membuat benchmark job.';
+      res.status(message.startsWith('AINUN TTS License Gate blocked') ? 403 : 400).json({ error: message });
+    }
+  });
+
+  app.post('/api/ainun/voice/jobs/claim', (req, res) => {
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try { res.json({ job: claimDistributedBenchmarkJob(worker.id) }); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal mengambil job.' }); }
+  });
+
+  app.post('/api/ainun/voice/jobs/:jobId/renew', (req, res) => {
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, worker.id) }); }
+    catch (err) { res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperpanjang lease.' }); }
+  });
+
+  app.post('/api/ainun/voice/jobs/:jobId/complete', (req, res) => {
+    const worker = authenticateWorker(req, res);
+    if (!worker) return;
+    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, worker.id, req.body) }); }
+    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' }); }
+  });
 
   // System health endpoint (never exposes secrets)
   app.get('/api/health', async (_req, res) => {
