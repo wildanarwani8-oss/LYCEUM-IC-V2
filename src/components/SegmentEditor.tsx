@@ -527,10 +527,13 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
       </section>
 
       {/* 3. Character Animation & Visuals */}
-      <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-4">
-        <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-          {t.visualAnimationHeading}
-        </h3>
+      <details open className="group overflow-hidden rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-slate-900 dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-sky-600 dark:text-sky-400" />{t.visualAnimationHeading} · Expression Drawer</span>
+          <span className="text-[10px] font-medium text-sky-700 dark:text-sky-300 group-open:hidden">Buka kontrol</span>
+          <span className="hidden text-[10px] font-medium text-slate-500 group-open:inline">Tutup</span>
+        </summary>
+        <div className="space-y-4 border-t border-[#e3eef9] dark:border-[#1c3254] p-4 sm:p-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -684,7 +687,8 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
           />
           {t.showSlideCardLabel}
         </label>
-      </section>
+        </div>
+      </details>
 
       {/* 3B. Dialogue Dock: existing trio dialogue model and audio handlers */}
       <DialogueDock>
