@@ -50,6 +50,13 @@ try {
   assert.throws(() => withFileLock(counterPath, () => undefined, 30), /Timed out waiting for storage lock/,
     'lock contention must fail closed rather than write without a lock');
   fs.unlinkSync(heldLock);
+  assert.throws(() => withFileLock(counterPath, () => { throw new Error('fixture operation failure'); }),
+    /fixture operation failure/, 'operation failures must propagate');
+  assert.equal(fs.existsSync(`${counterPath}.lock`), false,
+    'lock must be released when the protected operation throws');
+  assert.equal(fs.readdirSync(path.dirname(counterPath)).filter((name) =>
+    name.startsWith('lock-counter.json.') && name.endsWith('.tmp')).length, 0,
+  'atomic replacement must not leave staging files behind');
 
 
   assert.throws(
