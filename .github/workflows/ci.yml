@@ -8,6 +8,7 @@ on:
       - ainun/phase-2-integration
       - ainun/voice-intelligence-auth-reconcile
       - ainun/voice-orchestrator-tests
+      - ainun/remediate-production-auth-drive-isolation-2026-12-04
   pull_request:
     branches:
       - main
@@ -41,6 +42,10 @@ jobs:
         run: bun run test:voice-http-disabled
       - name: Voice HTTP local-auth route tests
         run: bun run test:voice-http-local-auth
+      - name: Production signed reverse-proxy authentication tests
+        run: bun run test:production-proxy-auth
+      - name: Google Drive per-user isolation tests
+        run: bun run test:google-drive-user-isolation
       - name: Mock local voice worker integration tests
         run: bun run test:voice-worker-mock
       - name: Native Kokoro and Piper adapter fixture tests
