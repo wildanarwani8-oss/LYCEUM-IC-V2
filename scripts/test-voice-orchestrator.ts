@@ -211,6 +211,46 @@ try {
   assert.equal(failed.result, null);
 
   assert.throws(() => orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01', 'c'.repeat(64)), /fencing token/i, 'stale lease token must be rejected');
+  // Exercise a real same-node lease expiry -> re-claim cycle (not a hand-edited token swap).
+  state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  const reclaimFixture = {
+    ...legacyQueued,
+    id: 'vjob-33333333-3333-4333-8333-333333333333',
+    status: 'queued',
+    assignedNodeId: null,
+    leaseExpiresAt: null,
+    leaseToken: null,
+    leaseEpoch: 0,
+    licenseGateDecision: 'ALLOW',
+    licenseGateReasonCodes: ['fixture-approved-local-test'],
+  };
+  state.jobs.push(reclaimFixture);
+  fs.writeFileSync(statePath, JSON.stringify(state));
+  const firstClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01');
+  assert.equal(firstClaim?.id, reclaimFixture.id, 'approved fixture should be claimed by the registered node');
+  assert.equal(firstClaim?.leaseEpoch, 1);
+  const firstToken = firstClaim!.leaseToken!;
+  const expiredState = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  const expiredJob = expiredState.jobs.find((job: Record<string, unknown>) => job.id === reclaimFixture.id)!;
+  expiredJob.leaseExpiresAt = new Date(Date.now() - 1_000).toISOString();
+  fs.writeFileSync(statePath, JSON.stringify(expiredState));
+  const secondClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01');
+  assert.equal(secondClaim?.id, reclaimFixture.id, 'expired job should be re-queued and reclaimed by the same node');
+  assert.equal(secondClaim?.leaseEpoch, 2, 'lease epoch must increase on every re-claim');
+  assert.notEqual(secondClaim?.leaseToken, firstToken, 're-claim must issue a fresh fencing token');
+  assert.throws(
+    () => orchestrator.renewDistributedBenchmarkJobLease(reclaimFixture.id, 'node-local-01', firstToken),
+    /fencing token/i,
+    'the prior same-node lease token must not renew after actual re-claim',
+  );
+  const currentLease = orchestrator.renewDistributedBenchmarkJobLease(
+    reclaimFixture.id, 'node-local-01', secondClaim!.leaseToken!,
+  );
+  assert.equal(currentLease.leaseEpoch, 2);
+  orchestrator.completeDistributedBenchmarkJob(reclaimFixture.id, 'node-local-01', {
+    status: 'failed', error: 'fixture complete',
+  }, secondClaim!.leaseToken!);
+
   const status = orchestrator.getVoiceOrchestrationStatus();
   assert.equal(status.freeFirst, true);
   assert.equal(status.cloudProvidersEnabled, false);
