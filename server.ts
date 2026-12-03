@@ -1184,8 +1184,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         return;
       }
 
-      await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
-
       const projectDir = resolveSafeProjectDir(project.id);
       const audioDir = resolveSafeSubpath(projectDir, 'audio');
       fs.mkdirSync(audioDir, { recursive: true });
@@ -1202,6 +1200,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         paceRate: 1.0,
         expressionStyle: turn.expression,
       });
+      await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
 
       const result = await generateGeminiTtsNarration({
         text: turn.line,
