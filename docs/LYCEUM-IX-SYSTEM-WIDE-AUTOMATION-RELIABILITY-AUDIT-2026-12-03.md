@@ -62,3 +62,34 @@ The existing workflow push trigger did not include this audit branch. A minimal 
 
 **Cost:** Rp0.  
 **Main merge:** none. **Deployment/release:** none.
+
+
+## Stage 2 — focused persistence/recovery/upload probes
+
+**Source evidence confirmed:**
+- `server/storage.ts:listProjects()` silently catches project JSON parse/read errors. If zero projects are parsed, it creates and saves a demo project. This can conceal corruption and create misleading empty-state data.
+- `server/ainunVoice/jobQueue.ts:recoverStaleProcessingJobs()` changes both `queued` and `processing` jobs to `failed` on startup. No automatic requeue/retry is implemented by this recovery function.
+- `server.ts` reference-image endpoint accepts a PNG/JPEG/WebP base64 data URL and writes decoded bytes, but the inspected handler has no dedicated decoded-byte cap or file-signature sniffing. Global Express JSON body limit is 60 MB; it is not an image-specific validation policy.
+- `src/App.tsx` reads/writes `liyceum_theme` and `liyceum_ui_lang` in browser localStorage. No server-backed account preference/profile API was found in the inspected route source.
+- `server/localAuth.ts` and `jobQueue.ts` use temporary-file + rename writes (positive atomic-write behavior for those JSON files), but this does not provide backup, multi-host consistency, or transactional database semantics.
+
+**New automated audit probes added:**
+- `scripts/test-system-reliability-audit.ts`
+- package script `test:system-reliability-audit`
+- CI step `System reliability audit probes`
+
+The probes are deliberately source-level characterization checks. They report existing safeguards and known gaps; a green probe run does **not** mean the known gaps have been fixed. They do not simulate a real deployment restart, cross-device browser session, backup restore, or adversarial upload.
+
+**Stage 2 classification:**
+| Check | Result |
+|---|---|
+| Atomic JSON write patterns for auth and voice queue | PASS (source pattern) |
+| 3D upload uses dedicated decoder | PASS (source pattern) |
+| Account profile/avatar API | FAIL (not found in inspected server routes) |
+| Cross-device dashboard preferences | FAIL (browser localStorage only) |
+| Backup/restore automation | NOT VERIFIED (no focused implementation found) |
+| Restart-safe voice queue recovery | FAIL (jobs are marked failed, not requeued) |
+| Corrupt project handling | FAIL (silent skip + demo fallback) |
+| Reference image decoded-size/signature validation | FAIL (not found in inspected handler) |
+
+**Remaining proof required:** execute CI on this branch; inspect workflow jobs/results; run isolated runtime tests for corrupted project files and restart recovery; run real upload boundary/signature tests; and perform backup/restore and cross-device tests only in an explicitly available test environment. No production data was touched.
