@@ -84,6 +84,8 @@ import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts'
 import { assertAinunTtsDispatchAllowed } from './server/ainunTtsDispatch.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
+import { getAinun3DCapabilityStatus } from './server/ainun3d/capability.ts';
+import { decodeAinun3DDataUrl } from './server/ainun3d/intake.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -599,6 +601,107 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
+  // Internal AINUN 3D capability probe; does not claim generation or rigging is available.
+  app.get('/api/ainun/3d/status', async (_req, res) => {
+    try {
+      res.json(await getAinun3DCapabilityStatus());
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to inspect AINUN 3D capabilities.' });
+    }
+  });
+
+  // Project-level access is enforced by requireProjectAccess mounted above these routes.
+  app.get('/api/projects/:id/3d-assets', (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) return res.status(404).json({ error: 'Project not found.' });
+      const assetDir = resolveSafeSubpath(resolveSafeProjectDir(project.id), '3d-assets');
+      const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
+      if (!fs.existsSync(manifestPath)) return res.json({ assets: [] });
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>;
+      if (!Array.isArray(manifest)) throw new Error('3D asset manifest is invalid.');
+      res.json({
+        assets: manifest.map((asset) => ({
+          ...asset,
+          assetUrl: `/api/projects/${project.id}/3d-assets/${String(asset.id)}`,
+        })),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to list 3D assets.' });
+    }
+  });
+
+  app.get('/api/projects/:id/3d-assets/:assetId', (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) return res.status(404).json({ error: 'Project not found.' });
+      if (!/^[a-f0-9-]{36}$/i.test(req.params.assetId)) {
+        return res.status(400).json({ error: 'Invalid 3D asset identifier.' });
+      }
+      const assetDir = resolveSafeSubpath(resolveSafeProjectDir(project.id), '3d-assets');
+      const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
+      if (!fs.existsSync(manifestPath)) return res.status(404).json({ error: '3D asset not found.' });
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<{ id?: string; storedFilename?: string }>;
+      const asset = Array.isArray(manifest) ? manifest.find((entry) => entry.id === req.params.assetId) : undefined;
+      if (!asset?.storedFilename || path.basename(asset.storedFilename) !== asset.storedFilename) {
+        return res.status(404).json({ error: '3D asset not found.' });
+      }
+      const assetPath = resolveSafeSubpath(assetDir, asset.storedFilename);
+      if (!fs.existsSync(assetPath)) return res.status(404).json({ error: '3D asset file is missing.' });
+      res.sendFile(assetPath);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to read 3D asset.' });
+    }
+  });
+
+  app.post('/api/projects/:id/3d-assets', (req, res) => {
+    try {
+      const project = getProject(req.params.id);
+      if (!project) return res.status(404).json({ error: 'Project not found.' });
+      const filename = String(req.body?.filename ?? '').trim();
+      if (!filename || filename.length > 180 || path.basename(filename) !== filename || filename.includes('/') || filename.includes('\\\\') || filename.includes('\\0')) {
+        return res.status(400).json({ error: 'Provide a plain 3D filename without path components (maximum 180 characters).' });
+      }
+      const decoded = decodeAinun3DDataUrl(filename, String(req.body?.dataUrl ?? ''));
+      const assetDir = resolveSafeSubpath(resolveSafeProjectDir(project.id), '3d-assets');
+      fs.mkdirSync(assetDir, { recursive: true });
+      const id = crypto.randomUUID();
+      const storedFilename = `${id}.${decoded.format}`;
+      const targetPath = resolveSafeSubpath(assetDir, storedFilename);
+      const stagedPath = resolveSafeSubpath(assetDir, `.${id}.upload.tmp`);
+      fs.writeFileSync(stagedPath, decoded.bytes, { flag: 'wx' });
+      fs.renameSync(stagedPath, targetPath);
+
+      const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
+      const manifest = fs.existsSync(manifestPath)
+        ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
+        : [];
+      if (!Array.isArray(manifest)) {
+        fs.unlinkSync(targetPath);
+        throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
+      }
+      const record = {
+        id,
+        originalFilename: filename,
+        storedFilename,
+        format: decoded.format,
+        mimeType: decoded.mimeType,
+        sizeBytes: decoded.bytes.byteLength,
+        sha256: crypto.createHash('sha256').update(decoded.bytes).digest('hex'),
+        createdAt: new Date().toISOString(),
+      };
+      const stagedManifest = resolveSafeSubpath(assetDir, `.manifest-${id}.tmp`);
+      fs.writeFileSync(stagedManifest, JSON.stringify([...manifest, record], null, 2), { flag: 'wx' });
+      fs.renameSync(stagedManifest, manifestPath);
+      res.status(201).json({
+        asset: { ...record, assetUrl: `/api/projects/${project.id}/3d-assets/${id}` },
+        note: 'Asset accepted for internal AINUN processing. Import execution, rigging and animation are not implied.',
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : '3D asset intake failed.' });
+    }
+  });
+
   app.get('/api/ainun/status', requireLocalRole('admin'), async (_req, res) => {
     try {
       const status = await getAinunVoiceStatus();
