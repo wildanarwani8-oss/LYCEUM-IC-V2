@@ -314,7 +314,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.type('audio/wav').setHeader('Cache-Control', 'private, no-store').sendFile(audioPath);
   });
 
-  app.get('/api/ainun/voice/orchestration/status', (_req, res) => {
+  app.get('/api/ainun/voice/orchestration/status', requireLocalRole('admin'), (_req, res) => {
     res.set('Cache-Control', 'no-store');
     res.json(getVoiceOrchestrationStatus());
   });
