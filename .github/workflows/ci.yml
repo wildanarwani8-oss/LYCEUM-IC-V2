@@ -9,6 +9,7 @@ on:
       - ainun/voice-intelligence-auth-reconcile
       - ainun/voice-orchestrator-tests
       - ainun/adoption-reconciliation-2026-12-03
+      - ainun/system-wide-automation-reliability-audit-2026-12-03
   pull_request:
     branches:
       - main
