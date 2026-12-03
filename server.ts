@@ -246,6 +246,11 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
 
   // Raw JSON is retained for signature verification; parsing is deferred until identity auth succeeds.
   app.use('/api', express.raw({ type: '*/*', limit: '60mb' }));
+  // Drive data (including rejected requests) must never be cached by browsers or intermediaries.
+  app.use('/api/google-drive', (_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  });
   // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
   app.use('/api', (req, res, next) => {
