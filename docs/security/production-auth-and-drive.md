@@ -16,12 +16,16 @@ For every protected API request, the trusted reverse proxy must remove any clien
 - `X-Lyceum-User-Name`
 - `X-Lyceum-User-Role` (`admin` or `member`)
 - `X-Lyceum-Auth-Timestamp` (Unix epoch milliseconds)
+- `X-Lyceum-Auth-Nonce` (unique random hex nonce, at least 16 bytes; never reused)
+- `X-Lyceum-Body-SHA256` (lowercase SHA-256 hex digest of the exact raw request body; use SHA-256 of empty bytes for no body)
 - `X-Lyceum-Auth-Signature` (lowercase/uppercase hex HMAC-SHA256)
 
 The signature is HMAC-SHA256 using `AUTH_PROXY_SHARED_SECRET` over the UTF-8 canonical string below, with literal newline characters between fields and no trailing newline:
 
 ```text
 timestamp
+nonce
+body_sha256
 HTTP_METHOD
 original_request_url_including_query
 user_id
@@ -30,14 +34,14 @@ name
 role
 ```
 
-The timestamp must be within 60 seconds of server time. The server verifies the socket peer against the exact trusted-IP allowlist and compares signatures in constant time. The proxy must preserve the public `Host` and `Origin` semantics used by LYCEUM's same-origin checks. Do not expose the Node server directly to untrusted clients; firewall it so only the configured proxy peers can connect.
+The timestamp must be within 60 seconds of server time. The server verifies the socket peer against the exact trusted-IP allowlist, compares the body digest and signature in constant time, and consumes each nonce once using an atomic exclusive file create. Nonce replay protection is shared only by processes using the same local filesystem; run a single server instance per shared nonce directory. The reverse proxy must sign the exact raw bytes forwarded to LYCEUM, including the empty-body digest for GET requests. JSON decoding occurs only after the API authentication check; raw request bodies are still bounded by the configured parser limit. The proxy must preserve the public `Host` and `Origin` semantics used by LYCEUM's same-origin checks. Do not expose the Node server directly to untrusted clients; firewall it so only the configured proxy peers can connect.
 
 The following narrowly scoped endpoints remain outside browser identity authentication:
 - `GET /api/health`
 - `GET /api/ainun/voice/providers` (catalogue only)
 - Voice worker heartbeat/claim/renew/complete endpoints, which require their own provisioned worker credential.
 
-All other `/api/*` routes are protected by the default authentication middleware. Project routes additionally enforce project ownership; admin routes additionally enforce the signed role.
+All other `/api/*` routes are protected by the default authentication middleware. The API keeps JSON payloads as bounded raw bytes until authentication and HMAC/body-digest verification succeed, then parses JSON. Project routes additionally enforce project ownership; admin routes additionally enforce the signed role.
 
 ## Google Drive per-user connection
 
