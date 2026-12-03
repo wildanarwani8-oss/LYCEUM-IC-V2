@@ -51,7 +51,8 @@
     "test:ainun-tts-provider-selection": "node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts",
     "test:ainun-tts-dispatch-audit": "node --experimental-strip-types scripts/test-ainun-tts-dispatch-audit.ts",
     "test:ainun-tts-provider-catalog-audit": "node scripts/test-ainun-tts-provider-catalog-audit.mjs",
-    "validate:ainun-production-guards": "bun run scripts/validate-ainun-production-guards.ts"
+    "validate:ainun-production-guards": "bun run scripts/validate-ainun-production-guards.ts",
+    "test:system-reliability-audit": "bun run scripts/test-system-reliability-audit.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
