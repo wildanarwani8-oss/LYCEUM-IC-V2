@@ -1,5 +1,5 @@
 const baseUrl = (process.env.AINUN_VOICE_NODE_URL ?? '').replace(/\/$/, '');
-const token = process.env.AINUN_VOICE_NODE_TOKEN ?? '';
+const adminSession = process.env.AINUN_ADMIN_SESSION_TOKEN ?? '';
 const providerId = process.argv[2] ?? '';
 const voiceId = process.argv[3] ?? '';
 const language = process.argv[4] ?? 'id';
@@ -10,13 +10,13 @@ const serverUrl = new URL(baseUrl);
 if (serverUrl.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(serverUrl.hostname)) {
   throw new Error('AINUN_VOICE_NODE_URL must use HTTPS outside local loopback.');
 }
-if (token.length < 32) throw new Error('AINUN_VOICE_NODE_TOKEN must be at least 32 characters.');
+if (!/^[a-f0-9]{64}$/i.test(adminSession)) throw new Error('AINUN_ADMIN_SESSION_TOKEN must be the 64-character local admin session token.');
 if (!providerId || !voiceId || !text) throw new Error('Usage: npm run voice:queue -- <provider-id> <exact-voice-id> <language> "benchmark text"');
 if (!['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'].includes(language)) throw new Error('Unsupported benchmark language.');
 
 const response = await fetch(`${baseUrl}/api/ainun/voice/jobs`, {
   method: 'POST',
-  headers: { 'content-type': 'application/json', 'x-ainun-node-token': token },
+  headers: { 'content-type': 'application/json', cookie: `lyceum_session=${adminSession}`, origin: baseUrl },
   body: JSON.stringify({ providerId, voiceId, language, text, paceRate: 1, expressionStyle: 'neutral' }),
   signal: AbortSignal.timeout(30_000),
 });
