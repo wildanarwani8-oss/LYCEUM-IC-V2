@@ -16,7 +16,7 @@ if (!['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'].includes(language)) throw new Er
 
 const response = await fetch(`${baseUrl}/api/ainun/voice/jobs`, {
   method: 'POST',
-  headers: { 'content-type': 'application/json', cookie: `lyceum_session=${adminSession}`, origin: baseUrl },
+  headers: { 'content-type': 'application/json', cookie: `lyceum_session=${adminSession}`, origin: serverUrl.origin },
   body: JSON.stringify({ providerId, voiceId, language, text, paceRate: 1, expressionStyle: 'neutral' }),
   signal: AbortSignal.timeout(30_000),
 });
