@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "characterId": "asep-sekelekton",
+  "status": "draft-owner-review-pending",
+  "sourceAuthority": "Locked LYCEUM | IX reference package; legacy SVG is visual reference only and is not a production source.",
+  "purpose": "Preparation-only PSD layer contract for a living skeleton character with independently acting skull, jaw, limbs and tuxedo.",
+  "runtime": {
+    "format": "PNG RGBA",
+    "canvas": [900, 1200],
+    "preserveCanvasAndOrigin": true,
+    "noIndependentCropping": true,
+    "noSvgProductionOutput": true
+  },
+  "psd": {
+    "canvas": [1800, 2400],
+    "colorMode": "RGB",
+    "bitDepth": 8,
+    "folderNames": [
+      "01 — Lower Body",
+      "02 — Skeleton Core",
+      "03 — Tuxedo & Arms",
+      "04 — Skull & Jaw",
+      "05 — Expression Details"
+    ]
+  },
+  "identityLocks": [
+    "living mobile skeleton, not a static human skeleton",
+    "recognizable bone-white skull silhouette with dark eye sockets",
+    "independently expressive jaw",
+    "black tuxedo, white shirt and black bow tie",
+    "no Kristoper/Baduy costume elements"
+  ],
+  "layerContract": [
+    {"id":"leg-left","folder":"01 — Lower Body","order":0,"pivotJointId":"hip-left","dependsOn":[]},
+    {"id":"leg-right","folder":"01 — Lower Body","order":1,"pivotJointId":"hip-right","dependsOn":["leg-left"]},
+    {"id":"pelvis","folder":"02 — Skeleton Core","order":2,"pivotJointId":"pelvis","dependsOn":["leg-right"]},
+    {"id":"ribcage","folder":"02 — Skeleton Core","order":3,"pivotJointId":"pelvis","dependsOn":["pelvis"]},
+    {"id":"arm-left-upper","folder":"03 — Tuxedo & Arms","order":4,"pivotJointId":"shoulder-left","dependsOn":["ribcage"]},
+    {"id":"arm-right-upper","folder":"03 — Tuxedo & Arms","order":5,"pivotJointId":"shoulder-right","dependsOn":["arm-left-upper"]},
+    {"id":"arm-left-fore","folder":"03 — Tuxedo & Arms","order":6,"pivotJointId":"elbow-left","dependsOn":["arm-right-upper"]},
+    {"id":"arm-right-fore","folder":"03 — Tuxedo & Arms","order":7,"pivotJointId":"elbow-right","dependsOn":["arm-left-fore"]},
+    {"id":"tuxedo-jacket","folder":"03 — Tuxedo & Arms","order":8,"pivotJointId":"pelvis","dependsOn":["arm-right-fore"]},
+    {"id":"shirt","folder":"03 — Tuxedo & Arms","order":9,"pivotJointId":"neck","dependsOn":["tuxedo-jacket"]},
+    {"id":"bowtie","folder":"03 — Tuxedo & Arms","order":10,"pivotJointId":"neck","dependsOn":["shirt"]},
+    {"id":"skull","folder":"04 — Skull & Jaw","order":11,"pivotJointId":"neck","dependsOn":["bowtie"]},
+    {"id":"jaw","folder":"04 — Skull & Jaw","order":12,"pivotJointId":"jaw-hinge","dependsOn":["skull"]},
+    {"id":"eye-socket-left","folder":"05 — Expression Details","order":13,"pivotJointId":"neck","dependsOn":["skull"]},
+    {"id":"eye-socket-right","folder":"05 — Expression Details","order":14,"pivotJointId":"neck","dependsOn":["eye-socket-left"]},
+    {"id":"brow-left","folder":"05 — Expression Details","order":15,"pivotJointId":"neck","dependsOn":["eye-socket-left"]},
+    {"id":"brow-right","folder":"05 — Expression Details","order":16,"pivotJointId":"neck","dependsOn":["brow-left"]},
+    {"id":"mouth-interior","folder":"05 — Expression Details","order":17,"pivotJointId":"jaw-hinge","dependsOn":["jaw"]}
+  ],
+  "anatomyRules": {
+    "skullJaw": "skull and jaw must be independent editable artwork; reconstruct overlap behind the jaw hinge",
+    "skeletonCore": "ribcage and pelvis must remain separate so torso tilt and comedy compression do not shear the silhouette",
+    "arms": "upper-arm, forearm and hand regions must be independently usable; hidden joints require reconstructed bone/tuxedo overlap",
+    "tuxedo": "jacket, shirt and bow tie remain separate costume layers; tuxedo must not be baked into ribcage or skull",
+    "expression": "eye sockets/brows/mouth interior support acting while preserving bone-white identity"
+  },
+  "variantRules": {
+    "hands": "any open/point/fist variants must be mutually exclusive per hand slot and added only after artwork approval",
+    "jaw": "jaw-open and jaw-closed states may be authored as variants, but the base jaw layer remains independently rotatable",
+    "expression": "brows and eye-socket overlays may expand into expression sets without duplicating the full skull"
+  },
+  "acceptanceGates": [
+    "Owner-approved isolated raster authoring source",
+    "Approved front, three-quarter, side and back model sheets or equivalent construction authority",
+    "18 aligned 900x1200 RGBA PNG exports for the draft layer set, unless owner-approved contract changes the count",
+    "PSD reopens with exact named layers and folders",
+    "Hidden skull/jaw, limb and tuxedo anatomy reconstructed for independent movement",
+    "Two-pass pivot report with <=1 px tolerance and no guessed coordinates",
+    "Skull tilt, jaw open/close, arm gesture and full-body comedy pose smoke tests pass",
+    "Composite preserves living-skeleton identity and tuxedo details",
+    "Runtime manifest passes path/order/dependency/alpha validation"
+  ],
+  "notes": [
+    "This is a draft PSD authoring contract, not a production PSD or runtime manifest.",
+    "The proposed 18-layer count is not final until owner/AINUN review.",
+    "Do not rasterize the legacy SVG and label it as the production master.",
+    "Do not create PNG or PSD production assets until the source artwork and this contract are approved."
+  ]
+}

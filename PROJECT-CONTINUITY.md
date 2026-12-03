@@ -362,3 +362,10 @@ For a fresh chat, the CEO can use:
 - Re-ran `validate-raster-rig.ts`, `validate-raster-rig-assets.ts`, `npm run lint`, and `npm run build`: all pass. Build reports only the existing Vite native-loader and chunk-size warnings.
 - No Kristoper/Asep production PSD, PNG pack, pivot evidence, runtime manifest, merge, deployment, or owner-approved/production-ready claim was created.
 - This milestone was committed and pushed as `e4dc8bfd525fe3d81d6a67ec7b70957806628e8f` on `origin/ainun/phase-2-integration`; local and remote HEAD matched after push.
+
+### 2026-12-03 — Asep PSD contract draft and Aidan raster completeness audit
+
+- Re-read Kristoper drafts. `raster-layer-contract-draft.json` remains an 18-layer proposal at 900x1200 runtime / 1800x2400 PSD with five folders; `pivot-spec-draft.json` retains 10 proposed joints, null coordinates, two measurement passes, and <=1 px tolerance. Both remain `draft-owner-review-pending`.
+- Added `public/assets/characters/asep-sekelekton/psd-master-authoring-spec-draft.json` as a preparation-only 18-layer PSD contract for skeleton anatomy and tuxedo separation: pelvis/ribcage, independent limbs, tuxedo/shirt/bow tie, skull/jaw, eye sockets, brows and mouth interior. It explicitly prohibits treating the legacy SVG as production source and does not create PSD/PNG assets.
+- Aidan technical completeness validators all **PASS**: `validate-raster-rig-assets.ts` (24 PNGs, integrity and alpha), `validate-raster-rig.ts` (manifest), `validate-aidan-png-pack.ts` (24/24 900x1200 8-bit RGBA), `validate-aidan-psd-binary.ts` (24 content layers/5 folders), and `validate-aidan-pivot-measurements.ts` (8 joints/24 bindings, two-pass evidence). These results do not replace visual owner approval, PSD editor round-trip, or final motion sign-off.
+- The reusable raster-rig skill remains valid under `quick_validate.py`. No Asep production PSD/PNG, pivot evidence, runtime manifest, merge, deployment, or production-ready claim was created.
