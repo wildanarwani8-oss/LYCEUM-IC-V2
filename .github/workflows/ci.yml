@@ -8,6 +8,7 @@ on:
       - ainun/phase-2-integration
       - ainun/voice-intelligence-auth-reconcile
       - ainun/voice-orchestrator-tests
+      - ainun/adoption-reconciliation-2026-12-03
   pull_request:
     branches:
       - main
