@@ -12,11 +12,21 @@ export function withFileLock<T>(resourcePath: string, operation: () => T, timeou
   const deadline = Date.now() + timeoutMs;
   let descriptor: number | undefined;
   while (descriptor === undefined) {
+    let createdLock = false;
     try {
       descriptor = fs.openSync(lockPath, 'wx', 0o600);
+      createdLock = true;
       fs.writeFileSync(descriptor, owner, 'utf8');
       fs.fsyncSync(descriptor);
     } catch (error) {
+      if (descriptor !== undefined) {
+        try { fs.closeSync(descriptor); } catch { /* best effort */ }
+        descriptor = undefined;
+      }
+      if (createdLock) {
+        try { fs.unlinkSync(lockPath); } catch { /* best effort cleanup of our failed acquisition */ }
+        throw error;
+      }
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
       if (Date.now() >= deadline) throw new Error(`Timed out waiting for storage lock: ${path.basename(resourcePath)}`);
       Atomics.wait(waitCell, 0, 0, 20);
@@ -49,7 +59,10 @@ export function atomicWriteFile(targetPath: string, content: string | Buffer, mo
     try {
       const directory = fs.openSync(path.dirname(targetPath), 'r');
       try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
-    } catch { /* directory fsync is not supported on every platform */ }
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (!['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EBADF', 'EPERM'].includes(code ?? '')) throw error;
+    }
   } catch (error) {
     if (descriptor !== undefined) {
       try { fs.closeSync(descriptor); } catch { /* best effort */ }
