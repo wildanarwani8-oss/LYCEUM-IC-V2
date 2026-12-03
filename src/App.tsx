@@ -17,6 +17,8 @@ import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
+import { ScriptStoryboardPanel } from './components/classroom/ScriptStoryboardPanel';
+import { TrailerWorkspace } from './components/trailer/TrailerWorkspace';
 import { SpecialistGrid } from './components/ainun/SpecialistGrid';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
@@ -1160,10 +1162,19 @@ function StudioApp() {
                     onUploadTurnAudio={handleUploadTurnAudio}
                     onAssembleTrioAudio={handleAssembleTrioAudio}
                   />
+                  <ScriptStoryboardPanel
+                    project={activeProject}
+                    activeSegmentId={activeSegmentId}
+                    onSelectSegment={setActiveSegmentId}
+                  />
                 </div>
               )}
 
               {activeTab === 'timeline' && activeProject && (
+                <TrailerWorkspace
+                  project={activeProject}
+                  onSelectSegment={(segId) => { setActiveSegmentId(segId); setActiveTab('studio'); }}
+                >
                 <TimelineOverview
                   project={activeProject}
                   t={t}
@@ -1185,6 +1196,7 @@ function StudioApp() {
                   }}
                   onRenderAllSegments={handleRenderAllSegments}
                 />
+                </TrailerWorkspace>
               )}
 
               {activeTab === 'qc' && activeProject && (
