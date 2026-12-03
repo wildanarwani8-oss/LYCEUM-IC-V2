@@ -319,7 +319,7 @@ function proxyIdentitySignature(req: Request, fields: {
   const canonical = [
     fields.timestamp, req.method.toUpperCase(), req.originalUrl,
     fields.userId, fields.email, fields.name, fields.role,
-  ].join('\\n');
+  ].join('\n');
   return crypto.createHmac('sha256', PROXY_AUTH_SECRET).update(canonical).digest('hex');
 }
 
@@ -340,10 +340,10 @@ function authenticateProxyRequest(req: Request): AuthUser | null {
   };
   const signature = String(req.get('x-lyceum-auth-signature') ?? '');
   if (!/^[A-Za-z0-9._:@-]{1,128}$/.test(fields.userId) ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(fields.email) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) ||
       !fields.name.trim() || fields.name.length > 80 ||
       !['admin', 'member'].includes(fields.role) ||
-      !/^\\d{13}$/.test(fields.timestamp) ||
+      !/^\d{13}$/.test(fields.timestamp) ||
       !/^[a-f0-9]{64}$/i.test(signature)) return null;
   const age = Math.abs(Date.now() - Number(fields.timestamp));
   if (!Number.isFinite(age) || age > 60_000) return null;
@@ -405,7 +405,7 @@ export function assignUnownedProjectsToUser(projectIds: string[], userId: string
 export function localAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
   const isVoiceWorkerRoute = req.path === '/ainun/voice/nodes/heartbeat'
     || req.path === '/ainun/voice/jobs/claim'
-    || /^\\/ainun\\/voice\\/jobs\\/[^/]+\\/(?:renew|complete)$/.test(req.path);
+    || /^\/ainun\/voice\/jobs\/[^/]+\/(?:renew|complete)$/.test(req.path);
   if (req.path === '/health' || req.path === '/ainun/voice/providers' || isVoiceWorkerRoute) {
     next();
     return;
