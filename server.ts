@@ -17,6 +17,7 @@ import {
   createSession,
   createUser,
   getProjectOwnerId,
+  getRequestAuthUser,
   isSameOriginRequest,
   localAuthEnabled,
   localCredentialAuthEnabled,
@@ -157,14 +158,19 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // Local-first multi-user authentication. Production is explicitly disabled by default.
   app.get('/api/auth/me', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    if (!localCredentialAuthEnabled) {
+    if (!localAuthEnabled) {
       res.json({ enabled: false, user: null, registrationAllowed: false });
+      return;
+    }
+    const user = getRequestAuthUser(req);
+    if (!localCredentialAuthEnabled && !user) {
+      res.status(401).json({ enabled: true, user: null, registrationAllowed: false });
       return;
     }
     res.json({
       enabled: true,
-      user: authenticateRequest(req),
-      registrationAllowed: registrationAllowed(),
+      user,
+      registrationAllowed: localCredentialAuthEnabled && registrationAllowed(),
     });
   });
 
