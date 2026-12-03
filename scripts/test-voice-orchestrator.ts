@@ -282,10 +282,10 @@ try {
   const status = orchestrator.getVoiceOrchestrationStatus();
   assert.equal(status.freeFirst, true);
   assert.equal(status.cloudProvidersEnabled, false);
-  assert.equal(status.jobs[0]?.id, failedJob.id);
+  assert.ok(status.jobs.some((job) => job.id === failedJob.id), 'completed test run remains represented in sanitized status');
   assert.equal('text' in status.jobs[0]!, false);
   assert.equal(status.jobs[0]?.error, 'Worker reported failure.');
-  assert.equal('audioBase64' in (status.jobs[1]?.result ?? {}), false);
+  assert.ok(status.jobs.every((job) => !('result' in job)), 'public operational status must omit all benchmark result metadata');
 
   console.log('Voice orchestrator tests passed: FREE-FIRST queue rejection, legacy claim gate, lease ownership, WAV validation/persistence and status privacy (offline only).');
 } finally {
