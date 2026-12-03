@@ -13,6 +13,41 @@ interface AuthState {
   registrationAllowed: boolean;
 }
 
+async function readAuthJson<T>(endpoint: string, response: Response): Promise<T> {
+  const rawBody = await response.text();
+  let data: (T & { error?: unknown }) | null = null;
+  if (rawBody.trim()) {
+    try {
+      data = JSON.parse(rawBody) as T & { error?: unknown };
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!response.ok) {
+    const serverMessage =
+      data && typeof data.error === 'string' && data.error.trim()
+        ? data.error.trim()
+        : '';
+    const bodyPreview = rawBody.replace(/\s+/g, ' ').trim().slice(0, 400);
+    if (serverMessage) {
+      throw new Error(`${serverMessage} [${endpoint} · HTTP ${response.status}]`);
+    }
+    throw new Error(
+      `${endpoint} failed (HTTP ${response.status})${bodyPreview ? `: ${bodyPreview}` : ''}`,
+    );
+  }
+
+  if (!data || typeof data !== 'object') {
+    const bodyPreview = rawBody.replace(/\s+/g, ' ').trim().slice(0, 400);
+    throw new Error(
+      `${endpoint} returned non-JSON response (HTTP ${response.status})${bodyPreview ? `: ${bodyPreview}` : ''}`,
+    );
+  }
+
+  return data;
+}
+
 export function AuthGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
     enabled: true,
@@ -29,11 +64,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/me', { credentials: 'same-origin' })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Unable to verify the local session.');
-        return response.json() as Promise<AuthState>;
-      })
+    const endpoint = '/api/auth/me';
+    fetch(endpoint, { credentials: 'same-origin' })
+      .then((response) => readAuthJson<AuthState>(endpoint, response))
       .then((data) => {
         if (active) setState(data);
       })
@@ -52,19 +85,19 @@ export function AuthGate({ children }: { children: ReactNode }) {
     event.preventDefault();
     setSubmitting(true);
     setError('');
+    const endpoint = registering ? '/api/auth/register' : '/api/auth/login';
     try {
-      const response = await fetch(registering ? '/api/auth/register' : '/api/auth/login', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password, name }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Authentication failed.');
+      const data = await readAuthJson<{ user: AuthUser }>(endpoint, response);
       setState((current) => ({ ...current, enabled: true, user: data.user }));
       setPassword('');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Authentication failed.');
+      setError(reason instanceof Error ? reason.message : `${endpoint} failed.`);
     } finally {
       setSubmitting(false);
     }
@@ -76,10 +109,21 @@ export function AuthGate({ children }: { children: ReactNode }) {
         method: 'POST',
         credentials: 'same-origin',
       });
-    } finally {
-      setState((current) => ({ ...current, user: null }));
-      setPassword('');
+      const meEndpoint = '/api/auth/me';
+      const meResponse = await fetch(meEndpoint, { credentials: 'same-origin' });
+      if (meResponse.ok) {
+        const meData = await readAuthJson<AuthState>(meEndpoint, meResponse);
+        setState(meData);
+        setRegistering(false);
+        setPassword('');
+        return;
+      }
+    } catch {
+      // Fall back to clearing local user state below
     }
+    setState((current) => ({ ...current, user: null }));
+    setRegistering(false);
+    setPassword('');
   };
 
   if (loading) {

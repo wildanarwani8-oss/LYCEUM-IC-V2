@@ -81,6 +81,71 @@ try {
   auth.removeProjectOwner('member-project');
   assert.equal(auth.getProjectOwnerId('member-project'), null);
 
+  const makeReq = (headers: Record<string, string>, remoteAddress = '127.0.0.1') =>
+    ({
+      get(name: string) {
+        return headers[name.toLowerCase()];
+      },
+      socket: { remoteAddress },
+    }) as never;
+
+  assert.equal(
+    auth.isSameOriginRequest(makeReq({ host: 'localhost:3000', origin: 'http://localhost:3000' })),
+    true,
+    'direct same-origin request must be allowed',
+  );
+  assert.equal(
+    auth.isSameOriginRequest(
+      makeReq({
+        host: 'localhost:3000',
+        origin: 'https://ais-dev-demo.asia-east1.run.app',
+        'x-forwarded-host': 'ais-dev-demo.asia-east1.run.app',
+        'x-forwarded-proto': 'https',
+      }),
+    ),
+    true,
+    'reverse-proxied HTTPS same-origin request must be allowed',
+  );
+  assert.equal(
+    auth.isSameOriginRequest(
+      makeReq({
+        host: 'localhost:3000',
+        origin: 'http://localhost:8080',
+        'x-forwarded-host': 'localhost',
+        'x-forwarded-proto': 'http',
+      }),
+    ),
+    true,
+    'local nginx port 8080 same-origin request must be allowed',
+  );
+  assert.equal(
+    auth.isSameOriginRequest(
+      makeReq({
+        host: 'localhost:3000',
+        origin: 'https://evil.example',
+        'x-forwarded-host': 'ais-dev-demo.asia-east1.run.app',
+        'x-forwarded-proto': 'https',
+      }),
+    ),
+    false,
+    'cross-origin request behind proxy must be rejected',
+  );
+  assert.equal(
+    auth.isSameOriginRequest(
+      makeReq(
+        {
+          host: 'localhost:3000',
+          origin: 'https://evil.example',
+          'x-forwarded-host': 'evil.example',
+          'x-forwarded-proto': 'https',
+        },
+        '203.0.113.10',
+      ),
+    ),
+    false,
+    'spoofed forwarded host from non-loopback address must be rejected',
+  );
+
   console.log('Local authentication checks passed.');
 } finally {
   fs.rmSync(temporaryDirectory, { recursive: true, force: true });

@@ -216,23 +216,36 @@ export function sessionTokenFromRequest(req: Request): string | null {
   return cookie.slice(SESSION_COOKIE.length + 1);
 }
 
-export function setSessionCookie(res: Response, token: string): void {
-  res.cookie(SESSION_COOKIE, token, {
+function firstHeaderToken(value: string | undefined): string {
+  return String(value ?? '').split(',')[0].trim().toLowerCase();
+}
+
+function isHttpsRequest(req?: Request): boolean {
+  if (!req) return process.env.NODE_ENV === 'production';
+  if (req.secure) return true;
+  return firstHeaderToken(req.get?.('x-forwarded-proto')) === 'https';
+}
+
+function sessionCookieOptions(req?: Request) {
+  const https = isHttpsRequest(req);
+  return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    secure: https || process.env.NODE_ENV === 'production',
+    sameSite: (https ? 'none' : 'lax') as 'none' | 'lax',
+    ...(https ? { partitioned: true } : {}),
     path: '/',
+  };
+}
+
+export function setSessionCookie(res: Response, token: string, req?: Request): void {
+  res.cookie(SESSION_COOKIE, token, {
+    ...sessionCookieOptions(req),
     maxAge: SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
   });
 }
 
-export function clearSessionCookie(res: Response): void {
-  res.clearCookie(SESSION_COOKIE, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/',
-  });
+export function clearSessionCookie(res: Response, req?: Request): void {
+  res.clearCookie(SESSION_COOKIE, sessionCookieOptions(req));
 }
 
 export function authenticateRequest(req: Request): AuthUser | null {
@@ -241,11 +254,48 @@ export function authenticateRequest(req: Request): AuthUser | null {
 
 export function isSameOriginRequest(req: Request): boolean {
   const origin = req.get('origin');
-  const host = req.get('host');
+  const host = firstHeaderToken(req.get('host'));
   if (!origin || !host) return false;
   try {
     const parsed = new URL(origin);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.host === host;
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+    const originHost = parsed.host.toLowerCase();
+    const originHostname = parsed.hostname.toLowerCase();
+
+    if (originHost === host) {
+      return true;
+    }
+
+    const remoteAddr = req.socket?.remoteAddress;
+    const fromLoopbackOrUnitMock = !remoteAddr || /^(::ffff:)?(127\.0\.0\.1|::1)$/.test(remoteAddr);
+    const forwardedHost = firstHeaderToken(req.get('x-forwarded-host'));
+    if (!fromLoopbackOrUnitMock || !forwardedHost) {
+      return false;
+    }
+
+    const forwardedProto = firstHeaderToken(req.get('x-forwarded-proto'));
+    if (forwardedProto === 'http' || forwardedProto === 'https') {
+      if (parsed.protocol !== `${forwardedProto}:`) {
+        return false;
+      }
+    }
+
+    if (originHost === forwardedHost) {
+      return true;
+    }
+
+    const proxyPort = String(process.env.NGINX_PORT ?? process.env.PORT ?? '8080').trim();
+    if (
+      (forwardedHost === 'localhost' || forwardedHost === '127.0.0.1') &&
+      originHostname === forwardedHost &&
+      (!parsed.port || parsed.port === proxyPort)
+    ) {
+      return true;
+    }
+
+    return false;
   } catch {
     return false;
   }

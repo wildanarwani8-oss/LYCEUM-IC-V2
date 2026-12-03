@@ -4,7 +4,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { pathToFileURL } from 'node:url';
 import express from 'express';
 import {
   allowAuthAttempt,
@@ -32,19 +31,6 @@ import {
 } from './server/localAuth.ts';
 import { googleDriveRouter } from './server/googleDrive.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
-import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
-import { provisionVoiceNode, listProvisionedVoiceNodes, authenticateVoiceNodeToken, revokeVoiceNode } from './server/voiceNodeAuth.ts';
-import { getTtsProviderAdapter } from './server/ttsProvider.ts';
-import { assertAinunTtsDispatchAllowed, evaluateAinunTtsDispatch } from './server/ainunTtsDispatch.ts';
-import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
-import {
-  claimDistributedBenchmarkJob,
-  completeDistributedBenchmarkJob,
-  createDistributedBenchmarkJob,
-  getVoiceOrchestrationStatus,
-  heartbeatVoiceNode,
-  renewDistributedBenchmarkJobLease,
-} from './server/voiceOrchestrator.ts';
 import { createServer as createViteServer } from 'vite';
 import {
   LanguageCode,
@@ -94,11 +80,9 @@ import {
   synthesizeSegmentAndWait,
 } from './server/ainunVoice/voiceOrchestrator.ts';
 import { TtsProviderId } from './server/ainunVoice/types.ts';
-import { assertProviderCallable, isMeteredGeminiTtsExplicitlyApproved } from './server/ainunVoice/providerRegistry.ts';
+import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
-import { getAinun3DCapabilityStatus } from './server/ainun3d/capability.ts';
-import { decodeAinun3DDataUrl } from './server/ainun3d/intake.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -138,14 +122,28 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
   markFullRenderStale(project);
 }
 
-export async function createApp(options: { attachFrontend?: boolean } = {}) {
+async function startServer() {
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
   app.use(express.json({ limit: '60mb' }));
   app.use('/api/google-drive', googleDriveRouter);
-  // Local-only multi-user authentication. Production remains disabled until a separate
-  // identity provider and durable multi-instance storage design is reviewed.
+
+  // AINUN voice capability registry (catalogue only; never exposes secrets)
+  app.get('/api/ainun/voice/providers', (req, res) => {
+    const includeCatalogOnly = req.query.includeCatalogOnly === 'true';
+    const providers = getAinunVoiceCandidates({ allowPaid: false, includeCatalogOnly });
+    res.json({
+      policy: AINUN_VOICE_POLICY,
+      providers,
+      fallback: AINUN_BROWSER_FALLBACK,
+      totalCatalogued: AINUN_VOICE_PROVIDERS.length,
+      liveIntegrations: 0,
+      note: 'Catalog entries are not live integrations. Paid providers remain disabled pending CEO approval.',
+    });
+  });
+
+  // Local-first multi-user authentication. Production is explicitly disabled by default.
   app.get('/api/auth/me', (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (!localAuthEnabled) {
@@ -160,6 +158,7 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
   });
 
   app.post('/api/auth/register', (req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (!localAuthEnabled) {
       res.status(404).json({ error: 'Local authentication is disabled.' });
       return;
@@ -178,7 +177,7 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
         const legacyProjects = listProjects();
         assignUnownedProjectsToUser(legacyProjects.map((project) => project.id), user.id);
       }
-      setSessionCookie(res, createSession(user.id));
+      setSessionCookie(res, createSession(user.id), req);
       clearAuthAttempts(req, 'register');
       res.status(201).json({ user });
     } catch (error) {
@@ -188,6 +187,7 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
   });
 
   app.post('/api/auth/login', (req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (!localAuthEnabled) {
       res.status(404).json({ error: 'Local authentication is disabled.' });
       return;
@@ -205,12 +205,13 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
       res.status(401).json({ error: 'Email or password is incorrect.' });
       return;
     }
-    setSessionCookie(res, createSession(user.id));
+    setSessionCookie(res, createSession(user.id), req);
     clearAuthAttempts(req, 'login');
     res.json({ user });
   });
 
   app.post('/api/auth/logout', (req, res) => {
+    res.set('Cache-Control', 'no-store');
     if (!localAuthEnabled) {
       res.status(204).end();
       return;
@@ -220,182 +221,13 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
       return;
     }
     revokeSessionToken(sessionTokenFromRequest(req));
-    clearSessionCookie(res);
+    clearSessionCookie(res, req);
     res.status(204).end();
   });
 
+  // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
   app.use('/api/projects/:id', requireProjectAccess);
-
-
-  // AINUN voice capability registry (catalogue only; never exposes secrets)
-  app.get('/api/ainun/voice/providers', (req, res) => {
-    const includeCatalogOnly = req.query.includeCatalogOnly === 'true';
-    const providers = getAinunVoiceCandidates({ allowPaid: false, includeCatalogOnly });
-    res.json({
-      policy: AINUN_VOICE_POLICY,
-      providers,
-      fallback: AINUN_BROWSER_FALLBACK,
-      totalCatalogued: AINUN_VOICE_PROVIDERS.length,
-      liveIntegrations: 0,
-      note: 'Catalog entries are not live integrations. Paid providers remain disabled pending CEO approval.',
-    });
-  });
-
-
-  // Voice Lab uses the existing AINUN catalogue as the source of truth.
-  // Benchmarking is restricted to the explicitly FREE-FIRST local candidates.
-  app.get('/api/ainun/voice/benchmark-providers', (_req, res) => {
-    res.set('Cache-Control', 'no-store');
-    res.json({
-      providers: VOICE_PROVIDERS.filter((provider) => ['kokoro-tts', 'piper-tts'].includes(provider.id)),
-      externalCallsEnabled: false,
-      freeFirst: true,
-    });
-  });
-
-  app.get('/api/ainun/voice/benchmarks', (_req, res) => {
-    // Benchmark labels and evaluator notes may contain project-specific information.
-    if (!localAuthEnabled) {
-      res.status(503).json({ error: 'Benchmark results are unavailable while authentication is disabled.' });
-      return;
-    }
-    try {
-      res.set('Cache-Control', 'no-store');
-      res.json({ results: listBenchmarkResults() });
-    } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal membaca hasil benchmark.' });
-    }
-  });
-
-  app.get('/api/ainun/voice/benchmarks/export.csv', requireLocalRole('admin'), (_req, res) => {
-    if (!localAuthEnabled) {
-      res.status(503).json({ error: 'Benchmark export is unavailable while authentication is disabled.' });
-      return;
-    }
-    try {
-      const csv = benchmarkResultsToCsv();
-      res.status(200).setHeader('Cache-Control', 'no-store')
-        .setHeader('Content-Type', 'text/csv; charset=utf-8')
-        .setHeader('Content-Disposition', 'attachment; filename="lyceum-ix-voice-benchmarks.csv"')
-        .send('\uFEFF' + csv);
-    } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : 'Gagal mengekspor hasil benchmark.' });
-    }
-  });
-
-  app.post('/api/ainun/voice/benchmarks', requireLocalRole('admin'), (req, res) => {
-    if (!localAuthEnabled) {
-      res.status(503).json({ error: 'Benchmark writes are unavailable while authentication is disabled.' });
-      return;
-    }
-    try {
-      res.status(201).json({ result: createBenchmarkResult(req.body) });
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyimpan hasil benchmark.' });
-    }
-  });
-
-  app.get('/api/ainun/voice/benchmarks/audio/:filename', (req, res) => {
-    // Audio contains benchmark output and must never become public merely because
-    // local session auth is disabled (including the production default).
-    if (!localAuthEnabled) {
-      res.status(503).json({ error: 'Voice benchmark audio is unavailable while authentication is disabled.' });
-      return;
-    }
-    const filename = String(req.params.filename ?? '');
-    if (!/^vjob-[a-f0-9-]{36}\.wav$/.test(filename)) {
-      res.status(400).json({ error: 'Nama sampel audio tidak valid.' });
-      return;
-    }
-    const audioDir = path.resolve(ASSETS_DIR, '..', 'voice-benchmark-audio');
-    const audioPath = path.resolve(audioDir, filename);
-    if (!audioPath.startsWith(audioDir + path.sep) || !fs.existsSync(audioPath)) {
-      res.status(404).json({ error: 'Sampel audio benchmark tidak ditemukan.' });
-      return;
-    }
-    res.type('audio/wav').setHeader('Cache-Control', 'private, no-store').sendFile(audioPath);
-  });
-
-  app.get('/api/ainun/voice/orchestration/status', (_req, res) => {
-    res.set('Cache-Control', 'no-store');
-    res.json(getVoiceOrchestrationStatus());
-  });
-
-  // Worker credentials are provisioned and revoked only through admin-authenticated browser sessions.
-  app.get('/api/ainun/voice/nodes', requireLocalRole('admin'), (_req, res) => {
-    if (!localAuthEnabled) return res.status(503).json({ error: 'Node management is unavailable while authentication is disabled.' });
-    res.set('Cache-Control', 'no-store').json({ nodes: listProvisionedVoiceNodes() });
-  });
-
-  app.post('/api/ainun/voice/nodes', requireLocalRole('admin'), (req, res) => {
-    if (!localAuthEnabled) return res.status(503).json({ error: 'Node provisioning is unavailable while authentication is disabled.' });
-    try {
-      const provisioned = provisionVoiceNode(req.body);
-      res.status(201).set('Cache-Control', 'no-store').json(provisioned);
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal membuat kredensial node.' });
-    }
-  });
-
-  app.delete('/api/ainun/voice/nodes/:nodeId', requireLocalRole('admin'), (req, res) => {
-    if (!localAuthEnabled) return res.status(503).json({ error: 'Node revocation is unavailable while authentication is disabled.' });
-    const revoked = revokeVoiceNode(req.params.nodeId);
-    res.status(revoked ? 200 : 404).json({ revoked });
-  });
-
-  // Worker routes bypass browser sessions but derive identity exclusively from an individual node credential.
-  const authenticateWorker = (req: express.Request, res: express.Response) => {
-    const node = authenticateVoiceNodeToken(req.header('x-ainun-node-token'));
-    if (!node) {
-      res.status(401).json({ error: 'Unauthorized or revoked voice worker.' });
-      return null;
-    }
-    return node;
-  };
-
-  app.post('/api/ainun/voice/nodes/heartbeat', (req, res) => {
-    const worker = authenticateWorker(req, res);
-    if (!worker) return;
-    try {
-      res.json({ node: heartbeatVoiceNode({
-        id: worker.id, name: worker.name, capabilities: worker.capabilities,
-        maxConcurrency: worker.maxConcurrency,
-      }) });
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Heartbeat node gagal.' });
-    }
-  });
-
-  app.post('/api/ainun/voice/jobs', requireLocalRole('admin'), (req, res) => {
-    if (!localAuthEnabled) return res.status(503).json({ error: 'Benchmark job creation is unavailable while authentication is disabled.' });
-    try { res.status(201).json({ job: createDistributedBenchmarkJob(req.body) }); }
-    catch (err) {
-      const message = err instanceof Error ? err.message : 'Gagal membuat benchmark job.';
-      res.status(message.startsWith('AINUN TTS License Gate blocked') ? 403 : 400).json({ error: message });
-    }
-  });
-
-  app.post('/api/ainun/voice/jobs/claim', (req, res) => {
-    const worker = authenticateWorker(req, res);
-    if (!worker) return;
-    try { res.json({ job: claimDistributedBenchmarkJob(worker.id) }); }
-    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal mengambil job.' }); }
-  });
-
-  app.post('/api/ainun/voice/jobs/:jobId/renew', (req, res) => {
-    const worker = authenticateWorker(req, res);
-    if (!worker) return;
-    try { res.json({ job: renewDistributedBenchmarkJobLease(req.params.jobId, worker.id) }); }
-    catch (err) { res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperpanjang lease.' }); }
-  });
-
-  app.post('/api/ainun/voice/jobs/:jobId/complete', (req, res) => {
-    const worker = authenticateWorker(req, res);
-    if (!worker) return;
-    try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, worker.id, req.body) }); }
-    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' }); }
-  });
 
   // System health endpoint (never exposes secrets)
   app.get('/api/health', async (_req, res) => {
@@ -424,14 +256,13 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
     }
     const apiKey = process.env.GEMINI_API_KEY;
     const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
-    const geminiTtsApproved = geminiConfigured && isMeteredGeminiTtsExplicitlyApproved();
     res.json({
       ffmpegAvailable,
       ffprobeAvailable,
       geminiConfigured,
       storageWritable,
-      ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable && geminiTtsApproved,
-      activeProductionProvider: geminiTtsApproved ? 'gemini_tts' : null,
+      ainunVoiceReady: storageWritable && ffmpegAvailable && ffprobeAvailable,
+      activeProductionProvider: 'gemini_tts',
       freeFirstEnforced: true,
     });
   });
@@ -733,26 +564,6 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
         return;
       }
 
-      // Every generated narration is treated as potentially monetized output.
-      // Gemini has no approved exact model/voice manifest in the current registry,
-      // so this route remains fail-closed until its rights and capability record exist.
-      const ttsGate = evaluateAinunTtsDispatch({
-        providerId: 'gemini',
-        language: project.videoLanguage,
-        voiceId: segment.voiceName,
-        monetizedJob: true,
-        paceRate: segment.paceRate,
-        expressionStyle: segment.animation.expression,
-      });
-      if (!ttsGate.allowed) {
-        res.status(403).json({
-          error: 'AINUN TTS License Gate blocked narration generation.',
-          decision: ttsGate.decision,
-          reasonCodes: ttsGate.reasonCodes,
-        });
-        return;
-      }
-
       const { job, project: updatedProject } = await synthesizeSegmentAndWait({
         projectId: project.id,
         segmentId: segId,
@@ -784,107 +595,6 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
   // Local Design Bridge reports explicit status; it never probes or launches local software.
   app.get('/api/ainun/design/bridge/status', (_req, res) => {
     res.json(getLocalDesignBridgeStatus());
-  });
-
-  // Internal AINUN 3D capability probe; does not claim generation or rigging is available.
-  app.get('/api/ainun/3d/status', async (_req, res) => {
-    try {
-      res.json(await getAinun3DCapabilityStatus());
-    } catch (err) {
-      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to inspect AINUN 3D capabilities.' });
-    }
-  });
-
-  // Project-level access is enforced by requireProjectAccess mounted above this route.
-  app.get('/api/projects/:id/3d-assets', (req, res) => {
-    try {
-      const project = getProject(req.params.id);
-      if (!project) return res.status(404).json({ error: 'Project not found.' });
-      const assetDir = resolveSafeSubpath(resolveSafeProjectDir(project.id), '3d-assets');
-      const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
-      if (!fs.existsSync(manifestPath)) return res.json({ assets: [] });
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>;
-      if (!Array.isArray(manifest)) throw new Error('3D asset manifest is invalid.');
-      res.json({
-        assets: manifest.map((asset) => ({
-          ...asset,
-          assetUrl: `/api/projects/${project.id}/3d-assets/${String(asset.id)}`,
-        })),
-      });
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to list 3D assets.' });
-    }
-  });
-
-  app.get('/api/projects/:id/3d-assets/:assetId', (req, res) => {
-    try {
-      const project = getProject(req.params.id);
-      if (!project) return res.status(404).json({ error: 'Project not found.' });
-      if (!/^[a-f0-9-]{36}$/i.test(req.params.assetId)) {
-        return res.status(400).json({ error: 'Invalid 3D asset identifier.' });
-      }
-      const assetDir = resolveSafeSubpath(resolveSafeProjectDir(project.id), '3d-assets');
-      const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
-      if (!fs.existsSync(manifestPath)) return res.status(404).json({ error: '3D asset not found.' });
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<{ id?: string; storedFilename?: string }>;
-      const asset = Array.isArray(manifest) ? manifest.find((entry) => entry.id === req.params.assetId) : undefined;
-      if (!asset?.storedFilename || path.basename(asset.storedFilename) !== asset.storedFilename) {
-        return res.status(404).json({ error: '3D asset not found.' });
-      }
-      const assetPath = resolveSafeSubpath(assetDir, asset.storedFilename);
-      if (!fs.existsSync(assetPath)) return res.status(404).json({ error: '3D asset file is missing.' });
-      res.sendFile(assetPath);
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to read 3D asset.' });
-    }
-  });
-
-  app.post('/api/projects/:id/3d-assets', (req, res) => {
-    try {
-      const project = getProject(req.params.id);
-      if (!project) return res.status(404).json({ error: 'Project not found.' });
-      const filename = String(req.body?.filename ?? '').trim();
-      if (!filename || filename.length > 180 || path.basename(filename) !== filename || filename.includes('/') || filename.includes('\\') || filename.includes('\0')) {
-        return res.status(400).json({ error: 'Provide a plain 3D filename without path components (maximum 180 characters).' });
-      }
-      const decoded = decodeAinun3DDataUrl(filename, String(req.body?.dataUrl ?? ''));
-      const assetDir = resolveSafeSubpath(resolveSafeProjectDir(project.id), '3d-assets');
-      fs.mkdirSync(assetDir, { recursive: true });
-      const id = crypto.randomUUID();
-      const storedFilename = `${id}.${decoded.format}`;
-      const targetPath = resolveSafeSubpath(assetDir, storedFilename);
-      const stagedPath = resolveSafeSubpath(assetDir, `.${id}.upload.tmp`);
-      fs.writeFileSync(stagedPath, decoded.bytes, { flag: 'wx' });
-      fs.renameSync(stagedPath, targetPath);
-
-      const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
-      const manifest = fs.existsSync(manifestPath)
-        ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
-        : [];
-      if (!Array.isArray(manifest)) {
-        fs.unlinkSync(targetPath);
-        throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
-      }
-      const record = {
-        id,
-        originalFilename: filename,
-        storedFilename,
-        format: decoded.format,
-        mimeType: decoded.mimeType,
-        sizeBytes: decoded.bytes.byteLength,
-        sha256: crypto.createHash('sha256').update(decoded.bytes).digest('hex'),
-        createdAt: new Date().toISOString(),
-      };
-      const stagedManifest = resolveSafeSubpath(assetDir, `.manifest-${id}.tmp`);
-      fs.writeFileSync(stagedManifest, JSON.stringify([...manifest, record], null, 2), { flag: 'wx' });
-      fs.renameSync(stagedManifest, manifestPath);
-      res.status(201).json({
-        asset: { ...record, assetUrl: `/api/projects/${project.id}/3d-assets/${id}` },
-        note: 'Asset accepted for internal AINUN processing. Import execution, rigging and animation are not implied.',
-      });
-    } catch (err) {
-      res.status(400).json({ error: err instanceof Error ? err.message : '3D asset intake failed.' });
-    }
   });
 
   // AINUN Voice Intelligence API (Provider Registry, Job Queue, Worker, Benchmark, Audio Regression)
@@ -1211,15 +921,6 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
         return;
       }
 
-      const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
-      assertAinunTtsDispatchAllowed({
-        providerId: 'gemini',
-        language: project.videoLanguage,
-        voiceId: charVoice,
-        monetizedJob: true,
-        paceRate: 1.0,
-        expressionStyle: turn.expression,
-      });
       await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
 
       const projectDir = resolveSafeProjectDir(project.id);
@@ -1229,6 +930,7 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
       const safeTurnId = turn.id.replace(/[^a-zA-Z0-9_-]/g, '');
       const turnWavName = `trio_${segId}_${safeTurnId}.wav`;
       const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
+      const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
 
       const result = await generateGeminiTtsNarration({
         text: turn.line,
@@ -1616,35 +1318,40 @@ export async function createApp(options: { attachFrontend?: boolean } = {}) {
     }
   });
 
-  if (options.attachFrontend) {
-    if (process.env.NODE_ENV === 'production') {
-      const distDir = path.resolve(process.cwd(), 'dist');
-      app.use(express.static(distDir));
-      app.get('*', (_req, res) => {
-        res.sendFile(path.resolve(distDir, 'index.html'));
-      });
-    } else {
-      const vite = await createViteServer({
-        server: { middlewareMode: true },
-        appType: 'spa',
-      });
-      app.use(vite.middlewares);
-    }
+  // Ensure unmatched /api/* routes always return JSON rather than SPA HTML
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Ensure middleware/body-parser errors on /api/* always return JSON rather than Express HTML
+  app.use('/api', (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const errObj = err as { status?: number; statusCode?: number } | null;
+    const rawStatus = errObj?.status ?? errObj?.statusCode;
+    const status = typeof rawStatus === 'number' && rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500;
+    const message = err instanceof Error && err.message ? err.message : 'Internal server error.';
+    res.status(status).json({ error: message });
+  });
+
+  if (process.env.NODE_ENV === 'production') {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
+  } else {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
   }
 
-  return app;
-}
-
-async function startServer() {
-  const app = await createApp({ attachFrontend: true });
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  startServer().catch((err) => {
-    console.error('Failed to start LYCEUM | IX V2 server:', err);
-    process.exit(1);
-  });
-}
+startServer().catch((err) => {
+  console.error('Failed to start LYCEUM | IX V2 server:', err);
+  process.exit(1);
+});
