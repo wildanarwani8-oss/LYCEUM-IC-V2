@@ -48,11 +48,63 @@ const JOB_LEASE_MS = 5 * 60_000;
 const MAX_JOBS = 500;
 const MAX_TEXT_LENGTH = 12_000;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isValidTimestamp(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+function validateState(value: unknown): OrchestrationState {
+  if (!isRecord(value) || !Array.isArray(value.nodes) || !Array.isArray(value.jobs)) {
+    throw new Error('Voice orchestration state is malformed; refusing to replace it.');
+  }
+  const validNodes = value.nodes.every((node) => isRecord(node)
+    && typeof node.id === 'string' && node.id.length > 0
+    && typeof node.name === 'string'
+    && Array.isArray(node.capabilities) && node.capabilities.every((item) => typeof item === 'string')
+    && Number.isInteger(node.maxConcurrency) && Number(node.maxConcurrency) >= 1
+    && Number.isInteger(node.activeJobs) && Number(node.activeJobs) >= 0
+    && isValidTimestamp(node.lastSeenAt)
+    && (node.status === 'online' || node.status === 'stale'));
+  const validJobs = value.jobs.every((job) => {
+    if (!isRecord(job)
+      || typeof job.id !== 'string' || !job.id
+      || job.kind !== 'benchmark'
+      || typeof job.providerId !== 'string'
+      || typeof job.text !== 'string'
+      || !['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'].includes(String(job.language))
+      || !(typeof job.voiceId === 'string' || job.voiceId === null)
+      || !Number.isFinite(job.paceRate)
+      || typeof job.expressionStyle !== 'string'
+      || !['queued', 'running', 'completed', 'failed'].includes(String(job.status))
+      || !(typeof job.assignedNodeId === 'string' || job.assignedNodeId === null)
+      || !isValidTimestamp(job.createdAt) || !isValidTimestamp(job.updatedAt)
+      || !(job.leaseExpiresAt === null || isValidTimestamp(job.leaseExpiresAt))
+      || !(job.leaseToken === undefined || job.leaseToken === null
+        || (typeof job.leaseToken === 'string' && /^[a-f0-9]{64}$/i.test(job.leaseToken)))
+      || !(job.leaseEpoch === undefined || (Number.isInteger(job.leaseEpoch) && Number(job.leaseEpoch) >= 0))
+      || !(job.result === null || isRecord(job.result))
+      || !(job.error === null || typeof job.error === 'string')) return false;
+    if (job.status === 'running') {
+      return typeof job.leaseExpiresAt === 'string'
+        && isValidTimestamp(job.leaseExpiresAt)
+        && typeof job.leaseToken === 'string'
+        && Number.isInteger(job.leaseEpoch)
+        && typeof job.assignedNodeId === 'string';
+    }
+    return true;
+  });
+  if (!validNodes || !validJobs) {
+    throw new Error('Voice orchestration state contains an invalid node/job record; refusing to process it.');
+  }
+  return { nodes: value.nodes as VoiceNode[], jobs: value.jobs as DistributedVoiceJob[] };
+}
+
 function readState(): OrchestrationState {
   try {
-    const value = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<OrchestrationState>;
-    if (!Array.isArray(value.nodes) || !Array.isArray(value.jobs)) throw new Error('Voice orchestration state is malformed; refusing to replace it.');
-    return { nodes: value.nodes, jobs: value.jobs };
+    return validateState(JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { nodes: [], jobs: [] };
     throw error;
@@ -107,7 +159,12 @@ function refreshState(state: OrchestrationState): OrchestrationState {
     node.status = now - Date.parse(node.lastSeenAt) <= HEARTBEAT_STALE_MS ? 'online' : 'stale';
   }
   for (const job of state.jobs) {
-    if (job.status === 'running' && job.leaseExpiresAt && Date.parse(job.leaseExpiresAt) <= now) {
+    if (job.status === 'running') {
+      const expiry = job.leaseExpiresAt ? Date.parse(job.leaseExpiresAt) : Number.NaN;
+      if (!Number.isFinite(expiry)) {
+        throw new Error(`Running voice job ${job.id} has an invalid lease expiry; refusing to process it.`);
+      }
+      if (expiry > now) continue;
       job.status = 'queued';
       job.assignedNodeId = null;
       job.leaseExpiresAt = null;
