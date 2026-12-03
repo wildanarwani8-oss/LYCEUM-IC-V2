@@ -5,31 +5,31 @@
   "assets": {
     "source_psd": {
       "path": "pak-guru-aidan-provisional-24-layer-master.psd",
-      "sha256": "13da3c745c95b1dbde3f4f40525ac7588ad73ab20b45482a0f0dd401f97ea75d"
+      "sha256": "66f95c2db7e9bd2d71669811d641d7eccccb0afa66ae6cfa773eac6d4ea05fbd"
     },
     "psd_binary_validation": {
       "path": "evidence/provisional-2026-12-02/psd-binary-validation.json",
-      "sha256": "9e82c22a046d42999787476e2a3660441049abcdaf820e612b3bdc03800150c6"
+      "sha256": "648dd5a1741a3ee6b75a4cbb6557d6760e18de391e50b7b59939a10b6b357d23"
     },
     "png_pack_validation": {
       "path": "evidence/provisional-2026-12-02/png-pack-validation.json",
-      "sha256": "a384f0a37a0eff19559b15b4f95dc6d8f4b1183bec02067d143c18c64eb2e211"
+      "sha256": "7ead28957ea5d5dd6cb4dfeca0c211bc4f614a24ff6808a5fdf1cbf579a88384"
     },
     "png_layers": [
       {
         "layer_id": "leg-left",
         "path": "leg-left.png",
-        "sha256": "b244c44fe1b9c02c87f6ec439aa98c91d2153676c683eacbd2d9219d13e1a53b"
+        "sha256": "e54def32626033d2dcc55afed03b695c849b9762f7114d5e3a68b8926c811f2d"
       },
       {
         "layer_id": "leg-right",
         "path": "leg-right.png",
-        "sha256": "6bd0da05902a87284134026893aadbc003eb38a6f190b7b14fc4b6e8575e4033"
+        "sha256": "4801b4547663391603f4d3a606f9268c169d480f0b2ed60370241a0139dfbb3a"
       },
       {
         "layer_id": "torso",
         "path": "torso.png",
-        "sha256": "983e78ab9524f8ecdeba6044b6315a9eee92710243d96bbacfdf64e180d1a11f"
+        "sha256": "2fc86d1df1aabe05bf4168efca7390b25abf5a6593257a4e21d657ee27e12d8a"
       },
       {
         "layer_id": "shirt",
@@ -44,27 +44,27 @@
       {
         "layer_id": "jacket-back",
         "path": "jacket-back.png",
-        "sha256": "8899727124a6bbe0448aad02c4b362c6ce6979cc0496604cdcfaf9ae5de0a848"
+        "sha256": "d52eddd9e0edabb674d33fbd57a97118f153de347c56fbe26a4b7b3505ceff41"
       },
       {
         "layer_id": "arm-left-upper",
         "path": "arm-left-upper.png",
-        "sha256": "0a49b8a8de67296ba94631d63718b3f2faef629eecc94a33eec60c7b73d54b5f"
+        "sha256": "9bfcaf7306c6ef6e17aa70d9855936765f5f371816804fb5c25973f985e13446"
       },
       {
         "layer_id": "arm-right-upper",
         "path": "arm-right-upper.png",
-        "sha256": "e993f8a656294f1f1184928150858a97fe6ed8b0070997be41a86f80d9add0dc"
+        "sha256": "437d57c8a0df1b44e9b3e184481f00ca26f00c922dad9cc80e76ec3380f756ba"
       },
       {
         "layer_id": "arm-left-fore",
         "path": "arm-left-fore.png",
-        "sha256": "804e5f01bf1bf69f646e4b3b5f697b5601546721397cc83b48c494d875c280a1"
+        "sha256": "8c164de24ed80c19731dfeda4cf466c1227dcd867850a6cbe4b67824e957d5fc"
       },
       {
         "layer_id": "arm-right-fore",
         "path": "arm-right-fore.png",
-        "sha256": "3d2797bc71340280f55951f3e53bdc040cb9ef4c3ca967f7b5acebf18c64009f"
+        "sha256": "eed945045f38e1833fdb4d17dc3f524fac97ebc8e20eeb5e0290bee8f5e6fc63"
       },
       {
         "layer_id": "hand-left",
@@ -94,12 +94,12 @@
       {
         "layer_id": "neck",
         "path": "neck.png",
-        "sha256": "da91462342d3b86488a8745a00d55e500db56f0357b05651cdfee24f663d8ced"
+        "sha256": "289c477644ce56623f27ef4f7c6b743328fead381863cd2b9b09badd02b4927e"
       },
       {
         "layer_id": "head-base",
         "path": "head-base.png",
-        "sha256": "8b1976e9a1610faa44dd641c54b7341a3f6cc9788c8a11a554c3a52d1456f9da"
+        "sha256": "79e7403b0905916824f452e44692465bbabf181016a13f5586a5270f62a2c513"
       },
       {
         "layer_id": "hair",
@@ -140,7 +140,7 @@
   },
   "review": {
     "reviewer": "Manus automated provisional authoring QC",
-    "reviewed_at": "2026-12-03T00:04:16.886015+00:00",
+    "reviewed_at": "2026-12-03T00:59:01.522973+00:00",
     "editor": "pytoshop",
     "editor_version": "0.3.0",
     "measurement_tool": "PIL normalized authoring landmark overlay",
@@ -152,7 +152,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 450,
             "y": 770
@@ -165,7 +165,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 450,
             "y": 770
@@ -185,7 +185,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -195,7 +195,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 450,
             "y": 300
@@ -208,7 +208,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 450,
             "y": 300
@@ -228,7 +228,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -238,7 +238,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 330,
             "y": 335
@@ -251,7 +251,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 330,
             "y": 335
@@ -271,7 +271,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -281,7 +281,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 292,
             "y": 555
@@ -294,7 +294,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 292,
             "y": 555
@@ -314,7 +314,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -324,7 +324,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 275,
             "y": 805
@@ -337,7 +337,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 275,
             "y": 805
@@ -357,7 +357,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -367,7 +367,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 570,
             "y": 335
@@ -380,7 +380,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 570,
             "y": 335
@@ -400,7 +400,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -410,7 +410,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 608,
             "y": 555
@@ -423,7 +423,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 608,
             "y": 555
@@ -443,7 +443,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }
@@ -453,7 +453,7 @@
       "measurements": [
         {
           "measurer_id": "manus-landmark-pass-1",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 625,
             "y": 805
@@ -466,7 +466,7 @@
         },
         {
           "measurer_id": "manus-landmark-pass-2",
-          "measured_at": "2026-12-03T00:04:16.886015+00:00",
+          "measured_at": "2026-12-03T00:59:01.522973+00:00",
           "coordinate_px": {
             "x": 625,
             "y": 805
@@ -486,7 +486,7 @@
         "status": "pass",
         "evidence": {
           "path": "evidence/provisional-2026-12-02/checkerboard-dark.png",
-          "sha256": "db56a63ce72dc864d5ed6646e76a79214100100398f1253190193c5b25380f49",
+          "sha256": "633a3a43c73556c6d8ac8942aa3a41556e280005c17edad43a95136fdcef1dc6",
           "description": "Static joint continuity smoke evidence on dark background; automated rotation ranges remain provisional."
         }
       }

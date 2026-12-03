@@ -30,6 +30,8 @@ def ellipse(box):
     m=Image.new('L',(W,H)); ImageDraw.Draw(m).ellipse(box,fill=255); return m
 def rect(box):
     m=Image.new('L',(W,H)); ImageDraw.Draw(m).rectangle(box,fill=255); return m
+def rounded_rect(box, radius):
+    m=Image.new('L',(W,H)); ImageDraw.Draw(m).rounded_rectangle(box,radius=radius,fill=255); return m
 def union(*ms):
     o=Image.new('L',(W,H));
     for m in ms:o=ImageChops.lighter(o,m)
@@ -37,6 +39,9 @@ def union(*ms):
 def dilate(m, px=4):
     size=px*2+1
     return m.filter(ImageFilter.MaxFilter(size if size%2 else size+1))
+def smooth_dilate(m, px=5):
+    # Expand beneath joins, then soften the square MaxFilter footprint.
+    return dilate(m,px).filter(ImageFilter.GaussianBlur(1.2))
 def subtract(a,b): return ImageChops.subtract(a,b)
 
 def make_masks():
@@ -46,7 +51,7 @@ def make_masks():
     torso=poly([(350,300),(550,300),(610,820),(290,820)])
     shirt=poly([(430,285),(470,285),(520,455),(380,455)])
     vest=poly([(405,390),(495,390),(530,760),(370,760)])
-    jacket=poly([(300,300),(600,300),(650,840),(250,840)])
+    jacket=poly([(300,315),(355,280),(545,280),(600,315),(650,840),(250,840)])
     al_u=poly([(260,315),(370,330),(370,560),(255,620)])
     ar_u=poly([(530,315),(640,330),(645,620),(530,560)])
     al_f=poly([(245,520),(350,520),(330,790),(230,825)])
@@ -56,7 +61,7 @@ def make_masks():
     hand_l_open=poly([(210,790),(280,770),(335,810),(322,850),(285,835),(305,900),(282,920),(255,855),(245,920),(220,915),(230,850)])
     hand_r_open=poly([(565,800),(620,770),(690,800),(680,850),(650,835),(670,910),(645,925),(620,855),(600,915),(575,905),(590,845)])
     hand_r_point=union(hand_r,poly([(575,800),(620,785),(650,800),(710,755),(726,775),(655,830),(705,850),(690,875),(635,850),(600,885)]))
-    neck=rect((430,245,470,345))
+    neck=rounded_rect((422,240,478,355),22)
     head=ellipse((360,55,540,300))
     hair=poly([(350,160),(360,75),(410,35),(500,50),(555,120),(535,165),(500,105),(420,100),(380,170)])
     brows=poly([(390,160),(445,155),(445,175),(390,180)])
@@ -115,7 +120,7 @@ def main():
         # Use source pixels only where the authored part mask intersects the character;
         # dilated overlap and region-specific masks keep layers independently usable.
         if name in ('torso','jacket-back','arm-left-upper','arm-right-upper','arm-left-fore','arm-right-fore','leg-left','leg-right','neck','head-base'):
-            m=dilate(m,5)
+            m=smooth_dilate(m,5)
         a=ImageChops.multiply(alpha,m)
         # For hand variants, preserve hand coloration but use an authored silhouette transform.
         if name in ('hand-left-open','hand-right-open','hand-right-point'):

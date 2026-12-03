@@ -8,9 +8,9 @@
   "pivotAcceptance": {
     "schemaVersion": 1,
     "status": "accepted",
-    "reportSha256": "1e918567fe5fbe93ef51127f61dd04fed02831bcf6fd54a2943dc203c4b505ca",
-    "sourcePsdSha256": "13da3c745c95b1dbde3f4f40525ac7588ad73ab20b45482a0f0dd401f97ea75d",
-    "acceptedAt": "2026-12-03T00:04:16.886015+00:00",
+    "reportSha256": "21d1f779bc8c05a4e935db67b0c922f7ac46481ae3623b4c84e7f35a2693e5af",
+    "sourcePsdSha256": "66f95c2db7e9bd2d71669811d641d7eccccb0afa66ae6cfa773eac6d4ea05fbd",
+    "acceptedAt": "2026-12-03T00:59:01.522973+00:00",
     "reviewer": "Manus automated provisional authoring QC",
     "rootPivotJoint": "hip",
     "acceptedJoints": {

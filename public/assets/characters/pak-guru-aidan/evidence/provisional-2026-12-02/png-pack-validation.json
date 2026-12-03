@@ -4,15 +4,15 @@
   "files": [
     {
       "file": "leg-left.png",
-      "sha256": "b244c44fe1b9c02c87f6ec439aa98c91d2153676c683eacbd2d9219d13e1a53b"
+      "sha256": "e54def32626033d2dcc55afed03b695c849b9762f7114d5e3a68b8926c811f2d"
     },
     {
       "file": "leg-right.png",
-      "sha256": "6bd0da05902a87284134026893aadbc003eb38a6f190b7b14fc4b6e8575e4033"
+      "sha256": "4801b4547663391603f4d3a606f9268c169d480f0b2ed60370241a0139dfbb3a"
     },
     {
       "file": "torso.png",
-      "sha256": "983e78ab9524f8ecdeba6044b6315a9eee92710243d96bbacfdf64e180d1a11f"
+      "sha256": "2fc86d1df1aabe05bf4168efca7390b25abf5a6593257a4e21d657ee27e12d8a"
     },
     {
       "file": "shirt.png",
@@ -24,23 +24,23 @@
     },
     {
       "file": "jacket-back.png",
-      "sha256": "8899727124a6bbe0448aad02c4b362c6ce6979cc0496604cdcfaf9ae5de0a848"
+      "sha256": "d52eddd9e0edabb674d33fbd57a97118f153de347c56fbe26a4b7b3505ceff41"
     },
     {
       "file": "arm-left-upper.png",
-      "sha256": "0a49b8a8de67296ba94631d63718b3f2faef629eecc94a33eec60c7b73d54b5f"
+      "sha256": "9bfcaf7306c6ef6e17aa70d9855936765f5f371816804fb5c25973f985e13446"
     },
     {
       "file": "arm-right-upper.png",
-      "sha256": "e993f8a656294f1f1184928150858a97fe6ed8b0070997be41a86f80d9add0dc"
+      "sha256": "437d57c8a0df1b44e9b3e184481f00ca26f00c922dad9cc80e76ec3380f756ba"
     },
     {
       "file": "arm-left-fore.png",
-      "sha256": "804e5f01bf1bf69f646e4b3b5f697b5601546721397cc83b48c494d875c280a1"
+      "sha256": "8c164de24ed80c19731dfeda4cf466c1227dcd867850a6cbe4b67824e957d5fc"
     },
     {
       "file": "arm-right-fore.png",
-      "sha256": "3d2797bc71340280f55951f3e53bdc040cb9ef4c3ca967f7b5acebf18c64009f"
+      "sha256": "eed945045f38e1833fdb4d17dc3f524fac97ebc8e20eeb5e0290bee8f5e6fc63"
     },
     {
       "file": "hand-left.png",
@@ -64,11 +64,11 @@
     },
     {
       "file": "neck.png",
-      "sha256": "da91462342d3b86488a8745a00d55e500db56f0357b05651cdfee24f663d8ced"
+      "sha256": "289c477644ce56623f27ef4f7c6b743328fead381863cd2b9b09badd02b4927e"
     },
     {
       "file": "head-base.png",
-      "sha256": "8b1976e9a1610faa44dd641c54b7341a3f6cc9788c8a11a554c3a52d1456f9da"
+      "sha256": "79e7403b0905916824f452e44692465bbabf181016a13f5586a5270f62a2c513"
     },
     {
       "file": "hair.png",
