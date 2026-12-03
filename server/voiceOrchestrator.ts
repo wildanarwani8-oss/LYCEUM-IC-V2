@@ -64,8 +64,8 @@ function validateState(value: unknown): OrchestrationState {
     && typeof node.id === 'string' && node.id.length > 0
     && typeof node.name === 'string'
     && Array.isArray(node.capabilities) && node.capabilities.every((item) => typeof item === 'string')
-    && Number.isInteger(node.maxConcurrency) && Number(node.maxConcurrency) >= 1
-    && Number.isInteger(node.activeJobs) && Number(node.activeJobs) >= 0
+    && typeof node.maxConcurrency === 'number' && Number.isInteger(node.maxConcurrency) && node.maxConcurrency >= 1
+    && typeof node.activeJobs === 'number' && Number.isInteger(node.activeJobs) && node.activeJobs >= 0
     && isValidTimestamp(node.lastSeenAt)
     && (node.status === 'online' || node.status === 'stale'));
   const validJobs = value.jobs.every((job) => {
@@ -76,7 +76,7 @@ function validateState(value: unknown): OrchestrationState {
       || typeof job.text !== 'string'
       || !['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'].includes(String(job.language))
       || !(typeof job.voiceId === 'string' || job.voiceId === null)
-      || !Number.isFinite(job.paceRate)
+      || typeof job.paceRate !== 'number' || !Number.isFinite(job.paceRate)
       || typeof job.expressionStyle !== 'string'
       || !['queued', 'running', 'completed', 'failed'].includes(String(job.status))
       || !(typeof job.assignedNodeId === 'string' || job.assignedNodeId === null)
@@ -84,14 +84,14 @@ function validateState(value: unknown): OrchestrationState {
       || !(job.leaseExpiresAt === null || isValidTimestamp(job.leaseExpiresAt))
       || !(job.leaseToken === undefined || job.leaseToken === null
         || (typeof job.leaseToken === 'string' && /^[a-f0-9]{64}$/i.test(job.leaseToken)))
-      || !(job.leaseEpoch === undefined || (Number.isInteger(job.leaseEpoch) && Number(job.leaseEpoch) >= 0))
+      || !(job.leaseEpoch === undefined || (typeof job.leaseEpoch === 'number' && Number.isInteger(job.leaseEpoch) && job.leaseEpoch >= 0))
       || !(job.result === null || isRecord(job.result))
       || !(job.error === null || typeof job.error === 'string')) return false;
     if (job.status === 'running') {
       return typeof job.leaseExpiresAt === 'string'
         && isValidTimestamp(job.leaseExpiresAt)
         && typeof job.leaseToken === 'string'
-        && Number.isInteger(job.leaseEpoch)
+        && typeof job.leaseEpoch === 'number' && Number.isInteger(job.leaseEpoch)
         && typeof job.assignedNodeId === 'string';
     }
     return true;
