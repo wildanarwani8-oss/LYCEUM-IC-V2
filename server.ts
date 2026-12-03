@@ -1193,6 +1193,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const safeTurnId = turn.id.replace(/[^a-zA-Z0-9_-]/g, '');
       const turnWavName = `trio_${segId}_${safeTurnId}.wav`;
       const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
+      const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
       assertAinunTtsDispatchAllowed({
         providerId: 'gemini',
         language: project.videoLanguage,
@@ -1201,7 +1202,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         paceRate: 1.0,
         expressionStyle: turn.expression,
       });
-      const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
 
       const result = await generateGeminiTtsNarration({
         text: turn.line,
