@@ -103,12 +103,17 @@ try {
 
   // Integration: an asset-stage fsync failure must not publish an asset or add it to the manifest.
   const assetStageOriginalFsync = fs.fsyncSync;
+  let assetStageFsyncCalls = 0;
   Object.defineProperty(fs, 'fsyncSync', {
     configurable: true,
-    value: () => {
-      const failure = new Error('injected staged asset fsync failure') as NodeJS.ErrnoException;
-      failure.code = 'EIO';
-      throw failure;
+    value: (descriptor: number) => {
+      assetStageFsyncCalls += 1;
+      if (assetStageFsyncCalls === 2) {
+        const failure = new Error('injected staged asset fsync failure') as NodeJS.ErrnoException;
+        failure.code = 'EIO';
+        throw failure;
+      }
+      return assetStageOriginalFsync(descriptor);
     },
   });
   let stagedAssetFailure: Response;
@@ -134,7 +139,7 @@ try {
     configurable: true,
     value: (descriptor: number) => {
       durabilityFsyncCalls += 1;
-      if (durabilityFsyncCalls === 4) {
+      if (durabilityFsyncCalls === 5) {
         const failure = new Error('injected manifest directory fsync failure') as NodeJS.ErrnoException;
         failure.code = 'EIO';
         throw failure;
