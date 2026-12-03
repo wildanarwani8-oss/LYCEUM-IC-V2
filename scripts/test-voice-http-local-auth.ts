@@ -89,6 +89,16 @@ try {
   assert.equal(readAsset.status, 200, 'project owner can read an uploaded 3D asset');
   assert.deepEqual(Buffer.from(await readAsset.arrayBuffer()), validGlb);
 
+  const parallelUploads = await Promise.all(['parallel-a.glb', 'parallel-b.glb'].map((filename) => fetch(projectAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ filename, dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+  })));
+  assert.deepEqual(parallelUploads.map((response) => response.status), [201, 201],
+    'concurrent project asset uploads should both commit successfully');
+  const manifestResponse = await fetch(projectAssetUrl, { headers: { cookie } });
+  const manifestBody = await manifestResponse.json() as { assets: Array<{ originalFilename: string }> };
+  assert.equal(manifestBody.assets.length, 3, 'atomic manifest update must retain concurrent uploads and the original asset');
+
   const benchmarks = await fetch(base + '/api/ainun/voice/benchmarks', {
     headers: { cookie },
   });
@@ -200,6 +210,10 @@ try {
     method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'd'.repeat(64) }),
   });
   assert.equal(rightfulRenewal.status, 200, 'the credential owner can renew its own synthetic lease fixture');
+  const staleTokenRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
+    method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'e'.repeat(64) }),
+  });
+  assert.equal(staleTokenRenewal.status, 409, 'a stale fencing token cannot renew a job lease');
 
   const completeFixture = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/complete`, {
     method: 'POST', headers: workerHeaders,
