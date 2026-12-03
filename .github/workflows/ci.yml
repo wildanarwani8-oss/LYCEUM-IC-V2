@@ -37,6 +37,8 @@ jobs:
         run: bun run test:auth
       - name: System reliability audit probes
         run: bun run test:system-reliability-audit
+      - name: Project storage integrity runtime tests
+        run: bun run test:project-storage-integrity
       - name: Voice audio analysis regression tests
         run: bun run test:audio
       - name: Voice orchestration worker regression tests
