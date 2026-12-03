@@ -66,6 +66,12 @@ try {
   const admin = { userId: 'proxy-admin-001', email: 'proxy-admin@example.test', name: 'Proxy Admin', role: 'admin' as const };
   const member = { userId: 'proxy-member-001', email: 'proxy-member@example.test', name: 'Proxy Member', role: 'member' as const };
 
+  const malformedUnauthenticated = await fetch(base + '/api/projects', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{not-json',
+  });
+  assert.equal(malformedUnauthenticated.status, 401,
+    'unauthenticated API requests must be rejected before JSON decoding');
+
   const anonymous = await fetch(base + '/api/projects');
   assert.equal(anonymous.status, 401, 'production API must reject requests without a signed proxy identity');
   const forged = await fetch(base + '/api/projects', { headers: identityHeaders('GET', '/api/projects', admin, { mutateSignature: true }) });
@@ -88,7 +94,7 @@ try {
 
   const body = JSON.stringify({ title: 'Body-bound fixture' });
   const signedBodyHeaders = identityHeaders('POST', createRoute, admin, { body });
-  const changedBody = await fetch(base + createRoute, {
+  const changedBody = await fetch(base + '/api/projects', {
     method: 'POST', headers: { ...signedBodyHeaders, origin: base, 'content-type': 'application/json' },
     body: JSON.stringify({ title: 'Tampered body' }),
   });
