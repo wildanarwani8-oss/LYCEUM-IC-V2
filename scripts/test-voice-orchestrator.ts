@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 
 const originalCwd = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-voice-orchestrator-'));
@@ -21,6 +22,35 @@ function makeWav(): Buffer {
 try {
   const orchestrator = await import('../server/voiceOrchestrator.ts');
   const statePath = path.join(temporaryRoot, 'storage', 'voice-orchestration.json');
+  // Cross-process lock regression: two writers must serialize read/modify/write.
+  const { atomicWriteFile, withFileLock } = await import('../server/fileLock.ts');
+  const counterPath = path.join(temporaryRoot, 'storage', 'lock-counter.json');
+  atomicWriteFile(counterPath, JSON.stringify({ count: 0 }));
+  const lockModuleUrl = new URL('../server/fileLock.ts', import.meta.url).href;
+  const childSource = `import fs from 'node:fs';
+    import { withFileLock, atomicWriteFile } from '${lockModuleUrl}';
+    const file = ${JSON.stringify(counterPath)};
+    withFileLock(file, () => {
+      const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 120);
+      atomicWriteFile(file, JSON.stringify({ count: current.count + 1 }));
+    });`;
+  const runLockWriter = () => new Promise<void>((resolve, reject) => {
+    const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', childSource], {
+      cwd: originalCwd, stdio: 'ignore',
+    });
+    child.once('error', reject);
+    child.once('exit', (code) => code === 0 ? resolve() : reject(new Error(`Lock writer exited ${code}`)));
+  });
+  await Promise.all([runLockWriter(), runLockWriter()]);
+  assert.equal(JSON.parse(fs.readFileSync(counterPath, 'utf8')).count, 2,
+    'cross-process lock must prevent lost updates');
+  const heldLock = `${counterPath}.lock`;
+  fs.writeFileSync(heldLock, 'test-owner');
+  assert.throws(() => withFileLock(counterPath, () => undefined, 30), /Timed out waiting for storage lock/,
+    'lock contention must fail closed rather than write without a lock');
+  fs.unlinkSync(heldLock);
+
 
   assert.throws(
     () => orchestrator.createDistributedBenchmarkJob({ providerId: 'gemini-tts', text: 'Uji suara.' }),
