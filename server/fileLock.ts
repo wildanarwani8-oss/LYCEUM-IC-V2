@@ -44,11 +44,24 @@ export function withFileLock<T>(resourcePath: string, operation: () => T, timeou
   }
 }
 
-/** Durable same-directory replace with a unique staging name. */
+export class AtomicWriteError extends Error {
+  readonly committed: boolean;
+  readonly cause: unknown;
+
+  constructor(message: string, committed: boolean, cause: unknown) {
+    super(message);
+    this.name = 'AtomicWriteError';
+    this.committed = committed;
+    this.cause = cause;
+  }
+}
+
+/** Same-directory atomic replace. Post-rename durability errors are marked committed. */
 export function atomicWriteFile(targetPath: string, content: string | Buffer, mode = 0o600): void {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
   const temporaryPath = `${targetPath}.${process.pid}.${crypto.randomUUID()}.tmp`;
   let descriptor: number | undefined;
+  let committed = false;
   try {
     descriptor = fs.openSync(temporaryPath, 'wx', mode);
     fs.writeFileSync(descriptor, content);
@@ -56,18 +69,26 @@ export function atomicWriteFile(targetPath: string, content: string | Buffer, mo
     fs.closeSync(descriptor);
     descriptor = undefined;
     fs.renameSync(temporaryPath, targetPath);
+    committed = true;
     try {
       const directory = fs.openSync(path.dirname(targetPath), 'r');
       try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if (!['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EBADF', 'EPERM'].includes(code ?? '')) throw error;
+      if (!['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EBADF', 'EPERM'].includes(code ?? '')) {
+        throw new AtomicWriteError('Atomic replacement committed, but directory durability could not be confirmed.', true, error);
+      }
     }
   } catch (error) {
     if (descriptor !== undefined) {
       try { fs.closeSync(descriptor); } catch { /* best effort */ }
     }
-    try { fs.unlinkSync(temporaryPath); } catch { /* best effort */ }
-    throw error;
+    if (!committed) {
+      try { fs.unlinkSync(temporaryPath); } catch { /* best effort */ }
+      if (error instanceof AtomicWriteError) throw error;
+      throw new AtomicWriteError('Atomic replacement failed before commit.', false, error);
+    }
+    if (error instanceof AtomicWriteError) throw error;
+    throw new AtomicWriteError('Atomic replacement committed, but a post-commit operation failed.', true, error);
   }
 }
