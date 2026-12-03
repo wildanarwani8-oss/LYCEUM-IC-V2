@@ -482,21 +482,19 @@ export function listProjects(): VideoProject[] {
   if (projectDirectories.length > 0) {
     return readProjectsFromDirectory(PROJECTS_DIR);
   }
-  const projects: VideoProject[] = [];
-    const starter = buildInitialProject({
-      id: 'proj-liyceum-demo-01',
-      title: 'Mengenal Sistem Peredaran Darah Manusia',
-      subject: 'Sistem Peredaran Darah & Organ Jantung Manusia',
-      gradeLevel: 'SD Kelas V',
-      aspectRatio: '9:16',
-      videoLanguage: 'id',
-      subtitleLanguage: 'id',
-      pilotPreset: true,
-    });
-    saveProject(starter);
-    return [starter];
-  }
-  return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+  const starter = buildInitialProject({
+    id: 'proj-liyceum-demo-01',
+    title: 'Mengenal Sistem Peredaran Darah Manusia',
+    subject: 'Sistem Peredaran Darah & Organ Jantung Manusia',
+    gradeLevel: 'SD Kelas V',
+    aspectRatio: '9:16',
+    videoLanguage: 'id',
+    subtitleLanguage: 'id',
+    pilotPreset: true,
+  });
+  saveProject(starter);
+  return [starter];
 }
 
 export function getProject(projectId: string): VideoProject | null {
