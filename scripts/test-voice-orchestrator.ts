@@ -226,7 +226,11 @@ try {
   };
   state.jobs.push(reclaimFixture);
   fs.writeFileSync(statePath, JSON.stringify(state));
-  const firstClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01');
+  const offlineApprovedGate = () => ({
+    allowed: true, decision: 'ALLOW' as const, canonicalProviderId: 'kokoro-tts',
+    reasonCodes: ['offline-lease-fixture'], runtimeReady: false,
+  });
+  const firstClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01', offlineApprovedGate);
   assert.equal(firstClaim?.id, reclaimFixture.id, 'approved fixture should be claimed by the registered node');
   assert.equal(firstClaim?.leaseEpoch, 1);
   const firstToken = firstClaim!.leaseToken!;
@@ -234,7 +238,7 @@ try {
   const expiredJob = expiredState.jobs.find((job: Record<string, unknown>) => job.id === reclaimFixture.id)!;
   expiredJob.leaseExpiresAt = new Date(Date.now() - 1_000).toISOString();
   fs.writeFileSync(statePath, JSON.stringify(expiredState));
-  const secondClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01');
+  const secondClaim = orchestrator.claimDistributedBenchmarkJob('node-local-01', offlineApprovedGate);
   assert.equal(secondClaim?.id, reclaimFixture.id, 'expired job should be re-queued and reclaimed by the same node');
   assert.equal(secondClaim?.leaseEpoch, 2, 'lease epoch must increase on every re-claim');
   assert.notEqual(secondClaim?.leaseToken, firstToken, 're-claim must issue a fresh fencing token');
