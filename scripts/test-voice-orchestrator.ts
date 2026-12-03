@@ -23,7 +23,35 @@ try {
   const orchestrator = await import('../server/voiceOrchestrator.ts');
   const statePath = path.join(temporaryRoot, 'storage', 'voice-orchestration.json');
   // Cross-process lock regression: two writers must serialize read/modify/write.
-  const { atomicWriteFile, withFileLock } = await import('../server/fileLock.ts');
+  const { AtomicWriteError, atomicWriteFile, withFileLock } = await import('../server/fileLock.ts');
+  const atomicCommitPath = path.join(temporaryRoot, 'storage', 'atomic-commit.json');
+  atomicWriteFile(atomicCommitPath, 'before');
+  const originalFsync = fs.fsyncSync;
+  let fsyncCalls = 0;
+  Object.defineProperty(fs, 'fsyncSync', {
+    configurable: true,
+    value: (descriptor: number) => {
+      fsyncCalls += 1;
+      if (fsyncCalls === 2) {
+        const failure = new Error('injected directory fsync failure') as NodeJS.ErrnoException;
+        failure.code = 'EIO';
+        throw failure;
+      }
+      return originalFsync(descriptor);
+    },
+  });
+  try {
+    assert.throws(
+      () => atomicWriteFile(atomicCommitPath, 'after'),
+      (error: unknown) => error instanceof AtomicWriteError && error.committed === true,
+      'directory fsync errors after rename must explicitly report that the replacement committed',
+    );
+    assert.equal(fs.readFileSync(atomicCommitPath, 'utf8'), 'after',
+      'post-rename durability failure must not roll back or misreport the committed target');
+  } finally {
+    Object.defineProperty(fs, 'fsyncSync', { configurable: true, value: originalFsync });
+  }
+
   const counterPath = path.join(temporaryRoot, 'storage', 'lock-counter.json');
   atomicWriteFile(counterPath, JSON.stringify({ count: 0 }));
   const lockModuleUrl = new URL('../server/fileLock.ts', import.meta.url).href;
@@ -121,6 +149,24 @@ try {
   };
   state.jobs.push(runningJob);
   fs.writeFileSync(statePath, JSON.stringify(state));
+  const malformedState = JSON.parse(fs.readFileSync(statePath, 'utf8')) as { jobs: Array<Record<string, unknown>> };
+  malformedState.jobs.find((job) => job.id === runningJob.id)!.leaseExpiresAt = 'not-a-date';
+  fs.writeFileSync(statePath, JSON.stringify(malformedState));
+  assert.throws(
+    () => orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01', 'a'.repeat(64)),
+    /invalid node\/job record/i,
+    'malformed lease expiry must fail closed instead of passing a NaN comparison',
+  );
+  assert.throws(
+    () => orchestrator.completeDistributedBenchmarkJob(runningJob.id, 'node-local-01', {
+      status: 'completed', result: { modelVersion: 'must-not-commit' },
+    }, 'a'.repeat(64)),
+    /invalid node\/job record/i,
+    'malformed lease expiry must prevent job completion',
+  );
+  const restoredState = JSON.parse(fs.readFileSync(statePath, 'utf8')) as { jobs: Array<Record<string, unknown>> };
+  restoredState.jobs.find((job) => job.id === runningJob.id)!.leaseExpiresAt = new Date(Date.now() + 60_000).toISOString();
+  fs.writeFileSync(statePath, JSON.stringify(restoredState));
   const renewed = orchestrator.renewDistributedBenchmarkJobLease(runningJob.id, 'node-local-01', 'a'.repeat(64));
   assert.equal(renewed.id, runningJob.id);
   assert.ok(renewed.leaseExpiresAt);
