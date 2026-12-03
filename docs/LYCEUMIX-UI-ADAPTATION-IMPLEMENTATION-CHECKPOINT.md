@@ -35,3 +35,22 @@ Date: 2026-12-04
 - No main-branch change, merge, deployment, paid tool, or provider activation.
 - PR #16 — Aidan and PR #24 — Backend were not modified.
 - Keep the branch unmerged pending visual review and explicit CEO approval.
+
+## Continuation update — 2026-12-04
+
+### Additional UI implementation
+- Added `src/components/classroom/ScriptStoryboardPanel.tsx`: read-only three-scene storyboard cards sourced directly from the existing project segments. Selecting a card changes the active segment through the existing state setter; no duplicate script state or API was introduced.
+- Added `src/components/trailer/TrailerWorkspace.tsx`: trailer workspace with existing per-segment MP4 preview URLs, render verification/stale status, scene navigation, and the existing TimelineOverview below it. No new render/export endpoint or simulated export action was introduced.
+- Integrated both components in `src/App.tsx`. The Trailer navigation now presents a preview stage plus existing timeline and render controls; the classroom now includes the storyboard panel after the existing segment editor.
+
+### Current verification
+- GitHub confirms the new component files exist on the feature branch and App.tsx contains both imports and integrations.
+- GitHub branch compare and PR metadata must be refreshed after the continuation commits before final sign-off.
+- Existing `.github/workflows/ci.yml` runs TypeScript validation, extensive regression checks, and production build. Its push branch allowlist does not include this UI feature branch; pull_request targets `main`. No workflow run or commit status was returned for the current UI commit when checked. Therefore build/typecheck and CI remain NOT VERIFIED.
+- Browser/mobile visual QA and interaction testing remain NOT VERIFIED.
+- Production Imperial Academy background asset remains NOT INTEGRATED; the classroom frame is still presentation-only.
+- Expression Drawer extraction remains outstanding; existing expression controls remain in TrioStudioControls.
+
+### Governance
+- Changes remain on `feat/lyceumix-ui-adaptation-2026-12-04`.
+- No main changes, merge, deployment, provider activation, or paid service.
