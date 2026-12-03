@@ -432,3 +432,39 @@ export function localAuthMiddleware(req: Request, res: Response, next: NextFunct
   req.authUser = user;
   next();
 }
+
+export function canAccessProject(user: AuthUser | undefined, projectId: string): boolean {
+  if (!localAuthEnabled) return true;
+  return Boolean(user && (user.role === 'admin' || getProjectOwnerId(projectId) === user.id));
+}
+
+export function requireProjectAccess(req: Request, res: Response, next: NextFunction): void {
+  if (!localAuthEnabled) {
+    next();
+    return;
+  }
+  const user = req.authUser;
+  if (!user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  if (canAccessProject(user, req.params.id)) {
+    next();
+    return;
+  }
+  res.status(404).json({ error: 'Project not found.' });
+}
+
+export function requireLocalRole(role: AuthRole) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!localAuthEnabled) {
+      next();
+      return;
+    }
+    if (req.authUser?.role !== role) {
+      res.status(403).json({ error: 'Administrator permission required.' });
+      return;
+    }
+    next();
+  };
+}
