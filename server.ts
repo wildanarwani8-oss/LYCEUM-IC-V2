@@ -91,7 +91,7 @@ import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } fr
 import { claimDistributedBenchmarkJob, completeDistributedBenchmarkJob, createDistributedBenchmarkJob, getVoiceOrchestrationStatus, heartbeatVoiceNode, renewDistributedBenchmarkJobLease } from './server/voiceOrchestrator.ts';
 import { getAinun3DCapabilityStatus } from './server/ainun3d/capability.ts';
 import { decodeAinun3DDataUrl } from './server/ainun3d/intake.ts';
-import { atomicWriteFile, withFileLock } from './server/fileLock.ts';
+import { AtomicWriteError, atomicWriteFile, withFileLock } from './server/fileLock.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
@@ -251,7 +251,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     });
   });
 
-  app.get('/api/ainun/voice/benchmarks', (_req, res) => {
+  app.get('/api/ainun/voice/benchmarks', requireLocalRole('admin'), (_req, res) => {
     // Benchmark labels and evaluator notes may contain project-specific information.
     if (!localAuthEnabled) {
       res.status(503).json({ error: 'Benchmark results are unavailable while authentication is disabled.' });
@@ -293,7 +293,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     }
   });
 
-  app.get('/api/ainun/voice/benchmarks/audio/:filename', (req, res) => {
+  app.get('/api/ainun/voice/benchmarks/audio/:filename', requireLocalRole('admin'), (req, res) => {
     // Audio contains benchmark output and must never become public merely because
     // local session auth is disabled (including the production default).
     if (!localAuthEnabled) {
@@ -847,9 +847,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       const storedFilename = `${id}.${decoded.format}`;
       const targetPath = resolveSafeSubpath(assetDir, storedFilename);
       const stagedPath = resolveSafeSubpath(assetDir, `.${id}.upload.tmp`);
-      fs.writeFileSync(stagedPath, decoded.bytes, { flag: 'wx' });
-      fs.renameSync(stagedPath, targetPath);
-
       const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
       const record = {
         id,
@@ -861,42 +858,51 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         sha256: crypto.createHash('sha256').update(decoded.bytes).digest('hex'),
         createdAt: new Date().toISOString(),
       };
-      try {
-        withFileLock(manifestPath, () => {
-          const manifest = fs.existsSync(manifestPath)
-            ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
-            : [];
-          if (!Array.isArray(manifest)) throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
-          const accountedAssets = new Map<string, number>();
-          for (const asset of manifest) {
-            if (!asset || typeof asset.storedFilename !== 'string'
-              || path.basename(asset.storedFilename) !== asset.storedFilename
-              || !Number.isFinite(Number(asset.sizeBytes)) || Number(asset.sizeBytes) < 0) {
-              throw new Error('3D asset manifest contains an invalid record; refusing quota calculation.');
-            }
-            accountedAssets.set(asset.storedFilename, Number(asset.sizeBytes));
+      withFileLock(manifestPath, () => {
+        const manifest = fs.existsSync(manifestPath)
+          ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
+          : [];
+        if (!Array.isArray(manifest)) throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
+        const accountedAssets = new Map<string, number>();
+        for (const asset of manifest) {
+          if (!asset || typeof asset.storedFilename !== 'string'
+            || path.basename(asset.storedFilename) !== asset.storedFilename
+            || !Number.isFinite(Number(asset.sizeBytes)) || Number(asset.sizeBytes) < 0) {
+            throw new Error('3D asset manifest contains an invalid record; refusing quota calculation.');
           }
-          // Count crash-leftover final/staging files too, so an unreferenced orphan cannot bypass quota.
-          for (const filenameOnDisk of fs.readdirSync(assetDir)) {
-            if (!/^(?:[a-f0-9-]{36}\.(?:glb|gltf|obj|fbx)|\.[a-f0-9-]{36}\.upload\.tmp)$/i.test(filenameOnDisk)) continue;
-            const filePath = resolveSafeSubpath(assetDir, filenameOnDisk);
-            const stats = fs.statSync(filePath);
-            if (!stats.isFile()) continue;
-            accountedAssets.set(filenameOnDisk, Math.max(accountedAssets.get(filenameOnDisk) ?? 0, stats.size));
-          }
-          const totalBytes = [...accountedAssets.values()].reduce((sum, size) => sum + size, 0);
-          if (accountedAssets.size >= MAX_3D_ASSETS_PER_PROJECT) {
-            throw new Error(`Project 3D asset count limit (${MAX_3D_ASSETS_PER_PROJECT}) reached.`);
-          }
-          if (totalBytes + decoded.bytes.byteLength > MAX_3D_PROJECT_ASSET_BYTES) {
-            throw new Error('Project 3D asset storage quota (500 MB) would be exceeded.');
-          }
+          accountedAssets.set(asset.storedFilename, Number(asset.sizeBytes));
+        }
+        // Include crash-leftover files, but the new upload is not staged/promoted until after this check.
+        for (const filenameOnDisk of fs.readdirSync(assetDir)) {
+          if (!/^(?:[a-f0-9-]{36}\\.(?:glb|gltf|obj|fbx)|\\.[a-f0-9-]{36}\\.upload\\.tmp)$/i.test(filenameOnDisk)) continue;
+          const filePath = resolveSafeSubpath(assetDir, filenameOnDisk);
+          const stats = fs.statSync(filePath);
+          if (!stats.isFile()) continue;
+          accountedAssets.set(filenameOnDisk, Math.max(accountedAssets.get(filenameOnDisk) ?? 0, stats.size));
+        }
+        const totalBytes = [...accountedAssets.values()].reduce((sum, size) => sum + size, 0);
+        if (accountedAssets.size + 1 > MAX_3D_ASSETS_PER_PROJECT) {
+          throw new Error(`Project 3D asset count limit (${MAX_3D_ASSETS_PER_PROJECT}) reached.`);
+        }
+        if (totalBytes + decoded.bytes.byteLength > MAX_3D_PROJECT_ASSET_BYTES) {
+          throw new Error('Project 3D asset storage quota (500 MB) would be exceeded.');
+        }
+
+        let promoted = false;
+        try {
+          fs.writeFileSync(stagedPath, decoded.bytes, { flag: 'wx' });
+          fs.renameSync(stagedPath, targetPath);
+          promoted = true;
           atomicWriteFile(manifestPath, JSON.stringify([...manifest, record], null, 2));
-        });
-      } catch (error) {
-        try { fs.unlinkSync(targetPath); } catch { /* best effort cleanup */ }
-        throw error;
-      }
+        } catch (error) {
+          const manifestCommitted = error instanceof AtomicWriteError && error.committed;
+          if (promoted && !manifestCommitted) {
+            try { fs.unlinkSync(targetPath); } catch { /* best effort cleanup before manifest commit */ }
+          }
+          try { fs.unlinkSync(stagedPath); } catch { /* best effort cleanup */ }
+          throw error;
+        }
+      });
       res.status(201).json({
         asset: { ...record, assetUrl: `/api/projects/${project.id}/3d-assets/${id}` },
         note: 'Asset accepted for internal AINUN processing. Import execution, rigging and animation are not implied.',
