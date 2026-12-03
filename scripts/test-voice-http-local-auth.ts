@@ -210,14 +210,24 @@ try {
     method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'd'.repeat(64) }),
   });
   assert.equal(rightfulRenewal.status, 200, 'the credential owner can renew its own synthetic lease fixture');
+  const reclaimedState = JSON.parse(fs.readFileSync(orchestrationPath, 'utf8')) as { jobs: Array<Record<string, unknown>> };
+  const reclaimedJob = reclaimedState.jobs.find((job) => job.id === syntheticJobId)!;
+  reclaimedJob.leaseToken = 'e'.repeat(64);
+  reclaimedJob.leaseEpoch = 2;
+  reclaimedJob.leaseExpiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
+  fs.writeFileSync(orchestrationPath, JSON.stringify(reclaimedState, null, 2));
   const staleTokenRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
+    method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'd'.repeat(64) }),
+  });
+  assert.equal(staleTokenRenewal.status, 409, 'a previous lease token from the same node cannot renew after re-claim');
+  const currentTokenRenewal = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/renew`, {
     method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'e'.repeat(64) }),
   });
-  assert.equal(staleTokenRenewal.status, 409, 'a stale fencing token cannot renew a job lease');
+  assert.equal(currentTokenRenewal.status, 200, 'the current fencing token can renew the re-claimed lease');
 
   const completeFixture = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/complete`, {
     method: 'POST', headers: workerHeaders,
-    body: JSON.stringify({ status: 'completed', leaseToken: 'd'.repeat(64), result: { voiceId: 'fixture-voice', modelVersion: 'fixture-only' } }),
+    body: JSON.stringify({ status: 'completed', leaseToken: 'e'.repeat(64), result: { voiceId: 'fixture-voice', modelVersion: 'fixture-only' } }),
   });
   assert.equal(completeFixture.status, 200, 'synthetic lease fixture can complete under its owner credential');
 
