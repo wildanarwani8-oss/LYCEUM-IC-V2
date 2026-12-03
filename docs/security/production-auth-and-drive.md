@@ -10,7 +10,7 @@ Required environment:
 - `AUTH_PROXY_SHARED_SECRET`: random secret with at least 32 characters; configure the same secret only in the trusted identity proxy and LYCEUM server.
 - `AUTH_PROXY_TRUSTED_IPS`: comma-separated exact IP addresses of the reverse proxy peers as observed by the Node server socket. CIDR ranges are not accepted.
 
-For every protected API request, the trusted reverse proxy must remove any client-supplied `X-Lyceum-*` headers and inject these values after authenticating the browser/user. The `admin`/`member` role must come from a trusted server-side identity-provider/group mapping; never accept a role or user identity supplied directly by the browser. The proxy must also enforce request-size and rate limits before forwarding traffic. LYCEUM buffers the bounded raw request body (up to the configured 60 MB parser limit) to verify its digest, but delays JSON decoding/object construction until after authentication.
+For every protected API request, the trusted reverse proxy must remove any client-supplied `X-Lyceum-*` headers and inject these values after authenticating the browser/user. The `admin`/`member` role must come from a trusted server-side identity-provider/group mapping; never accept a role or user identity supplied directly by the browser. The proxy must also enforce request-size and rate limits before forwarding traffic. LYCEUM authenticates the signed identity headers before reading the request body, then streams the body through an incremental SHA-256 transform into a mode-0600 temporary file with a hard 60 MB limit. It verifies the signed body digest before JSON decoding; the full raw body is not buffered in process memory.
 - `X-Lyceum-User-Id`
 - `X-Lyceum-User-Email`
 - `X-Lyceum-User-Name`
@@ -34,14 +34,14 @@ name
 role
 ```
 
-The timestamp must be within 60 seconds of server time. The server verifies the socket peer against the exact trusted-IP allowlist, compares the body digest and signature in constant time, and consumes each nonce once using an atomic exclusive file create. Nonce replay protection is shared only by processes using the same local filesystem; run a single server instance per shared nonce directory. The reverse proxy must sign the exact raw bytes forwarded to LYCEUM, including the empty-body digest for GET requests. JSON decoding occurs only after the API authentication check; raw request bodies are still bounded by the configured parser limit. The proxy must preserve the public `Host` and `Origin` semantics used by LYCEUM's same-origin checks. Do not expose the Node server directly to untrusted clients; firewall it so only the configured proxy peers can connect.
+The timestamp must be within 60 seconds of server time. The server verifies the socket peer against the exact trusted-IP allowlist and validates the signed identity headers before accepting body bytes. After streaming, it compares the body digest in constant time and consumes each nonce once using an atomic exclusive file create. Nonce replay protection is shared only by processes using the same local filesystem; run a single server instance per shared nonce directory. The reverse proxy must sign the exact raw bytes forwarded to LYCEUM, including the empty-body digest for GET requests. JSON decoding occurs only after the API authentication check; raw request bodies are still bounded by the configured parser limit. The proxy must preserve the public `Host` and `Origin` semantics used by LYCEUM's same-origin checks. Do not expose the Node server directly to untrusted clients; firewall it so only the configured proxy peers can connect.
 
 The following narrowly scoped endpoints remain outside browser identity authentication:
 - `GET /api/health`
 - `GET /api/ainun/voice/providers` (catalogue only)
 - Voice worker heartbeat/claim/renew/complete endpoints, which require their own provisioned worker credential.
 
-All other `/api/*` routes are protected by the default authentication middleware. The API keeps JSON payloads as bounded raw bytes until authentication and HMAC/body-digest verification succeed, then parses JSON. Project routes additionally enforce project ownership; admin routes additionally enforce the signed role.
+All other `/api/*` routes are protected by the default authentication middleware. The API streams request bytes to bounded temporary storage only after authentication, verifies the HMAC/body digest, then parses JSON. Unauthenticated requests are rejected from headers without consuming the request body. The legacy `/api/auth/*` local credential endpoints retain their separate 32 KB JSON parser and are disabled in production proxy mode. Project routes additionally enforce project ownership; admin routes additionally enforce the signed role.
 
 ## Google Drive per-user connection
 
