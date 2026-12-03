@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { Server } from 'node:http';
+import { spawn } from 'node:child_process';
 
 const originalCwd = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-http-local-auth-'));
@@ -334,6 +335,39 @@ try {
   });
   assert.equal(memberLogin.status, 200);
   const memberCookie = memberLogin.headers.get('set-cookie')!.split(';', 1)[0];
+
+  const runBenchmarkCli = (sessionToken: string) => new Promise<{ code: number | null; output: string }>((resolve, reject) => {
+    const child = spawn(process.execPath, [
+      '--import', 'tsx', 'scripts/queue-voice-benchmark.ts',
+      'kokoro-tts', 'id-local-voice-01', 'id', 'CLI auth integration fixture',
+    ], {
+      cwd: originalCwd,
+      env: {
+        ...process.env,
+        AINUN_VOICE_NODE_URL: base,
+        AINUN_ADMIN_SESSION_TOKEN: sessionToken,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let output = '';
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { output += chunk; });
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => { output += chunk; });
+    child.once('error', reject);
+    child.once('close', (code) => resolve({ code, output }));
+  });
+  const adminSessionToken = cookie.slice('lyceum_session='.length);
+  const adminCli = await runBenchmarkCli(adminSessionToken);
+  assert.notEqual(adminCli.code, 0, 'FREE-FIRST license gate must block real queue creation in this offline test');
+  assert.match(adminCli.output, /AINUN TTS License Gate blocked queue creation/i,
+    'CLI admin session must authenticate successfully and reach the server-side license gate, not fail authentication');
+  const memberSessionToken = memberCookie.slice('lyceum_session='.length);
+  const memberCli = await runBenchmarkCli(memberSessionToken);
+  assert.match(memberCli.output, /403|forbidden|admin/i,
+    'CLI member session must be denied by the admin-only benchmark queue endpoint');
+  const workerCli = await runBenchmarkCli(provisioned.token);
+  assert.match(workerCli.output, /AINUN_ADMIN_SESSION_TOKEN must be the 64-character local admin session token/i,
+    'worker credentials must never be accepted as CLI admin sessions');
+
   const memberBenchmarkList = await fetch(base + '/api/ainun/voice/benchmarks', { headers: { cookie: memberCookie } });
   assert.equal(memberBenchmarkList.status, 403, 'member sessions cannot read global benchmark results');
   const memberBenchmarkAudio = await fetch(base + `/api/ainun/voice/benchmarks/audio/${benchmarkAudioName}`, { headers: { cookie: memberCookie } });
