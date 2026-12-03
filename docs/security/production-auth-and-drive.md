@@ -10,7 +10,7 @@ Required environment:
 - `AUTH_PROXY_SHARED_SECRET`: random secret with at least 32 characters; configure the same secret only in the trusted identity proxy and LYCEUM server.
 - `AUTH_PROXY_TRUSTED_IPS`: comma-separated exact IP addresses of the reverse proxy peers as observed by the Node server socket. CIDR ranges are not accepted.
 
-For every protected API request, the trusted reverse proxy must remove any client-supplied `X-Lyceum-*` headers and inject these values after authenticating the browser/user:
+For every protected API request, the trusted reverse proxy must remove any client-supplied `X-Lyceum-*` headers and inject these values after authenticating the browser/user. The `admin`/`member` role must come from a trusted server-side identity-provider/group mapping; never accept a role or user identity supplied directly by the browser. The proxy must also enforce request-size and rate limits before forwarding traffic. LYCEUM buffers the bounded raw request body (up to the configured 60 MB parser limit) to verify its digest, but delays JSON decoding/object construction until after authentication.
 - `X-Lyceum-User-Id`
 - `X-Lyceum-User-Email`
 - `X-Lyceum-User-Name`
