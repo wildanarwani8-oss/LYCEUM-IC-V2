@@ -35,6 +35,8 @@ jobs:
         run: bun run lint
       - name: Local authentication tests
         run: bun run test:auth
+      - name: System reliability audit probes
+        run: bun run test:system-reliability-audit
       - name: Voice audio analysis regression tests
         run: bun run test:audio
       - name: Voice orchestration worker regression tests
