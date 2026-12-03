@@ -233,6 +233,11 @@ try {
     method: 'POST', headers: workerHeaders, body: JSON.stringify({ leaseToken: 'e'.repeat(64) }),
   });
   assert.equal(currentTokenRenewal.status, 200, 'the current fencing token can renew the re-claimed lease');
+  const staleTokenCompletion = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/complete`, {
+    method: 'POST', headers: workerHeaders,
+    body: JSON.stringify({ status: 'completed', leaseToken: 'd'.repeat(64), result: { modelVersion: 'stale-fixture' } }),
+  });
+  assert.equal(staleTokenCompletion.status, 409, 'a previous lease token from the same node cannot complete after re-claim');
 
   const completeFixture = await fetch(base + `/api/ainun/voice/jobs/${syntheticJobId}/complete`, {
     method: 'POST', headers: workerHeaders,
