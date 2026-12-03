@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { STORAGE_ROOT } from './storage.ts';
+import { atomicWriteFile, withFileLock } from './fileLock.ts';
 import { VOICE_PROVIDERS } from './voiceProviders.ts';
 import { evaluateAinunTtsDispatch } from './ainunTtsDispatch.ts';
 import { hasActiveVoiceNodeCredentials, listProvisionedVoiceNodes } from './voiceNodeAuth.ts';
@@ -48,23 +49,18 @@ const MAX_JOBS = 500;
 const MAX_TEXT_LENGTH = 12_000;
 
 function readState(): OrchestrationState {
-  if (!fs.existsSync(STATE_FILE)) return { nodes: [], jobs: [] };
   try {
     const value = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<OrchestrationState>;
-    return {
-      nodes: Array.isArray(value.nodes) ? value.nodes : [],
-      jobs: Array.isArray(value.jobs) ? value.jobs : [],
-    };
-  } catch {
-    return { nodes: [], jobs: [] };
+    if (!Array.isArray(value.nodes) || !Array.isArray(value.jobs)) throw new Error('Voice orchestration state is malformed; refusing to replace it.');
+    return { nodes: value.nodes, jobs: value.jobs };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { nodes: [], jobs: [] };
+    throw error;
   }
 }
 
 function writeState(state: OrchestrationState): void {
-  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-  const temp = `${STATE_FILE}.tmp`;
-  fs.writeFileSync(temp, JSON.stringify(state, null, 2), { mode: 0o600 });
-  fs.renameSync(temp, STATE_FILE);
+  atomicWriteFile(STATE_FILE, JSON.stringify(state, null, 2));
 }
 
 function matchesLeaseToken(expected: string | null | undefined, supplied: string): boolean {
@@ -124,6 +120,7 @@ function refreshState(state: OrchestrationState): OrchestrationState {
 }
 
 export function getVoiceOrchestrationStatus() {
+  return withFileLock(STATE_FILE, () => {
   const state = refreshState(readState());
   writeState(state);
   const activeNodeIds = new Set(listProvisionedVoiceNodes()
@@ -155,9 +152,11 @@ export function getVoiceOrchestrationStatus() {
       'No cloud provider is called or enabled by this coordinator.',
     ],
   };
+  });
 }
 
 export function heartbeatVoiceNode(input: unknown): VoiceNode {
+  return withFileLock(STATE_FILE, () => {
   if (!input || typeof input !== 'object') throw new Error('Payload node tidak valid.');
   const value = input as Record<string, unknown>;
   const id = String(value.id ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
@@ -179,9 +178,11 @@ export function heartbeatVoiceNode(input: unknown): VoiceNode {
   else state.nodes.push(node);
   writeState(state);
   return node;
+  });
 }
 
 export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJob {
+  return withFileLock(STATE_FILE, () => {
   if (!input || typeof input !== 'object') throw new Error('Payload job tidak valid.');
   const value = input as Record<string, unknown>;
   const providerId = String(value.providerId ?? '');
@@ -231,9 +232,11 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   state.jobs.push(job);
   writeState({ ...state, jobs: state.jobs.slice(-MAX_JOBS) });
   return job;
+  });
 }
 
 export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVoiceJob | null {
+  return withFileLock(STATE_FILE, () => {
   const nodeId = nodeIdInput.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
   const state = refreshState(readState());
   const node = state.nodes.find((item) => item.id === nodeId && item.status === 'online');
@@ -276,9 +279,11 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   node.activeJobs = active + 1;
   writeState(state);
   return job;
+  });
 }
 
 export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string, leaseToken: string): DistributedVoiceJob {
+  return withFileLock(STATE_FILE, () => {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
   const now = Date.now();
@@ -291,9 +296,11 @@ export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string,
   job.updatedAt = new Date(now).toISOString();
   writeState(state);
   return job;
+  });
 }
 
 export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown, leaseToken: string): DistributedVoiceJob {
+  return withFileLock(STATE_FILE, () => {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
   const now = Date.now();
@@ -353,4 +360,5 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
   if (node) node.activeJobs = Math.max(0, node.activeJobs - 1);
   writeState(state);
   return job;
+  });
 }
