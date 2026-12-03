@@ -752,6 +752,31 @@ function StudioApp() {
         </div>
       </header>
 
+      {/* Secondary workspace tools: retained from the existing production studio */}
+      <div className="flex items-center gap-2 overflow-x-auto px-4 lg:px-6 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-[#f5f9fe] dark:bg-[#081121]">
+        <span className="hidden sm:inline text-[10px] uppercase tracking-wider font-semibold text-slate-400 mr-1">Tools</span>
+        {([
+          { id: 'qc', label: t.navQc },
+          { id: 'profile', label: t.navProfile },
+          { id: 'settings', label: t.navSettings },
+          { id: 'voice', label: 'Voice Lab' },
+          { id: 'meshy', label: 'Meshy 3D' },
+        ] as { id: ActiveTab; label: string }[]).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setActiveTab(item.id)}
+            className={`px-3 py-1.5 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors ${
+              activeTab === item.id
+                ? 'bg-sky-600 text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#142642]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {/* Mobile Nav Strip */}
       <div className="md:hidden flex items-center gap-2 overflow-x-auto px-4 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31]">
         {(
