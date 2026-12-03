@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { Server } from 'node:http';
+import { request as httpRequest, type Server } from 'node:http';
 
 const originalCwd = process.cwd();
 const failedStartup = spawnSync(process.execPath, [
@@ -71,6 +71,41 @@ try {
   });
   assert.equal(malformedUnauthenticated.status, 401,
     'unauthenticated API requests must be rejected before JSON decoding');
+
+  // Hold an unauthenticated chunked request open after its first chunk. The server
+  // must reject from headers immediately instead of waiting to buffer the body.
+  const unauthenticatedStreamingStatus = await new Promise<number>((resolve, reject) => {
+    let settled = false;
+    const request = httpRequest(new URL('/api/projects', base), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'transfer-encoding': 'chunked' },
+    }, (response) => {
+      response.resume();
+      response.once('end', () => {
+        settled = true;
+        clearTimeout(timeout);
+        request.destroy();
+        resolve(response.statusCode ?? 0);
+      });
+    });
+    request.once('error', (error) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timeout);
+        reject(error);
+      }
+    });
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        request.destroy();
+        reject(new Error('Unauthenticated streaming request was not rejected before body completion.'));
+      }
+    }, 1500);
+    request.write('{"padding":"' + 'x'.repeat(32 * 1024));
+  });
+  assert.equal(unauthenticatedStreamingStatus, 401,
+    'unauthenticated chunked requests must be rejected before the server consumes the full body');
 
   const anonymous = await fetch(base + '/api/projects');
   assert.equal(anonymous.status, 401, 'production API must reject requests without a signed proxy identity');
