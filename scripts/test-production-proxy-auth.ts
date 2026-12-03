@@ -74,6 +74,14 @@ try {
   const adminProjects = await fetch(base + '/api/projects', { headers: adminHeaders });
   assert.equal(adminProjects.status, 200, 'a trusted proxy identity with a valid HMAC may access the API');
 
+  const authMe = await fetch(base + '/api/auth/me', {
+    headers: identityHeaders('GET', '/api/auth/me', admin),
+  });
+  assert.equal(authMe.status, 200, 'auth status endpoint must recognize the verified proxy identity');
+  const authMeBody = await authMe.json() as { enabled: boolean; user: { id: string } };
+  assert.equal(authMeBody.enabled, true);
+  assert.equal(authMeBody.user.id, admin.userId);
+
   const createRoute = '/api/projects';
   const createProject = await fetch(base + createRoute, {
     method: 'POST',
