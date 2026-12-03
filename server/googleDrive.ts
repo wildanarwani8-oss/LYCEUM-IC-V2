@@ -75,8 +75,9 @@ function requireUser(req: import('express').Request, res: import('express').Resp
   return user;
 }
 async function findOrCreateFolder(userId: string, name: string, parentId?: string) {
-  const query = "name='" + name.replaceAll("'", '') + "'" +
-    "' and mimeType='application/vnd.google-apps.folder' and trashed=false" +
+  const escapedName = name.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+  const query = "name='" + escapedName + "'" +
+    " and mimeType='application/vnd.google-apps.folder' and trashed=false" +
     (parentId ? " and '" + parentId + "' in parents" : '');
   const params = new URLSearchParams({ q: query, fields: 'files(id,name)' });
   const found = await drive(userId, 'https://www.googleapis.com/drive/v3/files?' + params);
@@ -90,6 +91,10 @@ async function findOrCreateFolder(userId: string, name: string, parentId?: strin
 }
 
 export const googleDriveRouter = Router();
+googleDriveRouter.use((_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 googleDriveRouter.use((req, res, next) => {
   if (!requireUser(req, res)) return;
   next();
