@@ -2,7 +2,10 @@ import 'dotenv/config';
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
@@ -12,6 +15,7 @@ import {
   assignUnownedProjectsToUser,
   authenticateCredentials,
   authenticateRequest,
+  authenticateProxyHeaders,
   clearAuthAttempts,
   clearSessionCookie,
   createSession,
@@ -22,6 +26,7 @@ import {
   localAuthEnabled,
   localCredentialAuthEnabled,
   localAuthMiddleware,
+  verifyProxyBodyDigest,
   LocalAuthError,
   registrationAllowed,
   removeProjectOwner,
@@ -244,27 +249,97 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.status(204).end();
   });
 
-  // Raw JSON is retained for signature verification; parsing is deferred until identity auth succeeds.
-  app.use('/api', express.raw({ type: '*/*', limit: '60mb' }));
   // Drive data (including rejected requests) must never be cached by browsers or intermediaries.
   app.use('/api/google-drive', (_req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     next();
   });
+
+  // Authenticate identities from headers before reading any API request body.
+  // Worker endpoints have their own credentials and are checked here before streaming.
+  app.use('/api', (req, res, next) => {
+    const isVoiceWorkerRoute = req.path === '/ainun/voice/nodes/heartbeat'
+      || req.path === '/ainun/voice/jobs/claim'
+      || /^\/ainun\/voice\/jobs\/[^/]+\/(?:renew|complete)$/.test(req.path);
+    if (isVoiceWorkerRoute && !authenticateVoiceNodeToken(req.header('x-ainun-node-token'))) {
+      res.status(401).json({ error: 'Unauthorized or revoked voice worker.' });
+      return;
+    }
+    if (req.path === '/health' || req.path === '/ainun/voice/providers' || isVoiceWorkerRoute
+        || process.env.AUTH_MODE !== 'proxy') {
+      next();
+      return;
+    }
+    const user = authenticateProxyHeaders(req);
+    if (!user) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    req.authUser = user;
+    next();
+  });
+
   // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
+
+  // Stream request bytes to a bounded temporary file only after identity authentication.
+  // Hashing is incremental; JSON decoding occurs only after the signed digest is verified.
+  const MAX_API_BODY_BYTES = 60 * 1024 * 1024;
   app.use('/api', (req, res, next) => {
-    if (!Buffer.isBuffer(req.body)) return next();
-    if (!req.is('application/json')) {
-      req.body = undefined;
-      return next();
-    }
-    try {
-      req.body = req.body.length ? JSON.parse(req.body.toString('utf8')) : {};
+    // The small /api/auth parser is mounted above this middleware.
+    if (req.body !== undefined) {
       next();
-    } catch {
-      res.status(400).json({ error: 'Malformed JSON request body.' });
+      return;
     }
+    const tempPath = path.join(os.tmpdir(), 'lyceum-api-body-' + crypto.randomUUID() + '.tmp');
+    const bodyHash = crypto.createHash('sha256');
+    let bodyBytes = 0;
+    const limiter = new Transform({
+      transform(chunk: Buffer, _encoding, callback) {
+        bodyBytes += chunk.length;
+        if (bodyBytes > MAX_API_BODY_BYTES) {
+          const error = Object.assign(new Error('API request body exceeds the 60 MB limit.'), { code: 'LIMIT_BODY_SIZE' });
+          callback(error);
+          return;
+        }
+        bodyHash.update(chunk);
+        callback(null, chunk);
+      },
+    });
+
+    void (async () => {
+      try {
+        await pipeline(req, limiter, fs.createWriteStream(tempPath, { flags: 'wx', mode: 0o600 }));
+        const digest = bodyHash.digest('hex');
+        if (process.env.AUTH_MODE === 'proxy' && req.authUser
+            && !verifyProxyBodyDigest(req, digest)) {
+          res.status(401).json({ error: 'Authentication required.' });
+          return;
+        }
+        if (req.is('application/json')) {
+          const rawBody = fs.readFileSync(tempPath);
+          try {
+            req.body = rawBody.length ? JSON.parse(rawBody.toString('utf8')) : {};
+          } catch {
+            res.status(400).json({ error: 'Malformed JSON request body.' });
+            return;
+          }
+        } else {
+          req.body = undefined;
+        }
+        next();
+      } catch (error) {
+        if (res.headersSent || res.destroyed) return;
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === 'LIMIT_BODY_SIZE') {
+          res.status(413).json({ error: 'API request body exceeds the 60 MB limit.' });
+        } else {
+          res.status(400).json({ error: 'Unable to read API request body.' });
+        }
+      } finally {
+        try { fs.rmSync(tempPath, { force: true }); } catch { /* best-effort temporary-file cleanup */ }
+      }
+    })();
   });
   // Google Drive routes run only after LYCEUM user authentication has populated req.authUser.
   app.use('/api/google-drive', googleDriveRouter);
