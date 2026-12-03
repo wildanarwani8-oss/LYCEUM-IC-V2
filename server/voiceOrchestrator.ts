@@ -173,6 +173,9 @@ function refreshState(state: OrchestrationState): OrchestrationState {
       job.updatedAt = new Date(now).toISOString();
     }
   }
+  for (const node of state.nodes) {
+    node.activeJobs = state.jobs.filter((job) => job.status === 'running' && job.assignedNodeId === node.id).length;
+  }
   return state;
 }
 
@@ -292,11 +295,8 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   });
 }
 
-// Internal evaluator seam keeps lease lifecycle tests offline; HTTP callers always use the default mandatory license gate.
-export function claimDistributedBenchmarkJob(
-  nodeIdInput: string,
-  gateEvaluator: typeof evaluateAinunTtsDispatch = evaluateAinunTtsDispatch,
-): DistributedVoiceJob | null {
+// The production claim path always evaluates the canonical License Gate; callers cannot replace it.
+export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVoiceJob | null {
   return withFileLock(STATE_FILE, () => {
   const nodeId = nodeIdInput.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
   const state = refreshState(readState());
@@ -307,7 +307,7 @@ export function claimDistributedBenchmarkJob(
   let job: DistributedVoiceJob | undefined;
   for (const candidate of state.jobs.filter((item) => item.status === 'queued'
     && node.capabilities.includes(item.providerId))) {
-    const gate = gateEvaluator({
+    const gate = evaluateAinunTtsDispatch({
       providerId: candidate.providerId,
       language: candidate.language,
       voiceId: candidate.voiceId,
