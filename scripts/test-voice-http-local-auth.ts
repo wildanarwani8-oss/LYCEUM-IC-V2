@@ -59,6 +59,34 @@ try {
   const ownerRead = await fetch(projectUrl, { headers: { cookie } });
   assert.equal(ownerRead.status, 200, 'project owner can read their own project');
 
+  const projectAssetUrl = `${base}/api/projects/${projectBody.project.id}/3d-assets`;
+  const anonymousAssetList = await fetch(projectAssetUrl);
+  assert.equal(anonymousAssetList.status, 401, 'anonymous users cannot list project 3D assets');
+  const anonymousAssetUpload = await fetch(projectAssetUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'model.glb', dataUrl: 'data:model/gltf-binary;base64,AA==' }),
+  });
+  assert.equal(anonymousAssetUpload.status, 401, 'anonymous users cannot upload project 3D assets');
+
+  const validGlb = Buffer.alloc(12);
+  validGlb.write('glTF', 0, 'ascii');
+  validGlb.writeUInt32LE(2, 4);
+  validGlb.writeUInt32LE(12, 8);
+  const uploadAsset = await fetch(projectAssetUrl, {
+    method: 'POST',
+    headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      filename: 'model.glb',
+      dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}`,
+    }),
+  });
+  assert.equal(uploadAsset.status, 201, 'project owner can upload a validated 3D asset');
+  const uploadBody = await uploadAsset.json() as { asset: { id: string } };
+  const readAsset = await fetch(`${projectAssetUrl}/${uploadBody.asset.id}`, { headers: { cookie } });
+  assert.equal(readAsset.status, 200, 'project owner can read an uploaded 3D asset');
+  assert.deepEqual(Buffer.from(await readAsset.arrayBuffer()), validGlb);
+
   const crossOriginWrite = await fetch(base + '/api/projects', {
     method: 'POST',
     headers: { cookie, origin: 'https://attacker.example', 'content-type': 'application/json' },
@@ -82,6 +110,20 @@ try {
   const otherOwnerRead = await fetch(projectUrl, { headers: { cookie: memberCookie } });
   assert.equal(otherOwnerRead.status, 404, 'another project owner cannot read a private project');
 
+  const otherOwnerAssetList = await fetch(projectAssetUrl, { headers: { cookie: memberCookie } });
+  assert.equal(otherOwnerAssetList.status, 404, 'another project owner cannot list 3D assets');
+  const otherOwnerAssetUpload = await fetch(projectAssetUrl, {
+    method: 'POST',
+    headers: { cookie: memberCookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      filename: 'model.glb',
+      dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}`,
+    }),
+  });
+  assert.equal(otherOwnerAssetUpload.status, 404, 'another project owner cannot upload 3D assets');
+  const otherOwnerAssetRead = await fetch(`${projectAssetUrl}/${uploadBody.asset.id}`, { headers: { cookie: memberCookie } });
+  assert.equal(otherOwnerAssetRead.status, 404, 'another project owner cannot read a 3D asset');
+
   const logout = await fetch(base + '/api/auth/logout', {
     method: 'POST',
     headers: { cookie, origin },
@@ -90,7 +132,7 @@ try {
   const revokedSessionRead = await fetch(base + '/api/projects', { headers: { cookie } });
   assert.equal(revokedSessionRead.status, 401, 'logged-out session cannot access protected routes');
 
-  console.log('HTTP local-auth tests passed: session enforcement, admin/member role boundary, CSRF rejection, project isolation and logout revocation.');
+  console.log('HTTP local-auth tests passed: session enforcement, admin/member role boundary, CSRF rejection, project isolation, 3D asset access controls and logout revocation.');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
