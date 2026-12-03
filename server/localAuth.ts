@@ -49,13 +49,19 @@ export class LocalAuthError extends Error {
 }
 
 const AUTH_MODE = process.env.AUTH_MODE ?? (process.env.NODE_ENV === 'production' ? 'disabled' : 'local');
-if (AUTH_MODE !== 'local' && AUTH_MODE !== 'disabled') {
-  throw new Error('AUTH_MODE must be either "local" or "disabled".');
+if (AUTH_MODE !== 'local' && AUTH_MODE !== 'proxy' && AUTH_MODE !== 'disabled') {
+  throw new Error('AUTH_MODE must be "local", "proxy", or "disabled".');
 }
-if (process.env.NODE_ENV === 'production' && AUTH_MODE === 'local') {
-  throw new Error('Local JSON authentication cannot run in production. Use AUTH_MODE=disabled.');
+if (process.env.NODE_ENV === 'production' && AUTH_MODE !== 'proxy') {
+  throw new Error('Production requires AUTH_MODE=proxy; unauthenticated and local JSON modes are forbidden.');
 }
-export const localAuthEnabled = AUTH_MODE === 'local';
+const PROXY_AUTH_SECRET = process.env.AUTH_PROXY_SHARED_SECRET ?? '';
+const PROXY_TRUSTED_IPS = new Set((process.env.AUTH_PROXY_TRUSTED_IPS ?? '').split(',').map((value) => value.trim()).filter(Boolean));
+if (AUTH_MODE === 'proxy' && (PROXY_AUTH_SECRET.length < 32 || PROXY_TRUSTED_IPS.size === 0)) {
+  throw new Error('AUTH_MODE=proxy requires AUTH_PROXY_SHARED_SECRET (32+ characters) and AUTH_PROXY_TRUSTED_IPS.');
+}
+export const localAuthEnabled = AUTH_MODE !== 'disabled';
+export const localCredentialAuthEnabled = AUTH_MODE === 'local';
 const SESSION_COOKIE = 'lyceum_session';
 const configuredSessionTtl = Number(process.env.AUTH_SESSION_TTL_DAYS ?? 7);
 const SESSION_TTL_DAYS = Number.isFinite(configuredSessionTtl)
@@ -116,11 +122,11 @@ function hashToken(token: string): string {
 
 export function registrationAllowed(): boolean {
   const store = readStore();
-  return localAuthEnabled && (store.users.length === 0 || process.env.AUTH_ALLOW_REGISTRATION === 'true');
+  return localCredentialAuthEnabled && (store.users.length === 0 || process.env.AUTH_ALLOW_REGISTRATION === 'true');
 }
 
 export function createUser(emailInput: string, password: string, nameInput: string): AuthUser {
-  if (!localAuthEnabled) throw new LocalAuthError('Local authentication is disabled.', 404);
+  if (!localCredentialAuthEnabled) throw new LocalAuthError('Local credential authentication is disabled.', 404);
   const email = String(emailInput ?? '').trim().toLowerCase();
   const name = String(nameInput ?? '').trim().slice(0, 80);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -301,6 +307,55 @@ export function isSameOriginRequest(req: Request): boolean {
   }
 }
 
+
+function trustedProxyRequest(req: Request): boolean {
+  const remote = String(req.socket?.remoteAddress ?? '').replace(/^::ffff:/, '');
+  return PROXY_TRUSTED_IPS.has(remote);
+}
+
+function proxyIdentitySignature(req: Request, fields: {
+  userId: string; email: string; name: string; role: string; timestamp: string;
+}): string {
+  const canonical = [
+    fields.timestamp, req.method.toUpperCase(), req.originalUrl,
+    fields.userId, fields.email, fields.name, fields.role,
+  ].join('\\n');
+  return crypto.createHmac('sha256', PROXY_AUTH_SECRET).update(canonical).digest('hex');
+}
+
+export function createProxyAuthSignature(req: Request, fields: {
+  userId: string; email: string; name: string; role: string; timestamp: string;
+}): string {
+  return proxyIdentitySignature(req, fields);
+}
+
+function authenticateProxyRequest(req: Request): AuthUser | null {
+  if (!trustedProxyRequest(req)) return null;
+  const fields = {
+    userId: String(req.get('x-lyceum-user-id') ?? ''),
+    email: String(req.get('x-lyceum-user-email') ?? ''),
+    name: String(req.get('x-lyceum-user-name') ?? ''),
+    role: String(req.get('x-lyceum-user-role') ?? ''),
+    timestamp: String(req.get('x-lyceum-auth-timestamp') ?? ''),
+  };
+  const signature = String(req.get('x-lyceum-auth-signature') ?? '');
+  if (!/^[A-Za-z0-9._:@-]{1,128}$/.test(fields.userId) ||
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(fields.email) ||
+      !fields.name.trim() || fields.name.length > 80 ||
+      !['admin', 'member'].includes(fields.role) ||
+      !/^\\d{13}$/.test(fields.timestamp) ||
+      !/^[a-f0-9]{64}$/i.test(signature)) return null;
+  const age = Math.abs(Date.now() - Number(fields.timestamp));
+  if (!Number.isFinite(age) || age > 60_000) return null;
+  const expected = Buffer.from(proxyIdentitySignature(req, fields), 'hex');
+  const actual = Buffer.from(signature, 'hex');
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  return {
+    id: fields.userId, email: fields.email.toLowerCase(), name: fields.name.trim(),
+    role: fields.role as AuthRole, createdAt: new Date(Number(fields.timestamp)).toISOString(),
+  };
+}
+
 export function allowAuthAttempt(req: Request, action: string): boolean {
   const key = action + ':' + (req.ip || req.socket.remoteAddress || 'unknown');
   const now = Date.now();
@@ -350,12 +405,16 @@ export function assignUnownedProjectsToUser(projectIds: string[], userId: string
 export function localAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
   const isVoiceWorkerRoute = req.path === '/ainun/voice/nodes/heartbeat'
     || req.path === '/ainun/voice/jobs/claim'
-    || /^\/ainun\/voice\/jobs\/[^/]+\/(?:renew|complete)$/.test(req.path);
-  if (!localAuthEnabled || req.path === '/health' || req.path === '/ainun/voice/providers' || isVoiceWorkerRoute) {
+    || /^\\/ainun\\/voice\\/jobs\\/[^/]+\\/(?:renew|complete)$/.test(req.path);
+  if (req.path === '/health' || req.path === '/ainun/voice/providers' || isVoiceWorkerRoute) {
     next();
     return;
   }
-  const user = authenticateRequest(req);
+  if (!localAuthEnabled) {
+    next();
+    return;
+  }
+  const user = AUTH_MODE === 'proxy' ? authenticateProxyRequest(req) : authenticateRequest(req);
   if (!user) {
     res.status(401).json({ error: 'Authentication required.' });
     return;
@@ -366,40 +425,4 @@ export function localAuthMiddleware(req: Request, res: Response, next: NextFunct
   }
   req.authUser = user;
   next();
-}
-
-export function canAccessProject(user: AuthUser | undefined, projectId: string): boolean {
-  if (!localAuthEnabled) return true;
-  return Boolean(user && (user.role === 'admin' || getProjectOwnerId(projectId) === user.id));
-}
-
-export function requireProjectAccess(req: Request, res: Response, next: NextFunction): void {
-  if (!localAuthEnabled) {
-    next();
-    return;
-  }
-  const user = req.authUser;
-  if (!user) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
-  }
-  if (canAccessProject(user, req.params.id)) {
-    next();
-    return;
-  }
-  res.status(404).json({ error: 'Project not found.' });
-}
-
-export function requireLocalRole(role: AuthRole) {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    if (!localAuthEnabled) {
-      next();
-      return;
-    }
-    if (req.authUser?.role !== role) {
-      res.status(403).json({ error: 'Administrator permission required.' });
-      return;
-    }
-    next();
-  };
 }
