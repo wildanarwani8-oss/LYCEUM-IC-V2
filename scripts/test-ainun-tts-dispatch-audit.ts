@@ -105,9 +105,7 @@ const trioProviderAt = serverSource.indexOf('generateGeminiTtsNarration', trioRo
 assert.ok(trioRouteAt >= 0 && trioGateAt > trioRouteAt && trioProviderAt > trioGateAt, 'Trio TTS gates before Gemini adapter invocation');
 
 const projectAccessAt = serverSource.indexOf("app.use('/api/projects/:id', requireProjectAccess)");
-assert.ok(projectAccessAt >= 0, 'project-scoped routes are mounted behind project access middleware');
-assert.ok(
-  !serverSource.includes("app.post('/api/projects/:id/3d-assets'"),
-  '3D intake must remain unexposed until its project-scoped access route and dependency policy are integrated',
-);
+const assetRouteAt = serverSource.indexOf("app.post('/api/projects/:id/3d-assets'");
+assert.ok(projectAccessAt >= 0 && assetRouteAt > projectAccessAt, '3D asset intake is mounted after project access middleware');
+assert.ok(serverSource.includes('decodeAinun3DDataUrl('), '3D upload route must use bounded signature-validated intake decoding');
 console.log('AINUN TTS dispatch audit passed: all narration and Trio paths gate before synthesis; project 3D asset routes follow project access middleware.');
