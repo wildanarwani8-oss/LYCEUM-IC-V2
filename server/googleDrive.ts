@@ -101,7 +101,7 @@ googleDriveRouter.use((req, res, next) => {
 });
 googleDriveRouter.get('/status', (req, res) => {
   const user = requireUser(req, res); if (!user) return;
-  res.set('Cache-Control', 'no-store');
+  res.set('Cache-Control', 'private, no-store');
   res.json({
     configured: ready(), connected: ready() && fs.existsSync(userTokenFile(user.id)),
     pickerReady: Boolean(cfg().pickerKey && cfg().appId), scope: SCOPE,
@@ -156,7 +156,7 @@ googleDriveRouter.get('/picker-config', async (req, res) => {
   const user = requireUser(req, res); if (!user) return;
   try {
     if (!ready() || !cfg().pickerKey || !cfg().appId) { res.status(409).json({ error: 'Google Drive Picker is not configured.' }); return; }
-    res.set('Cache-Control', 'no-store');
+    res.set('Cache-Control', 'private, no-store');
     res.json({ apiKey: cfg().pickerKey, appId: cfg().appId, accessToken: await token(user.id) });
   } catch (error) { res.status(409).json({ error: error instanceof Error ? error.message : 'Picker unavailable.' }); }
 });
