@@ -372,6 +372,8 @@ try {
   assert.equal(memberBenchmarkList.status, 403, 'member sessions cannot read global benchmark results');
   const memberBenchmarkAudio = await fetch(base + `/api/ainun/voice/benchmarks/audio/${benchmarkAudioName}`, { headers: { cookie: memberCookie } });
   assert.equal(memberBenchmarkAudio.status, 403, 'member sessions cannot fetch benchmark audio belonging to another user');
+  const memberOrchestrationStatus = await fetch(base + '/api/ainun/voice/orchestration/status', { headers: { cookie: memberCookie } });
+  assert.equal(memberOrchestrationStatus.status, 403, 'member sessions cannot read global worker and benchmark result metadata');
   const otherOwnerAssetList = await fetch(projectAssetUrl, { headers: { cookie: memberCookie } });
   assert.equal(otherOwnerAssetList.status, 404, 'another project owner cannot list 3D assets');
   const otherOwnerAssetUpload = await fetch(projectAssetUrl, {
