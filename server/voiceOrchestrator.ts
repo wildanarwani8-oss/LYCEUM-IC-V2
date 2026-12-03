@@ -199,7 +199,7 @@ export function getVoiceOrchestrationStatus() {
     jobs: state.jobs.slice(-50).reverse().map((job) => ({
       id: job.id, kind: job.kind, providerId: job.providerId, status: job.status,
       assignedNodeId: job.assignedNodeId, createdAt: job.createdAt, updatedAt: job.updatedAt,
-      leaseExpiresAt: job.leaseExpiresAt, result: job.result,
+      leaseExpiresAt: job.leaseExpiresAt,
       // Worker error strings can contain arbitrary runtime details; expose only a generic state.
       error: job.error ? 'Worker reported failure.' : null,
     })),
