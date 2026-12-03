@@ -19,13 +19,14 @@ try {
   const admin = auth.createUser('http-admin@example.test', 'test-password-123456', 'HTTP Admin');
   assert.equal(admin.role, 'admin');
 
-  const app = await createApp();
-  server = app.listen(0, '127.0.0.1');
+  const app = await createApp({ includeFrontend: false });
+  const activeServer = app.listen(0, '127.0.0.1');
+  server = activeServer;
   await new Promise<void>((resolve, reject) => {
-    server!.once('listening', resolve);
-    server!.once('error', reject);
+    activeServer.once('listening', resolve);
+    activeServer.once('error', reject);
   });
-  const address = server.address();
+  const address = activeServer.address();
   assert.ok(address && typeof address === 'object');
   const base = `http://127.0.0.1:${address.port}`;
 
