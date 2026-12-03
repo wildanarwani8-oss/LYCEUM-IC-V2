@@ -1,3 +1,5 @@
+import { evaluateTtsLicense } from '../../scripts/ainun-tts-license-gate.mjs';
+
 /**
  * AINUN SUPERBRAIN — provider-agnostic orchestration policy.
  * This layer ranks declared adapters; it does not fabricate or invoke integrations.
@@ -18,6 +20,9 @@ export interface AinunProviderCandidate {
   requiresCredential: boolean;
   licenseVerified: boolean;
   privacyReviewed: boolean;
+  /** Evaluated by the TTS License Gate; absent is never approval. */
+  ttsLicenseDecision?: 'ALLOW' | 'DENY' | 'REVIEW_REQUIRED';
+  ttsLicenseReasonCodes?: string[];
 }
 
 export interface AinunRoutingPolicy {
@@ -44,16 +49,29 @@ const availabilityScore = (value: AinunProviderCandidate['availability']) =>
 const costScore = (value: AinunProviderCandidate['costClass']) =>
   value === 'free' ? 1 : value === 'self-host-compute' ? 0.85 : value === 'free-tier' ? 0.7 : 0;
 
-export function rankAinunProviders(
+export interface AinunRoutingContext {
+  /**
+   * Speech-generation defaults to monetized/fail-closed. Set false explicitly
+   * only for a non-monetized task; monetized or omitted always requires ALLOW.
+   */
+  monetizedJob?: boolean;
+}
+
+function rankEligibleProviders(
   task: AinunTaskKind,
   candidates: AinunProviderCandidate[],
   policy: AinunRoutingPolicy = AINUN_DEFAULT_ROUTING_POLICY,
+  context: AinunRoutingContext = {},
 ): Array<{ provider: AinunProviderCandidate; score: number }> {
   return candidates
     .filter((provider) => provider.capabilities.includes(task))
     .filter((provider) => provider.availability === 'ready' || provider.availability === 'degraded')
     .filter((provider) => policy.allowPaid || provider.costClass !== 'paid')
     .filter((provider) => !policy.requireLicenseAndPrivacyReview || (provider.licenseVerified && provider.privacyReviewed))
+    // This is deliberately independent of licenseVerified: a generic boolean cannot
+    // substitute for a per-voice manifest decision on monetized TTS jobs.
+    .filter((provider) => !(task === 'speech-generation' && context.monetizedJob !== false)
+      || provider.ttsLicenseDecision === 'ALLOW')
     .filter((provider) => !provider.requiresCredential || provider.costClass !== 'paid' || policy.allowPaid)
     .map((provider) => {
       const quality = Math.max(0, Math.min(1, provider.qualityScore));
@@ -67,13 +85,122 @@ export function rankAinunProviders(
     .sort((a, b) => b.score - a.score || a.provider.id.localeCompare(b.provider.id));
 }
 
+
+/** Public generic routing cannot select TTS. Use routeAinunTtsTask() so the manifest is evaluated first. */
+export function rankAinunProviders(
+  task: AinunTaskKind,
+  candidates: AinunProviderCandidate[],
+  policy: AinunRoutingPolicy = AINUN_DEFAULT_ROUTING_POLICY,
+  context: AinunRoutingContext = {},
+): Array<{ provider: AinunProviderCandidate; score: number }> {
+  if (task === 'speech-generation') return [];
+  return rankEligibleProviders(task, candidates, policy, context);
+}
+
 export function selectAinunProviders(
   task: AinunTaskKind,
   candidates: AinunProviderCandidate[],
   policy: AinunRoutingPolicy = AINUN_DEFAULT_ROUTING_POLICY,
   parallel = false,
+  context: AinunRoutingContext = {},
 ): AinunProviderCandidate[] {
-  const ranked = rankAinunProviders(task, candidates, policy);
+  if (task === 'speech-generation') return [];
+  const ranked = rankAinunProviders(task, candidates, policy, context);
   const count = parallel ? policy.maxParallelWorkers : 1;
   return ranked.slice(0, count).map((item) => item.provider);
+}
+
+export type AinunTtsLicenseDecision = 'ALLOW' | 'DENY' | 'REVIEW_REQUIRED';
+type AinunTtsJsonRecord = Record<string, unknown>;
+
+export interface AinunTtsRouteRequest {
+  language: 'id' | 'su';
+  voiceId: string;
+  monetizedJob: boolean;
+  paceRate?: number;
+  expressionStyle?: string;
+  output?: { mimeType: string; channels: number; bitDepth: number; sampleRateHz: number };
+}
+
+export interface AinunTtsRouteCandidate extends AinunProviderCandidate {
+  licenseManifest: AinunTtsJsonRecord;
+  providerCapability: AinunTtsJsonRecord;
+}
+
+export interface AinunTtsRouteEvaluation {
+  providerId: string;
+  decision: AinunTtsLicenseDecision;
+  reasonCodes: string[];
+  runtimeReady: boolean;
+  selected: boolean;
+}
+
+export interface AinunTtsRouteResult {
+  selected: AinunProviderCandidate[];
+  evaluations: AinunTtsRouteEvaluation[];
+  blockedProviderIds: string[];
+}
+
+/** The only supported speech-generation selector. It evaluates the exact manifest before private ranking. */
+export function routeAinunTtsTask(input: {
+  candidates: AinunTtsRouteCandidate[];
+  request: AinunTtsRouteRequest;
+  policy?: AinunRoutingPolicy;
+  parallel?: boolean;
+  now?: string;
+}): AinunTtsRouteResult {
+  const policy = input.policy ?? AINUN_DEFAULT_ROUTING_POLICY;
+  const prepared = input.candidates.map((candidate) => {
+    const license = evaluateTtsLicense({
+      manifest: candidate.licenseManifest,
+      provider: candidate.providerCapability,
+      request: {
+        language: input.request.language,
+        voiceId: input.request.voiceId,
+        paceRate: input.request.paceRate,
+        expressionStyle: input.request.expressionStyle ?? 'neutral',
+        output: input.request.output,
+      },
+      now: input.now,
+    });
+    const runtimeReady = candidate.providerCapability.runtimeEnabled === true
+      && candidate.providerCapability.status === 'approved';
+    const decision = license.decision as AinunTtsLicenseDecision;
+    return {
+      candidate,
+      decision,
+      reasonCodes: license.reasonCodes as string[],
+      runtimeReady,
+      routedCandidate: {
+        ...candidate,
+        availability: runtimeReady ? candidate.availability : 'offline' as const,
+        licenseVerified: decision === 'ALLOW',
+        ttsLicenseDecision: decision,
+        ttsLicenseReasonCodes: license.reasonCodes as string[],
+      } satisfies AinunProviderCandidate,
+    };
+  });
+
+  // Private ranking is intentionally inaccessible to generic callers.
+  const ranked = rankEligibleProviders(
+    'speech-generation',
+    prepared.map((item) => item.routedCandidate),
+    policy,
+    { monetizedJob: input.request.monetizedJob },
+  );
+  const count = input.parallel ? policy.maxParallelWorkers : 1;
+  const selected = ranked.slice(0, count).map((item) => item.provider);
+  const selectedIds = new Set(selected.map((item) => item.id));
+  const evaluations = prepared.map((item) => ({
+    providerId: item.candidate.id,
+    decision: item.decision,
+    reasonCodes: item.reasonCodes,
+    runtimeReady: item.runtimeReady,
+    selected: selectedIds.has(item.candidate.id),
+  }));
+  return {
+    selected,
+    evaluations,
+    blockedProviderIds: evaluations.filter((item) => !item.selected).map((item) => item.providerId),
+  };
 }

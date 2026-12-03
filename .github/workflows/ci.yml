@@ -6,10 +6,13 @@ on:
       - main
       - feat/trio-character-animation
       - ainun/phase-2-integration
+      - ainun/voice-intelligence-auth-reconcile
+      - ainun/voice-orchestrator-tests
   pull_request:
     branches:
       - main
       - ainun/phase-2-integration
+      - ainun/multi-user-auth-local
 
 permissions:
   contents: read
@@ -28,12 +31,36 @@ jobs:
         run: bun install --frozen-lockfile
       - name: TypeScript validation
         run: bun run lint
+      - name: Local authentication tests
+        run: bun run test:auth
+      - name: Voice audio analysis regression tests
+        run: bun run test:audio
+      - name: Voice orchestration worker regression tests
+        run: bun run test:voice-orchestrator
+      - name: Voice HTTP fail-closed route tests
+        run: bun run test:voice-http-disabled
+      - name: Voice HTTP local-auth route tests
+        run: bun run test:voice-http-local-auth
+      - name: Mock local voice worker integration tests
+        run: bun run test:voice-worker-mock
+      - name: Native Kokoro and Piper adapter fixture tests
+        run: bun run test:native-local-tts
       - name: PNG integrity fixture tests
         run: bun run test:png-integrity
       - name: Character motion tests
         run: bun run validate:motion
       - name: AINUN registry validation
         run: bun run validate:ainun
+      - name: AINUN TTS License Gate contract validation
+        run: bun run validate:ainun-tts-license-gate
+      - name: AINUN TTS License Gate regression tests
+        run: bun run test:ainun-tts-license-gate
+      - name: AINUN TTS provider selection audit
+        run: bun run test:ainun-tts-provider-selection
+      - name: AINUN TTS dispatch audit
+        run: bun run test:ainun-tts-dispatch-audit
+      - name: AINUN TTS provider catalog audit
+        run: bun run test:ainun-tts-provider-catalog-audit
       - name: AINUN orchestration validation
         run: bun run validate:ainun-router
       - name: Trio secondary motion tests

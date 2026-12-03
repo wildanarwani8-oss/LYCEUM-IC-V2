@@ -21,6 +21,7 @@ import { SettingsView } from './components/SettingsModal';
 import { MeshyFreeBridge } from './components/MeshyFreeBridge';
 import { StudioCanvasHandle, StudioCanvasStage } from './components/StudioCanvasStage';
 import { TimelineOverview } from './components/TimelineOverview';
+import { VoiceIntelligencePanel } from './components/VoiceIntelligencePanel';
 import { getTimelineSegmentDuration } from './utils/segmentTimeline';
 import { TRANSLATIONS } from './i18n/translations';
 import {
@@ -35,7 +36,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy';
+type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy' | 'voice';
 
 function rebuildClientSubtitles(
   script: string,
@@ -701,6 +702,7 @@ function StudioApp() {
               { id: 'ainun', label: t.navAinun },
               { id: 'profile', label: t.navProfile },
               { id: 'settings', label: t.navSettings },
+              { id: 'voice', label: 'Voice Lab' },
               { id: 'meshy', label: 'Meshy 3D' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
@@ -741,6 +743,7 @@ function StudioApp() {
             { id: 'ainun', label: t.navAinun },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
+              { id: 'voice', label: 'Voice Lab' },
               { id: 'meshy', label: 'Meshy 3D' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
@@ -1175,6 +1178,8 @@ function StudioApp() {
                   }}
                 />
               )}
+
+              {activeTab === 'voice' && <VoiceIntelligencePanel />}
 
               {activeTab === 'settings' && (
                 <SettingsView
