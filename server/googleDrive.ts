@@ -189,8 +189,8 @@ googleDriveRouter.post('/upload', async (req, res) => {
     const boundary = 'lyceum_' + crypto.randomBytes(12).toString('hex');
     const metadata = JSON.stringify({ name, ...(parent ? { parents: [parent] } : {}) });
     const body = Buffer.concat([
-      Buffer.from('--' + boundary + '\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n' + metadata + '\\r\\n--' + boundary + '\\r\\nContent-Type: ' + mime + '\\r\\n\\r\\n'),
-      Buffer.from(encoded, 'base64'), Buffer.from('\\r\\n--' + boundary + '--'),
+      Buffer.from('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + metadata + '\r\n--' + boundary + '\r\nContent-Type: ' + mime + '\r\n\r\n'),
+      Buffer.from(encoded, 'base64'), Buffer.from('\r\n--' + boundary + '--'),
     ]);
     const response = await drive(user.id, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,size', {
       method: 'POST', headers: { 'content-type': 'multipart/related; boundary=' + boundary }, body,
@@ -224,8 +224,8 @@ googleDriveRouter.post('/archive-generated', async (req, res) => {
       appProperties: { lyceumArchive: 'generated-image', archivePolicy: 'auto-no-confirm' },
     });
     const body = Buffer.concat([
-      Buffer.from('--' + boundary + '\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n' + metadata + '\\r\\n--' + boundary + '\\r\\nContent-Type: ' + mime + '\\r\\n\\r\\n'),
-      bytes, Buffer.from('\\r\\n--' + boundary + '--'),
+      Buffer.from('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + metadata + '\r\n--' + boundary + '\r\nContent-Type: ' + mime + '\r\n\r\n'),
+      bytes, Buffer.from('\r\n--' + boundary + '--'),
     ]);
     const response = await drive(user.id, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,size', {
       method: 'POST', headers: { 'content-type': 'multipart/related; boundary=' + boundary }, body,
