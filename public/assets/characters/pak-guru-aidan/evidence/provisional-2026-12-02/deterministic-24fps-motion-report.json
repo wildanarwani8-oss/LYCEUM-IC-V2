@@ -17,5 +17,6 @@
     "react"
   ],
   "deterministic": true,
-  "bounds": "pass"
+  "bounds": "pass",
+  "boundedFrameDeltas": "pass"
 }

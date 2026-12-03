@@ -6,6 +6,7 @@ const durationSeconds = 10;
 const frameCount = fps * durationSeconds;
 const motions = ['idle', 'breathing', 'blink', 'talk', 'gesture', 'point', 'wave', 'walk', 'laugh', 'react'] as const;
 const finiteKeys = ['translateX', 'translateY', 'rotationRadians', 'scaleX', 'scaleY', 'blink', 'blinkLeft', 'blinkRight', 'mouthOpen', 'gesture', 'tailSwing', 'jawOpen', 'gazeX', 'gazeY', 'armLeftUpper', 'armRightUpper', 'armLeftFore', 'armRightFore', 'handLeftRotation', 'handRightRotation', 'handOpen', 'handPoint', 'speechEmphasis', 'speechNod'] as const;
+const deltaBounds = { translateX: 3, translateY: 5, rotationRadians: 0.12, scaleX: 0.08, scaleY: 0.08 } as const;
 
 type Pose = ReturnType<typeof evaluateCharacterPose>;
 function sample(): Pose[][] {
@@ -31,6 +32,13 @@ for (const sequence of first) {
     assert.ok(pose.handRightRotation >= -0.24 && pose.handRightRotation <= 0.24, 'right wrist must stay bounded');
     assert.ok(pose.blink >= 0 && pose.blink <= 1, 'blink must remain bounded');
   }
+  for (let frame = 1; frame < sequence.length; frame += 1) {
+    const previous = sequence[frame - 1];
+    const current = sequence[frame];
+    for (const [key, maxDelta] of Object.entries(deltaBounds) as Array<[keyof typeof deltaBounds, number]>) {
+      assert.ok(Math.abs(current[key] - previous[key]) <= maxDelta, `${key} has an unexpected frame delta at frame ${frame}`);
+    }
+  }
 }
 
 console.log(JSON.stringify({
@@ -42,4 +50,5 @@ console.log(JSON.stringify({
   motions,
   deterministic: true,
   bounds: 'pass',
+  boundedFrameDeltas: 'pass',
 }, null, 2));
