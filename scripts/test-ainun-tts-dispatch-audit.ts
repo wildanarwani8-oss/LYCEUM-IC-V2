@@ -79,9 +79,33 @@ const workerGateAt = workerSource.indexOf("job.licenseGateDecision !== 'ALLOW'")
 const workerSynthesisAt = workerSource.indexOf('synthesizeJob(job)');
 assert.ok(workerGateAt >= 0 && workerSynthesisAt > workerGateAt, 'worker requires ALLOW before provider adapter invocation');
 
+const legacyWorkerSource = fs.readFileSync(new URL('../server/ainunVoice/voiceWorker.ts', import.meta.url), 'utf8');
+const legacyWorkerGateAt = legacyWorkerSource.indexOf('assertAinunTtsDispatchAllowed({');
+const legacyWorkerSynthesisAt = legacyWorkerSource.indexOf('generateGeminiTtsNarration', legacyWorkerGateAt);
+assert.ok(legacyWorkerGateAt >= 0 && legacyWorkerSynthesisAt > legacyWorkerGateAt, 'legacy worker re-evaluates License Gate before Gemini synthesis');
+
+const benchmarkSource = fs.readFileSync(new URL('../server/ainunVoice/voiceBenchmark.ts', import.meta.url), 'utf8');
+const benchmarkGateAt = benchmarkSource.indexOf('assertAinunTtsDispatchAllowed({');
+const benchmarkSynthesisAt = benchmarkSource.indexOf('generateGeminiTtsNarration', benchmarkGateAt);
+assert.ok(benchmarkGateAt >= 0 && benchmarkSynthesisAt > benchmarkGateAt, 'live benchmark gates before Gemini synthesis');
+
 const queueClientSource = fs.readFileSync(new URL('../scripts/queue-voice-benchmark.ts', import.meta.url), 'utf8');
 assert.ok(queueClientSource.includes('/api/ainun/voice/jobs'));
 assert.ok(queueClientSource.includes('const voiceId = process.argv[3]'), 'queue CLI requires an explicit voice ID');
 assert.ok(queueClientSource.includes('const language = process.argv[4]'), 'queue CLI requires an explicit language');
 assert.ok(!queueClientSource.includes('synthesizeKokoro') && !queueClientSource.includes('synthesizePiper'));
-console.log('AINUN TTS dispatch audit passed: narration queue, enqueue, legacy claim and worker dispatch fail closed; synthetic ALLOW control passes.');
+
+const legacyOrchestrator = fs.readFileSync(new URL('../server/ainunVoice/voiceOrchestrator.ts', import.meta.url), 'utf8');
+const legacyGateAt = legacyOrchestrator.indexOf('assertAinunTtsDispatchAllowed({');
+const legacyEnqueueAt = legacyOrchestrator.indexOf('enqueueVoiceJob(');
+assert.ok(legacyGateAt >= 0 && legacyEnqueueAt > legacyGateAt, 'legacy project voice jobs gate before enqueue');
+
+const trioRouteAt = serverSource.indexOf("app.post('/api/projects/:id/segments/:segId/trio/turns/:turnId/tts'");
+const trioGateAt = serverSource.indexOf('assertAinunTtsDispatchAllowed({', trioRouteAt);
+const trioProviderAt = serverSource.indexOf('generateGeminiTtsNarration', trioRouteAt);
+assert.ok(trioRouteAt >= 0 && trioGateAt > trioRouteAt && trioProviderAt > trioGateAt, 'Trio TTS gates before Gemini adapter invocation');
+
+const projectAccessAt = serverSource.indexOf("app.use('/api/projects/:id', requireProjectAccess)");
+const assetRouteAt = serverSource.indexOf("app.post('/api/projects/:id/3d-assets'");
+assert.ok(projectAccessAt >= 0 && assetRouteAt > projectAccessAt, '3D asset routes are mounted behind project access middleware');
+console.log('AINUN TTS dispatch audit passed: all narration and Trio paths gate before synthesis; project 3D asset routes follow project access middleware.');

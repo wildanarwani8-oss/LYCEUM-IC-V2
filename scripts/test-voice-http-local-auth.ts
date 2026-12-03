@@ -55,6 +55,39 @@ try {
   assert.ok(setCookie, 'successful login must set a session cookie');
   const cookie = setCookie.split(';', 1)[0];
 
+  const createProject = await fetch(base + '/api/projects', {
+    method: 'POST',
+    headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ title: '3D asset access test' }),
+  });
+  assert.equal(createProject.status, 201);
+  const projectBody = await createProject.json() as { project: { id: string } };
+  const projectAssetUrl = `${base}/api/projects/${projectBody.project.id}/3d-assets`;
+  const anonymousAssetList = await fetch(projectAssetUrl);
+  assert.equal(anonymousAssetList.status, 401, 'anonymous users cannot list project 3D assets');
+  const anonymousAssetUpload = await fetch(projectAssetUrl, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'model.glb', dataUrl: 'data:model/gltf-binary;base64,AA==' }),
+  });
+  assert.equal(anonymousAssetUpload.status, 401, 'anonymous users cannot upload project 3D assets');
+
+  const validGlb = Buffer.alloc(12);
+  validGlb.write('glTF', 0, 'ascii');
+  validGlb.writeUInt32LE(2, 4);
+  validGlb.writeUInt32LE(12, 8);
+  const uploadAsset = await fetch(projectAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      filename: 'model.glb',
+      dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}`,
+    }),
+  });
+  assert.equal(uploadAsset.status, 201, 'project owner can upload a validated 3D asset');
+  const uploadBody = await uploadAsset.json() as { asset: { id: string } };
+  const readAsset = await fetch(`${projectAssetUrl}/${uploadBody.asset.id}`, { headers: { cookie } });
+  assert.equal(readAsset.status, 200, 'project owner can read an uploaded 3D asset');
+  assert.deepEqual(Buffer.from(await readAsset.arrayBuffer()), validGlb);
+
   const benchmarks = await fetch(base + '/api/ainun/voice/benchmarks', {
     headers: { cookie },
   });
@@ -196,6 +229,19 @@ try {
   });
   assert.equal(memberLogin.status, 200);
   const memberCookie = memberLogin.headers.get('set-cookie')!.split(';', 1)[0];
+  const otherOwnerAssetList = await fetch(projectAssetUrl, { headers: { cookie: memberCookie } });
+  assert.equal(otherOwnerAssetList.status, 404, 'another project owner cannot list 3D assets');
+  const otherOwnerAssetUpload = await fetch(projectAssetUrl, {
+    method: 'POST',
+    headers: { cookie: memberCookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      filename: 'model.glb',
+      dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}`,
+    }),
+  });
+  assert.equal(otherOwnerAssetUpload.status, 404, 'another project owner cannot upload 3D assets');
+  const otherOwnerAssetRead = await fetch(`${projectAssetUrl}/${uploadBody.asset.id}`, { headers: { cookie: memberCookie } });
+  assert.equal(otherOwnerAssetRead.status, 404, 'another project owner cannot read a 3D asset');
   const forbiddenProvision = await fetch(base + '/api/ainun/voice/nodes', {
     method: 'POST',
     headers: { cookie: memberCookie, origin, 'content-type': 'application/json' },

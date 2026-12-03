@@ -61,6 +61,8 @@ jobs:
         run: bun run test:ainun-tts-dispatch-audit
       - name: AINUN TTS provider catalog audit
         run: bun run test:ainun-tts-provider-catalog-audit
+      - name: AINUN voice cost guard and 3D asset intake validation
+        run: bun run validate:ainun-production-guards
       - name: AINUN orchestration validation
         run: bun run validate:ainun-router
       - name: Trio secondary motion tests
