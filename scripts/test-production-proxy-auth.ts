@@ -93,7 +93,7 @@ try {
   assert.equal(repeatedNonceUse.status, 401, 'a previously consumed signed nonce must be rejected');
 
   const body = JSON.stringify({ title: 'Body-bound fixture' });
-  const signedBodyHeaders = identityHeaders('POST', createRoute, admin, { body });
+  const signedBodyHeaders = identityHeaders('POST', '/api/projects', admin, { body });
   const changedBody = await fetch(base + '/api/projects', {
     method: 'POST', headers: { ...signedBodyHeaders, origin: base, 'content-type': 'application/json' },
     body: JSON.stringify({ title: 'Tampered body' }),
