@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-03",
+  "project": "LYCEUM | IX — Kelas Santai Trio",
+  "status": "SOURCE_INTAKE_PARTIAL_AUTHORING_BLOCKED",
+  "workspace": "ChatGPT AINUN CORE MASTER",
+  "freeFirst": true,
+  "characters": {
+    "pakGuruAidan": {
+      "availableSource": {
+        "name": "Lembar Karakter Pak Guru Aidan.png",
+        "libraryFileId": "file_000000004e2482078a3cd6747fac66f2",
+        "dimensions": [1536, 1024],
+        "mode": "RGB",
+        "bytes": 2133391,
+        "sha256": "ea2382c9a5ad78d0faf4670213aaec01178a05ef1daea6bc37bd663979e6180c",
+        "visualContents": ["six facial expressions", "seven full-body poses", "separate eyes and mouth references", "arms and hand references", "clothing/body-part visual references"]
+      },
+      "status": "SOURCE_AVAILABLE_REQUIRES_SEGMENTATION_AND_OCCLUSION_RECONSTRUCTION",
+      "notes": "Dedicated reference sheet is visually inspected. It is a composite sheet, not an already separated raster rig."
+    },
+    "kristoperAsnawi": {
+      "availableSource": {
+        "name": "Lembar Karakter Master Kelas Santai(1).png",
+        "libraryFileId": "file_00000000b4808211ba711967ae2a07d4",
+        "dimensions": [1672, 941],
+        "mode": "RGBA",
+        "bytes": 3430124,
+        "sha256": "249c7ed01d4366c2d42f2face62ea52eb12f05baf65c06a8e1d47c354efae67f"
+      },
+      "secondarySource": {
+        "name": "Lembar Karakter Trio Kelas Santai(1).png",
+        "libraryFileId": "file_0000000010508211894e85a9779e43ec",
+        "dimensions": [1536, 1024],
+        "mode": "RGBA",
+        "bytes": 3384319,
+        "sha256": "d0baf248f311280c41bbaf033c1c32d52a685d550013b55e48b13f06cea9231e"
+      },
+      "status": "IDENTITY_REFERENCE_AVAILABLE_LAYER_CONTRACT_REVISION_REQUIRED",
+      "notes": "Tiger cub with orange coat, visible stripes, expressive face, blue-and-gold Baduy-inspired attire/accessories. Master sheet includes multiple expressions and a full-body pose; source remains a composite sheet."
+    },
+    "asepSekelekton": {
+      "identityReference": {
+        "name": "Lembar Karakter Master Kelas Santai(1).png",
+        "libraryFileId": "file_00000000b4808211ba711967ae2a07d4",
+        "sha256": "249c7ed01d4366c2d42f2face62ea52eb12f05baf65c06a8e1d47c354efae67f",
+        "role": "TRIO_IDENTITY_REFERENCE_ONLY"
+      },
+      "similarNamedAccessibleFile": {
+        "name": "Lembar Karakter Kelas Santai(2).png",
+        "libraryFileId": "file_000000009fac8211ae52fe10aab15d56",
+        "dimensions": [1536, 1024],
+        "mode": "RGBA",
+        "bytes": 3330334,
+        "sha256": "60db4ee0777f592727d30bbcc377638400a9041854763bb366117cb496f47f2d",
+        "role": "SECONDARY_TRIO_REFERENCE_NOT_CANONICAL_ASEP_SOURCE"
+      },
+      "canonicalSourceExpectedByPriorAudit": {
+        "name": "Lembar_Karakter_Kelas_Santai_9f4c7fc3.png",
+        "expectedSha256": "2b3ff815f56628377316ed3fa7a81dc2bbf86db85b6e541bbc5202b9c204db0a",
+        "priorLibraryFileId": "file_0000000095e48207a67ef4effe47b8f7",
+        "availability": "NOT_RESOLVED_IN_CURRENT_FILES_SURFACE"
+      },
+      "status": "CANONICAL_SOURCE_PROVENANCE_BLOCKED",
+      "notes": "Do not silently substitute the similar-named 60db... file for the previously audited 2b3f... canonical source. Preserve approved identity: ivory living skeleton, expressive jaw, dark tuxedo, white shirt, dark bow tie; no Baduy elements."
+    }
+  },
+  "sharedReference": {
+    "name": "Lembar Karakter Master Kelas Santai(1).png",
+    "libraryFileId": "file_00000000b4808211ba711967ae2a07d4",
+    "sha256": "249c7ed01d4366c2d42f2face62ea52eb12f05baf65c06a8e1d47c354efae67f",
+    "role": "TRIO_VISUAL_IDENTITY_AND_STYLE_REFERENCE"
+  },
+  "toolingAudit": {
+    "pythonImaging": ["Pillow 12.3.0", "OpenCV 4.13.0", "NumPy 2.3.5"],
+    "nativePsdEditorsAvailable": [],
+    "psdWriterLibrariesAvailableAtAudit": [],
+    "availableImageUtilities": ["ImageMagick", "Inkscape"],
+    "status": "NATIVE_PSD_AUTHORING_AND_ROUNDTRIP_NOT_CURRENTLY_VERIFIABLE",
+    "rule": "Do not fabricate nominal layers, claim PSD editability, or mark final PSD complete without genuine semantic layers and a verified native-editor open-save-close-reopen roundtrip."
+  },
+  "nextActions": [
+    "Resolve the canonical Asep source bytes matching the expected 2b3f... SHA-256; do not substitute the 60db... similar-named image.",
+    "Revise and lock Kristoper layer contract and occlusion map against the inspected reference.",
+    "Reconcile Pak Guru Aidan provisional PSD hash discrepancy against exact repository binary bytes.",
+    "Establish a free, supported PSD authoring/roundtrip route before claiming final PSD deliverables.",
+    "Produce the three editable PSD masters, aligned RGBA part packs, measured pivots, manifests, and visual QC as one shared completion package."
+  ],
+  "mergeToMainAuthorized": false,
+  "deploymentAuthorized": false,
+  "paidSpendAuthorized": false,
+  "ceoVisualApproval": "PENDING"
+}
