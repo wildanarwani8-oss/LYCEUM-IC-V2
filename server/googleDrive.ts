@@ -6,7 +6,7 @@ import type { AuthUser } from './localAuth.ts';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const TOKEN_DIR = path.resolve(process.cwd(), 'storage/google-drive/users');
-const states = new Map<string, { userId: string; expiresAt: number }>();
+const STATE_DIR = path.resolve(process.cwd(), 'storage/google-drive/oauth-states');
 const cfg = () => ({
   id: process.env.GOOGLE_CLIENT_ID ?? '',
   secret: process.env.GOOGLE_CLIENT_SECRET ?? '',
@@ -17,6 +17,7 @@ const cfg = () => ({
 });
 const ready = () => Boolean(cfg().id && cfg().secret && cfg().redirect && cfg().key && cfg().key.length >= 32);
 const userTokenFile = (userId: string) => path.join(TOKEN_DIR, crypto.createHash('sha256').update(userId).digest('hex') + '.enc');
+const oauthStateFile = (state: string) => path.join(STATE_DIR, crypto.createHash('sha256').update(state).digest('hex') + '.json');
 const userKey = (userId: string) => crypto.createHmac('sha256', cfg().key).update('LYCEUM|IX|GOOGLE-DRIVE|USER|' + userId).digest();
 
 function saveTokens(userId: string, value: Record<string, unknown>) {
@@ -105,7 +106,8 @@ googleDriveRouter.get('/auth/start', (req, res) => {
   const user = requireUser(req, res); if (!user) return;
   if (!ready()) { res.status(503).json({ error: 'Google OAuth environment is incomplete.' }); return; }
   const state = crypto.randomBytes(32).toString('hex');
-  states.set(state, { userId: user.id, expiresAt: Date.now() + 600000 });
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  fs.writeFileSync(oauthStateFile(state), JSON.stringify({ userId: user.id, expiresAt: Date.now() + 600000 }), { mode: 0o600, flag: 'wx' });
   const c = cfg();
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   url.search = new URLSearchParams({
@@ -118,12 +120,18 @@ googleDriveRouter.get('/auth/callback', async (req, res) => {
   const user = requireUser(req, res); if (!user) return;
   try {
     const state = String(req.query.state ?? '');
-    const pending = states.get(state);
-    states.delete(state);
+    let pending: { userId: string; expiresAt: number } | null = null;
+    try {
+      pending = JSON.parse(fs.readFileSync(oauthStateFile(state), 'utf8')) as { userId: string; expiresAt: number };
+    } catch { pending = null; }
     if (!pending || pending.expiresAt < Date.now() || pending.userId !== user.id) {
+      if (pending && pending.expiresAt < Date.now()) {
+        try { fs.unlinkSync(oauthStateFile(state)); } catch { /* expired state cleanup is best effort */ }
+      }
       res.status(400).send('Authorization state expired or belongs to another LYCEUM user. Reconnect from LYCEUM.');
       return;
     }
+    fs.unlinkSync(oauthStateFile(state));
     if (req.query.error || !req.query.code) { res.redirect('/?drive=cancelled'); return; }
     const c = cfg();
     const response = await fetch('https://oauth2.googleapis.com/token', {
