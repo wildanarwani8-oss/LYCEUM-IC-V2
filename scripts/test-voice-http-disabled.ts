@@ -35,6 +35,9 @@ try {
     ['GET', '/api/ainun/voice/benchmarks'],
     ['GET', '/api/ainun/voice/nodes'],
     ['POST', '/api/ainun/voice/jobs'],
+    ['GET', '/api/projects/proj-disabled-test/3d-assets'],
+    ['POST', '/api/projects/proj-disabled-test/3d-assets'],
+    ['GET', '/api/projects/proj-disabled-test/3d-assets/00000000-0000-4000-8000-000000000001'],
   ] as const;
   for (const [method, route] of protectedPaths) {
     const response = await fetch(base + route, {
