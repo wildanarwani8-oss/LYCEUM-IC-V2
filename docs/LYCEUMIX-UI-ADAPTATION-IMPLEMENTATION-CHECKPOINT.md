@@ -54,3 +54,23 @@ Date: 2026-12-04
 ### Governance
 - Changes remain on `feat/lyceumix-ui-adaptation-2026-12-04`.
 - No main changes, merge, deployment, provider activation, or paid service.
+
+## Continuation update — Expression Drawer & Export Package
+
+### Implemented on feature branch
+- `src/components/SegmentEditor.tsx`: wrapped existing animation controls in a native accessible `details/summary` disclosure labeled Expression Drawer. All fields still call the original `onUpdateSegment` updater and write to the same `segment.animation` state. No new expression state or handler was introduced.
+- `src/components/trailer/ExportPackage.tsx`: added an export panel that surfaces existing full-render and per-segment MP4/3GP/SRT artifacts, readiness counts, and verified status. Downloads use the existing `downloadMedia` helper. It does not fabricate files, invoke a new render API, or claim ZIP packaging.
+- `src/App.tsx`: mounted ExportPackage in the existing Trailer workspace using the active project.
+- Existing timeline render actions and segment state handlers remain unchanged.
+
+### QA evidence
+- Static GitHub readback confirms Expression Drawer markup wraps the original animation controls and the controls continue to use the original updater.
+- Static GitHub readback confirms ExportPackage is imported and mounted under TrailerWorkspace.
+- Static source review confirms download actions call the existing downloadMedia helper and are disabled when the corresponding render artifact is unavailable or not verified (full MP4 / segment outputs).
+- TypeScript validation, production build, regression tests, browser rendering, and Android interaction QA are NOT VERIFIED. GitHub Actions has no result yet for this head; CI workflow triggers on pull requests targeting main, but the run/status lookup returned no evidence during this audit.
+
+### Remaining limitations
+- Export Package currently provides organized individual artifact downloads, not a ZIP archive.
+- The production Imperial Academy background asset is still not integrated into exported video frames.
+- Visual/browser/mobile QC remains outstanding.
+- No merge, deployment, paid provider, or main-branch change.
