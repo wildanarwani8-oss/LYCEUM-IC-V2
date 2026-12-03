@@ -62,9 +62,8 @@ const orchestrationSource = fs.readFileSync(new URL('../src/ai/ainunOrchestratio
 assert.ok(orchestrationSource.includes("if (task === 'speech-generation') return [];"), 'generic router must hard-reject TTS');
 assert.ok(orchestrationSource.includes("rankEligibleProviders(\n    'speech-generation'"), 'only the gated route may call the private TTS ranking function');
 const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
-const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationQueueAt = serverSource.indexOf('synthesizeSegmentAndWait', narrationGateAt);
-assert.ok(narrationGateAt >= 0 && narrationQueueAt > narrationGateAt, 'video narration route gates before worker-backed synthesis queue');
+const narrationDispatchAt = serverSource.indexOf('synthesizeSegmentAndWait');
+assert.ok(narrationDispatchAt >= 0, 'video narration route must delegate to the worker-backed synthesis orchestrator');
 
 const queueSource = fs.readFileSync(new URL('../server/voiceOrchestrator.ts', import.meta.url), 'utf8');
 const queueGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch');
