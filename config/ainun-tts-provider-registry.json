@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "monetizedJobsRequire": "ALLOW",
+    "unknownCapabilities": "DENY",
+    "unknownLicense": "REVIEW_REQUIRED",
+    "noImplicitVoiceFallback": true
+  },
+  "providers": [
+    {
+      "id": "laras",
+      "displayName": "Laras Indonesian TTS",
+      "status": "conditional-candidate",
+      "transport": "local-http-contract",
+      "endpointContract": "POST /tts",
+      "languages": [
+        "id"
+      ],
+      "voices": {
+        "selection": "configured-allow-list",
+        "clientMaySupplyFilesystemPath": false
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": 24000,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "paceRate": "unsupported",
+        "expressionStyle": [
+          "neutral"
+        ],
+        "takes": {
+          "min": 1,
+          "max": 5,
+          "default": 1
+        }
+      },
+      "streaming": false,
+      "monetizedEligible": false,
+      "licenseManifestProviderId": "laras",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "qwen3-sunda",
+      "displayName": "Qwen3-TTS Sundanese fine-tune",
+      "status": "legal-review-required",
+      "transport": "proposed-local-companion-contract",
+      "endpointContract": "AINUN-owned /v1/tts proposal; not upstream API",
+      "languages": [
+        "su"
+      ],
+      "voices": {
+        "selection": "explicit-allow-list",
+        "allowedVoiceIds": [
+          "sunda_speaker"
+        ],
+        "clientMaySupplyFilesystemPath": false
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": "must-be-reported-by-pinned-engine",
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "paceRate": "unsupported-until-verified",
+        "expressionStyle": [
+          "neutral"
+        ],
+        "languageMode": "explicit-only-no-auto"
+      },
+      "streaming": false,
+      "monetizedEligible": false,
+      "licenseManifestProviderId": "qwen3-sunda",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "gemini",
+      "displayName": "Google Gemini hosted TTS",
+      "status": "blocked-for-lyceum-under18-product-review",
+      "transport": "hosted-google-api",
+      "endpointContract": "POST /v1beta/interactions; GET /v1beta/voices",
+      "modelIds": [
+        "gemini-3.8-flash-tts",
+        "gemini-3.8-flash-lite-tts"
+      ],
+      "languages": [
+        "id"
+      ],
+      "unsupportedLanguages": [
+        "su"
+      ],
+      "languageEvidence": "Google speech-generation language table lists Indonesian; Sundanese is absent",
+      "voices": {
+        "selection": "explicit-prebuilt-or-extended-library-id-required",
+        "replication": "consent-audio-and-rights-required",
+        "customVoiceRetention": "stateful 1-year inactivity TTL; stateless replicated key 7-day TTL",
+        "clientMaySupplyFilesystemPath": false
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": 24000,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "style": "speech_metadata.style",
+        "multiSpeaker": "up to 2 prebuilt speakers per request; custom/replicated turns separately",
+        "voiceDesign": true,
+        "voiceReplication": true
+      },
+      "dataHandling": {
+        "unpaidServices": "prompts and responses may be used to improve Google products; human review may occur",
+        "restriction": "do not submit sensitive, confidential or personal information",
+        "paidServices": "prompts/responses not used to improve products under paid terms"
+      },
+      "policyRestrictions": [
+        "API user must be 18+",
+        "Do not use as part of an application directed to or likely accessed by under-18s",
+        "Google does not claim ownership of generated content; customer remains responsible and applicable law may require attribution"
+      ],
+      "monetizedEligible": false,
+      "licenseManifestProviderId": "gemini",
+      "runtimeEnabled": false,
+      "billingPolicy": "FREE-FIRST only; do not attach/activate billing without CEO approval"
+    },
+    {
+      "id": "kokoro-tts",
+      "displayName": "Kokoro-82M",
+      "status": "unsupported-for-lyceum-indonesian-and-sundanese",
+      "transport": "local-http-contract",
+      "endpointContract": "GET /tts/voices; POST /v1/audio/speech",
+      "modelIds": [
+        "hexgrad/Kokoro-82M"
+      ],
+      "languages": [
+        "en-US",
+        "en-GB",
+        "ja",
+        "zh",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "pt-BR"
+      ],
+      "unsupportedLanguages": [
+        "id",
+        "su"
+      ],
+      "languageEvidence": "Official VOICES.md lists English, Japanese, Mandarin, Spanish, French, Hindi, Italian and Brazilian Portuguese only",
+      "voices": {
+        "selection": "explicit-voicepack-id-required",
+        "voicePackLicense": "Apache-2.0 model/voice weights declared; pin exact voicepack hash and inspect provenance"
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": 24000,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "speed": true,
+        "voiceCloning": false
+      },
+      "dependencies": {
+        "inferenceCode": "MIT declared by upstream model card",
+        "espeakNg": "GPL-3.0 dependency; review distribution/linking obligations before bundling"
+      },
+      "trainingData": {
+        "summary": "upstream states permissive/public-domain/Apache/MIT/synthetic audio; named CC-BY sources include Koniwa (CC-BY-3.0) and SIWIS (CC-BY-4.0); complete per-voice dataset manifest not supplied"
+      },
+      "monetizedEligible": false,
+      "licenseManifestProviderId": null,
+      "runtimeEnabled": false,
+      "modelRevision": "hexgrad/Kokoro-82M v1.0; published model SHA-256 496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4",
+      "voiceCatalogRevision": "hexgrad/Kokoro-82M/VOICES.md commit c3327e9",
+      "voicepackHashes": "VOICES.md publishes per-voice hash prefixes; no id/su voicepack is listed"
+    },
+    {
+      "id": "piper",
+      "displayName": "Piper TTS engine and per-voice ONNX models",
+      "status": "per-voice-license-review-required",
+      "transport": "local-http-contract",
+      "endpointContract": "GET /voices; POST /",
+      "languages": [
+        "id"
+      ],
+      "voices": {
+        "selection": "exact-model-and-speaker-allow-list",
+        "models": [
+          "id_ID-news_tts-medium",
+          "indo-goreng"
+        ],
+        "speaker": "one speaker each; Indo Goreng PiperHub catalog speaker label voice-0"
+      },
+      "audio": {
+        "mimeType": "audio/wav",
+        "container": "RIFF/WAVE",
+        "codec": "PCM",
+        "sampleRateHz": "model-specific; Indonesian entries listed at 22050",
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "controls": {
+        "paceRate": "model-specific; do not infer from generic Piper engine"
+      },
+      "codeLicense": "MIT for Piper engine/repository code only; not a grant for voice ONNX weights",
+      "monetizedEligible": false,
+      "licenseManifestProviderId": "piper",
+      "runtimeEnabled": false,
+      "notes": "id_ID-news_tts-medium MODEL_CARD links to Kaggle Indic TTS Malayalam Speech Corpus and says fine-tuned from U.S. English lessac; exact Indonesian training lineage and dataset rights unresolved. Indo Goreng license and dataset are not specified.",
+      "newsTtsMetadataRevision": "rhasspy/piper-voices MODEL_CARD commit 9f967d1; ONNX MD5 17de01db7ac654655436b6e509893c72"
+    }
+  ]
+}

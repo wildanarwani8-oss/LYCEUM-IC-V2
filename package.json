@@ -37,7 +37,20 @@
     "ainun:companion": "node companion/server.mjs",
     "test:ainun-companion": "node --test companion/server.test.mjs",
     "test:ainun-psd": "tsx --test server/ainunDesign/adapters/psdPreflight.test.ts server/ainunDesign/adapters/psdLayers.test.ts",
-    "test:auth": "bun run scripts/test-local-auth.ts"
+    "test:auth": "bun run scripts/test-local-auth.ts",
+    "worker:voice": "tsx scripts/voice-worker.ts",
+    "voice:queue": "tsx scripts/queue-voice-benchmark.ts",
+    "test:audio": "tsx --test tests/audioEngine.test.ts",
+    "test:voice-orchestrator": "tsx scripts/test-voice-orchestrator.ts",
+    "test:voice-http-disabled": "tsx scripts/test-voice-http-disabled.ts",
+    "test:voice-http-local-auth": "tsx scripts/test-voice-http-local-auth.ts",
+    "test:voice-worker-mock": "bun run scripts/test-voice-worker-mock.ts",
+    "test:native-local-tts": "bun run scripts/test-native-local-tts-adapters.ts",
+    "validate:ainun-tts-license-gate": "node scripts/validate-ainun-tts-license-gate.mjs",
+    "test:ainun-tts-license-gate": "node scripts/test-ainun-tts-license-gate.mjs",
+    "test:ainun-tts-provider-selection": "node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts",
+    "test:ainun-tts-dispatch-audit": "node --experimental-strip-types scripts/test-ainun-tts-dispatch-audit.ts",
+    "test:ainun-tts-provider-catalog-audit": "node scripts/test-ainun-tts-provider-catalog-audit.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
