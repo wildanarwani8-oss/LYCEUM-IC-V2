@@ -349,7 +349,7 @@ export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string,
   const job = state.jobs.find((item) => item.id === jobId);
   const now = Date.now();
   if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId
-    || !job.leaseExpiresAt || Date.parse(job.leaseExpiresAt) <= now
+    || !job.leaseExpiresAt || !Number.isFinite(Date.parse(job.leaseExpiresAt)) || Date.parse(job.leaseExpiresAt) <= now
     || !matchesLeaseToken(job.leaseToken, leaseToken)) {
     throw new Error('Job bukan milik lease aktif node ini atau fencing token tidak valid.');
   }
@@ -366,7 +366,7 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
   const job = state.jobs.find((item) => item.id === jobId);
   const now = Date.now();
   if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId
-    || !job.leaseExpiresAt || Date.parse(job.leaseExpiresAt) <= now
+    || !job.leaseExpiresAt || !Number.isFinite(Date.parse(job.leaseExpiresAt)) || Date.parse(job.leaseExpiresAt) <= now
     || !matchesLeaseToken(job.leaseToken, leaseToken)) {
     throw new Error('Job tidak ditemukan, lease sudah berakhir, atau fencing token tidak valid.');
   }
