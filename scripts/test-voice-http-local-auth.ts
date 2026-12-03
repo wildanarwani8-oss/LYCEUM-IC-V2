@@ -182,6 +182,15 @@ try {
   assert.equal(secondProvision.status, 201);
   const secondNode = await secondProvision.json() as { node: { id: string }; token: string };
   const secondHeaders = { 'content-type': 'application/json', 'x-ainun-node-token': secondNode.token };
+  const concurrentProvisioning = await Promise.all(['Parallel Node A', 'Parallel Node B'].map((name) => fetch(base + '/api/ainun/voice/nodes', {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ name, capabilities: ['piper-tts'], maxConcurrency: 1 }),
+  })));
+  assert.deepEqual(concurrentProvisioning.map((response) => response.status), [201, 201],
+    'concurrent admin credential provisioning should both succeed');
+  const allNodesResponse = await fetch(base + '/api/ainun/voice/nodes', { headers: { cookie } });
+  const allNodes = await allNodesResponse.json() as { nodes: Array<{ name: string }> };
+  assert.equal(allNodes.nodes.length, 4, 'credential store lock must preserve both concurrent node registrations');
   // Seed an isolated, synthetic running-job fixture to test lease ownership only.
   // This is not an enqueued provider job and does not enable any TTS runtime.
   const orchestrationPath = path.join(temporaryRoot, 'storage', 'voice-orchestration.json');
