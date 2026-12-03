@@ -4,15 +4,18 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 const server = read('server/googleDrive.ts');
+const appServer = read('server.ts');
 const picker = read('src/services/googleDrivePicker.ts');
 const client = read('src/services/googleDrive.ts');
 const env = read('.env.example');
 const settings = read('src/components/SettingsModal.tsx');
 const checks: Array<[string, boolean]> = [
   ['least-privilege drive.file scope', server.includes('https://www.googleapis.com/auth/drive.file') && !server.includes('auth/drive"')],
-  ['OAuth state is random and expires', server.includes('randomBytes(32)') && server.includes('600000')],
+  ['OAuth state is random, expires, persists and binds to LYCEUM user', server.includes('randomBytes(32)') && server.includes('600000') && server.includes('oauthStateFile(state)') && server.includes('pending.userId !== user.id')],
   ['tokens use AES-256-GCM at rest', server.includes('aes-256-gcm') && server.includes('getAuthTag')],
-  ['signed HttpOnly session cookie', server.includes("res.cookie('lyceum_drive_session'") && server.includes('httpOnly: true') && server.includes('secure: true') && server.includes("sameSite: 'strict'") && server.includes('maxAge: 8 * 60 * 60 * 1000') && server.includes("res.clearCookie('lyceum_drive_session'") && server.includes('timingSafeEqual')],
+  ['per-user AES-256-GCM token storage', server.includes('aes-256-gcm') && server.includes('getAuthTag') && server.includes('userTokenFile(userId)') && server.includes('userKey(userId)')],
+  ['every Drive route requires authenticated LYCEUM user', server.includes('googleDriveRouter.use((req, res, next)') && server.includes('req.authUser') && appServer.indexOf("app.use('/api', localAuthMiddleware)") < appServer.indexOf("app.use('/api/google-drive', googleDriveRouter)")],
+  ['legacy shared token is not migrated or removed', !server.includes('storage/google-drive/token.enc') && !server.includes('lyceum_drive_session')],
   ['manual upload retains explicit confirmation', server.includes("req.body?.confirmed !== true") && client.includes('if (!confirmed)')],
   ['generated images auto-archive without per-file confirmation', server.includes("googleDriveRouter.post('/archive-generated'") && server.includes('auto-no-confirm') && server.includes('image/png') && client.includes('archiveGeneratedImage:') && client.includes('/api/google-drive/archive-generated')],
   ['generated image retrieval endpoint and helper exist', server.includes("googleDriveRouter.get('/generated-images'") && client.includes('listGeneratedImages:')],
