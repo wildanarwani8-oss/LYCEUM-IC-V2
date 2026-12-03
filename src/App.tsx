@@ -17,6 +17,7 @@ import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
+import { SpecialistGrid } from './components/ainun/SpecialistGrid';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
@@ -1196,14 +1197,15 @@ function StudioApp() {
               )}
 
               {activeTab === 'ainun' && (
-                <div className="space-y-6">
+                <SpecialistGrid>
                   <AinunVoicePanel
                     t={t}
                     projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
                     voiceName={activeProject?.segments[activeSegmentId].voiceName ?? 'Charon'}
                   />
                   <AinunDesignRiggingPanel />
-                </div>
+                  <VoiceIntelligencePanel />
+                </SpecialistGrid>
               )}
 
               {activeTab === 'profile' && (
