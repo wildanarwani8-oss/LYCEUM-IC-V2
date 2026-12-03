@@ -8,6 +8,7 @@ import {
   generateGeminiTtsNarration,
   normalizeAudioToWav,
 } from '../audioEngine.ts';
+import { assertAinunTtsDispatchAllowed } from '../ainunTtsDispatch.ts';
 import {
   buildAutoSubtitles,
   getProject,
@@ -52,7 +53,18 @@ async function executeJobInternal(jobId: string): Promise<{ job: VoiceJob; proje
       throw new Error('Segment script is empty. Enter dialogue before generating narration.');
     }
 
+    assertAinunTtsDispatchAllowed({
+      providerId: initialJob.providerId === 'gemini_tts' ? 'gemini' : initialJob.providerId,
+      language: initialJob.language,
+      voiceId: initialJob.voiceName,
+      monetizedJob: true,
+      paceRate: initialJob.paceRate,
+      expressionStyle: initialJob.expressionStyle,
+    });
     await assertProviderCallable(initialJob.providerId, { allowExperimentalBenchmark: false });
+    if (initialJob.providerId !== 'gemini_tts' && initialJob.providerId !== 'espeak_local') {
+      throw new Error(`Provider "${initialJob.providerId}" is not supported by the AINUN voice worker.`);
+    }
 
     const projectDir = resolveSafeProjectDir(project.id);
     const audioDir = resolveSafeSubpath(projectDir, 'audio');
@@ -92,7 +104,7 @@ async function executeJobInternal(jobId: string): Promise<{ job: VoiceJob; proje
     const latestProject = getProject(project.id) ?? project;
     const latestSeg = latestProject.segments[initialJob.segmentId];
     latestSeg.audioUrl = `/api/projects/${latestProject.id}/media/audio/${initialJob.segmentId}.wav?v=${Date.now()}`;
-    latestSeg.audioSource = 'gemini_tts';
+    latestSeg.audioSource = initialJob.providerId;
     latestSeg.audioScriptHash = computeScriptAudioHash(
       latestSeg.script,
       latestProject.videoLanguage,

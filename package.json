@@ -50,7 +50,8 @@
     "test:ainun-tts-license-gate": "node scripts/test-ainun-tts-license-gate.mjs",
     "test:ainun-tts-provider-selection": "node --experimental-strip-types scripts/test-ainun-tts-provider-selection.ts",
     "test:ainun-tts-dispatch-audit": "node --experimental-strip-types scripts/test-ainun-tts-dispatch-audit.ts",
-    "test:ainun-tts-provider-catalog-audit": "node scripts/test-ainun-tts-provider-catalog-audit.mjs"
+    "test:ainun-tts-provider-catalog-audit": "node scripts/test-ainun-tts-provider-catalog-audit.mjs",
+    "validate:ainun-production-guards": "bun run scripts/validate-ainun-production-guards.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

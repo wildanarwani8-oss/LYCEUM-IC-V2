@@ -5,6 +5,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { LanguageCode, VoiceOption } from '../../src/types/studio.ts';
 import { generateGeminiTtsNarration, normalizeAudioToWav } from '../audioEngine.ts';
+import { assertAinunTtsDispatchAllowed } from '../ainunTtsDispatch.ts';
 import { validateGeneratedAudioFile } from './audioValidation.ts';
 import { getAinunDir } from './jobQueue.ts';
 import { getRegisteredProviders } from './providerRegistry.ts';
@@ -137,6 +138,14 @@ export async function runLiveVoiceBenchmark(options?: {
     const startedMs = Date.now();
     try {
       if (provider.id === 'gemini_tts') {
+        assertAinunTtsDispatchAllowed({
+          providerId: 'gemini',
+          language,
+          voiceId: voiceName,
+          monetizedJob: true,
+          paceRate: 1.0,
+          expressionStyle: 'welcoming',
+        });
         await generateGeminiTtsNarration({
           text: sampleText,
           language,
