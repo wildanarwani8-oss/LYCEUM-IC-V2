@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import express from 'express';
 import {
   allowAuthAttempt,
@@ -129,7 +130,7 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
   markFullRenderStale(project);
 }
 
-async function startServer() {
+export async function createApp(options: { includeFrontend?: boolean } = {}) {
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
@@ -1183,14 +1184,6 @@ async function startServer() {
         return;
       }
 
-      assertAinunTtsDispatchAllowed({
-        providerId: 'gemini',
-        language: project.videoLanguage,
-        voiceId: charVoice,
-        monetizedJob: true,
-        paceRate: 1.0,
-        expressionStyle: turn.expression,
-      });
       await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
 
       const projectDir = resolveSafeProjectDir(project.id);
@@ -1200,6 +1193,14 @@ async function startServer() {
       const safeTurnId = turn.id.replace(/[^a-zA-Z0-9_-]/g, '');
       const turnWavName = `trio_${segId}_${safeTurnId}.wav`;
       const turnWavPath = resolveSafeSubpath(audioDir, turnWavName);
+      assertAinunTtsDispatchAllowed({
+        providerId: 'gemini',
+        language: project.videoLanguage,
+        voiceId: charVoice,
+        monetizedJob: true,
+        paceRate: 1.0,
+        expressionStyle: turn.expression,
+      });
       const charVoice = segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon';
 
       const result = await generateGeminiTtsNarration({
@@ -1602,13 +1603,13 @@ async function startServer() {
     res.status(status).json({ error: message });
   });
 
-  if (process.env.NODE_ENV === 'production') {
+  if (options.includeFrontend !== false && process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });
-  } else {
+  } else if (options.includeFrontend !== false) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1616,12 +1617,19 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start LYCEUM | IX V2 server:', err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  startServer().catch((err) => {
+    console.error('Failed to start LYCEUM | IX V2 server:', err);
+    process.exit(1);
+  });
+}
