@@ -890,10 +890,18 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         }
 
         let promoted = false;
+        let stagedDescriptor: number | undefined;
         try {
-          fs.writeFileSync(stagedPath, decoded.bytes, { flag: 'wx' });
+          stagedDescriptor = fs.openSync(stagedPath, 'wx', 0o600);
+          fs.writeFileSync(stagedDescriptor, decoded.bytes);
+          fs.fsyncSync(stagedDescriptor);
+          fs.closeSync(stagedDescriptor);
+          stagedDescriptor = undefined;
           fs.renameSync(stagedPath, targetPath);
           promoted = true;
+          // The asset bytes and directory entry must be durable before the manifest can reference them.
+          const assetDirectoryDescriptor = fs.openSync(assetDir, 'r');
+          try { fs.fsyncSync(assetDirectoryDescriptor); } finally { fs.closeSync(assetDirectoryDescriptor); }
           try {
             atomicWriteFile(manifestPath, JSON.stringify([...manifest, record], null, 2));
           } catch (error) {
@@ -905,6 +913,9 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
             }
           }
         } catch (error) {
+          if (stagedDescriptor !== undefined) {
+            try { fs.closeSync(stagedDescriptor); } catch { /* best effort staged descriptor cleanup */ }
+          }
           const manifestCommitted = error instanceof AtomicWriteError && error.committed;
           if (promoted && !manifestCommitted) {
             try { fs.unlinkSync(targetPath); } catch { /* best effort cleanup before manifest commit */ }
