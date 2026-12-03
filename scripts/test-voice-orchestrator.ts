@@ -80,7 +80,7 @@ try {
   const runningJob = {
     ...legacyQueued, id: 'vjob-11111111-1111-4111-8111-111111111111',
     status: 'running', assignedNodeId: 'node-local-01',
-    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), leaseToken: 'b'.repeat(64), leaseEpoch: 1, leaseToken: 'a'.repeat(64), leaseEpoch: 1,
+    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), leaseToken: 'a'.repeat(64), leaseEpoch: 1,
   };
   state.jobs.push(runningJob);
   fs.writeFileSync(statePath, JSON.stringify(state));
@@ -116,7 +116,7 @@ try {
   const failedJob = {
     ...legacyQueued, id: 'vjob-22222222-2222-4222-8222-222222222222',
     status: 'running', assignedNodeId: 'node-local-01',
-    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+    leaseExpiresAt: new Date(Date.now() + 60_000).toISOString(), leaseToken: 'b'.repeat(64), leaseEpoch: 1,
   };
   state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
   state.jobs.push(failedJob);
