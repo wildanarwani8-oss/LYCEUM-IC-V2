@@ -285,12 +285,32 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   // Stream request bytes to a bounded temporary file only after identity authentication.
   // Hashing is incremental; JSON decoding occurs only after the signed digest is verified.
   const MAX_API_BODY_BYTES = 60 * 1024 * 1024;
+  const MAX_ACTIVE_API_BODY_STREAMS = 16;
+  let activeApiBodyStreams = 0;
   app.use('/api', (req, res, next) => {
     // The small /api/auth parser is mounted above this middleware.
     if (req.body !== undefined) {
       next();
       return;
     }
+    const hasBody = req.headers['transfer-encoding'] !== undefined
+      || Number(req.headers['content-length'] ?? 0) > 0;
+    if (!hasBody) {
+      const emptyDigest = crypto.createHash('sha256').update(Buffer.alloc(0)).digest('hex');
+      if (process.env.AUTH_MODE === 'proxy' && req.authUser
+          && !verifyProxyBodyDigest(req, emptyDigest)) {
+        res.status(401).json({ error: 'Authentication required.' });
+        return;
+      }
+      if (req.is('application/json')) req.body = {};
+      next();
+      return;
+    }
+    if (activeApiBodyStreams >= MAX_ACTIVE_API_BODY_STREAMS) {
+      res.set('Retry-After', '1').status(503).json({ error: 'API request body capacity is temporarily full.' });
+      return;
+    }
+    activeApiBodyStreams += 1;
     const tempPath = path.join(os.tmpdir(), 'lyceum-api-body-' + crypto.randomUUID() + '.tmp');
     const bodyHash = crypto.createHash('sha256');
     let bodyBytes = 0;
@@ -337,6 +357,7 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
           res.status(400).json({ error: 'Unable to read API request body.' });
         }
       } finally {
+        activeApiBodyStreams = Math.max(0, activeApiBodyStreams - 1);
         try { fs.rmSync(tempPath, { force: true }); } catch { /* best-effort temporary-file cleanup */ }
       }
     })();
