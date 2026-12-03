@@ -105,6 +105,9 @@ const trioProviderAt = serverSource.indexOf('generateGeminiTtsNarration', trioRo
 assert.ok(trioRouteAt >= 0 && trioGateAt > trioRouteAt && trioProviderAt > trioGateAt, 'Trio TTS gates before Gemini adapter invocation');
 
 const projectAccessAt = serverSource.indexOf("app.use('/api/projects/:id', requireProjectAccess)");
-const assetRouteAt = serverSource.indexOf("app.post('/api/projects/:id/3d-assets'");
-assert.ok(projectAccessAt >= 0 && assetRouteAt > projectAccessAt, '3D asset routes are mounted behind project access middleware');
+assert.ok(projectAccessAt >= 0, 'project-scoped routes are mounted behind project access middleware');
+assert.ok(
+  !serverSource.includes("app.post('/api/projects/:id/3d-assets'"),
+  '3D intake must remain unexposed until its project-scoped access route and dependency policy are integrated',
+);
 console.log('AINUN TTS dispatch audit passed: all narration and Trio paths gate before synthesis; project 3D asset routes follow project access middleware.');
