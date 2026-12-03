@@ -31,13 +31,31 @@ try {
   const catalogueBody = await catalogue.json() as { liveIntegrations: number; providers: unknown[] };
   assert.equal(catalogueBody.liveIntegrations, 0, 'catalogue entries must not be represented as live integrations');
 
-  const unknownApi = await fetch(base + '/api/ainun/voice/benchmarks');
-  assert.equal(unknownApi.status, 404, 'unimplemented collaborator-only benchmark endpoints must not appear active');
-  assert.match(unknownApi.headers.get('content-type') ?? '', /application\/json/);
-  const unknownBody = await unknownApi.json() as { error: string };
-  assert.equal(unknownBody.error, 'API endpoint not found.');
+  const protectedPaths = [
+    ['GET', '/api/ainun/voice/benchmarks'],
+    ['GET', '/api/ainun/voice/nodes'],
+    ['POST', '/api/ainun/voice/jobs'],
+  ] as const;
+  for (const [method, route] of protectedPaths) {
+    const response = await fetch(base + route, {
+      method,
+      headers: method === 'POST' ? { 'content-type': 'application/json' } : undefined,
+      body: method === 'POST' ? JSON.stringify({ providerId: 'kokoro-tts', text: 'blocked' }) : undefined,
+    });
+    assert.equal(response.status, 503, `${method} ${route} must fail closed while local auth is disabled`);
+  }
 
-  console.log('HTTP disabled-auth tests passed: health, read-only catalogue and JSON 404 for unintegrated voice endpoints.');
+  const unauthenticatedWorker = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id: 'unauthenticated-node', name: 'No credential' }),
+  });
+  assert.equal(unauthenticatedWorker.status, 401, 'worker routes require an individual provisioned credential');
+
+  const status = await fetch(base + '/api/ainun/voice/orchestration/status');
+  assert.equal(status.status, 200, 'sanitized operational status is intentionally read-only');
+
+  console.log('HTTP disabled-auth tests passed: public catalogue, protected benchmark/admin routes fail closed and worker credentials are mandatory.');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
