@@ -336,3 +336,10 @@ For a fresh chat, the CEO can use:
 - Important limitations: visual owner/AINUN approval, full five-reference visual QC, PSD editor round-trip reopen evidence, true independent hidden-anatomy review, and disposable rotation/motion sign-off remain **NOT VERIFIED**. The local pytoshop nested-layer reader could not round-trip the normalized folder record order; this is not reported as editor round-trip success. No production-ready claim is made.
 - The generator source is `scripts/generate_aidan_provisional_rig.py`; it uses deterministic masks and overlap extensions from the provisional candidate and must not be treated as a substitute for human visual approval.
 - No merge to `main`, deployment, release, or paid activation occurred. Next action: owner/AINUN visual review of the provisional master, PSD composite, all layer alpha/occlusion behavior, and rotation tests; only after approval may the status be promoted beyond provisional.
+
+### 2026-12-03 — Aidan provisional artifacts committed and pushed
+
+- Commit `66edab627e2483aec76541a065445dbda5811058` was created after rebasing the Aidan artifact commit onto remote commit `0151459` and pushed successfully to `origin/ainun/phase-2-integration`.
+- The remote accepted the 69,512,622-byte PackBits PSD with a GitHub advisory warning because it exceeds the recommended 50 MB size; it remains below the ordinary 100 MB hard file limit. No Git LFS migration was performed.
+- Final branch verification: local `HEAD` equals `origin/ainun/phase-2-integration` at `66edab627e2483aec76541a065445dbda5811058`. The user's pre-existing modification to `docs/TRIO-CHARACTER-ANIMATION.md` remains unstaged and was preserved, not included in the Aidan commit.
+- Committed status remains **PROVISIONAL / TECHNICAL VALIDATION PASSED / OWNER VISUAL REVIEW PENDING**. PSD editor round-trip, full visual identity approval, hidden-anatomy quality, and final motion sign-off remain **NOT VERIFIED**.
