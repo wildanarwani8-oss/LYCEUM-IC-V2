@@ -394,6 +394,8 @@ export function authenticateProxyHeaders(req: Request): AuthUser | null {
   const expected = Buffer.from(proxyIdentitySignature(req, fields), 'hex');
   const actual = Buffer.from(signature, 'hex');
   if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+  // Consume the nonce before accepting body bytes so a replay cannot reserve body-stream capacity.
+  if (!consumeProxyNonce(fields.nonce)) return null;
   return {
     id: fields.userId, email: fields.email.toLowerCase(), name: fields.name.trim(),
     role: fields.role as AuthRole, createdAt: new Date(Number(fields.timestamp)).toISOString(),
@@ -407,7 +409,7 @@ export function verifyProxyBodyDigest(req: Request, actualBodyHash: string): boo
   const supplied = Buffer.from(fields.bodySha256, 'hex');
   const actual = Buffer.from(actualBodyHash, 'hex');
   if (supplied.length !== actual.length || !crypto.timingSafeEqual(supplied, actual)) return false;
-  return consumeProxyNonce(fields.nonce);
+  return true;
 }
 
 function authenticateProxyRequest(req: Request): AuthUser | null {
