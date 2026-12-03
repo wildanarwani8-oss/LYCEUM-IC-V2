@@ -255,7 +255,8 @@ try {
   state.nodes.find((node: Record<string, unknown>) => node.id === 'node-local-01').activeJobs = 99;
   fs.writeFileSync(statePath, JSON.stringify(state));
   const status = orchestrator.getVoiceOrchestrationStatus();
-  assert.equal(status.nodes.find((node) => node.id === 'node-local-01')?.activeJobs, 0,
+  const refreshedState = JSON.parse(fs.readFileSync(statePath, 'utf8')) as { nodes: Array<{ id: string; activeJobs: number }> };
+  assert.equal(refreshedState.nodes.find((node) => node.id === 'node-local-01')?.activeJobs, 0,
     'status refresh must recalculate activeJobs from authoritative running jobs');
   assert.equal(status.freeFirst, true);
   assert.equal(status.cloudProvidersEnabled, false);
