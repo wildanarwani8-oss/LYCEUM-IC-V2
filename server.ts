@@ -245,11 +245,15 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
   });
 
   // Raw JSON is retained for signature verification; parsing is deferred until identity auth succeeds.
-  app.use('/api', express.raw({ type: 'application/json', limit: '60mb' }));
+  app.use('/api', express.raw({ type: '*/*', limit: '60mb' }));
   // Protect every API endpoint by default; project subroutes add owner-level authorization.
   app.use('/api', localAuthMiddleware);
   app.use('/api', (req, res, next) => {
     if (!Buffer.isBuffer(req.body)) return next();
+    if (!req.is('application/json')) {
+      req.body = undefined;
+      return next();
+    }
     try {
       req.body = req.body.length ? JSON.parse(req.body.toString('utf8')) : {};
       next();
