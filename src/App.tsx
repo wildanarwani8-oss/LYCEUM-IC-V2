@@ -7,6 +7,8 @@ import {
   Menu,
   Pencil,
   Save,
+  Sun,
+  Moon,
   Trash2,
   X,
 } from 'lucide-react';
@@ -689,21 +691,19 @@ function StudioApp() {
             className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
             <AquilaEmblem size={32} />
-            <span>{t.brandName}</span>
+            <span className="flex flex-col leading-tight">
+              <span>{t.brandName}</span>
+              <span className="text-[9px] font-semibold tracking-[0.22em] text-amber-600 dark:text-amber-300">IMPERIAL ACADEMY</span>
+            </span>
           </a>
         </div>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
           {(
             [
-              { id: 'studio', label: t.navStudio },
-              { id: 'timeline', label: t.navTimeline },
-              { id: 'qc', label: t.navQc },
-              { id: 'ainun', label: t.navAinun },
-              { id: 'profile', label: t.navProfile },
-              { id: 'settings', label: t.navSettings },
-              { id: 'voice', label: 'Voice Lab' },
-              { id: 'meshy', label: 'Meshy 3D' },
+              { id: 'timeline', label: 'Trailer' },
+              { id: 'studio', label: 'Ruang Kelas' },
+              { id: 'ainun', label: 'AINUN Superbrain' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
             <button
@@ -721,7 +721,26 @@ function StudioApp() {
           ))}
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <select
+            aria-label="Bahasa antarmuka"
+            value={uiLanguage}
+            onChange={(e) => setUiLanguage(e.target.value as LanguageCode)}
+            className="hidden sm:block max-w-[112px] rounded-lg border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] px-2 py-2 text-[11px] text-slate-700 dark:text-slate-200"
+          >
+            {languages.map((language) => (
+              <option key={language.code} value={language.code}>{language.nativeName}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-label={theme === 'dark' ? 'Aktifkan mode caang' : 'Aktifkan mode poek'}
+            title={theme === 'dark' ? 'Caang' : 'Poek'}
+            onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            className="p-2 rounded-lg border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-amber-600 dark:text-amber-300"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
           <button
             type="button"
             onClick={() => setShowNewModal(true)}
@@ -737,14 +756,9 @@ function StudioApp() {
       <div className="md:hidden flex items-center gap-2 overflow-x-auto px-4 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31]">
         {(
           [
-            { id: 'studio', label: t.navStudio },
-            { id: 'timeline', label: t.navTimeline },
-            { id: 'qc', label: t.navQc },
-            { id: 'ainun', label: t.navAinun },
-            { id: 'profile', label: t.navProfile },
-            { id: 'settings', label: t.navSettings },
-              { id: 'voice', label: 'Voice Lab' },
-              { id: 'meshy', label: 'Meshy 3D' },
+            { id: 'timeline', label: 'Trailer' },
+            { id: 'studio', label: 'Ruang Kelas' },
+            { id: 'ainun', label: 'AINUN Superbrain' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
