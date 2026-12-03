@@ -42,9 +42,12 @@ try {
 
   const identityHeaders = (method: string, route: string, identity: {
     userId: string; email: string; name: string; role: 'admin' | 'member';
-  }, mutateSignature = false, timestamp = String(Date.now())) => {
+  }, options: { body?: string; mutateSignature?: boolean; timestamp?: string; nonce?: string } = {}) => {
+    const timestamp = options.timestamp ?? String(Date.now());
+    const nonce = options.nonce ?? crypto.randomBytes(16).toString('hex');
+    const bodySha256 = crypto.createHash('sha256').update(options.body ?? '').digest('hex');
     const canonical = [
-      timestamp, method.toUpperCase(), route,
+      timestamp, nonce, bodySha256, method.toUpperCase(), route,
       identity.userId, identity.email, identity.name, identity.role,
     ].join('\n');
     const signature = crypto.createHmac('sha256', process.env.AUTH_PROXY_SHARED_SECRET!)
@@ -55,7 +58,9 @@ try {
       'x-lyceum-user-name': identity.name,
       'x-lyceum-user-role': identity.role,
       'x-lyceum-auth-timestamp': timestamp,
-      'x-lyceum-auth-signature': mutateSignature ? '0'.repeat(64) : signature,
+      'x-lyceum-auth-nonce': nonce,
+      'x-lyceum-body-sha256': bodySha256,
+      'x-lyceum-auth-signature': options.mutateSignature ? '0'.repeat(64) : signature,
     };
   };
   const admin = { userId: 'proxy-admin-001', email: 'proxy-admin@example.test', name: 'Proxy Admin', role: 'admin' as const };
@@ -63,16 +68,31 @@ try {
 
   const anonymous = await fetch(base + '/api/projects');
   assert.equal(anonymous.status, 401, 'production API must reject requests without a signed proxy identity');
-  const forged = await fetch(base + '/api/projects', { headers: identityHeaders('GET', '/api/projects', admin, true) });
+  const forged = await fetch(base + '/api/projects', { headers: identityHeaders('GET', '/api/projects', admin, { mutateSignature: true }) });
   assert.equal(forged.status, 401, 'unsigned or forged identity headers must be rejected');
   const stale = await fetch(base + '/api/projects', {
-    headers: identityHeaders('GET', '/api/projects', admin, false, String(Date.now() - 120_000)),
+    headers: identityHeaders('GET', '/api/projects', admin, { timestamp: String(Date.now() - 120_000) }),
   });
   assert.equal(stale.status, 401, 'stale signed identity assertions must be rejected');
 
   const adminHeaders = identityHeaders('GET', '/api/projects', admin);
   const adminProjects = await fetch(base + '/api/projects', { headers: adminHeaders });
   assert.equal(adminProjects.status, 200, 'a trusted proxy identity with a valid HMAC may access the API');
+
+  const replayNonce = crypto.randomBytes(16).toString('hex');
+  const replayHeaders = identityHeaders('GET', '/api/projects', admin, { nonce: replayNonce });
+  const firstNonceUse = await fetch(base + '/api/projects', { headers: replayHeaders });
+  assert.equal(firstNonceUse.status, 200, 'a fresh signed nonce must be accepted once');
+  const repeatedNonceUse = await fetch(base + '/api/projects', { headers: replayHeaders });
+  assert.equal(repeatedNonceUse.status, 401, 'a previously consumed signed nonce must be rejected');
+
+  const body = JSON.stringify({ title: 'Body-bound fixture' });
+  const signedBodyHeaders = identityHeaders('POST', createRoute, admin, { body });
+  const changedBody = await fetch(base + createRoute, {
+    method: 'POST', headers: { ...signedBodyHeaders, origin: base, 'content-type': 'application/json' },
+    body: JSON.stringify({ title: 'Tampered body' }),
+  });
+  assert.equal(changedBody.status, 401, 'a body changed after signing must be rejected');
 
   const authMe = await fetch(base + '/api/auth/me', {
     headers: identityHeaders('GET', '/api/auth/me', admin),
@@ -86,7 +106,7 @@ try {
   const createProject = await fetch(base + createRoute, {
     method: 'POST',
     headers: {
-      ...identityHeaders('POST', createRoute, admin),
+      ...identityHeaders('POST', createRoute, admin, { body: JSON.stringify({ title: 'Proxy-auth ownership fixture' }) }),
       origin: base,
       'content-type': 'application/json',
     },
