@@ -30,7 +30,9 @@ try {
   const { createApp } = await import('../server.ts');
   const auth = await import('../server/localAuth.ts');
   const admin = auth.createUser('drive-admin@example.test', 'drive-admin-password-123', 'Drive Admin');
+  process.env.AUTH_ALLOW_REGISTRATION = 'true';
   const member = auth.createUser('drive-member@example.test', 'drive-member-password-123', 'Drive Member');
+  process.env.AUTH_ALLOW_REGISTRATION = 'false';
   const app = await createApp({ includeFrontend: false });
   const activeServer = app.listen(0, '127.0.0.1');
   server = activeServer;
