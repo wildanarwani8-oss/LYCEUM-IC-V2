@@ -16,6 +16,7 @@ let server: Server | undefined;
 try {
   const { createApp } = await import('../server.ts');
   const auth = await import('../server/localAuth.ts');
+  const voiceAuth = await import('../server/voiceNodeAuth.ts');
   const admin = auth.createUser('http-admin@example.test', 'test-password-123456', 'HTTP Admin');
   assert.equal(admin.role, 'admin');
 
@@ -289,6 +290,10 @@ try {
   assert.equal(forbiddenProvision.status, 403, 'members cannot provision worker credentials');
 
   console.log('HTTP local-auth tests passed: session/admin gates, one-time credentials, license-gated queue rejection, synthetic lease ownership and revocation.');
+  const credentialStorePath = path.join(temporaryRoot, 'storage', 'voice-node-credentials.json');
+  fs.writeFileSync(credentialStorePath, JSON.stringify({ nodes: 'corrupt' }));
+  assert.throws(() => voiceAuth.listProvisionedVoiceNodes(), /credential store is malformed/i,
+    'corrupt credential storage must fail closed rather than appear as an empty credential registry');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
