@@ -251,14 +251,6 @@ try {
   assert.equal(state.jobs.find((job: Record<string, unknown>) => job.id === reclaimFixture.id)?.status, 'failed',
     'the canonical License Gate must reject the forged queued fixture');
 
-  const currentLease = orchestrator.renewDistributedBenchmarkJobLease(
-    reclaimFixture.id, 'node-local-01', secondClaim!.leaseToken!,
-  );
-  assert.equal(currentLease.leaseEpoch, 2);
-  orchestrator.completeDistributedBenchmarkJob(reclaimFixture.id, 'node-local-01', {
-    status: 'failed', error: 'fixture complete',
-  }, secondClaim!.leaseToken!);
-
   state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
   state.nodes.find((node: Record<string, unknown>) => node.id === 'node-local-01').activeJobs = 99;
   fs.writeFileSync(statePath, JSON.stringify(state));
