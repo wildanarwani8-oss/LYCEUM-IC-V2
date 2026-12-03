@@ -391,7 +391,10 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     const worker = authenticateWorker(req, res);
     if (!worker) return;
     try { res.json({ job: completeDistributedBenchmarkJob(req.params.jobId, worker.id, req.body, String(req.body?.leaseToken ?? '')) }); }
-    catch (err) { res.status(400).json({ error: err instanceof Error ? err.message : 'Gagal menyelesaikan job.' }); }
+    catch (err) {
+      const message = err instanceof Error ? err.message : 'Gagal menyelesaikan job.';
+      res.status(/lease|fencing token/i.test(message) ? 409 : 400).json({ error: message });
+    }
   });
 
   // System health endpoint (never exposes secrets)
