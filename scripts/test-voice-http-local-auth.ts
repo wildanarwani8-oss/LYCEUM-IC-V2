@@ -100,10 +100,75 @@ try {
   const manifestBody = await manifestResponse.json() as { assets: Array<{ originalFilename: string }> };
   assert.equal(manifestBody.assets.length, 3, 'atomic manifest update must retain concurrent uploads and the original asset');
 
+  // Count quota boundary: exactly 200 assets is allowed; the 201st is rejected.
+  const countProjectResponse = await fetch(base + '/api/projects', {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ title: '3D exact count quota test' }),
+  });
+  assert.equal(countProjectResponse.status, 201);
+  const countProject = await countProjectResponse.json() as { project: { id: string } };
+  const countAssetDir = path.join(temporaryRoot, 'storage', 'projects', countProject.project.id, '3d-assets');
+  fs.mkdirSync(countAssetDir, { recursive: true });
+  const countManifest = Array.from({ length: 199 }, (_, index) => {
+    const id = `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
+    const storedFilename = `${id}.glb`;
+    fs.writeFileSync(path.join(countAssetDir, storedFilename), Buffer.from([0]));
+    return { id, storedFilename, sizeBytes: 1 };
+  });
+  fs.writeFileSync(path.join(countAssetDir, 'manifest.json'), JSON.stringify(countManifest));
+  const countAssetUrl = `${base}/api/projects/${countProject.project.id}/3d-assets`;
+  const twoHundredth = await fetch(countAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'asset-200.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+  });
+  assert.equal(twoHundredth.status, 201, 'the 200th project asset must be accepted');
+  const twoHundredFirst = await fetch(countAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'asset-201.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+  });
+  assert.equal(twoHundredFirst.status, 400, 'the 201st project asset must be rejected');
+
+  // Byte quota boundary: an upload that lands exactly on 500 MiB is accepted once, without double counting.
+  const byteProjectResponse = await fetch(base + '/api/projects', {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ title: '3D exact byte quota test' }),
+  });
+  assert.equal(byteProjectResponse.status, 201);
+  const byteProject = await byteProjectResponse.json() as { project: { id: string } };
+  const byteAssetDir = path.join(temporaryRoot, 'storage', 'projects', byteProject.project.id, '3d-assets');
+  fs.mkdirSync(byteAssetDir, { recursive: true });
+  const nearLimitFilename = '00000000-0000-4000-8000-000000000001.glb';
+  const nearLimitPath = path.join(byteAssetDir, nearLimitFilename);
+  fs.writeFileSync(nearLimitPath, Buffer.alloc(1));
+  fs.truncateSync(nearLimitPath, 500 * 1024 * 1024 - validGlb.byteLength);
+  fs.writeFileSync(path.join(byteAssetDir, 'manifest.json'), JSON.stringify([{
+    id: '00000000-0000-4000-8000-000000000001',
+    storedFilename: nearLimitFilename,
+    sizeBytes: 500 * 1024 * 1024 - validGlb.byteLength,
+  }]));
+  const byteAssetUrl = `${base}/api/projects/${byteProject.project.id}/3d-assets`;
+  const exactLimitUpload = await fetch(byteAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'exact-limit.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+  });
+  assert.equal(exactLimitUpload.status, 201, 'upload ending exactly at 500 MiB must be accepted without double counting');
+  const overLimitUpload = await fetch(byteAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'over-limit.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+  });
+  assert.equal(overLimitUpload.status, 400, 'upload exceeding 500 MiB must be rejected');
+
   const benchmarks = await fetch(base + '/api/ainun/voice/benchmarks', {
     headers: { cookie },
   });
   assert.equal(benchmarks.status, 200, 'authenticated admin can read benchmark results');
+
+  const benchmarkAudioName = 'vjob-11111111-1111-4111-8111-111111111111.wav';
+  const benchmarkAudioDir = path.join(temporaryRoot, 'storage', 'voice-benchmark-audio');
+  fs.mkdirSync(benchmarkAudioDir, { recursive: true });
+  fs.writeFileSync(path.join(benchmarkAudioDir, benchmarkAudioName), Buffer.from('private benchmark audio'));
+  const adminAudio = await fetch(base + `/api/ainun/voice/benchmarks/audio/${benchmarkAudioName}`, { headers: { cookie } });
+  assert.equal(adminAudio.status, 200, 'admin can retrieve benchmark audio');
 
   const operationalStatus = await fetch(base + '/api/ainun/voice/orchestration/status', {
     headers: { cookie },
@@ -269,6 +334,10 @@ try {
   });
   assert.equal(memberLogin.status, 200);
   const memberCookie = memberLogin.headers.get('set-cookie')!.split(';', 1)[0];
+  const memberBenchmarkList = await fetch(base + '/api/ainun/voice/benchmarks', { headers: { cookie: memberCookie } });
+  assert.equal(memberBenchmarkList.status, 403, 'member sessions cannot read global benchmark results');
+  const memberBenchmarkAudio = await fetch(base + `/api/ainun/voice/benchmarks/audio/${benchmarkAudioName}`, { headers: { cookie: memberCookie } });
+  assert.equal(memberBenchmarkAudio.status, 403, 'member sessions cannot fetch benchmark audio belonging to another user');
   const otherOwnerAssetList = await fetch(projectAssetUrl, { headers: { cookie: memberCookie } });
   assert.equal(otherOwnerAssetList.status, 404, 'another project owner cannot list 3D assets');
   const otherOwnerAssetUpload = await fetch(projectAssetUrl, {
