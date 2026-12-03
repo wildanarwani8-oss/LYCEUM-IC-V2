@@ -91,9 +91,12 @@ import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } fr
 import { claimDistributedBenchmarkJob, completeDistributedBenchmarkJob, createDistributedBenchmarkJob, getVoiceOrchestrationStatus, heartbeatVoiceNode, renewDistributedBenchmarkJobLease } from './server/voiceOrchestrator.ts';
 import { getAinun3DCapabilityStatus } from './server/ainun3d/capability.ts';
 import { decodeAinun3DDataUrl } from './server/ainun3d/intake.ts';
+import { atomicWriteFile, withFileLock } from './server/fileLock.ts';
 
 const execFileAsync = promisify(execFile);
 const PORT = 3000;
+const MAX_3D_ASSETS_PER_PROJECT = 200;
+const MAX_3D_PROJECT_ASSET_BYTES = 500 * 1024 * 1024;
 const VALID_SEGMENTS = new Set<SegmentId>(['opening', 'main', 'closing']);
 const VALID_LANGUAGES = new Set<LanguageCode>(['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru']);
 
@@ -845,13 +848,6 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
       fs.renameSync(stagedPath, targetPath);
 
       const manifestPath = resolveSafeSubpath(assetDir, 'manifest.json');
-      const manifest = fs.existsSync(manifestPath)
-        ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
-        : [];
-      if (!Array.isArray(manifest)) {
-        fs.unlinkSync(targetPath);
-        throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
-      }
       const record = {
         id,
         originalFilename: filename,
@@ -862,9 +858,25 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
         sha256: crypto.createHash('sha256').update(decoded.bytes).digest('hex'),
         createdAt: new Date().toISOString(),
       };
-      const stagedManifest = resolveSafeSubpath(assetDir, `.manifest-${id}.tmp`);
-      fs.writeFileSync(stagedManifest, JSON.stringify([...manifest, record], null, 2), { flag: 'wx' });
-      fs.renameSync(stagedManifest, manifestPath);
+      try {
+        withFileLock(manifestPath, () => {
+          const manifest = fs.existsSync(manifestPath)
+            ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Array<Record<string, unknown>>
+            : [];
+          if (!Array.isArray(manifest)) throw new Error('3D asset manifest is invalid; refusing to overwrite it.');
+          const totalBytes = manifest.reduce((sum, asset) => sum + Math.max(0, Number(asset.sizeBytes) || 0), 0);
+          if (manifest.length >= MAX_3D_ASSETS_PER_PROJECT) {
+            throw new Error(`Project 3D asset count limit (${MAX_3D_ASSETS_PER_PROJECT}) reached.`);
+          }
+          if (totalBytes + decoded.bytes.byteLength > MAX_3D_PROJECT_ASSET_BYTES) {
+            throw new Error('Project 3D asset storage quota (500 MB) would be exceeded.');
+          }
+          atomicWriteFile(manifestPath, JSON.stringify([...manifest, record], null, 2));
+        });
+      } catch (error) {
+        try { fs.unlinkSync(targetPath); } catch { /* best effort cleanup */ }
+        throw error;
+      }
       res.status(201).json({
         asset: { ...record, assetUrl: `/api/projects/${project.id}/3d-assets/${id}` },
         note: 'Asset accepted for internal AINUN processing. Import execution, rigging and animation are not implied.',
