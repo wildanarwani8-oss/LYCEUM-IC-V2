@@ -289,6 +289,17 @@ try {
   });
   assert.equal(forbiddenProvision.status, 403, 'members cannot provision worker credentials');
 
+  const assetDir = path.join(temporaryRoot, 'storage', 'projects', projectBody.project.id, '3d-assets');
+  const orphanAssetPath = path.join(assetDir, '00000000-0000-4000-8000-000000000099.glb');
+  fs.writeFileSync(orphanAssetPath, Buffer.alloc(1));
+  fs.truncateSync(orphanAssetPath, 500 * 1024 * 1024);
+  const uploadAfterOrphan = await fetch(projectAssetUrl, {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ filename: 'quota-check.glb', dataUrl: `data:model/gltf-binary;base64,${validGlb.toString('base64')}` }),
+  });
+  assert.equal(uploadAfterOrphan.status, 400,
+    'unreferenced crash-leftover 3D assets must count toward the project storage quota');
+
   console.log('HTTP local-auth tests passed: session/admin gates, one-time credentials, license-gated queue rejection, synthetic lease ownership and revocation.');
   const credentialStorePath = path.join(temporaryRoot, 'storage', 'voice-node-credentials.json');
   fs.writeFileSync(credentialStorePath, JSON.stringify({ nodes: 'corrupt' }));
