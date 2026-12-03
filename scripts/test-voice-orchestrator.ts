@@ -27,6 +27,30 @@ try {
   const atomicCommitPath = path.join(temporaryRoot, 'storage', 'atomic-commit.json');
   atomicWriteFile(atomicCommitPath, 'before');
   const originalFsync = fs.fsyncSync;
+  let preCommitFsyncCalls = 0;
+  Object.defineProperty(fs, 'fsyncSync', {
+    configurable: true,
+    value: (descriptor: number) => {
+      preCommitFsyncCalls += 1;
+      if (preCommitFsyncCalls === 1) {
+        const failure = new Error('injected staged-file fsync failure') as NodeJS.ErrnoException;
+        failure.code = 'EIO';
+        throw failure;
+      }
+      return originalFsync(descriptor);
+    },
+  });
+  try {
+    assert.throws(
+      () => atomicWriteFile(atomicCommitPath, 'must-not-commit'),
+      (error: unknown) => error instanceof AtomicWriteError && error.committed === false,
+      'staged-file fsync errors must be reported as pre-commit failures',
+    );
+    assert.equal(fs.readFileSync(atomicCommitPath, 'utf8'), 'before',
+      'pre-commit failure must leave the previous target untouched');
+  } finally {
+    Object.defineProperty(fs, 'fsyncSync', { configurable: true, value: originalFsync });
+  }
   let fsyncCalls = 0;
   Object.defineProperty(fs, 'fsyncSync', {
     configurable: true,
