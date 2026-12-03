@@ -361,3 +361,4 @@ For a fresh chat, the CEO can use:
 - Updated `docs/TRIO-CHARACTER-ANIMATION.md` to distinguish Aidan's technical validation from pending owner/AINUN visual approval, and to record Kristoper/Asep as blocked from PSD/PNG migration. Updated the reusable raster-rig skill with the deterministic 24 fps test pattern; `quick_validate.py` reports **Skill is valid**.
 - Re-ran `validate-raster-rig.ts`, `validate-raster-rig-assets.ts`, `npm run lint`, and `npm run build`: all pass. Build reports only the existing Vite native-loader and chunk-size warnings.
 - No Kristoper/Asep production PSD, PNG pack, pivot evidence, runtime manifest, merge, deployment, or owner-approved/production-ready claim was created.
+- This milestone was committed and pushed as `e4dc8bfd525fe3d81d6a67ec7b70957806628e8f` on `origin/ainun/phase-2-integration`; local and remote HEAD matched after push.
