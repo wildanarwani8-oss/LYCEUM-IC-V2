@@ -39,6 +39,8 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Permit the sandbox's ephemeral HTTPS forwarding host during preview QA.
+      allowedHosts: ['.manus.computer'],
     },
   };
 });
