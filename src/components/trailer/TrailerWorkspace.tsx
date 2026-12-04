@@ -28,16 +28,30 @@ const STATE_LABEL: Record<ReturnType<typeof getRenderState>, string> = {
   empty: 'Belum ada hasil MP4',
 };
 
-export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, children, onSelectSegment }) => (
-  <section className="space-y-5">
-    <header className="rounded-2xl border border-amber-200/20 bg-gradient-to-r from-[#081426] via-[#173454] to-[#081426] p-4 text-white sm:p-5">
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-xl border border-amber-200/30 bg-amber-200/10 text-amber-100"><Film className="h-5 w-5" /></span>
-        <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200">LYCEUM | IX · FABER LUDENS</p><h2 className="text-base font-bold">Trailer Studio</h2></div>
+export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, children, onSelectSegment }) => {
+  const verifiedCount = ORDER.filter((id) => getRenderState(project.segments[id]) === 'verified').length;
+  const totalTargetDuration = ORDER.reduce((sum, id) => sum + project.segments[id].targetDurationSec, 0);
+
+  return (
+  <section className="space-y-5" aria-label="Trailer production workspace">
+    <header className="space-y-3 rounded-2xl border border-amber-200/20 bg-gradient-to-r from-[#081426] via-[#173454] to-[#081426] p-4 text-white sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-200/30 bg-amber-200/10 text-amber-100"><Film className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-200">LYCEUM | IX · FABER LUDENS</p>
+            <h2 className="text-base font-bold">Trailer Workspace</h2>
+            <p className="truncate text-[10px] text-slate-400">{project.title} · {project.subject}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-right">
+          <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"><p className="text-sm font-bold tabular-nums">{totalTargetDuration.toFixed(0)}s</p><p className="text-[9px] text-slate-400">Target durasi</p></div>
+          <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"><p className="text-sm font-bold tabular-nums">{verifiedCount}/3</p><p className="text-[9px] text-slate-400">Preview verified</p></div>
+        </div>
       </div>
-      <p className="mt-2 text-xs text-slate-300">Pratinjau hasil render tersedia per segmen. Preview yang sudah tidak sesuai dengan input terbaru akan ditandai sebagai versi lama.</p>
+      <p className="text-xs leading-relaxed text-slate-300">Pratinjau tersedia per segmen. Preview yang tidak sesuai dengan input terbaru ditandai sebagai versi lama dan tidak boleh dianggap sebagai hasil final.</p>
     </header>
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {ORDER.map((id) => {
         const segment = project.segments[id];
         const label = id === 'opening' ? 'Opening' : id === 'main' ? 'Materi Utama' : 'Closing';
@@ -75,4 +89,5 @@ export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, chi
     </div>
     {children}
   </section>
-);
+  );
+};

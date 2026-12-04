@@ -1,0 +1,38 @@
+name: PR29 Classroom and Trailer Workspace Validation
+
+on:
+  push:
+    branches:
+      - feat/classroom-trailer-workspace-2026-12-04
+  pull_request:
+    branches:
+      - fix/pr27-responsive-a11y-polish
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr29-classroom-trailer-ui-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout isolated UI branch
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run lint
+      - name: Render invalidation regression tests
+        run: bun run validate:render-invalidation
+      - name: Timeline and subtitle regression tests
+        run: bun run validate:timeline
+      - name: Production build
+        run: bun run build
