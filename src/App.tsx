@@ -22,6 +22,7 @@ import { ScriptStoryboardPanel } from './components/classroom/ScriptStoryboardPa
 import { TrailerWorkspace } from './components/trailer/TrailerWorkspace';
 import { ExportPackage } from './components/trailer/ExportPackage';
 import { SpecialistGrid } from './components/ainun/SpecialistGrid';
+import { AinunCommandCenterReadOnly } from './components/ainun/AinunCommandCenterReadOnly';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
@@ -1208,7 +1209,9 @@ function StudioApp() {
               )}
 
               {activeTab === 'ainun' && (
-                <SpecialistGrid>
+                <div className="space-y-5">
+                  <AinunCommandCenterReadOnly />
+                  <SpecialistGrid>
                   <AinunVoicePanel
                     t={t}
                     projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
@@ -1216,7 +1219,8 @@ function StudioApp() {
                   />
                   <AinunDesignRiggingPanel />
                   <VoiceIntelligencePanel />
-                </SpecialistGrid>
+                  </SpecialistGrid>
+                </div>
               )}
 
               {activeTab === 'profile' && (
