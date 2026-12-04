@@ -82,6 +82,7 @@ import {
 } from './server/ainunVoice/voiceOrchestrator.ts';
 import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
+import { assertAinunTtsDispatchAllowed } from './server/ainunTtsDispatch.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
 
@@ -931,6 +932,14 @@ export async function createApp(options: CreateAppOptions = {}) {
         return;
       }
 
+      assertAinunTtsDispatchAllowed({
+        providerId: 'gemini',
+        language: project.videoLanguage,
+        voiceId: segment.trioScene.characters[turn.speaker]?.voiceName ?? 'Charon',
+        monetizedJob: true,
+        paceRate: 1.0,
+        expressionStyle: turn.expression,
+      });
       await assertProviderCallable('gemini_tts', { allowExperimentalBenchmark: false });
 
       const projectDir = resolveSafeProjectDir(project.id);
