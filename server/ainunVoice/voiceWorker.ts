@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { VideoProject } from '../../src/types/studio.ts';
+import type { VideoProject } from '../../src/types/studio.ts';
 import {
   computeScriptAudioHash,
   generateGeminiTtsNarration,
@@ -19,7 +19,7 @@ import {
 import { validateGeneratedAudioFile } from './audioValidation.ts';
 import { getVoiceJob, updateVoiceJob } from './jobQueue.ts';
 import { assertProviderCallable } from './providerRegistry.ts';
-import { VoiceJob } from './types.ts';
+import type { VoiceJob } from './types.ts';
 
 const execFileAsync = promisify(execFile);
 

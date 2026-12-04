@@ -1,4 +1,4 @@
-import { AudioSpeechAnalysis, LanguageCode, SegmentId, VoiceOption } from '../../src/types/studio.ts';
+import type { AudioSpeechAnalysis, LanguageCode, SegmentId, VoiceOption } from '../../src/types/studio.ts';
 
 export type TtsProviderId = 'gemini_tts' | 'espeak_local' | 'paid_cloud_tts';
 

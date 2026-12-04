@@ -5,13 +5,13 @@ import { promisify } from 'node:util';
 import {
   OFFICIAL_ASSETS,
   OFFICIAL_PERSONA,
-  QualityCheckItem,
-  QualityReport,
-  QcStatus,
-  SegmentId,
-  SubtitleCue,
-  VideoProject,
-  VideoSegment,
+  type QualityCheckItem,
+  type QualityReport,
+  type QcStatus,
+  type SegmentId,
+  type SubtitleCue,
+  type VideoProject,
+  type VideoSegment,
 } from '../src/types/studio.ts';
 import {
   computeScriptAudioHash,

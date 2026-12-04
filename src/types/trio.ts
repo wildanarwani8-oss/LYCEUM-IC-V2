@@ -1,10 +1,10 @@
-import {
+import type {
   BackdropPreset,
   LanguageCode,
   PresenterExpression,
   SegmentId,
   VoiceOption,
-} from './studio';
+} from './studio.ts';
 
 export type TrioCharacterId = 'aidan' | 'kristoper' | 'asep';
 

@@ -1,4 +1,4 @@
-import type { TrioSceneConfig } from './trio';
+import type { TrioSceneConfig } from './trio.ts';
 
 export type LanguageCode = 'id' | 'su' | 'en' | 'ar' | 'ja' | 'ko' | 'ru';
 

@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AudioSpeechAnalysis, LanguageCode, SegmentId, VoiceOption } from '../../src/types/studio.ts';
+import type { AudioSpeechAnalysis, LanguageCode, SegmentId, VoiceOption } from '../../src/types/studio.ts';
 import { STORAGE_ROOT, ensureStorageDirs } from '../storage.ts';
-import { TtsProviderId, VoiceJob, VoiceJobStatus } from './types.ts';
+import type { TtsProviderId, VoiceJob, VoiceJobStatus } from './types.ts';
 
 const AINUN_DIR = path.resolve(STORAGE_ROOT, 'ainun');
 const JOBS_FILE = path.resolve(AINUN_DIR, 'jobs.json');

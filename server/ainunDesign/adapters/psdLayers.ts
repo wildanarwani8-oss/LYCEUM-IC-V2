@@ -1,4 +1,4 @@
-import { inspectPsdStructure, type PsdPreflightFailure } from './psdPreflight';
+import { inspectPsdStructure, type PsdPreflightFailure } from './psdPreflight.ts';
 
 export interface PsdLayerChannel {
   id: number;

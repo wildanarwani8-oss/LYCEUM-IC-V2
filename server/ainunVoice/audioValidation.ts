@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import { promisify } from 'node:util';
-import { AudioSpeechAnalysis } from '../../src/types/studio.ts';
+import type { AudioSpeechAnalysis } from '../../src/types/studio.ts';
 import { extractWavAnalysis, probeAudioDuration } from '../audioEngine.ts';
 
 const execFileAsync = promisify(execFile);

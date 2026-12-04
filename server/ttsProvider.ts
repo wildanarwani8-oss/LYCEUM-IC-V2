@@ -1,7 +1,7 @@
 import {
   generateGeminiTtsNarration,
 } from './audioEngine.ts';
-import {
+import type {
   AudioSpeechAnalysis,
   LanguageCode,
   VoiceOption,

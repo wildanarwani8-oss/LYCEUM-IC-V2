@@ -3,13 +3,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { LanguageCode, VoiceOption } from '../../src/types/studio.ts';
+import type { LanguageCode, VoiceOption } from '../../src/types/studio.ts';
 import { generateGeminiTtsNarration, normalizeAudioToWav } from '../audioEngine.ts';
 import { assertAinunTtsDispatchAllowed } from '../ainunTtsDispatch.ts';
 import { validateGeneratedAudioFile } from './audioValidation.ts';
 import { getAinunDir } from './jobQueue.ts';
 import { getRegisteredProviders } from './providerRegistry.ts';
-import {
+import type {
   AudioRegressionCaseResult,
   AudioRegressionSuiteReport,
   VoiceBenchmarkRun,

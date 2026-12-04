@@ -31,14 +31,13 @@ import {
 } from './server/localAuth.ts';
 import { googleDriveRouter } from './server/googleDrive.ts';
 import { AINUN_BROWSER_FALLBACK, AINUN_VOICE_POLICY, AINUN_VOICE_PROVIDERS, getAinunVoiceCandidates } from './src/ai/ainunVoiceRegistry.ts';
-import { createServer as createViteServer } from 'vite';
 import {
-  LanguageCode,
+  type LanguageCode,
   MASTER_BLUEPRINTS,
   OFFICIAL_ASSETS,
-  SegmentId,
-  SubtitleCue,
-  VideoProject,
+  type SegmentId,
+  type SubtitleCue,
+  type VideoProject,
 } from './src/types/studio.ts';
 import { buildDefaultTrioScene } from './src/types/trio.ts';
 import {
@@ -79,13 +78,15 @@ import {
   getVoiceJob,
   synthesizeSegmentAndWait,
 } from './server/ainunVoice/voiceOrchestrator.ts';
-import { TtsProviderId } from './server/ainunVoice/types.ts';
+import type { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
 
 const execFileAsync = promisify(execFile);
-const PORT = 3000;
+const portArgIdx = process.argv.indexOf('--port');
+const parsedPortArg = portArgIdx !== -1 ? Number(process.argv[portArgIdx + 1]) : NaN;
+const PORT = Number.isInteger(parsedPortArg) && parsedPortArg > 0 ? parsedPortArg : 3000;
 const VALID_SEGMENTS = new Set<SegmentId>(['opening', 'main', 'closing']);
 const VALID_LANGUAGES = new Set<LanguageCode>(['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru']);
 
@@ -1339,6 +1340,7 @@ async function startServer() {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

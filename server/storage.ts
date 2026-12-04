@@ -2,17 +2,17 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  BackdropPreset,
-  LanguageCode,
+  type BackdropPreset,
+  type LanguageCode,
   MASTER_BLUEPRINTS,
   OFFICIAL_ASSETS,
   OFFICIAL_PERSONA,
-  QualityReport,
-  SegmentId,
-  SubtitleCue,
-  VideoAspectRatio,
-  VideoProject,
-  VideoSegment,
+  type QualityReport,
+  type SegmentId,
+  type SubtitleCue,
+  type VideoAspectRatio,
+  type VideoProject,
+  type VideoSegment,
 } from '../src/types/studio.ts';
 import { buildDefaultTrioScene } from '../src/types/trio.ts';
 import { writeSubtitleFiles } from './audioEngine.ts';

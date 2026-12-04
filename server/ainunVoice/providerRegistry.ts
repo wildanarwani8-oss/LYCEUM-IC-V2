@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { LanguageCode } from '../../src/types/studio.ts';
-import { TtsProviderDescriptor, TtsProviderId } from './types.ts';
+import type { LanguageCode } from '../../src/types/studio.ts';
+import type { TtsProviderDescriptor, TtsProviderId } from './types.ts';
 
 const execFileAsync = promisify(execFile);
 const ALL_LANGUAGES: LanguageCode[] = ['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'];
