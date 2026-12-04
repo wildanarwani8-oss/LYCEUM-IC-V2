@@ -1,0 +1,103 @@
+name: PR25 + PR26 Combined Validation
+
+on:
+  push:
+    branches:
+      - qa/combined-pr25-pr26-validation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr25-pr26-combined-qa
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout combined QA snapshot
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run lint
+      - name: Local authentication tests
+        run: bun run test:auth
+      - name: Voice audio analysis regression tests
+        run: bun run test:audio
+      - name: Voice orchestration worker regression tests
+        run: bun run test:voice-orchestrator
+      - name: Voice HTTP disabled-auth route tests
+        run: bun run test:voice-http-disabled
+      - name: Voice HTTP local-auth route tests
+        run: bun run test:voice-http-local-auth
+      - name: Mock local voice worker integration tests
+        run: bun run test:voice-worker-mock
+      - name: Native Kokoro and Piper adapter fixture tests
+        run: bun run test:native-local-tts
+      - name: PNG integrity fixture tests
+        run: bun run test:png-integrity
+      - name: Character motion tests
+        run: bun run validate:motion
+      - name: AINUN registry validation
+        run: bun run validate:ainun
+      - name: AINUN TTS License Gate contract validation
+        run: bun run validate:ainun-tts-license-gate
+      - name: AINUN TTS License Gate regression tests
+        run: bun run test:ainun-tts-license-gate
+      - name: AINUN TTS provider selection audit
+        run: bun run test:ainun-tts-provider-selection
+      - name: AINUN TTS dispatch audit
+        run: bun run test:ainun-tts-dispatch-audit
+      - name: AINUN TTS provider catalog audit
+        run: bun run test:ainun-tts-provider-catalog-audit
+      - name: AINUN voice cost guard and 3D asset intake validation
+        run: bun run validate:ainun-production-guards
+      - name: AINUN orchestration validation
+        run: bun run validate:ainun-router
+      - name: Trio secondary motion tests
+        run: bun run validate:trio-motion
+      - name: Speech viseme validation
+        run: bun run validate:visemes
+      - name: Presentation asset validation
+        run: bun run validate:assets
+      - name: Raster rig manifest validation
+        run: bun run validate:raster-rig
+      - name: Pak Guru Aidan backward-compatible side adapter fixture tests
+        run: bun run validate:aidan-side-adapter
+      - name: Pak Guru Aidan PSD authoring contract validation
+        run: bun run validate:aidan-psd-spec
+      - name: Pak Guru Aidan PSD binary structure regression tests
+        run: bun run test:aidan-psd-binary
+      - name: Pak Guru Aidan PSD visual QC contract validation
+        run: bun run validate:aidan-psd-visual-qc
+      - name: Pak Guru Aidan PNG pack regression tests
+        run: bun run test:aidan-png-pack
+      - name: Pak Guru Aidan pivot measurement contract validation
+        run: bun run validate:aidan-pivots
+      - name: Pak Guru Aidan pivot measurement validator fixture tests
+        run: bun run test:aidan-pivots
+      - name: Pak Guru Aidan PSD visual QC evidence regression tests
+        run: bun run test:aidan-psd-visual-qc
+      - name: Google Drive integration security contract validation
+        run: bun run validate:google-drive
+      - name: AINUN design registry checks
+        run: bun run test:ainun-design
+      - name: AINUN local companion security checks
+        run: bun run test:ainun-companion
+      - name: AINUN PSD preflight tests
+        run: bun run test:ainun-psd
+      - name: Segment render invalidation validation
+        run: bun run validate:render-invalidation
+      - name: Full-video segment media integrity validation
+        run: bun run validate:render-integrity
+      - name: Segment timeline duration validation
+        run: bun run validate:timeline
+      - name: Production build
+        run: bun run build
