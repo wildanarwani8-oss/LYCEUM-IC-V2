@@ -62,9 +62,20 @@ const orchestrationSource = fs.readFileSync(new URL('../src/ai/ainunOrchestratio
 assert.ok(orchestrationSource.includes("if (task === 'speech-generation') return [];"), 'generic router must hard-reject TTS');
 assert.ok(orchestrationSource.includes("rankEligibleProviders(\n    'speech-generation'"), 'only the gated route may call the private TTS ranking function');
 const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
-const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationQueueAt = serverSource.indexOf('synthesizeSegmentAndWait', narrationGateAt);
-assert.ok(narrationGateAt >= 0 && narrationQueueAt > narrationGateAt, 'video narration route gates before worker-backed synthesis queue');
+const narrationRouteAt = serverSource.indexOf("app.post('/api/projects/:id/segments/:segId/tts'");
+const narrationQueueAt = serverSource.indexOf('synthesizeSegmentAndWait', narrationRouteAt);
+assert.ok(narrationRouteAt >= 0 && narrationQueueAt > narrationRouteAt,
+  'video narration route must delegate to the guarded production voice orchestrator');
+const productionOrchestratorSource = fs.readFileSync(new URL('../server/ainunVoice/voiceOrchestrator.ts', import.meta.url), 'utf8');
+const narrationDispatchAt = productionOrchestratorSource.indexOf('export async function dispatchVoiceJob');
+const narrationGateAt = productionOrchestratorSource.indexOf('assertAinunTtsDispatchAllowed', narrationDispatchAt);
+const narrationProviderAt = productionOrchestratorSource.indexOf('assertProviderCallable', narrationDispatchAt);
+const narrationEnqueueAt = productionOrchestratorSource.indexOf('enqueueVoiceJob(', narrationDispatchAt);
+assert.ok(
+  narrationDispatchAt >= 0 && narrationGateAt > narrationDispatchAt
+    && narrationProviderAt > narrationGateAt && narrationEnqueueAt > narrationProviderAt,
+  'production video narration must pass the license gate and provider guard before queue persistence',
+);
 
 const queueSource = fs.readFileSync(new URL('../server/voiceOrchestrator.ts', import.meta.url), 'utf8');
 const queueGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch');
