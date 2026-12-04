@@ -17,6 +17,7 @@ import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
+import { ImperialAcademy3DWorkspace } from './components/academy/ImperialAcademy3DWorkspace';
 import { ClassroomWorkspace } from './components/classroom/ClassroomWorkspace';
 import { ScriptStoryboardPanel } from './components/classroom/ScriptStoryboardPanel';
 import { TrailerWorkspace } from './components/trailer/TrailerWorkspace';
@@ -45,7 +46,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy' | 'voice';
+type ActiveTab = 'studio' | 'timeline' | 'academy' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy' | 'voice';
 
 function rebuildClientSubtitles(
   script: string,
@@ -711,6 +712,7 @@ function StudioApp() {
             [
               { id: 'timeline', label: 'Trailer' },
               { id: 'studio', label: 'Ruang Kelas' },
+              { id: 'academy', label: 'Imperial Academy 3D' },
               { id: 'ainun', label: 'AINUN Superbrain' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
@@ -791,6 +793,7 @@ function StudioApp() {
           [
             { id: 'timeline', label: 'Trailer' },
             { id: 'studio', label: 'Ruang Kelas' },
+            { id: 'academy', label: 'Academy 3D' },
             { id: 'ainun', label: 'AINUN Superbrain' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
@@ -1024,7 +1027,7 @@ function StudioApp() {
         </aside>
 
         {/* Main Viewport */}
-        <main className="flex-1 min-w-0 p-4 lg:p-6 space-y-6 max-w-6xl mx-auto w-full">
+        <main className={`flex-1 min-w-0 ${activeTab === 'academy' ? 'p-2 lg:p-4 max-w-none' : 'p-4 lg:p-6 max-w-6xl'} mx-auto w-full space-y-6`}>
           {banner && (
             <div
               className={`rounded-xl border px-4 py-3 flex items-start justify-between gap-3 text-xs ${
@@ -1168,6 +1171,8 @@ function StudioApp() {
                   </ClassroomWorkspace>
                 </div>
               )}
+
+              {activeTab === 'academy' && <ImperialAcademy3DWorkspace />}
 
               {activeTab === 'timeline' && activeProject && (
                 <TrailerWorkspace
