@@ -129,3 +129,11 @@ The PSD task is done only when all are true:
 - [ ] CEO explicitly approves promotion/integration.
 
 **If any item is pending, the production PSD is not done.**
+
+## 10. Audit update — 2026-12-04
+
+The latest technical audit on the isolated integration branch confirms that the provisional Aidan pack passes structural checks: 24 RGBA PNGs, 900×1200 runtime dimensions, 24 PSD content layers, five folders, eight pivot joints with 24 bindings, and deterministic 24 fps motion validation. These results are evidence for technical preflight only and do not change the production boundary in this document.
+
+The remaining release blockers are the PSD SHA-256 discrepancy between historical evidence files, native-editor save/close/reopen evidence, independent visual review of all 24 layers and composites, hidden-anatomy and occlusion review, joint-extreme motion inspection, and explicit CEO/AINUN visual approval. Until those items have evidence and human sign-off, keep `productionReady: false` and `releaseStatus: provisional-owner-review-pending`.
+
+The contract-draft validator for Kristoper and Asep also passes structurally, but those characters still have no approved production PSD/PNG source. Legacy SVG remains reference-only and must not be promoted.
