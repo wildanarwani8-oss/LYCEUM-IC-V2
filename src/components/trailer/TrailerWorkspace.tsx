@@ -54,7 +54,7 @@ export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, chi
                 <div className="grid h-full place-items-center text-slate-500"><div className="text-center"><PlayCircle className="mx-auto mb-2 h-7 w-7" /><p className="text-[10px]">{STATE_LABEL[state]}</p></div></div>
               )}
               {stale && (
-                <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 border-t border-amber-300/30 bg-amber-950/95 px-3 py-2 text-[10px] font-semibold text-amber-100" role="status">
+                <div className="absolute inset-x-0 top-0 bottom-auto flex items-center gap-2 border-t border-amber-300/30 bg-amber-950/95 px-3 py-2 text-[10px] font-semibold text-amber-100" role="status">
                   <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
                   <span>PREVIEW LAMA — tidak mewakili input terbaru</span>
                 </div>
@@ -67,7 +67,7 @@ export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, chi
             </div>
             <div className="flex items-center justify-between gap-2 px-3 py-2 text-[10px]">
               <span className={verified ? 'text-emerald-300' : stale || state === 'failed' ? 'text-amber-200' : 'text-slate-400'}>{STATE_LABEL[state]}</span>
-              <button type="button" onClick={() => onSelectSegment(id)} className="rounded-md border border-sky-200/20 px-2.5 py-1 text-sky-100 hover:bg-sky-200/10">Buka scene</button>
+              <button type="button" onClick={() => onSelectSegment(id)} className="min-h-11 rounded-md border border-sky-200/20 px-3 py-2 text-sky-100 hover:bg-sky-200/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300">Buka scene</button>
             </div>
           </article>
         );

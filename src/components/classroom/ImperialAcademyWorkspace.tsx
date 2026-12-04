@@ -63,9 +63,8 @@ const AcademyFacadeArt: React.FC = () => (
     </svg>
     <div className="absolute left-1/2 top-[8%] flex -translate-x-1/2 flex-col items-center drop-shadow-[0_4px_14px_rgba(0,0,0,.75)]">
       <AquilaEmblem size={76} className="rounded-full border border-amber-200/40 bg-[#081426]/70 p-1 sm:h-24 sm:w-24" />
-      <span className="mt-1 rounded-sm bg-[#081426]/90 px-3 py-1 text-[9px] font-bold tracking-[0.2em] text-amber-100 sm:text-[10px]">IMPERIAL ACADEMY</span>
     </div>
-    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-amber-200/30 bg-[#071323]/90 px-3 py-1 text-[8px] font-semibold tracking-[0.16em] text-amber-100 sm:text-[9px]">ROMAN IMPERIAL · PAJAJARAN HERITAGE</div>
+    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-amber-200/30 bg-[#071323]/90 px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-amber-100 sm:text-[10px]">ROMAN IMPERIAL · PAJAJARAN HERITAGE</div>
   </div>
 );
 
@@ -89,25 +88,25 @@ export const ImperialAcademyWorkspace: React.FC<ImperialAcademyWorkspaceProps> =
 
     <div className="space-y-3 bg-[radial-gradient(ellipse_at_top,rgba(38,100,151,.25),transparent_58%),linear-gradient(180deg,#10233b,#081426)] p-2 sm:p-4">
       <AcademyFacadeArt />
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_190px] sm:gap-3">
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_190px] sm:gap-3">
         <div className="min-w-0 overflow-hidden rounded-xl border border-sky-200/20 bg-[#050d19] shadow-inner">
           {children}
         </div>
-        <aside className="grid grid-cols-2 gap-2 sm:grid-cols-1">
+        <aside className="grid grid-cols-2 gap-2 lg:grid-cols-1">
           <div className="rounded-xl border border-amber-200/25 bg-[#101f33]/90 p-3">
-            <div className="mb-2 flex items-center gap-2 text-amber-200"><Shield className="h-4 w-4" /><span className="text-[9px] font-bold uppercase tracking-widest">Aquila Crest</span></div>
-            <div className="flex items-center gap-3"><AquilaEmblem size={48} /><p className="text-[9px] leading-relaxed text-slate-300">AINUN tetap menjadi ukiran kecil pada dahi Aquila.</p></div>
+            <div className="mb-2 flex items-center gap-2 text-amber-200"><Shield className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-widest">Aquila Crest</span></div>
+            <div className="flex items-center gap-3"><AquilaEmblem size={48} /><p className="text-[10px] leading-relaxed text-slate-300">AINUN tetap menjadi ukiran kecil pada dahi Aquila.</p></div>
             <p className="mt-2 text-[9px] font-bold tracking-wider text-amber-100">IMPERIAL ACADEMY</p>
-            <p className="text-[9px] text-slate-400">Nama fasad di bawah Aquila</p>
+            <p className="text-[10px] text-slate-400">Nama fasad di bawah Aquila</p>
           </div>
           <div className="rounded-xl border border-amber-200/25 bg-[#101f33]/90 p-3">
-            <div className="mb-1 flex items-center gap-2 text-amber-200"><Landmark className="h-4 w-4" /><span className="text-[9px] font-bold uppercase tracking-widest">Founder Plaque</span></div>
-            <p className="text-[9px] leading-relaxed text-white">Dr. Anak Kiri Demograzy, S.Pd., M.Phil.</p>
-            <p className="mt-1 text-[9px] text-slate-400">Plakat kehormatan pendiri</p>
+            <div className="mb-1 flex items-center gap-2 text-amber-200"><Landmark className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-widest">Founder Plaque</span></div>
+            <p className="text-[10px] leading-relaxed text-white">Dr. Anak Kiri Demograzy, S.Pd., M.Phil.</p>
+            <p className="mt-1 text-[10px] text-slate-400">Plakat kehormatan pendiri</p>
           </div>
-          <div className="col-span-2 rounded-xl border border-sky-200/20 bg-[#101f33]/90 p-3 sm:col-span-1">
-            <div className="mb-1 flex items-center gap-2 text-sky-200"><Sparkles className="h-4 w-4" /><span className="text-[9px] font-bold uppercase tracking-widest">Academy Motto</span></div>
-            <p className="text-[9px] font-semibold tracking-wide text-white">VENI · VIDI · VICI</p>
+          <div className="col-span-2 rounded-xl border border-sky-200/20 bg-[#101f33]/90 p-3 lg:col-span-1">
+            <div className="mb-1 flex items-center gap-2 text-sky-200"><Sparkles className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-widest">Academy Motto</span></div>
+            <p className="text-[10px] font-semibold tracking-wide text-white">VENI · VIDI · VICI</p>
             <p className="text-[9px] text-slate-300">SILIH ASAH · SILIH ASIH · SILIH ASUH</p>
           </div>
         </aside>
@@ -118,10 +117,10 @@ export const ImperialAcademyWorkspace: React.FC<ImperialAcademyWorkspaceProps> =
           <div className="mt-1 flex justify-center gap-1 text-amber-300" aria-label="Lima bintang Persib">{Array.from({ length: 5 }, (_, index) => <Star key={index} className="h-3 w-3 fill-current" />)}</div>
         </div>
         <div className="rounded-lg border border-amber-200/20 bg-[#0b1b30]/80 px-3 py-2 text-center"><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-100">PERSIB CAHAYA ASIA</p></div>
-        <div className="rounded-lg border border-sky-200/15 bg-[#0b1b30]/80 px-3 py-2 text-center"><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-sky-100">KELAS SANTAI PAK GURU AIDAN</p><p className="mt-0.5 text-[9px] text-slate-400">Aquila · Knowledge · Faber Ludens</p></div>
+        <div className="rounded-lg border border-sky-200/15 bg-[#0b1b30]/80 px-3 py-2 text-center"><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-sky-100">KELAS SANTAI PAK GURU AIDAN</p><p className="mt-0.5 text-[10px] text-slate-400">Aquila · Knowledge · Faber Ludens</p></div>
       </div>
     </div>
-    <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/20 bg-[#07111f] px-4 py-2 text-[9px] text-slate-400">
+    <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/20 bg-[#07111f] px-4 py-2 text-[10px] text-slate-400">
       <span>Roman Imperial architecture · Pajajaran cultural layer · scholar statue · twin white tiger sentinels</span>
       <span>LYCEUM | IX — IMPERIAL ACADEMY</span>
     </footer>
