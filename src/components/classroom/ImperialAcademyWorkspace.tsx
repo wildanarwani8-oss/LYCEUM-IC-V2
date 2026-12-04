@@ -28,7 +28,7 @@ const AcademyFacadeArt: React.FC = () => (
       <text x="600" y="145" fill="#f8e9c5" fontSize="18" fontWeight="700" letterSpacing="5" textAnchor="middle">IMPERIAL ACADEMY</text>
       <path d="M545 62H655V119H545Z" fill="#0a1a2c" stroke="#d7b36a" strokeWidth="2"/>
       <path d="M560 108L600 70L640 108" fill="none" stroke="#d7b36a" strokeWidth="2"/>
-      <text x="600" y="93" fill="#f6dfaa" fontSize="10" textAnchor="middle" letterSpacing="2">LEGIO IX</text>
+      <text x="600" y="93" fill="#f6dfaa" fontSize="8" fontWeight="700" textAnchor="middle" letterSpacing="1">LEGIO IX HISPANA</text>
       <rect x="30" y="170" width="125" height="112" rx="8" fill="#101d2b" stroke="#cba65f" strokeWidth="3"/>
       <path d="M45 182H140V270H45Z" fill="none" stroke="#f0d8a2" strokeWidth="1.5"/>
       <text x="92" y="204" fill="#f5dca7" fontSize="11" textAnchor="middle" letterSpacing="1">FOUNDER</text>
