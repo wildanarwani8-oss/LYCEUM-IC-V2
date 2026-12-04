@@ -8,6 +8,7 @@ on:
       - ainun/phase-2-integration
       - ainun/voice-intelligence-auth-reconcile
       - ainun/voice-orchestrator-tests
+      - fix/qa-server-createapp-http-tests
   pull_request:
     branches:
       - main
