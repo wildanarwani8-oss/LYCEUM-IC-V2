@@ -7,6 +7,7 @@ import fs from 'node:fs';
  */
 const worker = fs.readFileSync(new URL('./voice-worker.ts', import.meta.url), 'utf8');
 const orchestrator = fs.readFileSync(new URL('../server/voiceOrchestrator.ts', import.meta.url), 'utf8');
+const productionOrchestrator = fs.readFileSync(new URL('../server/ainunVoice/voiceOrchestrator.ts', import.meta.url), 'utf8');
 const coordinator = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
 
 const workerGate = worker.indexOf("job.licenseGateDecision !== 'ALLOW'");
@@ -23,8 +24,19 @@ const enqueueGate = orchestrator.indexOf('evaluateAinunTtsDispatch', enqueueStar
 const enqueuePersist = orchestrator.indexOf('state.jobs.push(job)', enqueueStart);
 assert.ok(enqueueGate > enqueueStart && enqueuePersist > enqueueGate, 'coordinator must gate before queue persistence');
 
-const narrationGate = coordinator.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationQueue = coordinator.indexOf('synthesizeSegmentAndWait', narrationGate);
-assert.ok(narrationGate >= 0 && narrationQueue > narrationGate, 'video narration route must gate before entering the worker-backed synthesis queue');
+const narrationRouteStart = coordinator.indexOf("app.post('/api/projects/:id/segments/:segId/tts'");
+const narrationRouteQueue = coordinator.indexOf('synthesizeSegmentAndWait', narrationRouteStart);
+assert.ok(narrationRouteStart >= 0 && narrationRouteQueue > narrationRouteStart,
+  'video narration route must delegate to the guarded voice orchestrator');
 
-console.log('Offline voice worker guard tests passed: no service, worker process, provider call or audio synthesis was started.');
+const dispatchStart = productionOrchestrator.indexOf('export async function dispatchVoiceJob');
+const narrationGate = productionOrchestrator.indexOf('assertAinunTtsDispatchAllowed', dispatchStart);
+const providerGuard = productionOrchestrator.indexOf('assertProviderCallable', dispatchStart);
+const narrationEnqueue = productionOrchestrator.indexOf('enqueueVoiceJob', dispatchStart);
+assert.ok(
+  dispatchStart >= 0 && narrationGate > dispatchStart
+    && providerGuard > narrationGate && narrationEnqueue > providerGuard,
+  'production narration dispatch must enforce the license gate and provider guard before queue persistence',
+);
+
+console.log('Offline voice worker guard tests passed: distributed and production narration dispatch are license-gated before queueing; no service, worker process, provider call or audio synthesis was started.');
