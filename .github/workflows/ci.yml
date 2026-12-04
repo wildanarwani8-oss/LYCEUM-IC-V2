@@ -52,6 +52,8 @@ jobs:
         run: bun run validate:aidan-side-adapter
       - name: Pak Guru Aidan PSD authoring contract validation
         run: bun run validate:aidan-psd-spec
+      - name: Kristoper and Asep raster contract draft validation
+        run: bun run validate:raster-contract-drafts
       - name: Pak Guru Aidan PSD binary structure regression tests
         run: bun run test:aidan-psd-binary
       - name: Pak Guru Aidan PSD visual QC contract validation
