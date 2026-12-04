@@ -159,7 +159,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             <label className="block space-y-1 text-sm">
               <span className="text-slate-300">Password</span>
               <input type="password" autoComplete={registering ? 'new-password' : 'current-password'} value={password}
-                onChange={(event) => setPassword(event.target.value)} required minLength={12} maxLength={256}
+                onChange={(event) => setPassword(event.target.value)} required minLength={registering ? 12 : undefined} maxLength={256}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 outline-none focus:border-cyan-500" />
               {registering && <span className="block text-xs text-slate-500">Use at least 12 characters.</span>}
             </label>
