@@ -973,6 +973,8 @@ function StudioApp() {
                 >
                   {saveState === 'saved' ? (
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  ) : saveState === 'error' ? (
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                   ) : (
                     <Save className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                   )}
@@ -980,7 +982,9 @@ function StudioApp() {
                     ? t.savingLabel
                     : saveState === 'saved'
                       ? t.savedLabel
-                      : t.saveChangesBtn}
+                      : saveState === 'error'
+                        ? 'Gagal menyimpan — coba lagi'
+                        : t.saveChangesBtn}
                 </button>
               </div>
 
