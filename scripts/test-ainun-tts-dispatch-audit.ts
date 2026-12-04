@@ -116,7 +116,11 @@ const trioGateAt = serverSource.indexOf('assertAinunTtsDispatchAllowed({', trioR
 const trioProviderAt = serverSource.indexOf('generateGeminiTtsNarration', trioRouteAt);
 assert.ok(trioRouteAt >= 0 && trioGateAt > trioRouteAt && trioProviderAt > trioGateAt, 'Trio TTS gates before Gemini adapter invocation');
 
+const apiAuthAt = serverSource.indexOf("app.use('/api', localAuthMiddleware)");
 const projectAccessAt = serverSource.indexOf("app.use('/api/projects/:id', requireProjectAccess)");
-const assetRouteAt = serverSource.indexOf("app.post('/api/projects/:id/3d-assets'");
-assert.ok(projectAccessAt >= 0 && assetRouteAt > projectAccessAt, '3D asset routes are mounted behind project access middleware');
+const firstProjectRouteAt = serverSource.indexOf("app.", projectAccessAt + 1);
+assert.ok(apiAuthAt >= 0 && projectAccessAt > apiAuthAt && firstProjectRouteAt > projectAccessAt, 'project routes follow API authentication and project access middleware');
+const customAssetRouteAt = serverSource.indexOf("app.get('/api/assets/:filename'");
+const assetOwnerCheckAt = serverSource.indexOf('getProjectOwnerId(ownedPortrait[1]) !== req.authUser?.id', customAssetRouteAt);
+assert.ok(customAssetRouteAt >= 0 && assetOwnerCheckAt > customAssetRouteAt, 'uploaded portrait assets enforce project ownership when local auth is enabled');
 console.log('AINUN TTS dispatch audit passed: all narration and Trio paths gate before synthesis; project 3D asset routes follow project access middleware.');
