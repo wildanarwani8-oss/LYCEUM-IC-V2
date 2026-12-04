@@ -61,8 +61,8 @@ const AcademyFacadeArt: React.FC = () => (
       </g>
       <path d="M0 300Q300 280 600 300T1200 300" fill="none" stroke="#c99a45" strokeWidth="2" opacity=".7"/>
     </svg>
-    <div className="absolute left-1/2 top-[8%] flex -translate-x-1/2 flex-col items-center drop-shadow-[0_4px_14px_rgba(0,0,0,.75)]">
-      <AquilaEmblem size={76} className="rounded-full border border-amber-200/40 bg-[#081426]/70 p-1 sm:h-24 sm:w-24" />
+    <div className="absolute left-1/2 top-0 hidden -translate-x-1/2 flex-col items-center drop-shadow-[0_4px_14px_rgba(0,0,0,.75)] md:flex">
+      <AquilaEmblem size={32} className="rounded-full border border-amber-200/40 bg-[#081426]/70 p-1" />
     </div>
     <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-amber-200/30 bg-[#071323]/90 px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-amber-100 sm:text-[10px]">ROMAN IMPERIAL · PAJAJARAN HERITAGE</div>
   </div>
