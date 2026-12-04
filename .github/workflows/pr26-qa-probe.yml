@@ -1,0 +1,33 @@
+name: PR26 Isolated QA Probe
+
+on:
+  push:
+    branches:
+      - qa/ci-probe-pr26
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr26-qa-probe
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout PR26 QA snapshot
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run lint
+      - name: HTTP fail-closed tests
+        run: bun run test:voice-http-disabled
+      - name: HTTP local-auth tests
+        run: bun run test:voice-http-local-auth
