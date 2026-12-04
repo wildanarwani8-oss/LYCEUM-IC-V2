@@ -77,3 +77,10 @@ The current execution environment has Inkscape and ImageMagick, plus Pillow/Open
 - The production branch has been created from current main.
 - This checkpoint records intake and production blockers; it is not a completed PSD/PNG deliverable.
 - No PR was merged, no deployment/release/publish occurred, no paid service was activated, and main was not modified.
+
+## CI observation after checkpoint commits
+- Push workflow run #356 (`47289831777`) failed in the unrelated `AINUN TTS License Gate` workflow.
+- Push workflow run #357 (`47289956249`) also failed in the same workflow.
+- The failing step is `scripts/test-ainun-tts-dispatch-audit.ts`, assertion at line 67: `video narration route gates before worker-backed synthesis queue`.
+- Registry validation, offline policy fixtures, provider catalog audit, and provider-selection integration passed before that failure.
+- This workflow does not validate trio artwork, PSD authoring, PNG exports, or visual QC. No trio-specific CI result is inferred from it. The TTS failure is recorded for separate remediation; this character-production branch does not change unrelated TTS code.
