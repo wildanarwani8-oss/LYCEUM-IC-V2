@@ -1,76 +1,50 @@
-# LYCEUMIX UI Adaptation — Implementation Checkpoint
+# LYCEUM | IX — PR25 UI Implementation Checkpoint
 Date: 2026-12-04
 
-## Current branch
-`feat/lyceumix-ui-adaptation-2026-12-04`
+## Scope and branch
+- PR: **PR25 — UI**
+- Working branch: feat/lyceumix-ui-adaptation-2026-12-04
+- Base: main (observed baseline 2af3e9ddc4ace57f235d376132e5acc2223b48c9)
+- Product identity: **LYCEUM | IX — IMPERIAL ACADEMY**, with AINUN CORE and FABER LUDENS preserved.
 
-## Implemented in this branch
-- Added `docs/LYCEUMIX-UI-ADAPTATION-BLUEPRINT.md` with design source-of-truth, navigation hierarchy, interaction contract, repository mapping, responsive strategy, acceptance criteria, and governance.
-- Reworked primary desktop and mobile navigation in `src/App.tsx` to three workspaces: Trailer, Ruang Kelas, and AINUN Superbrain.
-- Added a compact language selector and light/dark theme toggle in the top bar.
-- Preserved secondary access to QC, Profile, Settings, Voice Lab, and Meshy 3D in a contextual tool strip.
-- Added `ImperialAcademyWorkspace` as a presentation-only UI frame around the existing Studio Canvas. This deliberately does not draw into the video canvas or alter exported frames.
-- Added explicit visible hierarchy for Aquila / AINUN forehead mark / IMPERIAL ACADEMY facade title and the founder plaque text.
-- Added the Persib sky identity as two distinct lines, with exactly five stars beneath PERSIB SANG PENAKLUK and PERSIB CAHAYA ASIA as a separate line.
-- Added the agreed Roman and Sundanese mottos in the classroom workspace frame.
-- Added a Dialogue Dock container around the existing TrioStudioControls, retaining its current project state and audio callbacks.
-- Added AINUN Superbrain SpecialistGrid and surfaced existing Voice, Design & Rigging, and Voice Intelligence panels there.
+## Implemented UI
+- Three primary workspaces in desktop and mobile navigation: Trailer, Ruang Kelas, and AINUN Superbrain.
+- Language selector and light/dark theme control; contextual access to QC, Profile, Settings, Voice Lab, and Meshy 3D retained.
+- Imperial Academy presentation wrapper around the existing Studio Canvas; UI chrome stays outside exported video frames.
+- Official AquilaEmblem is used in the academy header and crest panel. IMPERIAL ACADEMY is the title below the emblem. AINUN is documented as a small forehead engraving, not a facade title; final composite remains pending.
+- Founder plaque wording, Persib identity (five stars below PERSIB SANG PENAKLUK; PERSIB CAHAYA ASIA on a separate line), Roman and Sundanese mottos are represented in the academy frame.
+- Dialogue Dock wraps existing TrioStudioControls in SegmentEditor, preserving the current project segment state and audio callbacks.
+- Expression Drawer is an accessible native disclosure around the existing animation controls; controls continue using the original segment updater.
+- Script & Storyboard shows three project-backed scene cards and selects the existing active segment without duplicate state.
+- Trailer workspace shows existing per-segment MP4 previews, render verification/stale state, scene navigation, and the existing timeline/render controls.
+- Export Package exposes existing full-render and per-segment MP4/3GP/SRT artifacts through the existing download helper. It does not create ZIP files or initiate a new render API.
+- AINUN Superbrain SpecialistGrid surfaces the existing Voice, Design & Rigging, and Voice Intelligence panels.
 
-## Existing functions intentionally reused
-- `StudioCanvasStage`, `SegmentEditor`, `TrioStudioControls`, `TimelineOverview`, `QualityControlPanel`, `AinunVoicePanel`, `AinunDesignRiggingPanel`, `VoiceIntelligencePanel`, and `SettingsView`.
-- Existing render/export handlers remain in their existing components. No new fake export or simulated AI response was introduced.
+## Latest UI polish
+- Replaced the generic crown icon in the Imperial Academy frame with the official AquilaEmblem.
+- Clarified the hierarchy: LYCEUM | IX, Aquila, then IMPERIAL ACADEMY; AINUN is explicitly a small forehead engraving.
+- Removed any implication that the final visual composite already exists. The AINUN engraving and environmental assets are clearly marked as pending visual integration/QC.
+- Commit: 41e28b31557d91c2811c036bf819d861729dd7f9.
 
-## Not yet verified / remaining
-- The cinematic Imperial Academy image concept is not yet committed as a production backdrop asset. Current classroom frame uses HTML/CSS UI chrome around the existing canvas; the final background asset still needs explicit visual QC and placement review.
-- The small AINUN engraving on the Aquila itself, facade lettering on the image, Einstein statue, white tiger guardians, and Pak Guru Aidan right-chest nameplate are documented as asset requirements but are not yet composited into a final generated image or character art.
-- Expression controls remain in the existing trio controls; they have not yet been extracted into a standalone Expression Drawer.
-- Script/storyboard remains based on the existing SegmentEditor; a dedicated storyboard board view is not yet implemented.
-- Trailer workspace currently routes to the existing Timeline view. A separate visual trailer viewer/slot composer is not yet implemented.
-- No browser-level visual or mobile device QA has been run.
-- No build/typecheck was run in this environment. GitHub Actions reported zero workflow runs for this branch at the time checked. CI/build status is therefore UNKNOWN, not passed.
+## Reused production logic
+- Existing StudioCanvasStage, SegmentEditor, TrioStudioControls, TimelineOverview, QualityControlPanel, AinunVoicePanel, AinunDesignRiggingPanel, VoiceIntelligencePanel, SettingsView, project state, render handlers, and media download helper.
+- No server routes, auth, persistence schema, provider configuration, or render-pipeline semantics intentionally changed by PR25 UI.
 
-## Safety and governance
-- Base branch `main` was observed at `2af3e9ddc4ace57f235d376132e5acc2223b48c9`.
-- All changes are isolated to this feature branch.
-- No main-branch change, merge, deployment, paid tool, or provider activation.
-- PR #16 — Aidan and PR #24 — Backend were not modified.
-- Keep the branch unmerged pending visual review and explicit CEO approval.
+## Remaining blockers / acceptance gaps
+1. Production-ready Imperial Academy backdrop and final composite: Aquila forehead engraving, facade treatment, founder plaque as an environmental asset, Einstein statue, two white Siberian tiger guardians, and Pak Guru Aidan right-chest nameplate still require asset integration and human visual QC. Current frame is presentation-only.
+2. Browser desktop QA, Android/mobile viewport QA, navigation/interaction regression, and actual media download verification are not yet evidenced.
+3. TypeScript validation, regression suite, and production build are not verified for the latest UI head.
+4. Export Package provides individual existing artifacts, not a ZIP bundle.
 
-## Continuation update — 2026-12-04
+## CI / dependency note
+- Earlier PR25 CI attempt stopped at TypeScript diagnostics in two pre-existing HTTP test scripts: scripts/test-voice-http-disabled.ts and scripts/test-voice-http-local-auth.ts. The diagnostics concerned the missing server.createApp export and possibly undefined test-server references.
+- PR26 — QA contains the isolated server factory/test fix, based on the PR25 feature branch. It remains a separate draft PR and has not been merged into PR25.
+- Isolated CI probe branch qa/ci-probe-pr26 also produced no GitHub Actions run. Therefore CI is NOT VERIFIED, not passed.
+- Do not attribute the inherited backend diagnostics to PR25 UI changes.
 
-### Additional UI implementation
-- Added `src/components/classroom/ScriptStoryboardPanel.tsx`: read-only three-scene storyboard cards sourced directly from the existing project segments. Selecting a card changes the active segment through the existing state setter; no duplicate script state or API was introduced.
-- Added `src/components/trailer/TrailerWorkspace.tsx`: trailer workspace with existing per-segment MP4 preview URLs, render verification/stale status, scene navigation, and the existing TimelineOverview below it. No new render/export endpoint or simulated export action was introduced.
-- Integrated both components in `src/App.tsx`. The Trailer navigation now presents a preview stage plus existing timeline and render controls; the classroom now includes the storyboard panel after the existing segment editor.
-
-### Current verification
-- GitHub confirms the new component files exist on the feature branch and App.tsx contains both imports and integrations.
-- GitHub branch compare and PR metadata must be refreshed after the continuation commits before final sign-off.
-- Existing `.github/workflows/ci.yml` runs TypeScript validation, extensive regression checks, and production build. Its push branch allowlist does not include this UI feature branch; pull_request targets `main`. No workflow run or commit status was returned for the current UI commit when checked. Therefore build/typecheck and CI remain NOT VERIFIED.
-- Browser/mobile visual QA and interaction testing remain NOT VERIFIED.
-- Production Imperial Academy background asset remains NOT INTEGRATED; the classroom frame is still presentation-only.
-- Expression Drawer extraction remains outstanding; existing expression controls remain in TrioStudioControls.
-
-### Governance
-- Changes remain on `feat/lyceumix-ui-adaptation-2026-12-04`.
-- No main changes, merge, deployment, provider activation, or paid service.
-
-## Continuation update — Expression Drawer & Export Package
-
-### Implemented on feature branch
-- `src/components/SegmentEditor.tsx`: wrapped existing animation controls in a native accessible `details/summary` disclosure labeled Expression Drawer. All fields still call the original `onUpdateSegment` updater and write to the same `segment.animation` state. No new expression state or handler was introduced.
-- `src/components/trailer/ExportPackage.tsx`: added an export panel that surfaces existing full-render and per-segment MP4/3GP/SRT artifacts, readiness counts, and verified status. Downloads use the existing `downloadMedia` helper. It does not fabricate files, invoke a new render API, or claim ZIP packaging.
-- `src/App.tsx`: mounted ExportPackage in the existing Trailer workspace using the active project.
-- Existing timeline render actions and segment state handlers remain unchanged.
-
-### QA evidence
-- Static GitHub readback confirms Expression Drawer markup wraps the original animation controls and the controls continue to use the original updater.
-- Static GitHub readback confirms ExportPackage is imported and mounted under TrailerWorkspace.
-- Static source review confirms download actions call the existing downloadMedia helper and are disabled when the corresponding render artifact is unavailable or not verified (full MP4 / segment outputs).
-- TypeScript validation, production build, regression tests, browser rendering, and Android interaction QA are NOT VERIFIED. GitHub Actions has no result yet for this head; CI workflow triggers on pull requests targeting main, but the run/status lookup returned no evidence during this audit.
-
-### Remaining limitations
-- Export Package currently provides organized individual artifact downloads, not a ZIP archive.
-- The production Imperial Academy background asset is still not integrated into exported video frames.
-- Visual/browser/mobile QC remains outstanding.
-- No merge, deployment, paid provider, or main-branch change.
+## Governance
+- PR25 remains draft/open pending QA and final review.
+- PR26 — QA remains separate; no silent stacking or merge into PR25.
+- No changes to PR24 — Backend or main.
+- No merge, deployment, paid provider, paid asset, or paid service.
+- Any merge to main or deployment requires separate explicit CEO approval.
