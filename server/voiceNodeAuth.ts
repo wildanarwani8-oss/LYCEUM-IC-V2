@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { STORAGE_ROOT } from './storage.ts';
+import { atomicWriteFile, withFileLock } from './fileLock.ts';
 
 export type ProvisionedVoiceNode = {
   id: string;
@@ -19,7 +20,23 @@ const STORE_FILE = path.resolve(STORAGE_ROOT, 'voice-node-credentials.json');
 function readStore(): CredentialStore {
   try {
     const parsed = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8')) as Partial<CredentialStore>;
-    return { nodes: Array.isArray(parsed.nodes) ? parsed.nodes : [] };
+    if (!Array.isArray(parsed.nodes)) {
+      throw new Error('Voice node credential store is malformed; refusing to replace it.');
+    }
+    for (const node of parsed.nodes) {
+      if (!node || typeof node !== 'object'
+        || typeof node.id !== 'string'
+        || typeof node.name !== 'string'
+        || !Array.isArray(node.capabilities)
+        || !Number.isInteger(node.maxConcurrency)
+        || typeof node.createdAt !== 'string'
+        || !(node.revokedAt === null || typeof node.revokedAt === 'string')
+        || typeof node.tokenHash !== 'string'
+        || !/^[a-f0-9]{64}$/i.test(node.tokenHash)) {
+        throw new Error('Voice node credential record is malformed; refusing to replace it.');
+      }
+    }
+    return { nodes: parsed.nodes };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { nodes: [] };
     throw error;
@@ -27,10 +44,7 @@ function readStore(): CredentialStore {
 }
 
 function writeStore(store: CredentialStore): void {
-  fs.mkdirSync(path.dirname(STORE_FILE), { recursive: true });
-  const temp = `${STORE_FILE}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  fs.writeFileSync(temp, JSON.stringify(store, null, 2), { mode: 0o600 });
-  fs.renameSync(temp, STORE_FILE);
+  atomicWriteFile(STORE_FILE, JSON.stringify(store, null, 2));
 }
 
 function digest(token: string): string {
@@ -51,6 +65,7 @@ export function listProvisionedVoiceNodes(): ProvisionedVoiceNode[] {
 }
 
 export function provisionVoiceNode(input: unknown): { node: ProvisionedVoiceNode; token: string } {
+  return withFileLock(STORE_FILE, () => {
   if (!input || typeof input !== 'object') throw new Error('Konfigurasi node tidak valid.');
   const value = input as Record<string, unknown>;
   const name = String(value.name ?? '').trim().slice(0, 100);
@@ -75,6 +90,7 @@ export function provisionVoiceNode(input: unknown): { node: ProvisionedVoiceNode
   store.nodes.push(node);
   writeStore(store);
   return { node: publicNode(node), token };
+  });
 }
 
 export function authenticateVoiceNodeToken(token: string | undefined): ProvisionedVoiceNode | null {
@@ -89,10 +105,12 @@ export function authenticateVoiceNodeToken(token: string | undefined): Provision
 }
 
 export function revokeVoiceNode(id: string): boolean {
+  return withFileLock(STORE_FILE, () => {
   const store = readStore();
   const node = store.nodes.find((entry) => entry.id === id && !entry.revokedAt);
   if (!node) return false;
   node.revokedAt = new Date().toISOString();
   writeStore(store);
   return true;
+  });
 }
