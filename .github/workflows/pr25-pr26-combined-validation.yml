@@ -54,50 +54,73 @@ jobs:
       - name: AINUN TTS provider selection audit
         run: bun run test:ainun-tts-provider-selection
       - name: AINUN TTS dispatch audit
+        if: always()
         run: bun run test:ainun-tts-dispatch-audit
       - name: AINUN TTS provider catalog audit
+        if: always()
         run: bun run test:ainun-tts-provider-catalog-audit
       - name: AINUN voice cost guard and 3D asset intake validation
+        if: always()
         run: bun run validate:ainun-production-guards
       - name: AINUN orchestration validation
+        if: always()
         run: bun run validate:ainun-router
       - name: Trio secondary motion tests
+        if: always()
         run: bun run validate:trio-motion
       - name: Speech viseme validation
+        if: always()
         run: bun run validate:visemes
       - name: Presentation asset validation
+        if: always()
         run: bun run validate:assets
       - name: Raster rig manifest validation
+        if: always()
         run: bun run validate:raster-rig
       - name: Pak Guru Aidan backward-compatible side adapter fixture tests
+        if: always()
         run: bun run validate:aidan-side-adapter
       - name: Pak Guru Aidan PSD authoring contract validation
+        if: always()
         run: bun run validate:aidan-psd-spec
       - name: Pak Guru Aidan PSD binary structure regression tests
+        if: always()
         run: bun run test:aidan-psd-binary
       - name: Pak Guru Aidan PSD visual QC contract validation
+        if: always()
         run: bun run validate:aidan-psd-visual-qc
       - name: Pak Guru Aidan PNG pack regression tests
+        if: always()
         run: bun run test:aidan-png-pack
       - name: Pak Guru Aidan pivot measurement contract validation
+        if: always()
         run: bun run validate:aidan-pivots
       - name: Pak Guru Aidan pivot measurement validator fixture tests
+        if: always()
         run: bun run test:aidan-pivots
       - name: Pak Guru Aidan PSD visual QC evidence regression tests
+        if: always()
         run: bun run test:aidan-psd-visual-qc
       - name: Google Drive integration security contract validation
+        if: always()
         run: bun run validate:google-drive
       - name: AINUN design registry checks
+        if: always()
         run: bun run test:ainun-design
       - name: AINUN local companion security checks
+        if: always()
         run: bun run test:ainun-companion
       - name: AINUN PSD preflight tests
+        if: always()
         run: bun run test:ainun-psd
       - name: Segment render invalidation validation
+        if: always()
         run: bun run validate:render-invalidation
       - name: Full-video segment media integrity validation
+        if: always()
         run: bun run validate:render-integrity
       - name: Segment timeline duration validation
+        if: always()
         run: bun run validate:timeline
       - name: Production build (run even if a prior QA gate fails)
         if: always()
