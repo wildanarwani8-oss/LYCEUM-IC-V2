@@ -17,6 +17,7 @@ import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
 import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
+import { ClassroomWorkspace } from './components/classroom/ClassroomWorkspace';
 import { ScriptStoryboardPanel } from './components/classroom/ScriptStoryboardPanel';
 import { TrailerWorkspace } from './components/trailer/TrailerWorkspace';
 import { ExportPackage } from './components/trailer/ExportPackage';
@@ -1116,24 +1117,15 @@ function StudioApp() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 p-1 rounded-lg bg-[#eaf3fc] dark:bg-[#0d1b31] border border-[#d6e6f5] dark:border-[#1f3659]">
-                      {(['opening', 'main', 'closing'] as SegmentId[]).map((segId) => (
-                        <button
-                          key={segId}
-                          type="button"
-                          onClick={() => setActiveSegmentId(segId)}
-                          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                            activeSegmentId === segId
-                              ? 'bg-white dark:bg-[#1b3254] text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          {t.segmentNames[segId]}
-                        </button>
-                      ))}
-                    </div>
+
                   </div>
 
+                  <ClassroomWorkspace
+                    project={activeProject}
+                    activeSegmentId={activeSegmentId}
+                    saveState={saveState}
+                    onSelectSegment={setActiveSegmentId}
+                  >
                   {/* Interactive 16:9 Stage Preview */}
                   <ImperialAcademyWorkspace>
                     <StudioCanvasStage
@@ -1168,6 +1160,7 @@ function StudioApp() {
                     activeSegmentId={activeSegmentId}
                     onSelectSegment={setActiveSegmentId}
                   />
+                  </ClassroomWorkspace>
                 </div>
               )}
 
