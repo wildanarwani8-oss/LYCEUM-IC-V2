@@ -41,8 +41,9 @@ The default branch `main` is the current repository baseline. This production br
 - Approved Master Character Sheet: `Lembar Karakter Master Kelas Santai.png`, SHA-256 `249c7ed01d4366c2d42f2face62ea52eb12f05baf65c06a8e1d47c354efae67f`.
 - Secondary trio sheet: `Lembar Karakter Trio Kelas Santai.png`, SHA-256 `d0baf248f311280c41bbaf033c1c32d52a685d550013b55e48b13f06cea9231e`.
 ### Status / blockers
-- Candidate A is the production reference; Candidate B remains excluded.
-- Candidate A is a flattened full-body image with dark halo/background fringe; its existing alpha is not body-part segmentation and cannot be globally thresholded into final masks.
+- Candidate A is the sole production direction/basis; Candidate B remains excluded. Candidate A's intake manifest explicitly labels it CONCEPT REVIEW ONLY, not approved production art or animation-ready.
+- Candidate A is a flattened full-body image with dark halo/background fringe; alpha extrema are 0–254, with no fully opaque pixels and nonzero alpha reaching the left canvas edge. The contour QC package reports 808,011 nonzero pixels, all semi-transparent. Its existing alpha is not body-part segmentation and cannot be globally thresholded into final masks.
+- Compare/revise Candidate A against the current CEO-approved master reference before final visual lock; preserve Candidate A unchanged as the reference candidate.
 - 24 proposed semantic layers are planning only. Hidden tail root, thighs, torso, arms, head under headwear/facial features, and clothing overlaps need authored reconstruction.
 - Next: inspect contour-QC evidence, correct fringe without eroding fur tips, lock occlusion/z-order, then create genuine editable layers and aligned PNG exports.
 
