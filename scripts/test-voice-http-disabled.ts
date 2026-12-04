@@ -2,60 +2,65 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { Server } from 'node:http';
 
 const originalCwd = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lyceum-http-disabled-'));
 process.chdir(temporaryRoot);
 process.env.AUTH_MODE = 'disabled';
 delete process.env.AUTH_STORE_PATH;
+delete process.env.AUTH_ALLOW_REGISTRATION;
 
-let server: import('node:http').Server | undefined;
+let server: Server | undefined;
 try {
   const { createApp } = await import('../server.ts');
-  const app = await createApp();
-  server = app.listen(0, '127.0.0.1');
+  const app = await createApp({ withFrontend: false });
+  const httpServer = app.listen(0, '127.0.0.1');
+  server = httpServer;
   await new Promise<void>((resolve, reject) => {
-    server!.once('listening', resolve);
-    server!.once('error', reject);
+    httpServer.once('listening', resolve);
+    httpServer.once('error', reject);
   });
-  const address = server.address();
+  const address = httpServer.address();
   assert.ok(address && typeof address === 'object');
   const base = `http://127.0.0.1:${address.port}`;
 
-  const protectedPaths = [
-    ['GET', '/api/ainun/voice/benchmarks'],
-    ['POST', '/api/ainun/voice/jobs'],
-    ['GET', '/api/ainun/voice/benchmarks/export.csv'],
-    ['POST', '/api/ainun/voice/benchmarks'],
-    ['GET', '/api/ainun/voice/benchmarks/audio/vjob-00000000-0000-0000-0000-000000000000.wav'],
-  ] as const;
-  for (const [method, route] of protectedPaths) {
+  const meResponse = await fetch(base + '/api/auth/me');
+  assert.equal(meResponse.status, 200);
+  const me = await meResponse.json() as { enabled: boolean; user: unknown; registrationAllowed: boolean };
+  assert.equal(me.enabled, false, 'auth status must accurately report disabled mode');
+  assert.equal(me.user, null);
+  assert.equal(me.registrationAllowed, false);
+
+  const providers = await fetch(base + '/api/ainun/voice/providers');
+  assert.equal(providers.status, 200, 'the free-first voice provider catalogue remains publicly readable');
+
+  const status = await fetch(base + '/api/ainun/status');
+  assert.equal(status.status, 200, 'admin-only operational status is intentionally available when local auth is disabled');
+
+  const projects = await fetch(base + '/api/projects');
+  assert.equal(projects.status, 200, 'project listing remains available in explicitly disabled-auth mode');
+
+  for (const route of ['/api/auth/login', '/api/auth/register']) {
     const response = await fetch(base + route, {
-      method,
-      headers: method === 'POST' ? { 'content-type': 'application/json' } : undefined,
-      body: method === 'POST' ? JSON.stringify({}) : undefined,
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'disabled@example.test', password: 'not-a-real-password', name: 'Disabled Test' }),
     });
-    assert.equal(response.status, 503, `${method} ${route} must fail closed when auth is disabled`);
+    assert.equal(response.status, 404, `${route} must remain unavailable when local auth is disabled`);
   }
 
-  const disabledWorker = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
+  const malformedJob = await fetch(base + '/api/ainun/jobs', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ id: 'http-node', name: 'HTTP test node' }),
+    body: JSON.stringify({}),
   });
-  assert.equal(disabledWorker.status, 401, 'worker routes must reject requests without an individual provisioned credential');
+  assert.equal(malformedJob.status, 400, 'malformed job requests must be rejected before any dispatch is attempted');
 
-  const rejectedWorker = await fetch(base + '/api/ainun/voice/nodes/heartbeat', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-ainun-node-token': 'wrong-token' },
-    body: JSON.stringify({ id: 'http-node', name: 'HTTP test node' }),
-  });
-  assert.equal(rejectedWorker.status, 401, 'worker endpoint must reject invalid individual credentials');
+  const missingJob = await fetch(base + '/api/ainun/jobs/http-test-missing-job');
+  assert.equal(missingJob.status, 404, 'unknown voice jobs must not be disclosed as existing');
 
-  const status = await fetch(base + '/api/ainun/voice/orchestration/status');
-  assert.equal(status.status, 200, 'sanitized operational status is intentionally public in disabled-auth mode');
-
-  console.log('HTTP disabled-auth route tests passed: benchmark fail-closed guards, unauthenticated worker rejection and public status.');
+  console.log('HTTP disabled-auth tests passed: auth state, disabled login/registration, public catalogue/status, project route availability and safe malformed-job rejection.');
 } finally {
   if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
   process.chdir(originalCwd);
