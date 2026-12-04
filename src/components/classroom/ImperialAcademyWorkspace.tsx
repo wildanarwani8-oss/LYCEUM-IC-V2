@@ -63,7 +63,6 @@ const AcademyFacadeArt: React.FC = () => (
     </svg>
     <div className="absolute left-1/2 top-[8%] flex -translate-x-1/2 flex-col items-center drop-shadow-[0_4px_14px_rgba(0,0,0,.75)]">
       <AquilaEmblem size={76} className="rounded-full border border-amber-200/40 bg-[#081426]/70 p-1 sm:h-24 sm:w-24" />
-      <span className="mt-1 rounded-sm bg-[#081426]/90 px-3 py-1 text-[9px] font-bold tracking-[0.2em] text-amber-100 sm:text-[10px]">IMPERIAL ACADEMY</span>
     </div>
     <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-amber-200/30 bg-[#071323]/90 px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-amber-100 sm:text-[10px]">ROMAN IMPERIAL · PAJAJARAN HERITAGE</div>
   </div>
