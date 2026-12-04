@@ -1,5 +1,6 @@
 import React from 'react';
-import { Crown, Landmark, Shield, Sparkles, Star } from 'lucide-react';
+import { Landmark, Shield, Sparkles, Star } from 'lucide-react';
+import { AquilaEmblem } from '../AquilaEmblem';
 
 interface ImperialAcademyWorkspaceProps {
   children: React.ReactNode;
@@ -7,8 +8,8 @@ interface ImperialAcademyWorkspaceProps {
 
 /**
  * Presentation-only frame for the Imperial Academy classroom workspace.
- * Intentionally wraps (and does not draw into) the video canvas so UI chrome,
- * plaques and labels never become burned into exported video frames.
+ * This keeps academy chrome outside the video canvas and exported frames.
+ * The production academy backdrop and final heraldic composite remain separate assets.
  */
 export const ImperialAcademyWorkspace: React.FC<ImperialAcademyWorkspaceProps> = ({ children }) => (
   <section className="imperial-academy-shell overflow-hidden rounded-2xl border border-amber-300/30 bg-[#081426] shadow-xl">
@@ -19,9 +20,7 @@ export const ImperialAcademyWorkspace: React.FC<ImperialAcademyWorkspaceProps> =
       </div>
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-amber-300/50 bg-amber-300/10 text-amber-200">
-            <Crown className="h-5 w-5" />
-          </span>
+          <AquilaEmblem size={44} className="rounded-md" />
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-sky-200">LYCEUM | IX</p>
             <h2 className="font-display text-sm font-bold tracking-[0.16em] text-amber-100 sm:text-base">IMPERIAL ACADEMY</h2>
@@ -42,19 +41,26 @@ export const ImperialAcademyWorkspace: React.FC<ImperialAcademyWorkspaceProps> =
         </div>
         <aside className="grid grid-cols-2 gap-2 sm:grid-cols-1">
           <div className="rounded-xl border border-amber-200/25 bg-[#101f33]/90 p-3">
-            <div className="mb-1 flex items-center gap-2 text-amber-200"><Shield className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-widest">Aquila Crest</span></div>
-            <p className="text-[10px] font-semibold tracking-wide text-white">AINUN</p>
-            <p className="text-[9px] text-slate-300">Teks kecil pada dahi Aquila</p>
-            <p className="mt-1 text-[10px] font-bold tracking-wider text-amber-100">IMPERIAL ACADEMY</p>
-            <p className="text-[9px] text-slate-400">Judul fasad di bawah lambang</p>
+            <div className="mb-2 flex items-center gap-2 text-amber-200">
+              <Shield className="h-4 w-4" />
+              <span className="text-[9px] font-bold uppercase tracking-widest">Aquila Crest</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <AquilaEmblem size={48} />
+              <p className="text-[9px] leading-relaxed text-slate-300">
+                AINUN tetap berupa ukiran kecil pada dahi Aquila; komposit visual final menunggu aset terverifikasi.
+              </p>
+            </div>
+            <p className="mt-2 text-[9px] font-bold tracking-wider text-amber-100">IMPERIAL ACADEMY</p>
+            <p className="text-[9px] text-slate-400">Judul fasad di bawah Aquila</p>
           </div>
           <div className="rounded-xl border border-amber-200/25 bg-[#101f33]/90 p-3">
-            <div className="mb-1 flex items-center gap-2 text-amber-200"><Landmark className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-widest">Founder Plaque</span></div>
+            <div className="mb-1 flex items-center gap-2 text-amber-200"><Landmark className="h-4 w-4" /><span className="text-[9px] font-bold uppercase tracking-widest">Founder Plaque</span></div>
             <p className="text-[9px] leading-relaxed text-white">Dr. Anak Kiri Demograzy, S.Pd., M.Phil.</p>
-            <p className="mt-1 text-[9px] text-slate-400">Plakat kehormatan pendiri</p>
+            <p className="mt-1 text-[9px] text-slate-400">Teks plakat kehormatan pendiri</p>
           </div>
           <div className="col-span-2 rounded-xl border border-sky-200/20 bg-[#101f33]/90 p-3 sm:col-span-1">
-            <div className="mb-1 flex items-center gap-2 text-sky-200"><Sparkles className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-widest">Academy Motto</span></div>
+            <div className="mb-1 flex items-center gap-2 text-sky-200"><Sparkles className="h-4 w-4" /><span className="text-[9px] font-bold uppercase tracking-widest">Academy Motto</span></div>
             <p className="text-[9px] font-semibold tracking-wide text-white">VENI · VIDI · VICI</p>
             <p className="text-[9px] text-slate-300">SILIH ASAH · SILIH ASIH · SILIH ASUH</p>
           </div>
@@ -78,7 +84,7 @@ export const ImperialAcademyWorkspace: React.FC<ImperialAcademyWorkspaceProps> =
       </div>
     </div>
     <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/20 bg-[#07111f] px-4 py-2 text-[9px] text-slate-400">
-      <span>Patung Albert Einstein · Dua penjaga harimau putih Siberia</span>
+      <span>Elemen lingkungan: patung Einstein · dua penjaga harimau putih Siberia (aset visual belum terintegrasi)</span>
       <span>Roman Imperial base · Pajajaran cultural layer</span>
     </footer>
   </section>
