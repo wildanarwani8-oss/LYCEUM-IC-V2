@@ -144,7 +144,7 @@ function StudioApp() {
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [renderProgress, setRenderProgress] = useState(0);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [banner, setBanner] = useState<{ type: 'error' | 'info'; message: string } | null>(null);
   const [showNewModal, setShowNewModal] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -223,7 +223,7 @@ function StudioApp() {
       setSaveState('saved');
       return true;
     } catch (err) {
-      setSaveState('idle');
+      setSaveState('error');
       setBanner({
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to save changes.',
@@ -234,6 +234,7 @@ function StudioApp() {
 
   const scheduleProjectSave = (updated: VideoProject) => {
     replaceProjectInList(updated);
+    setSaveState('saving');
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       persistProjectPatch(updated);
@@ -972,6 +973,8 @@ function StudioApp() {
                 >
                   {saveState === 'saved' ? (
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  ) : saveState === 'error' ? (
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                   ) : (
                     <Save className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                   )}
@@ -979,7 +982,9 @@ function StudioApp() {
                     ? t.savingLabel
                     : saveState === 'saved'
                       ? t.savedLabel
-                      : t.saveChangesBtn}
+                      : saveState === 'error'
+                        ? 'Gagal menyimpan — coba lagi'
+                        : t.saveChangesBtn}
                 </button>
               </div>
 
@@ -1117,7 +1122,6 @@ function StudioApp() {
                       )}
                     </div>
 
-
                   </div>
 
                   <ClassroomWorkspace
@@ -1158,7 +1162,6 @@ function StudioApp() {
                   <ScriptStoryboardPanel
                     project={activeProject}
                     activeSegmentId={activeSegmentId}
-                    onSelectSegment={setActiveSegmentId}
                   />
                   </ClassroomWorkspace>
                 </div>

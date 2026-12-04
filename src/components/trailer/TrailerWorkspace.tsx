@@ -58,6 +58,12 @@ export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, chi
         const state = getRenderState(segment);
         const stale = state === 'stale';
         const verified = state === 'verified';
+        const needsReview = stale || state === 'failed' || state === 'unverified';
+        const reviewLabel = stale
+          ? 'PREVIEW LAMA — tidak mewakili input terbaru'
+          : state === 'failed'
+            ? 'RENDER GAGAL — jangan gunakan sebagai hasil final'
+            : 'PREVIEW BELUM DIVERIFIKASI';
         return (
           <article key={id} className="overflow-hidden rounded-xl border border-sky-200/20 bg-[#0b1728] text-white">
             <div className="flex items-center justify-between gap-2 px-3 py-2"><h3 className="text-xs font-semibold">{label}</h3><span className="text-[10px] text-slate-400">{segment.targetDurationSec}s</span></div>
@@ -67,10 +73,10 @@ export const TrailerWorkspace: React.FC<TrailerWorkspaceProps> = ({ project, chi
               ) : (
                 <div className="grid h-full place-items-center text-slate-500"><div className="text-center"><PlayCircle className="mx-auto mb-2 h-7 w-7" /><p className="text-[10px]">{STATE_LABEL[state]}</p></div></div>
               )}
-              {stale && (
-                <div className="absolute inset-x-0 top-0 bottom-auto flex items-center gap-2 border-t border-amber-300/30 bg-amber-950/95 px-3 py-2 text-[10px] font-semibold text-amber-100" role="status">
+              {needsReview && (
+                <div className="absolute inset-x-0 top-0 flex items-center gap-2 border-b border-amber-300/30 bg-amber-950/95 px-3 py-2 text-[10px] font-semibold text-amber-100" role="status">
                   <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
-                  <span>PREVIEW LAMA — tidak mewakili input terbaru</span>
+                  <span>{reviewLabel}</span>
                 </div>
               )}
               {state === 'rendering' && (

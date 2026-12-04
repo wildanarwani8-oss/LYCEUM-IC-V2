@@ -5,7 +5,7 @@ import { SegmentId, VideoProject } from '../../types/studio';
 interface ClassroomWorkspaceProps {
   project: VideoProject;
   activeSegmentId: SegmentId;
-  saveState: 'idle' | 'saving' | 'saved';
+  saveState: 'idle' | 'saving' | 'saved' | 'error';
   children: React.ReactNode;
   onSelectSegment: (segmentId: SegmentId) => void;
 }
@@ -36,7 +36,7 @@ export const ClassroomWorkspace: React.FC<ClassroomWorkspaceProps> = ({
   project, activeSegmentId, saveState, children, onSelectSegment,
 }) => {
   const activeSegment = project.segments[activeSegmentId];
-  const saveLabel = saveState === 'saving' ? 'Menyimpan perubahan…' : saveState === 'saved' ? 'Tersimpan' : 'Autosave aktif';
+  const saveLabel = saveState === 'saving' ? 'Menyimpan perubahan…' : saveState === 'saved' ? 'Tersimpan' : saveState === 'error' ? 'Gagal menyimpan' : 'Siap menyimpan';
 
   return (
     <section className="space-y-4" aria-label="Classroom production workspace">
@@ -50,8 +50,8 @@ export const ClassroomWorkspace: React.FC<ClassroomWorkspaceProps> = ({
               <p className="truncate text-[10px] text-slate-400">{project.subject} · {project.gradeLevel}</p>
             </div>
           </div>
-          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 text-[10px] text-slate-200" role="status">
-            {saveState === 'saving' ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : saveState === 'saved' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> : <CheckCircle2 className="h-3.5 w-3.5 text-sky-300" />}
+          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 text-[10px] text-slate-200" role={saveState === 'error' ? 'alert' : 'status'}>
+            {saveState === 'saving' ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : saveState === 'saved' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> : saveState === 'error' ? <TriangleAlert className="h-3.5 w-3.5 text-rose-300" /> : <CheckCircle2 className="h-3.5 w-3.5 text-sky-300" />}
             {saveLabel}
           </span>
         </header>
