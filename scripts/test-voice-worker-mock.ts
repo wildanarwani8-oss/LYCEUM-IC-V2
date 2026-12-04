@@ -11,6 +11,12 @@ const coordinator = fs.readFileSync(new URL('../server.ts', import.meta.url), 'u
 
 const workerGate = worker.indexOf("job.licenseGateDecision !== 'ALLOW'");
 const workerSynthesis = worker.indexOf('synthesizeJob(job)');
+assert.ok(worker.includes('leaseToken: job.leaseToken'), 'worker must return its claim fencing token on completion');
+assert.ok(worker.includes('{ leaseToken: job.leaseToken }'), 'worker must renew with the exact fencing token');
+const queueCli = fs.readFileSync(new URL('./queue-voice-benchmark.ts', import.meta.url), 'utf8');
+assert.ok(queueCli.includes('AINUN_ADMIN_SESSION_TOKEN'), 'CLI enqueue must use an explicit admin session credential');
+assert.ok(queueCli.includes('cookie: `lyceum_session=${adminSession}`'), 'CLI enqueue must authenticate as an admin session');
+assert.ok(!queueCli.includes('x-ainun-node-token'), 'worker credentials must never be used for admin enqueue');
 assert.ok(workerGate >= 0 && workerSynthesis > workerGate, 'worker must reject missing/non-ALLOW gate result before synthesis');
 
 const claimStart = orchestrator.indexOf('export function claimDistributedBenchmarkJob');
@@ -23,8 +29,11 @@ const enqueueGate = orchestrator.indexOf('evaluateAinunTtsDispatch', enqueueStar
 const enqueuePersist = orchestrator.indexOf('state.jobs.push(job)', enqueueStart);
 assert.ok(enqueueGate > enqueueStart && enqueuePersist > enqueueGate, 'coordinator must gate before queue persistence');
 
-const narrationGate = coordinator.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationQueue = coordinator.indexOf('synthesizeSegmentAndWait', narrationGate);
-assert.ok(narrationGate >= 0 && narrationQueue > narrationGate, 'video narration route must gate before entering the worker-backed synthesis queue');
+const narrationQueue = coordinator.indexOf('synthesizeSegmentAndWait');
+assert.ok(narrationQueue >= 0, 'video narration route must delegate to the worker-backed synthesis orchestrator');
+const legacyOrchestrator = fs.readFileSync(new URL('../server/ainunVoice/voiceOrchestrator.ts', import.meta.url), 'utf8');
+const legacyGate = legacyOrchestrator.indexOf('assertAinunTtsDispatchAllowed({');
+const legacyEnqueue = legacyOrchestrator.indexOf('enqueueVoiceJob(', legacyGate);
+assert.ok(legacyGate >= 0 && legacyEnqueue > legacyGate, 'delegated narration orchestrator must gate before queueing');
 
 console.log('Offline voice worker guard tests passed: no service, worker process, provider call or audio synthesis was started.');

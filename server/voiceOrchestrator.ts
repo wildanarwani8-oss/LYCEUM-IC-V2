@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { STORAGE_ROOT } from './storage.ts';
+import { atomicWriteFile, withFileLock } from './fileLock.ts';
 import { VOICE_PROVIDERS } from './voiceProviders.ts';
 import { evaluateAinunTtsDispatch } from './ainunTtsDispatch.ts';
 import { hasActiveVoiceNodeCredentials, listProvisionedVoiceNodes } from './voiceNodeAuth.ts';
@@ -30,6 +31,8 @@ export type DistributedVoiceJob = {
   createdAt: string;
   updatedAt: string;
   leaseExpiresAt: string | null;
+  leaseToken?: string | null;
+  leaseEpoch?: number;
   result: Record<string, unknown> | null;
   error: string | null;
   licenseGateDecision?: 'ALLOW';
@@ -45,24 +48,78 @@ const JOB_LEASE_MS = 5 * 60_000;
 const MAX_JOBS = 500;
 const MAX_TEXT_LENGTH = 12_000;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isValidTimestamp(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+function validateState(value: unknown): OrchestrationState {
+  if (!isRecord(value) || !Array.isArray(value.nodes) || !Array.isArray(value.jobs)) {
+    throw new Error('Voice orchestration state is malformed; refusing to replace it.');
+  }
+  const validNodes = value.nodes.every((node) => isRecord(node)
+    && typeof node.id === 'string' && node.id.length > 0
+    && typeof node.name === 'string'
+    && Array.isArray(node.capabilities) && node.capabilities.every((item) => typeof item === 'string')
+    && typeof node.maxConcurrency === 'number' && Number.isInteger(node.maxConcurrency) && node.maxConcurrency >= 1
+    && typeof node.activeJobs === 'number' && Number.isInteger(node.activeJobs) && node.activeJobs >= 0
+    && isValidTimestamp(node.lastSeenAt)
+    && (node.status === 'online' || node.status === 'stale'));
+  const validJobs = value.jobs.every((job) => {
+    if (!isRecord(job)
+      || typeof job.id !== 'string' || !job.id
+      || job.kind !== 'benchmark'
+      || typeof job.providerId !== 'string'
+      || typeof job.text !== 'string'
+      || !['id', 'su', 'en', 'ar', 'ja', 'ko', 'ru'].includes(String(job.language))
+      || !(typeof job.voiceId === 'string' || job.voiceId === null)
+      || typeof job.paceRate !== 'number' || !Number.isFinite(job.paceRate)
+      || typeof job.expressionStyle !== 'string'
+      || !['queued', 'running', 'completed', 'failed'].includes(String(job.status))
+      || !(typeof job.assignedNodeId === 'string' || job.assignedNodeId === null)
+      || !isValidTimestamp(job.createdAt) || !isValidTimestamp(job.updatedAt)
+      || !(job.leaseExpiresAt === null || isValidTimestamp(job.leaseExpiresAt))
+      || !(job.leaseToken === undefined || job.leaseToken === null
+        || (typeof job.leaseToken === 'string' && /^[a-f0-9]{64}$/i.test(job.leaseToken)))
+      || !(job.leaseEpoch === undefined || (typeof job.leaseEpoch === 'number' && Number.isInteger(job.leaseEpoch) && job.leaseEpoch >= 0))
+      || !(job.result === null || isRecord(job.result))
+      || !(job.error === null || typeof job.error === 'string')) return false;
+    if (job.status === 'running') {
+      return typeof job.leaseExpiresAt === 'string'
+        && isValidTimestamp(job.leaseExpiresAt)
+        && typeof job.leaseToken === 'string'
+        && typeof job.leaseEpoch === 'number' && Number.isInteger(job.leaseEpoch)
+        && typeof job.assignedNodeId === 'string';
+    }
+    return true;
+  });
+  if (!validNodes || !validJobs) {
+    throw new Error('Voice orchestration state contains an invalid node/job record; refusing to process it.');
+  }
+  return { nodes: value.nodes as VoiceNode[], jobs: value.jobs as DistributedVoiceJob[] };
+}
+
 function readState(): OrchestrationState {
-  if (!fs.existsSync(STATE_FILE)) return { nodes: [], jobs: [] };
   try {
-    const value = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as Partial<OrchestrationState>;
-    return {
-      nodes: Array.isArray(value.nodes) ? value.nodes : [],
-      jobs: Array.isArray(value.jobs) ? value.jobs : [],
-    };
-  } catch {
-    return { nodes: [], jobs: [] };
+    return validateState(JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { nodes: [], jobs: [] };
+    throw error;
   }
 }
 
 function writeState(state: OrchestrationState): void {
-  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-  const temp = `${STATE_FILE}.tmp`;
-  fs.writeFileSync(temp, JSON.stringify(state, null, 2), { mode: 0o600 });
-  fs.renameSync(temp, STATE_FILE);
+  atomicWriteFile(STATE_FILE, JSON.stringify(state, null, 2));
+}
+
+function matchesLeaseToken(expected: string | null | undefined, supplied: string): boolean {
+  if (!expected || typeof supplied !== 'string' || !/^[a-f0-9]{64}$/i.test(supplied)) return false;
+  const left = Buffer.from(expected, 'hex');
+  const right = Buffer.from(supplied, 'hex');
+  return left.length === 32 && right.length === 32 && crypto.timingSafeEqual(left, right);
 }
 
 function isValidWavContainer(audio: Buffer): boolean {
@@ -102,18 +159,28 @@ function refreshState(state: OrchestrationState): OrchestrationState {
     node.status = now - Date.parse(node.lastSeenAt) <= HEARTBEAT_STALE_MS ? 'online' : 'stale';
   }
   for (const job of state.jobs) {
-    if (job.status === 'running' && job.leaseExpiresAt && Date.parse(job.leaseExpiresAt) <= now) {
+    if (job.status === 'running') {
+      const expiry = job.leaseExpiresAt ? Date.parse(job.leaseExpiresAt) : Number.NaN;
+      if (!Number.isFinite(expiry)) {
+        throw new Error(`Running voice job ${job.id} has an invalid lease expiry; refusing to process it.`);
+      }
+      if (expiry > now) continue;
       job.status = 'queued';
       job.assignedNodeId = null;
       job.leaseExpiresAt = null;
+      job.leaseToken = null;
       job.error = 'Lease expired; returned to queue.';
       job.updatedAt = new Date(now).toISOString();
     }
+  }
+  for (const node of state.nodes) {
+    node.activeJobs = state.jobs.filter((job) => job.status === 'running' && job.assignedNodeId === node.id).length;
   }
   return state;
 }
 
 export function getVoiceOrchestrationStatus() {
+  return withFileLock(STATE_FILE, () => {
   const state = refreshState(readState());
   writeState(state);
   const activeNodeIds = new Set(listProvisionedVoiceNodes()
@@ -135,7 +202,7 @@ export function getVoiceOrchestrationStatus() {
     jobs: state.jobs.slice(-50).reverse().map((job) => ({
       id: job.id, kind: job.kind, providerId: job.providerId, status: job.status,
       assignedNodeId: job.assignedNodeId, createdAt: job.createdAt, updatedAt: job.updatedAt,
-      leaseExpiresAt: job.leaseExpiresAt, result: job.result,
+      leaseExpiresAt: job.leaseExpiresAt,
       // Worker error strings can contain arbitrary runtime details; expose only a generic state.
       error: job.error ? 'Worker reported failure.' : null,
     })),
@@ -145,9 +212,11 @@ export function getVoiceOrchestrationStatus() {
       'No cloud provider is called or enabled by this coordinator.',
     ],
   };
+  });
 }
 
 export function heartbeatVoiceNode(input: unknown): VoiceNode {
+  return withFileLock(STATE_FILE, () => {
   if (!input || typeof input !== 'object') throw new Error('Payload node tidak valid.');
   const value = input as Record<string, unknown>;
   const id = String(value.id ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
@@ -169,9 +238,11 @@ export function heartbeatVoiceNode(input: unknown): VoiceNode {
   else state.nodes.push(node);
   writeState(state);
   return node;
+  });
 }
 
 export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJob {
+  return withFileLock(STATE_FILE, () => {
   if (!input || typeof input !== 'object') throw new Error('Payload job tidak valid.');
   const value = input as Record<string, unknown>;
   const providerId = String(value.providerId ?? '');
@@ -221,9 +292,12 @@ export function createDistributedBenchmarkJob(input: unknown): DistributedVoiceJ
   state.jobs.push(job);
   writeState({ ...state, jobs: state.jobs.slice(-MAX_JOBS) });
   return job;
+  });
 }
 
+// The production claim path always evaluates the canonical License Gate; callers cannot replace it.
 export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVoiceJob | null {
+  return withFileLock(STATE_FILE, () => {
   const nodeId = nodeIdInput.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
   const state = refreshState(readState());
   const node = state.nodes.find((item) => item.id === nodeId && item.status === 'online');
@@ -260,30 +334,41 @@ export function claimDistributedBenchmarkJob(nodeIdInput: string): DistributedVo
   job.status = 'running';
   job.assignedNodeId = nodeId;
   job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
+  job.leaseEpoch = (job.leaseEpoch ?? 0) + 1;
+  job.leaseToken = crypto.randomBytes(32).toString('hex');
   job.updatedAt = new Date(now).toISOString();
   node.activeJobs = active + 1;
   writeState(state);
   return job;
+  });
 }
 
-export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string): DistributedVoiceJob {
+export function renewDistributedBenchmarkJobLease(jobId: string, nodeId: string, leaseToken: string): DistributedVoiceJob {
+  return withFileLock(STATE_FILE, () => {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
-  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
-    throw new Error('Job bukan milik node ini atau lease sudah berakhir.');
-  }
   const now = Date.now();
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId
+    || !job.leaseExpiresAt || !Number.isFinite(Date.parse(job.leaseExpiresAt)) || Date.parse(job.leaseExpiresAt) <= now
+    || !matchesLeaseToken(job.leaseToken, leaseToken)) {
+    throw new Error('Job bukan milik lease aktif node ini atau fencing token tidak valid.');
+  }
   job.leaseExpiresAt = new Date(now + JOB_LEASE_MS).toISOString();
   job.updatedAt = new Date(now).toISOString();
   writeState(state);
   return job;
+  });
 }
 
-export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown): DistributedVoiceJob {
+export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, input: unknown, leaseToken: string): DistributedVoiceJob {
+  return withFileLock(STATE_FILE, () => {
   const state = refreshState(readState());
   const job = state.jobs.find((item) => item.id === jobId);
-  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId) {
-    throw new Error('Job tidak ditemukan, bukan milik node ini, atau lease sudah berakhir.');
+  const now = Date.now();
+  if (!job || job.status !== 'running' || job.assignedNodeId !== nodeId
+    || !job.leaseExpiresAt || !Number.isFinite(Date.parse(job.leaseExpiresAt)) || Date.parse(job.leaseExpiresAt) <= now
+    || !matchesLeaseToken(job.leaseToken, leaseToken)) {
+    throw new Error('Job tidak ditemukan, lease sudah berakhir, atau fencing token tidak valid.');
   }
   if (!input || typeof input !== 'object') throw new Error('Hasil job tidak valid.');
   const value = input as Record<string, unknown>;
@@ -331,8 +416,10 @@ export function completeDistributedBenchmarkJob(jobId: string, nodeId: string, i
   job.error = status === 'failed' ? String(value.error ?? 'Worker reported failure.').slice(0, 1000) : null;
   job.updatedAt = new Date().toISOString();
   job.leaseExpiresAt = null;
+  job.leaseToken = null;
   const node = state.nodes.find((item) => item.id === nodeId);
   if (node) node.activeJobs = Math.max(0, node.activeJobs - 1);
   writeState(state);
   return job;
+  });
 }

@@ -107,7 +107,7 @@ async function executeOneJob(): Promise<boolean> {
   const claimed = await request<{ job: null | {
     id: string; providerId: string; text: string; language: string;
     voiceId: string | null; paceRate: number; expressionStyle: string;
-    licenseGateDecision?: 'ALLOW' | 'DENY' | 'REVIEW_REQUIRED';
+    licenseGateDecision?: 'ALLOW' | 'DENY' | 'REVIEW_REQUIRED'; leaseToken: string; leaseEpoch: number;
   }  }>(`${coordinatorUrl}/api/ainun/voice/jobs/claim`, {});
   if (!claimed.job) return false;
 
@@ -117,7 +117,7 @@ async function executeOneJob(): Promise<boolean> {
     // or tampered queue payloads even if a coordinator endpoint regresses.
     try {
       await request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`, {
-        status: 'failed', error: 'AINUN TTS License Gate decision missing or not ALLOW.',
+        status: 'failed', leaseToken: job.leaseToken, error: 'AINUN TTS License Gate decision missing or not ALLOW.',
       });
     } catch (error) {
       console.error('[voice-worker] could not report License Gate rejection:', error);
@@ -125,7 +125,7 @@ async function executeOneJob(): Promise<boolean> {
     return true;
   }
   const leaseTimer = setInterval(() => {
-    void request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/renew`, {})
+    void request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/renew`, { leaseToken: job.leaseToken })
       .catch((error) => console.error('[voice-worker] lease renewal failed:', error instanceof Error ? error.message : error));
   }, 60_000);
   try {
@@ -136,6 +136,7 @@ async function executeOneJob(): Promise<boolean> {
       `${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`,
       {
         status: 'completed',
+        leaseToken: job.leaseToken,
         result: {
           audioBase64: sample.audioBase64,
           format: sample.format,
@@ -152,7 +153,7 @@ async function executeOneJob(): Promise<boolean> {
     const message = error instanceof Error ? error.message : 'Unknown worker error';
     try {
       await request(`${coordinatorUrl}/api/ainun/voice/jobs/${encodeURIComponent(job.id)}/complete`, {
-        status: 'failed', error: message.slice(0, 900),
+        status: 'failed', leaseToken: job.leaseToken, error: message.slice(0, 900),
       });
     } catch (reportError) {
       console.error('[voice-worker] could not report job failure:', reportError);

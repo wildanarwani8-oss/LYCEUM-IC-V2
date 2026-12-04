@@ -62,17 +62,32 @@ const orchestrationSource = fs.readFileSync(new URL('../src/ai/ainunOrchestratio
 assert.ok(orchestrationSource.includes("if (task === 'speech-generation') return [];"), 'generic router must hard-reject TTS');
 assert.ok(orchestrationSource.includes("rankEligibleProviders(\n    'speech-generation'"), 'only the gated route may call the private TTS ranking function');
 const serverSource = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
-const narrationGateAt = serverSource.indexOf('const ttsGate = evaluateAinunTtsDispatch');
-const narrationQueueAt = serverSource.indexOf('synthesizeSegmentAndWait', narrationGateAt);
-assert.ok(narrationGateAt >= 0 && narrationQueueAt > narrationGateAt, 'video narration route gates before worker-backed synthesis queue');
+const narrationRouteAt = serverSource.indexOf("app.post('/api/projects/:id/segments/:segId/tts'");
+const narrationDispatchAt = serverSource.indexOf('synthesizeSegmentAndWait', narrationRouteAt);
+assert.ok(narrationRouteAt >= 0 && narrationDispatchAt > narrationRouteAt,
+  'video narration route must delegate to the worker-backed synthesis orchestrator');
+const projectVoiceOrchestrator = fs.readFileSync(new URL('../server/ainunVoice/voiceOrchestrator.ts', import.meta.url), 'utf8');
+const projectDispatchGateAt = projectVoiceOrchestrator.indexOf('assertAinunTtsDispatchAllowed({');
+const projectDispatchQueueAt = projectVoiceOrchestrator.indexOf('enqueueVoiceJob(', projectDispatchGateAt);
+assert.ok(projectDispatchGateAt >= 0 && projectDispatchQueueAt > projectDispatchGateAt,
+  'narration dispatch implementation must execute the canonical License Gate before queue persistence');
+const directDispatchAt = projectVoiceOrchestrator.indexOf('export async function dispatchVoiceJob');
+const directDispatchGateAt = projectVoiceOrchestrator.indexOf('assertAinunTtsDispatchAllowed({', directDispatchAt);
+const directDispatchEnqueueAt = projectVoiceOrchestrator.indexOf('enqueueVoiceJob(', directDispatchAt);
+assert.ok(directDispatchAt >= 0 && directDispatchGateAt > directDispatchAt && directDispatchEnqueueAt > directDispatchGateAt,
+  'direct narration dispatch must keep License Gate before enqueue');
 
 const queueSource = fs.readFileSync(new URL('../server/voiceOrchestrator.ts', import.meta.url), 'utf8');
 const queueGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch');
 const queuePersistAt = queueSource.indexOf('state.jobs.push(job)');
 assert.ok(queueGateAt >= 0 && queuePersistAt > queueGateAt, 'queue creation gates before persistence');
-const claimGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch', queueSource.indexOf('export function claimDistributedBenchmarkJob'));
+const claimFunctionAt = queueSource.indexOf('export function claimDistributedBenchmarkJob(nodeIdInput: string)');
+const claimGateAt = queueSource.indexOf('const gate = evaluateAinunTtsDispatch({', claimFunctionAt);
 const claimDispatchAt = queueSource.indexOf("job.status = 'running'", claimGateAt);
-assert.ok(claimGateAt >= 0 && claimDispatchAt > claimGateAt, 'claim re-evaluates gate before assigning worker');
+const injectableGateParameterAt = queueSource.indexOf('gateEvaluator', claimFunctionAt);
+assert.ok(claimFunctionAt >= 0 && claimGateAt > claimFunctionAt && claimDispatchAt > claimGateAt,
+  'worker claim must execute the canonical License Gate before assigning a job');
+assert.equal(injectableGateParameterAt, -1, 'production worker claim must not expose a caller-replaceable License Gate evaluator');
 
 const workerSource = fs.readFileSync(new URL('../scripts/voice-worker.ts', import.meta.url), 'utf8');
 const workerGateAt = workerSource.indexOf("job.licenseGateDecision !== 'ALLOW'");
@@ -107,5 +122,6 @@ assert.ok(trioRouteAt >= 0 && trioGateAt > trioRouteAt && trioProviderAt > trioG
 
 const projectAccessAt = serverSource.indexOf("app.use('/api/projects/:id', requireProjectAccess)");
 const assetRouteAt = serverSource.indexOf("app.post('/api/projects/:id/3d-assets'");
-assert.ok(projectAccessAt >= 0 && assetRouteAt > projectAccessAt, '3D asset routes are mounted behind project access middleware');
+assert.ok(projectAccessAt >= 0 && assetRouteAt > projectAccessAt, '3D asset intake is mounted after project access middleware');
+assert.ok(serverSource.includes('decodeAinun3DDataUrl('), '3D upload route must use bounded signature-validated intake decoding');
 console.log('AINUN TTS dispatch audit passed: all narration and Trio paths gate before synthesis; project 3D asset routes follow project access middleware.');
