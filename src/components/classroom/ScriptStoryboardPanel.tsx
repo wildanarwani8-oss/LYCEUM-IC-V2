@@ -5,12 +5,13 @@ import { SegmentId, VideoProject } from '../../types/studio';
 interface ScriptStoryboardPanelProps {
   project: VideoProject;
   activeSegmentId: SegmentId;
+  onSelectSegment: (segmentId: SegmentId) => void;
 }
 
 const ORDER: SegmentId[] = ['opening', 'main', 'closing'];
 
 export const ScriptStoryboardPanel: React.FC<ScriptStoryboardPanelProps> = ({
-  project, activeSegmentId,
+  project, activeSegmentId, onSelectSegment,
 }) => (
   <section className="space-y-3 rounded-2xl border border-sky-200/20 bg-[#0b1728] p-4 text-white shadow-lg sm:p-5">
     <header className="flex flex-wrap items-center justify-between gap-2">
@@ -25,10 +26,11 @@ export const ScriptStoryboardPanel: React.FC<ScriptStoryboardPanelProps> = ({
         const segment = project.segments[id];
         const selected = activeSegmentId === id;
         return (
-          <article key={id} aria-current={selected ? 'true' : undefined}
-            className={`min-w-0 rounded-xl border p-3 text-left ${selected
+          <button key={id} type="button" onClick={() => onSelectSegment(id)}
+            aria-pressed={selected}
+            className={`min-w-0 w-full rounded-xl border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${selected
               ? 'border-sky-300 bg-sky-300/10 ring-1 ring-sky-300/30'
-              : 'border-white/10 bg-white/[0.03]'}`}>
+              : 'border-white/10 bg-white/[0.03] hover:border-sky-200/40 hover:bg-white/[0.06]'}`}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-sky-200">Scene 0{index + 1}</span>
               <span className="inline-flex items-center gap-1 text-[10px] text-slate-400"><Clock3 className="h-3 w-3" />{segment.targetDurationSec}s</span>
@@ -41,7 +43,7 @@ export const ScriptStoryboardPanel: React.FC<ScriptStoryboardPanelProps> = ({
               <span className="inline-flex items-center gap-1"><FileText className="h-3 w-3" />{segment.subtitles.length} subtitle cues</span>
               <span>{selected ? 'Scene aktif' : 'Ringkasan scene'}</span>
             </div>
-          </article>
+          </button>
         );
       })}
     </div>
