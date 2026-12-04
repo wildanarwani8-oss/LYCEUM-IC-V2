@@ -1162,6 +1162,7 @@ function StudioApp() {
                   <ScriptStoryboardPanel
                     project={activeProject}
                     activeSegmentId={activeSegmentId}
+                    onSelectSegment={setActiveSegmentId}
                   />
                   </ClassroomWorkspace>
                 </div>
