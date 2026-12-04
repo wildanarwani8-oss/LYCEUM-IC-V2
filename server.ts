@@ -82,6 +82,7 @@ import {
 } from './server/ainunVoice/voiceOrchestrator.ts';
 import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
+import { assertAinunTtsDispatchAllowed } from './server/ainunTtsDispatch.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
