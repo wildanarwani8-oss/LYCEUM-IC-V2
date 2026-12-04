@@ -1,0 +1,36 @@
+name: Imperial Academy Prototype Validation
+
+on:
+  push:
+    branches:
+      - feat/imperial-academy-r3f-xr-prototype-2026-12-04
+  pull_request:
+    branches:
+      - fix/storyboard-scene-selection-2026-12-04
+    paths:
+      - "package.json"
+      - "bun.lock"
+      - "src/App.tsx"
+      - "src/components/academy/**"
+      - ".github/workflows/imperial-academy-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prototype-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies and resolve lockfile
+        run: bun install
+      - name: TypeScript validation
+        run: bun run lint
+      - name: Production build
+        run: bun run build
