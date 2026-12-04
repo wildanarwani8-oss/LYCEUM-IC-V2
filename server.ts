@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import {
   allowAuthAttempt,
@@ -122,7 +123,16 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
   markFullRenderStale(project);
 }
 
-async function startServer() {
+export interface CreateAppOptions {
+  /**
+   * Disable Vite/static frontend middleware for isolated HTTP integration tests.
+   * The production entrypoint keeps the default (true) behavior.
+   */
+  withFrontend?: boolean;
+}
+
+export async function createApp(options: CreateAppOptions = {}) {
+  const { withFrontend = true } = options;
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
@@ -1332,26 +1342,41 @@ async function startServer() {
     res.status(status).json({ error: message });
   });
 
-  if (process.env.NODE_ENV === 'production') {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
-    });
-  } else {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
+  if (withFrontend) {
+    if (process.env.NODE_ENV === 'production') {
+      const distDir = path.resolve(process.cwd(), 'dist');
+      app.use(express.static(distDir));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.resolve(distDir, 'index.html'));
+      });
+    } else {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    }
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`LYCEUM | IX V2 Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start LYCEUM | IX V2 server:', err);
-  process.exit(1);
-});
+// Only start listening when this module is executed directly. Importing it from
+// HTTP integration tests must expose createApp() without opening the production port.
+const isDirectExecution = process.argv[1]
+  ? path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false;
+
+if (isDirectExecution) {
+  startServer().catch((err) => {
+    console.error('Failed to start LYCEUM | IX V2 server:', err);
+    process.exit(1);
+  });
+}

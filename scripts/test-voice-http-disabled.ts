@@ -12,13 +12,14 @@ delete process.env.AUTH_STORE_PATH;
 let server: import('node:http').Server | undefined;
 try {
   const { createApp } = await import('../server.ts');
-  const app = await createApp();
-  server = app.listen(0, '127.0.0.1');
+  const app = await createApp({ withFrontend: false });
+  const httpServer = app.listen(0, '127.0.0.1');
+  server = httpServer;
   await new Promise<void>((resolve, reject) => {
-    server!.once('listening', resolve);
-    server!.once('error', reject);
+    httpServer.once('listening', resolve);
+    httpServer.once('error', reject);
   });
-  const address = server.address();
+  const address = httpServer.address();
   assert.ok(address && typeof address === 'object');
   const base = `http://127.0.0.1:${address.port}`;
 
