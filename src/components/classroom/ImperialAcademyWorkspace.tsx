@@ -40,7 +40,7 @@ const AcademyFacadeArt: React.FC = () => (
         <path d="M22 24Q39 3 58 23L65 42Q53 34 43 39Q31 33 18 43Z" fill="#d6e0e8"/>
         <path d="M27 47L39 51L52 47M37 58Q44 62 51 58" fill="none" stroke="#657586" strokeWidth="2" strokeLinecap="round"/>
         <path d="M18 80L11 111H78L67 80Z" fill="url(#academy-marble)" stroke="#d6e0e8" strokeWidth="2"/>
-        <text x="44" y="126" fill="#f2dfb8" fontSize="9" textAnchor="middle" letterSpacing="1">SCHOLAR</text>
+        <text x="44" y="126" fill="#f2dfb8" fontSize="9" textAnchor="middle" letterSpacing="1">EINSTEIN</text>
       </g>
       <g transform="translate(170 190)">
         <path d="M5 54Q0 19 31 7Q62 -2 81 23Q97 47 76 75Q55 95 25 78Q9 69 5 54Z" fill="#f4f1e8" stroke="#c9d3dc" strokeWidth="3"/>
