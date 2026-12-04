@@ -72,11 +72,79 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
           {t.profileHeading}
         </h2>
+        <span className="text-xs font-mono-num uppercase tracking-[0.16em] text-[#9b7a2f] dark:text-[#e5c97b]">
+          FABER LUDENS · AINUN CORE
+        </span>
       </div>
+
+      {/* Official Imperial Academy Architectural Facade */}
+      <section
+        aria-label="Imperial Academy Official Facade"
+        className="relative overflow-hidden rounded-2xl border border-[#c8a24b]/50 bg-[#081121] px-5 py-8 sm:px-8 sm:py-10 text-center text-white"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#e5c97b]/70 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-sky-400/50 to-transparent"
+        />
+
+        <div className="mx-auto max-w-2xl flex flex-col items-center">
+          {/* 1. Primary Brand Crown */}
+          <div className="text-xs sm:text-sm font-bold uppercase tracking-[0.38em] text-[#e5c97b]">
+            LYCEUM | IX
+          </div>
+
+          {/* 2. Official Aquila Emblem (AINUN remains small forehead marking on emblem) */}
+          <div className="mt-4 mb-4 p-2.5 rounded-2xl border border-[#c8a24b]/45 bg-[#0b172a]">
+            <AquilaEmblem size={116} />
+          </div>
+
+          {/* 3. Single Imperial Academy Title directly below Aquila */}
+          <h3 className="text-2xl sm:text-3xl font-bold tracking-[0.18em] text-white uppercase">
+            IMPERIAL ACADEMY
+          </h3>
+
+          {/* 4. Official Facade Plaque */}
+          <div className="mt-4 inline-flex items-center justify-center rounded-lg border border-[#c8a24b]/65 bg-[#0d1b31] px-5 py-2">
+            <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.26em] text-[#e5c97b]">
+              LEGIO IX HISPANA
+            </span>
+          </div>
+
+          {/* 5. Core System & Creative Philosophy Pillars */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-sky-200/90">
+            <span>
+              Core System: <strong className="text-white font-semibold">AINUN CORE</strong>
+            </span>
+            <span aria-hidden="true" className="text-[#c8a24b]/60">
+              ·
+            </span>
+            <span>
+              Philosophy: <strong className="text-white font-semibold">FABER LUDENS</strong>
+            </span>
+          </div>
+
+          {/* 6. Founder Plaque */}
+          <div className="mt-6 w-full max-w-lg rounded-xl border border-[#1f3659] bg-[#0b172a]/90 px-4 py-3">
+            <div className="text-[10px] uppercase tracking-[0.22em] text-sky-300/80">
+              Founder Plaque
+            </div>
+            <div className="mt-1 text-sm font-semibold text-white">
+              Dr. Anak Kiri Demograzy, S.Pd., M.Phil.
+            </div>
+            <div className="mt-1 text-[11px] text-slate-300">
+              Forehead Laurel Marking: <span className="text-[#e5c97b] font-medium">AINUN</span> (preserved on official Aquila emblem; never main facade title)
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Company Philosophy & Aquila Emblem */}
@@ -91,7 +159,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
             <div className="pt-2 border-t border-[#eaf3fc] dark:border-[#1c3254] flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
               <span>
                 <strong className="text-slate-800 dark:text-slate-100">{OFFICIAL_PERSONA.stageName}:</strong>{' '}
-                {OFFICIAL_PERSONA.fullName}, {OFFICIAL_PERSONA.academicTitle}
+                Dr. Anak Kiri Demograzy, S.Pd., M.Phil.
               </span>
               <span>
                 <strong className="text-slate-800 dark:text-slate-100">Standard:</strong>{' '}
@@ -101,7 +169,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
           </section>
 
           <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-6 flex items-start gap-5">
-            <div className="w-24 h-24 rounded-xl bg-[#0b172a] border border-[#1f3659] flex items-center justify-center shrink-0 p-1.5">
+            <div className="w-24 h-24 rounded-xl bg-[#0b172a] border border-[#c8a24b]/40 flex items-center justify-center shrink-0 p-1.5">
               <AquilaEmblem size={80} />
             </div>
             <div className="space-y-2">

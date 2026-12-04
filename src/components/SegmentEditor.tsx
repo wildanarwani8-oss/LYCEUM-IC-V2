@@ -72,6 +72,7 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
   const recordedChunksRef = useRef<Blob[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [localPace, setLocalPace] = useState(segment.paceRate);
 
   useEffect(() => {
@@ -849,60 +850,101 @@ export const SegmentEditor: React.FC<SegmentEditorProps> = ({
         )}
 
         <div className="space-y-3 pt-2 border-t border-[#e3eef9] dark:border-[#1c3254]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
-              {segment.render.verified && !segment.render.stale ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              ) : (
-                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-              )}
-              <span className="font-mono-num">
-                {segment.render.mp4Url
-                  ? `MP4 (${(segment.render.mp4FileSizeBytes / 1024).toFixed(1)} KB · ${segment.render.mp4Codec ?? 'h264'}/${segment.render.audioCodec ?? 'aac'}) · 3GP (${(segment.render.threeGpFileSizeBytes / 1024).toFixed(1)} KB · ${segment.render.threeGpCodec ?? 'mpeg4'}/aac)`
-                  : `${t.actualNarrationLabel}: ${segment.actualAudioDurationSec !== null ? `${segment.actualAudioDurationSec.toFixed(2)}s` : '—'}`}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {segment.render.mp4Url && (
-                <button
-                  type="button"
-                  onClick={() => void downloadMedia(segment.render.mp4Url!, `${project.id}_${segment.id}.mp4`).catch((error) => window.alert(error instanceof Error ? error.message : 'MP4 download failed.'))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {t.downloadMp4Btn}
-                </button>
-              )}
-              {segment.render.threeGpUrl && (
-                <button
-                  type="button"
-                  onClick={() => void downloadMedia(segment.render.threeGpUrl!, `${project.id}_${segment.id}.3gp`).catch((error) => window.alert(error instanceof Error ? error.message : '3GP download failed.'))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {t.download3gpBtn}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => void downloadMedia(`/api/projects/${project.id}/media/subtitles/${segment.id}.srt`, `${project.id}_${segment.id}.srt`).catch((error) => window.alert(error instanceof Error ? error.message : 'Subtitle download failed.'))}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5" />
-                {t.downloadSrtBtn}
-              </button>
-            </div>
-          </div>
-
-          {segment.render.mp4Url && (
-            <video
-              key={`${project.id}-${segment.id}-${segment.render.mp4Url}`}
-              preload="metadata"
-              controls
-              src={segment.render.mp4Url}
-              className="w-full max-h-64 rounded-lg border border-[#d6e6f5] dark:border-[#1f3659] bg-black"
-            />
+          {downloadError && (
+            <p
+              role="alert"
+              className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2"
+            >
+              {downloadError}
+            </p>
           )}
+          {(() => {
+            const isSegmentVerifiedOutput =
+              Boolean(segment.render.verified) &&
+              !segment.render.stale &&
+              segment.render.encodingStatus !== 'failed' &&
+              Boolean(segment.render.mp4Url);
+            return (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                    {isSegmentVerifiedOutput ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    ) : (
+                      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    )}
+                    <span className="font-mono-num">
+                      {isSegmentVerifiedOutput
+                        ? `MP4 (${(segment.render.mp4FileSizeBytes / 1024).toFixed(1)} KB · ${segment.render.mp4Codec ?? 'h264'}/${segment.render.audioCodec ?? 'aac'}) · 3GP (${(segment.render.threeGpFileSizeBytes / 1024).toFixed(1)} KB · ${segment.render.threeGpCodec ?? 'mpeg4'}/aac)`
+                        : `${t.actualNarrationLabel}: ${segment.actualAudioDurationSec !== null ? `${segment.actualAudioDurationSec.toFixed(2)}s` : '—'} · ${t.unverifiedExportLabel}`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isSegmentVerifiedOutput && segment.render.mp4Url && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDownloadError(null);
+                          void downloadMedia(segment.render.mp4Url!, `${project.id}_${segment.id}.mp4`).catch((error) =>
+                            setDownloadError(error instanceof Error ? error.message : 'MP4 download failed.'),
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {t.downloadMp4Btn}
+                      </button>
+                    )}
+                    {isSegmentVerifiedOutput && segment.render.threeGpUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDownloadError(null);
+                          void downloadMedia(segment.render.threeGpUrl!, `${project.id}_${segment.id}.3gp`).catch((error) =>
+                            setDownloadError(error instanceof Error ? error.message : '3GP download failed.'),
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {t.download3gpBtn}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDownloadError(null);
+                        void downloadMedia(
+                          `/api/projects/${project.id}/media/subtitles/${segment.id}.srt`,
+                          `${project.id}_${segment.id}.srt`,
+                        ).catch((error) =>
+                          setDownloadError(error instanceof Error ? error.message : 'Subtitle download failed.'),
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 transition-colors whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      {t.downloadSrtBtn}
+                    </button>
+                  </div>
+                </div>
+
+                {isSegmentVerifiedOutput && segment.render.mp4Url ? (
+                  <video
+                    key={`${project.id}-${segment.id}-${segment.render.mp4Url}`}
+                    preload="metadata"
+                    controls
+                    src={segment.render.mp4Url}
+                    className="w-full max-h-64 rounded-lg border border-[#d6e6f5] dark:border-[#1f3659] bg-black"
+                  />
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Output video final (MP4 &amp; 3GP) hanya ditampilkan setelah segmen selesai dirender dan lolos verifikasi ffprobe tanpa status stale atau failed.
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </div>
       </section>
     </div>

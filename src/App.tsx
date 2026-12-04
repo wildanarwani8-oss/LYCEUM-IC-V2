@@ -2,12 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthGate } from './components/AuthGate';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
+  Clock,
+  Film,
   FolderPlus,
   Menu,
   Pencil,
   Save,
   Trash2,
+  Volume2,
   X,
 } from 'lucide-react';
 import { AinunVoicePanel } from './components/AinunVoicePanel';
@@ -37,6 +41,33 @@ import {
 } from './types/studio';
 
 type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy' | 'voice';
+type SaveState = 'ready' | 'saving' | 'saved' | 'failed';
+
+async function safeParseJsonResponse<T extends object>(
+  resp: Response,
+  fallbackError: string,
+): Promise<T & { error?: string }> {
+  const raw = await resp.text();
+  let parsed: (T & { error?: unknown }) | null = null;
+  if (raw.trim()) {
+    try {
+      parsed = JSON.parse(raw) as T & { error?: unknown };
+    } catch {
+      parsed = null;
+    }
+  }
+  if (!resp.ok) {
+    const serverErr =
+      parsed && typeof parsed.error === 'string' && parsed.error.trim()
+        ? parsed.error.trim()
+        : '';
+    throw new Error(serverErr || `${fallbackError} (HTTP ${resp.status})`);
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error(`${fallbackError} (invalid JSON response, HTTP ${resp.status})`);
+  }
+  return parsed as T & { error?: string };
+}
 
 function rebuildClientSubtitles(
   script: string,
@@ -136,7 +167,8 @@ function StudioApp() {
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [renderProgress, setRenderProgress] = useState(0);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveState, setSaveState] = useState<SaveState>('saved');
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ type: 'error' | 'info'; message: string } | null>(null);
   const [showNewModal, setShowNewModal] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -173,15 +205,20 @@ function StudioApp() {
         fetch('/api/health'),
       ]);
       if (projResp.ok) {
-        const data = await projResp.json();
+        const data = await safeParseJsonResponse<{ projects?: VideoProject[] }>(
+          projResp,
+          'Failed to load projects',
+        );
         const list: VideoProject[] = data.projects ?? [];
         setProjects(list);
         setActiveProjectId((prev) =>
           prev && list.some((p) => p.id === prev) ? prev : list[0]?.id ?? null,
         );
+        setSaveState('saved');
+        setSaveError(null);
       }
       if (healthResp.ok) {
-        setHealth(await healthResp.json());
+        setHealth(await safeParseJsonResponse<SystemHealth>(healthResp, 'Failed to load health'));
       }
     } catch (err) {
       setBanner({
@@ -202,23 +239,34 @@ function StudioApp() {
   };
 
   const persistProjectPatch = async (project: VideoProject): Promise<boolean> => {
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
     setSaveState('saving');
+    setSaveError(null);
     try {
       const resp = await fetch(`/api/projects/${project.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(project),
       });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Failed to save project.');
+      const data = await safeParseJsonResponse<{ project?: VideoProject }>(
+        resp,
+        'Failed to save project',
+      );
+      if (!data.project) throw new Error('Server did not return updated project.');
       replaceProjectInList(data.project);
       setSaveState('saved');
+      setSaveError(null);
       return true;
     } catch (err) {
-      setSaveState('idle');
+      const msg = err instanceof Error ? err.message : 'Failed to save changes.';
+      setSaveState('failed');
+      setSaveError(msg);
       setBanner({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Failed to save changes.',
+        message: msg,
       });
       return false;
     }
@@ -226,9 +274,11 @@ function StudioApp() {
 
   const scheduleProjectSave = (updated: VideoProject) => {
     replaceProjectInList(updated);
+    setSaveState('ready');
+    setSaveError(null);
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
-      persistProjectPatch(updated);
+      void persistProjectPatch(updated);
     }, 550);
   };
 
@@ -258,20 +308,26 @@ function StudioApp() {
     pilotPreset?: boolean;
   }) => {
     setBanner(null);
-    const resp = await fetch('/api/projects', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      setBanner({ type: 'error', message: data.error || 'Failed to create project.' });
-      return;
+    try {
+      const resp = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await safeParseJsonResponse<{ project: VideoProject }>(
+        resp,
+        'Failed to create project.',
+      );
+      setProjects((prev) => [data.project, ...prev]);
+      setActiveProjectId(data.project.id);
+      setActiveTab('studio');
+      setActiveSegmentId('opening');
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Failed to create project.',
+      });
     }
-    setProjects((prev) => [data.project, ...prev]);
-    setActiveProjectId(data.project.id);
-    setActiveTab('studio');
-    setActiveSegmentId('opening');
   };
 
   const handleDeleteProject = async (projectId: string) => {
@@ -459,14 +515,19 @@ function StudioApp() {
         throw new Error('Studio canvas belum siap. Buka tab Studio Video lalu coba lagi.');
       }
 
+      setSaveState('saving');
+      setSaveError(null);
       const saveResp = await fetch(`/api/projects/${projectId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(activeProject),
       });
-      const saveData = await saveResp.json();
-      if (!saveResp.ok) throw new Error(saveData.error || 'Failed to save project before rendering.');
+      const saveData = await safeParseJsonResponse<{ project?: VideoProject }>(
+        saveResp,
+        'Failed to save project before rendering',
+      );
       if (saveData.project) replaceProjectInList(saveData.project);
+      setSaveState('saved');
 
       for (const [index, segmentId] of segmentOrder.entries()) {
         try {
@@ -506,9 +567,14 @@ function StudioApp() {
         });
       }
     } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Render queue failed.';
+      if (msg.toLowerCase().includes('save')) {
+        setSaveState('failed');
+        setSaveError(msg);
+      }
       setBanner({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Render queue failed.',
+        message: msg,
       });
     } finally {
       setBusyAction(null);
@@ -591,16 +657,18 @@ function StudioApp() {
   const handleGenerateTurnTts = async (segmentId: SegmentId, turnId: string) => {
     if (!activeProject) return;
     setBanner(null);
-    await persistProjectPatch(activeProject);
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`trio-tts:${segmentId}:${turnId}`);
     try {
       const resp = await fetch(
         `/api/projects/${activeProject.id}/segments/${segmentId}/trio/turns/${encodeURIComponent(turnId)}/tts`,
         { method: 'POST' },
       );
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Trio turn TTS generation failed.');
-      replaceProjectInList(data.project);
+      const data = await safeParseJsonResponse<{ project?: VideoProject }>(
+        resp,
+        'Trio turn TTS generation failed',
+      );
+      if (data.project) replaceProjectInList(data.project);
     } catch (err) {
       setBanner({
         type: 'error',
@@ -618,7 +686,7 @@ function StudioApp() {
   ) => {
     if (!activeProject) return;
     setBanner(null);
-    await persistProjectPatch(activeProject);
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`trio-upload:${segmentId}:${turnId}`);
     try {
       const resp = await fetch(
@@ -629,9 +697,11 @@ function StudioApp() {
           body: JSON.stringify({ dataUrl }),
         },
       );
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Trio turn audio upload failed.');
-      replaceProjectInList(data.project);
+      const data = await safeParseJsonResponse<{ project?: VideoProject }>(
+        resp,
+        'Trio turn audio upload failed',
+      );
+      if (data.project) replaceProjectInList(data.project);
     } catch (err) {
       setBanner({
         type: 'error',
@@ -645,7 +715,7 @@ function StudioApp() {
   const handleAssembleTrioAudio = async (segmentId: SegmentId) => {
     if (!activeProject) return;
     setBanner(null);
-    await persistProjectPatch(activeProject);
+    if (!(await persistProjectPatch(activeProject))) return;
     setBusyAction(`trio-assemble:${segmentId}`);
     try {
       const resp = await fetch(
@@ -669,8 +739,8 @@ function StudioApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f9fe] dark:bg-[#071121] text-[#0f1e36] dark:text-[#eef5fc]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 h-16 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white/95 dark:bg-[#0d1b31]/95 backdrop-blur px-4 lg:px-6 flex items-center justify-between gap-8">
+      {/* Responsive Imperial Header — keeps clearance for AuthGate session badge */}
+      <header className="sticky top-0 z-30 h-16 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white/95 dark:bg-[#0b172a]/95 backdrop-blur pl-4 pr-40 sm:pr-48 lg:pl-6 flex items-center justify-between gap-4 xl:gap-8">
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
@@ -686,14 +756,16 @@ function StudioApp() {
               e.preventDefault();
               setActiveTab('studio');
             }}
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
-            <AquilaEmblem size={32} />
-            <span>{t.brandName}</span>
+            <span className="p-0.5 rounded-lg border border-[#c8a24b]/45 bg-[#0b172a]">
+              <AquilaEmblem size={30} />
+            </span>
+            <span>LYCEUM | IX</span>
           </a>
         </div>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <nav className="hidden md:flex items-center gap-3.5 xl:gap-5 text-xs xl:text-sm font-medium text-slate-600 dark:text-slate-300 min-w-0 overflow-x-auto no-scrollbar">
           {(
             [
               { id: 'studio', label: t.navStudio },
@@ -712,7 +784,7 @@ function StudioApp() {
               onClick={() => setActiveTab(item.id)}
               className={`py-1 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                 activeTab === item.id
-                  ? 'border-sky-600 dark:border-sky-400 text-sky-700 dark:text-sky-300 font-semibold'
+                  ? 'border-sky-600 dark:border-[#d4af37] text-sky-700 dark:text-sky-300 font-semibold'
                   : 'border-transparent hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -725,16 +797,16 @@ function StudioApp() {
           <button
             type="button"
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition-colors whitespace-nowrap shrink-0"
           >
             <FolderPlus className="w-4 h-4" />
-            {t.newProject}
+            <span className="hidden sm:inline">{t.newProject}</span>
           </button>
         </div>
       </header>
 
       {/* Mobile Nav Strip */}
-      <div className="md:hidden flex items-center gap-2 overflow-x-auto px-4 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31]">
+      <div className="md:hidden flex items-center gap-2 overflow-x-auto px-4 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0b172a]">
         {(
           [
             { id: 'studio', label: t.navStudio },
@@ -743,15 +815,15 @@ function StudioApp() {
             { id: 'ainun', label: t.navAinun },
             { id: 'profile', label: t.navProfile },
             { id: 'settings', label: t.navSettings },
-              { id: 'voice', label: 'Voice Lab' },
-              { id: 'meshy', label: 'Meshy 3D' },
+            { id: 'voice', label: 'Voice Lab' },
+            { id: 'meshy', label: 'Meshy 3D' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setActiveTab(item.id)}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 ${
+            className={`px-3 py-2 rounded-md text-xs font-medium whitespace-nowrap shrink-0 ${
               activeTab === item.id
                 ? 'bg-sky-600 text-white'
                 : 'text-slate-600 dark:text-slate-300 bg-[#f5f9fe] dark:bg-[#142642]'
@@ -781,13 +853,16 @@ function StudioApp() {
             </button>
           </div>
 
-          <div className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-[#f5f9fe] dark:bg-[#081121] p-3.5 flex items-center gap-3">
-            <AquilaEmblem size={52} />
+          <div className="rounded-xl border border-[#c8a24b]/40 dark:border-[#c8a24b]/35 bg-[#0b172a] p-3.5 flex items-center gap-3 text-white">
+            <AquilaEmblem size={48} />
             <div className="min-w-0">
-              <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                {t.brandName}
+              <div className="text-sm font-bold tracking-wide text-white truncate">
+                LYCEUM | IX
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              <div className="text-[11px] text-[#e5c97b] font-medium truncate">
+                AINUN CORE · FABER LUDENS
+              </div>
+              <div className="text-[11px] text-sky-200/80 truncate mt-0.5">
                 {t.studioSubtitle}
               </div>
             </div>
@@ -922,51 +997,51 @@ function StudioApp() {
 
                 <button
                   type="button"
-                  onClick={() => persistProjectPatch(activeProject)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 dark:hover:bg-[#1b3254] transition-colors"
+                  disabled={saveState === 'saving'}
+                  onClick={() => void persistProjectPatch(activeProject)}
+                  className={`w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-60 ${
+                    saveState === 'failed'
+                      ? 'border-red-400 dark:border-red-700 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/60'
+                      : saveState === 'ready'
+                        ? 'border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100'
+                        : 'border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-slate-800 dark:text-slate-100 hover:bg-sky-50 dark:hover:bg-[#1b3254]'
+                  }`}
                 >
                   {saveState === 'saved' ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  ) : saveState === 'failed' ? (
+                    <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
                   ) : (
-                    <Save className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                    <Save className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
                   )}
-                  {saveState === 'saving'
-                    ? t.savingLabel
-                    : saveState === 'saved'
-                      ? t.savedLabel
-                      : t.saveChangesBtn}
+                  <span className="whitespace-nowrap">{t.saveStates[saveState]}</span>
                 </button>
               </div>
 
-              <div className="border-t border-[#eaf3fc] dark:border-[#1c3254] pt-4 space-y-2">
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {t.studioSubtitle}
+              <div className="border-t border-[#eaf3fc] dark:border-[#1c3254] pt-4 space-y-2 text-xs">
+                <div className="font-semibold text-slate-500 dark:text-slate-400">
+                  {t.totalProjectDurationLabel}
                 </div>
-                {(['opening', 'main', 'closing'] as SegmentId[]).map((segId) => {
-                  const seg = activeProject.segments[segId];
-                  const active = activeTab === 'studio' && activeSegmentId === segId;
-                  return (
-                    <button
-                      key={segId}
-                      type="button"
-                      onClick={() => {
-                        setActiveSegmentId(segId);
-                        setActiveTab('studio');
-                        setMobileSidebarOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors flex items-center justify-between ${
-                        active
-                          ? 'border-sky-500 bg-sky-50 dark:bg-sky-900/30 text-sky-900 dark:text-sky-100 font-semibold'
-                          : 'border-[#eaf3fc] dark:border-[#1c3254] text-slate-700 dark:text-slate-300 hover:bg-[#f5f9fe] dark:hover:bg-[#142642]'
-                      }`}
-                    >
-                      <span className="truncate">{t.segmentNames[segId]}</span>
-                      <span className="font-mono-num text-[11px] text-slate-500 dark:text-slate-400 ml-2">
-                        {getTimelineSegmentDuration(seg).toFixed(0)}s
-                      </span>
-                    </button>
-                  );
-                })}
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-200 font-mono-num">
+                  <span>Opening / Materi / Closing</span>
+                  <span className="font-semibold">
+                    {(
+                      getTimelineSegmentDuration(activeProject.segments.opening) +
+                      getTimelineSegmentDuration(activeProject.segments.main) +
+                      getTimelineSegmentDuration(activeProject.segments.closing)
+                    ).toFixed(0)}s
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('timeline');
+                    setMobileSidebarOpen(false);
+                  }}
+                  className="w-full text-left text-xs font-medium text-sky-700 dark:text-sky-300 hover:underline pt-1"
+                >
+                  {t.trailerWorkspaceTitle} →
+                </button>
               </div>
             </>
           )}
@@ -1003,10 +1078,39 @@ function StudioApp() {
             </div>
           ) : (
             <>
-              {activeTab === 'studio' && activeProject && (
-                <div className="space-y-6">
-                  {/* Project Title & Segment Tabs */}
-                  <div className="flex flex-wrap items-center justify-between gap-4">
+              {activeTab === 'studio' && activeProject && (() => {
+                const activeSeg = activeProject.segments[activeSegmentId];
+                const renderStatusLabel =
+                  busyAction === `render:${activeSegmentId}` || busyAction === 'render:all'
+                    ? t.encodingStatuses.rendering
+                    : activeSeg.render.encodingStatus === 'failed'
+                      ? t.encodingStatuses.failed
+                      : activeSeg.render.stale
+                        ? t.encodingStatuses.stale
+                        : activeSeg.render.verified
+                          ? t.encodingStatuses.verified
+                          : t.encodingStatuses.not_rendered;
+                const renderTone =
+                  activeSeg.render.encodingStatus === 'failed'
+                    ? 'text-red-700 dark:text-red-300'
+                    : activeSeg.render.stale
+                      ? 'text-amber-700 dark:text-amber-300'
+                      : activeSeg.render.verified
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : 'text-slate-600 dark:text-slate-300';
+                const actualDurationDisplay =
+                  activeSeg.render.verified &&
+                  !activeSeg.render.stale &&
+                  activeSeg.render.actualRenderedDurationSec !== null
+                    ? `${activeSeg.render.actualRenderedDurationSec.toFixed(2)}s`
+                    : activeSeg.actualAudioDurationSec !== null
+                      ? `${activeSeg.actualAudioDurationSec.toFixed(2)}s (audio)`
+                      : '—';
+
+                return (
+                <div className="space-y-5">
+                  {/* Classroom Workspace Header & Single Scene Selector */}
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       {editingMeta ? (
                         <div className="rounded-xl border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#0d1b31] p-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1040,31 +1144,35 @@ function StudioApp() {
                             />
                             <button
                               type="button"
-                              onClick={() => {
-                                persistProjectPatch(activeProject);
-                                setEditingMeta(false);
+                              disabled={saveState === 'saving'}
+                              onClick={async () => {
+                                const ok = await persistProjectPatch(activeProject);
+                                if (ok) setEditingMeta(false);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 whitespace-nowrap"
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 whitespace-nowrap disabled:opacity-50"
                             >
-                              {t.savedLabel}
+                              {saveState === 'saving' ? t.savingLabel : t.saveChangesBtn}
                             </button>
                           </div>
                         </div>
                       ) : (
                         <div className="flex items-start gap-2">
                           <div className="min-w-0">
-                            <h1 className="text-xl font-semibold text-slate-900 dark:text-white truncate">
+                            <div className="text-xs font-semibold text-sky-700 dark:text-sky-300 tracking-wide">
+                              {t.classroomWorkspaceTitle} · LYCEUM | IX
+                            </div>
+                            <h1 className="text-xl font-semibold text-slate-900 dark:text-white truncate mt-0.5">
                               {activeProject.title}
                             </h1>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                              {activeProject.subject} · {activeProject.gradeLevel}
+                              {activeProject.subject} · {activeProject.gradeLevel} · {activeProject.aspectRatio ?? '16:9'}
                             </p>
                           </div>
                           <button
                             type="button"
                             aria-label={t.editProjectMetaBtn}
                             onClick={() => setEditingMeta(true)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-[#142642] transition-colors shrink-0"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-[#142642] transition-colors shrink-0 mt-4"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -1072,15 +1180,22 @@ function StudioApp() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 p-1 rounded-lg bg-[#eaf3fc] dark:bg-[#0d1b31] border border-[#d6e6f5] dark:border-[#1f3659]">
+                    {/* Single Authoritative Opening / Materi Utama / Closing Selector */}
+                    <div
+                      role="tablist"
+                      aria-label={t.classroomWorkspaceTitle}
+                      className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 rounded-lg bg-[#eaf3fc] dark:bg-[#0d1b31] border border-[#d6e6f5] dark:border-[#1f3659] shrink-0"
+                    >
                       {(['opening', 'main', 'closing'] as SegmentId[]).map((segId) => (
                         <button
                           key={segId}
                           type="button"
+                          role="tab"
+                          aria-selected={activeSegmentId === segId}
                           onClick={() => setActiveSegmentId(segId)}
-                          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          className={`px-3 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                             activeSegmentId === segId
-                              ? 'bg-white dark:bg-[#1b3254] text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
+                              ? 'bg-white dark:bg-[#1b3254] text-sky-700 dark:text-sky-300 shadow-xs font-semibold border border-[#c8a24b]/40'
                               : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
@@ -1089,6 +1204,113 @@ function StudioApp() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Classroom Scene Telemetry & 4-State Save Bar */}
+                  <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] px-4 py-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t.encodingStatusLabel}
+                        </div>
+                        <div className={`font-semibold truncate mt-0.5 flex items-center gap-1.5 ${renderTone}`}>
+                          <Film className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{renderStatusLabel}</span>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Audio
+                        </div>
+                        <div
+                          className={`font-semibold truncate mt-0.5 flex items-center gap-1.5 ${
+                            activeSeg.audioUrl
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-amber-700 dark:text-amber-300'
+                          }`}
+                        >
+                          <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate font-mono-num">
+                            {activeSeg.audioUrl
+                              ? `${t.audioAvailableShort} · ${(activeSeg.actualAudioDurationSec ?? 0).toFixed(1)}s`
+                              : t.audioMissingShort}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t.subtitleCuesLabel}
+                        </div>
+                        <div className="font-semibold text-slate-900 dark:text-slate-100 font-mono-num mt-0.5">
+                          {activeSeg.subtitles.length} cues
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t.targetDurationLabel}
+                        </div>
+                        <div className="font-semibold text-slate-900 dark:text-slate-100 font-mono-num mt-0.5 flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <span>{activeSeg.targetDurationSec.toFixed(1)}s</span>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t.actualRenderedLabel}
+                        </div>
+                        <div className="font-semibold text-slate-900 dark:text-slate-100 font-mono-num mt-0.5 truncate">
+                          {actualDurationDisplay}
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t.saveStatusLabel}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1.5">
+                          {saveState === 'saved' ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          ) : saveState === 'failed' ? (
+                            <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
+                          ) : (
+                            <Save className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                          )}
+                          <span
+                            className={`font-semibold whitespace-nowrap ${
+                              saveState === 'failed'
+                                ? 'text-red-700 dark:text-red-300'
+                                : saveState === 'ready'
+                                  ? 'text-amber-700 dark:text-amber-300'
+                                  : saveState === 'saving'
+                                    ? 'text-sky-700 dark:text-sky-300'
+                                    : 'text-emerald-700 dark:text-emerald-300'
+                            }`}
+                          >
+                            {t.saveStates[saveState]}
+                          </span>
+                          {(saveState === 'ready' || saveState === 'failed') && (
+                            <button
+                              type="button"
+                              onClick={() => void persistProjectPatch(activeProject)}
+                              className="ml-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300 underline hover:opacity-80 whitespace-nowrap"
+                            >
+                              {t.saveChangesBtn}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {saveState === 'failed' && saveError && (
+                      <p role="alert" className="mt-2.5 pt-2.5 border-t border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        <span>Save failed: {saveError}</span>
+                      </p>
+                    )}
+                  </section>
 
                   {/* Interactive 16:9 Stage Preview */}
                   <StudioCanvasStage
@@ -1118,7 +1340,8 @@ function StudioApp() {
                     onAssembleTrioAudio={handleAssembleTrioAudio}
                   />
                 </div>
-              )}
+                );
+              })()}
 
               {activeTab === 'timeline' && activeProject && (
                 <TimelineOverview

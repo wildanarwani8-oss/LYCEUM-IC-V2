@@ -34,6 +34,19 @@ export interface TranslationBundle {
   saveChangesBtn: string;
   savingLabel: string;
   savedLabel: string;
+  saveStatusLabel: string;
+  saveStates: {
+    ready: string;
+    saving: string;
+    saved: string;
+    failed: string;
+  };
+  classroomWorkspaceTitle: string;
+  trailerWorkspaceTitle: string;
+  audioAvailableShort: string;
+  audioMissingShort: string;
+  subtitleCuesLabel: string;
+  verifiedPreviewsLabel: string;
   segmentNames: Record<SegmentId, string>;
   segmentDescriptions: Record<SegmentId, string>;
   masterBlueprintLockedLabel: string;
@@ -220,6 +233,19 @@ const id: TranslationBundle = {
   saveChangesBtn: 'Simpan Proyek',
   savingLabel: 'Menyimpan...',
   savedLabel: 'Tersimpan',
+  saveStatusLabel: 'Status Simpan',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: 'Tersedia',
+  audioMissingShort: 'Belum Ada Audio',
+  subtitleCuesLabel: 'Takarir',
+  verifiedPreviewsLabel: 'Pratinjau Terverifikasi',
   segmentNames: {
     opening: 'A. Opening (Pembukaan)',
     main: 'B. Materi Utama',
@@ -440,6 +466,19 @@ const su: TranslationBundle = {
   saveChangesBtn: 'Simpen Proyék',
   savingLabel: 'Nyimpen...',
   savedLabel: 'Kasimpen',
+  saveStatusLabel: 'Status Simpen',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: 'Sayogi',
+  audioMissingShort: 'Can Aya Audio',
+  subtitleCuesLabel: 'Téks',
+  verifiedPreviewsLabel: 'Pratinjau Kaverifikasi',
   segmentNames: {
     opening: 'A. Opening (Bubuka)',
     main: 'B. Matéri Utama',
@@ -660,6 +699,19 @@ const en: TranslationBundle = {
   saveChangesBtn: 'Save Project',
   savingLabel: 'Saving...',
   savedLabel: 'Saved',
+  saveStatusLabel: 'Save Status',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: 'Available',
+  audioMissingShort: 'No Audio',
+  subtitleCuesLabel: 'Subtitles',
+  verifiedPreviewsLabel: 'Verified Previews',
   segmentNames: {
     opening: 'A. Opening',
     main: 'B. Materi Utama (Core Lesson)',
@@ -880,6 +932,19 @@ const ar: TranslationBundle = {
   saveChangesBtn: 'حفظ المشروع',
   savingLabel: 'جارٍ الحفظ...',
   savedLabel: 'تم الحفظ',
+  saveStatusLabel: 'حالة الحفظ',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: 'متاح',
+  audioMissingShort: 'لا يوجد صوت',
+  subtitleCuesLabel: 'الترجمة',
+  verifiedPreviewsLabel: 'المعاينات المعتمدة',
   segmentNames: {
     opening: 'أ. الافتتاح (Opening)',
     main: 'ب. المادة الرئيسية (Materi Utama)',
@@ -1100,6 +1165,19 @@ const ja: TranslationBundle = {
   saveChangesBtn: 'プロジェクト保存',
   savingLabel: '保存中...',
   savedLabel: '保存済み',
+  saveStatusLabel: '保存状態',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: '利用可能',
+  audioMissingShort: '音声なし',
+  subtitleCuesLabel: '字幕数',
+  verifiedPreviewsLabel: '検証済みプレビュー',
   segmentNames: {
     opening: 'A. オープニング',
     main: 'B. 本編（メイン講義）',
@@ -1320,6 +1398,19 @@ const ko: TranslationBundle = {
   saveChangesBtn: '프로젝트 저장',
   savingLabel: '저장 중...',
   savedLabel: '저장됨',
+  saveStatusLabel: '저장 상태',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: '사용 가능',
+  audioMissingShort: '오디오 없음',
+  subtitleCuesLabel: '자막 수',
+  verifiedPreviewsLabel: '검증된 미리보기',
   segmentNames: {
     opening: 'A. 오프닝',
     main: 'B. 핵심 강의 (Materi Utama)',
@@ -1540,6 +1631,19 @@ const ru: TranslationBundle = {
   saveChangesBtn: 'Сохранить проект',
   savingLabel: 'Сохранение...',
   savedLabel: 'Сохранено',
+  saveStatusLabel: 'Статус сохранения',
+  saveStates: {
+    ready: 'Ready to save',
+    saving: 'Saving',
+    saved: 'Saved',
+    failed: 'Save failed',
+  },
+  classroomWorkspaceTitle: 'Classroom Workspace',
+  trailerWorkspaceTitle: 'Trailer Workspace',
+  audioAvailableShort: 'Доступно',
+  audioMissingShort: 'Нет аудио',
+  subtitleCuesLabel: 'Субтитры',
+  verifiedPreviewsLabel: 'Проверенные превью',
   segmentNames: {
     opening: 'A. Вступление (Opening)',
     main: 'B. Основной урок (Materi Utama)',
