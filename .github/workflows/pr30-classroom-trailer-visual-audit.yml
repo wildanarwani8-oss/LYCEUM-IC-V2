@@ -1,0 +1,38 @@
+name: PR30 Classroom and Trailer Visual Audit Validation
+
+on:
+  push:
+    branches:
+      - fix/classroom-trailer-visual-audit-2026-12-04
+  pull_request:
+    branches:
+      - feat/classroom-trailer-workspace-2026-12-04
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr30-classroom-trailer-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout isolated visual audit branch
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run lint
+      - name: Render invalidation regression tests
+        run: bun run validate:render-invalidation
+      - name: Timeline and subtitle regression tests
+        run: bun run validate:timeline
+      - name: Production build
+        run: bun run build

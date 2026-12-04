@@ -7,6 +7,8 @@ import {
   Menu,
   Pencil,
   Save,
+  Sun,
+  Moon,
   Trash2,
   X,
 } from 'lucide-react';
@@ -14,6 +16,12 @@ import { AinunVoicePanel } from './components/AinunVoicePanel';
 import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
+import { ImperialAcademyWorkspace } from './components/classroom/ImperialAcademyWorkspace';
+import { ClassroomWorkspace } from './components/classroom/ClassroomWorkspace';
+import { ScriptStoryboardPanel } from './components/classroom/ScriptStoryboardPanel';
+import { TrailerWorkspace } from './components/trailer/TrailerWorkspace';
+import { ExportPackage } from './components/trailer/ExportPackage';
+import { SpecialistGrid } from './components/ainun/SpecialistGrid';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
@@ -136,7 +144,7 @@ function StudioApp() {
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [renderProgress, setRenderProgress] = useState(0);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [banner, setBanner] = useState<{ type: 'error' | 'info'; message: string } | null>(null);
   const [showNewModal, setShowNewModal] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -215,7 +223,7 @@ function StudioApp() {
       setSaveState('saved');
       return true;
     } catch (err) {
-      setSaveState('idle');
+      setSaveState('error');
       setBanner({
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to save changes.',
@@ -226,6 +234,7 @@ function StudioApp() {
 
   const scheduleProjectSave = (updated: VideoProject) => {
     replaceProjectInList(updated);
+    setSaveState('saving');
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       persistProjectPatch(updated);
@@ -689,21 +698,19 @@ function StudioApp() {
             className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
             <AquilaEmblem size={32} />
-            <span>{t.brandName}</span>
+            <span className="flex flex-col leading-tight">
+              <span>{t.brandName}</span>
+              <span className="text-[9px] font-semibold tracking-[0.22em] text-amber-600 dark:text-amber-300">IMPERIAL ACADEMY</span>
+            </span>
           </a>
         </div>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
           {(
             [
-              { id: 'studio', label: t.navStudio },
-              { id: 'timeline', label: t.navTimeline },
-              { id: 'qc', label: t.navQc },
-              { id: 'ainun', label: t.navAinun },
-              { id: 'profile', label: t.navProfile },
-              { id: 'settings', label: t.navSettings },
-              { id: 'voice', label: 'Voice Lab' },
-              { id: 'meshy', label: 'Meshy 3D' },
+              { id: 'timeline', label: 'Trailer' },
+              { id: 'studio', label: 'Ruang Kelas' },
+              { id: 'ainun', label: 'AINUN Superbrain' },
             ] as { id: ActiveTab; label: string }[]
           ).map((item) => (
             <button
@@ -721,7 +728,26 @@ function StudioApp() {
           ))}
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <select
+            aria-label="Bahasa antarmuka"
+            value={uiLanguage}
+            onChange={(e) => setUiLanguage(e.target.value as LanguageCode)}
+            className="hidden sm:block max-w-[112px] rounded-lg border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] px-2 py-2 text-[11px] text-slate-700 dark:text-slate-200"
+          >
+            {languages.map((language) => (
+              <option key={language.code} value={language.code}>{language.nativeName}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-label={theme === 'dark' ? 'Aktifkan mode caang' : 'Aktifkan mode poek'}
+            title={theme === 'dark' ? 'Caang' : 'Poek'}
+            onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            className="p-2 rounded-lg border border-[#c2daf0] dark:border-[#264168] bg-white dark:bg-[#142642] text-amber-600 dark:text-amber-300"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
           <button
             type="button"
             onClick={() => setShowNewModal(true)}
@@ -733,18 +759,38 @@ function StudioApp() {
         </div>
       </header>
 
+      {/* Secondary workspace tools: retained from the existing production studio */}
+      <div className="flex items-center gap-2 overflow-x-auto px-4 lg:px-6 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-[#f5f9fe] dark:bg-[#081121]">
+        <span className="hidden sm:inline text-[10px] uppercase tracking-wider font-semibold text-slate-400 mr-1">Tools</span>
+        {([
+          { id: 'qc', label: t.navQc },
+          { id: 'profile', label: t.navProfile },
+          { id: 'settings', label: t.navSettings },
+          { id: 'voice', label: 'Voice Lab' },
+          { id: 'meshy', label: 'Meshy 3D' },
+        ] as { id: ActiveTab; label: string }[]).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setActiveTab(item.id)}
+            className={`px-3 py-1.5 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors ${
+              activeTab === item.id
+                ? 'bg-sky-600 text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#142642]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {/* Mobile Nav Strip */}
       <div className="md:hidden flex items-center gap-2 overflow-x-auto px-4 py-2 border-b border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31]">
         {(
           [
-            { id: 'studio', label: t.navStudio },
-            { id: 'timeline', label: t.navTimeline },
-            { id: 'qc', label: t.navQc },
-            { id: 'ainun', label: t.navAinun },
-            { id: 'profile', label: t.navProfile },
-            { id: 'settings', label: t.navSettings },
-              { id: 'voice', label: 'Voice Lab' },
-              { id: 'meshy', label: 'Meshy 3D' },
+            { id: 'timeline', label: 'Trailer' },
+            { id: 'studio', label: 'Ruang Kelas' },
+            { id: 'ainun', label: 'AINUN Superbrain' },
           ] as { id: ActiveTab; label: string }[]
         ).map((item) => (
           <button
@@ -927,6 +973,8 @@ function StudioApp() {
                 >
                   {saveState === 'saved' ? (
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  ) : saveState === 'error' ? (
+                    <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                   ) : (
                     <Save className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                   )}
@@ -934,7 +982,9 @@ function StudioApp() {
                     ? t.savingLabel
                     : saveState === 'saved'
                       ? t.savedLabel
-                      : t.saveChangesBtn}
+                      : saveState === 'error'
+                        ? 'Gagal menyimpan — coba lagi'
+                        : t.saveChangesBtn}
                 </button>
               </div>
 
@@ -1072,32 +1122,24 @@ function StudioApp() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 p-1 rounded-lg bg-[#eaf3fc] dark:bg-[#0d1b31] border border-[#d6e6f5] dark:border-[#1f3659]">
-                      {(['opening', 'main', 'closing'] as SegmentId[]).map((segId) => (
-                        <button
-                          key={segId}
-                          type="button"
-                          onClick={() => setActiveSegmentId(segId)}
-                          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                            activeSegmentId === segId
-                              ? 'bg-white dark:bg-[#1b3254] text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          {t.segmentNames[segId]}
-                        </button>
-                      ))}
-                    </div>
                   </div>
 
-                  {/* Interactive 16:9 Stage Preview */}
-                  <StudioCanvasStage
-                    ref={stageRef}
+                  <ClassroomWorkspace
                     project={activeProject}
                     activeSegmentId={activeSegmentId}
-                    t={t}
-                    onActivePreviewSegmentChange={setActiveSegmentId}
-                  />
+                    saveState={saveState}
+                    onSelectSegment={setActiveSegmentId}
+                  >
+                  {/* Interactive 16:9 Stage Preview */}
+                  <ImperialAcademyWorkspace>
+                    <StudioCanvasStage
+                      ref={stageRef}
+                      project={activeProject}
+                      activeSegmentId={activeSegmentId}
+                      t={t}
+                      onActivePreviewSegmentChange={setActiveSegmentId}
+                    />
+                  </ImperialAcademyWorkspace>
 
                   {/* Active Segment Production Controls */}
                   <SegmentEditor
@@ -1117,10 +1159,19 @@ function StudioApp() {
                     onUploadTurnAudio={handleUploadTurnAudio}
                     onAssembleTrioAudio={handleAssembleTrioAudio}
                   />
+                  <ScriptStoryboardPanel
+                    project={activeProject}
+                    activeSegmentId={activeSegmentId}
+                  />
+                  </ClassroomWorkspace>
                 </div>
               )}
 
               {activeTab === 'timeline' && activeProject && (
+                <TrailerWorkspace
+                  project={activeProject}
+                  onSelectSegment={(segId) => { setActiveSegmentId(segId); setActiveTab('studio'); }}
+                >
                 <TimelineOverview
                   project={activeProject}
                   t={t}
@@ -1142,6 +1193,8 @@ function StudioApp() {
                   }}
                   onRenderAllSegments={handleRenderAllSegments}
                 />
+                <ExportPackage project={activeProject} />
+                </TrailerWorkspace>
               )}
 
               {activeTab === 'qc' && activeProject && (
@@ -1154,14 +1207,15 @@ function StudioApp() {
               )}
 
               {activeTab === 'ainun' && (
-                <div className="space-y-6">
+                <SpecialistGrid>
                   <AinunVoicePanel
                     t={t}
                     projectLanguage={activeProject?.videoLanguage ?? uiLanguage}
                     voiceName={activeProject?.segments[activeSegmentId].voiceName ?? 'Charon'}
                   />
                   <AinunDesignRiggingPanel />
-                </div>
+                  <VoiceIntelligencePanel />
+                </SpecialistGrid>
               )}
 
               {activeTab === 'profile' && (

@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
 import {
   allowAuthAttempt,
@@ -84,7 +84,6 @@ import { TtsProviderId } from './server/ainunVoice/types.ts';
 import { assertProviderCallable } from './server/ainunVoice/providerRegistry.ts';
 import { getDesignRegistry, routeDesignTask } from './server/ainunDesign/registry.ts';
 import { getLocalDesignBridgeStatus } from './server/ainunDesign/localBridge.ts';
-import { assertAinunTtsDispatchAllowed } from './server/ainunTtsDispatch.ts';
 import { VOICE_PROVIDERS } from './server/voiceProviders.ts';
 import { provisionVoiceNode, listProvisionedVoiceNodes, authenticateVoiceNodeToken, revokeVoiceNode } from './server/voiceNodeAuth.ts';
 import { benchmarkResultsToCsv, createBenchmarkResult, listBenchmarkResults } from './server/voiceBenchmark.ts';
@@ -133,7 +132,15 @@ function invalidateExistingProjectRenders(project: VideoProject): void {
   markFullRenderStale(project);
 }
 
-export async function createApp(options: { includeFrontend?: boolean } = {}) {
+export interface CreateAppOptions {
+  /** Disable Vite/static frontend middleware for isolated HTTP integration tests. */
+  includeFrontend?: boolean;
+  /** Alias used by the isolated HTTP validation harness. */
+  withFrontend?: boolean;
+}
+
+export async function createApp(options: CreateAppOptions = {}) {
+  const withFrontend = options.withFrontend ?? options.includeFrontend !== false;
   ensureStorageDirs();
   recoverStaleProcessingJobs();
   const app = express();
@@ -1675,13 +1682,13 @@ export async function createApp(options: { includeFrontend?: boolean } = {}) {
     res.status(status).json({ error: message });
   });
 
-  if (options.includeFrontend !== false && process.env.NODE_ENV === 'production') {
+  if (withFrontend && process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });
-  } else if (options.includeFrontend !== false) {
+  } else if (withFrontend) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1699,7 +1706,11 @@ async function startServer() {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+const isDirectExecution = process.argv[1]
+  ? path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false;
+
+if (isDirectExecution) {
   startServer().catch((err) => {
     console.error('Failed to start LYCEUM | IX V2 server:', err);
     process.exit(1);
