@@ -1,0 +1,25 @@
+name: LIA eight-language validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [lia/cp03-multilingual-audit-2026-12-07]
+
+permissions:
+  contents: read
+
+jobs:
+  locale-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Validate eight-language registry and translations
+        run: bun run test:i18n
+      - name: Build production application
+        run: bun run build
