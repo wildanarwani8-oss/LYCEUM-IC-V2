@@ -1,6 +1,6 @@
 import type { TrioSceneConfig } from './trio.ts';
 
-export type LanguageCode = 'id' | 'su' | 'en' | 'ar' | 'ja' | 'ko' | 'ru';
+export type LanguageCode = 'id' | 'su' | 'en' | 'ar' | 'zh' | 'ja' | 'ko' | 'ru';
 
 export type SegmentId = 'opening' | 'main' | 'closing';
 
@@ -296,6 +296,7 @@ export const LANGUAGE_META: Record<
   id: { code: 'id', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian', dir: 'ltr' },
   su: { code: 'su', nativeName: 'Basa Sunda', englishName: 'Sundanese', dir: 'ltr' },
   en: { code: 'en', nativeName: 'English', englishName: 'English', dir: 'ltr' },
+  zh: { code: 'zh', nativeName: '中文', englishName: 'Chinese', dir: 'ltr' },
   ar: { code: 'ar', nativeName: 'العربية', englishName: 'Arabic', dir: 'rtl' },
   ja: { code: 'ja', nativeName: '日本語', englishName: 'Japanese', dir: 'ltr' },
   ko: { code: 'ko', nativeName: '한국어', englishName: 'Korean', dir: 'ltr' },
@@ -333,6 +334,14 @@ export const MASTER_BLUEPRINTS: Record<LanguageCode, BlueprintTemplates> = {
       `Assalamualaikum warohmatullahi wabarukatuh, Sampurasun Pasundan! Nice to meet you habibi! Holla folks! Welcome back with Pak Guru Aidan on LYCEUM | IX — just an ordinary educational channel, can we do it? Of course! Today we unpack ${subject} with clear science and sharp humor!`,
     closing: () =>
       `That's all for today and thank you! Busy filming from Monday through Sunday, yet never forgetting prayer after the call to prayer. I am Pak Guru Aidan signing off. Sekelekton will return with our next educational episode.`,
+  },
+  zh: {
+    openingTitle: 'LYCEUM | IX — 官方开场',
+    closingTitle: 'LYCEUM | IX — 官方结尾',
+    opening: (subject) =>
+      `Assalamualaikum！欢迎来到 LYCEUM | IX，我是 Pak Guru Aidan。今天我们将以清晰、准确又有趣的方式，一起学习“${subject}”！`,
+    closing: () =>
+      '今天的课程到这里，感谢大家参与！我是 Pak Guru Aidan。Sekelekton 将在下一期教育内容中与大家再见。',
   },
   ar: {
     openingTitle: 'LYCEUM | IX — الافتتاح الرسمي',
