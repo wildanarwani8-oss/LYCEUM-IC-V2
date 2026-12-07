@@ -71,7 +71,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {t.settingsHeading}
       </h2>
 
-      {/* Interface Language Selector (7 Languages, Independent of Video Language) */}
+      {/* Interface Language Selector (8 Languages, Independent of Video Language) */}
       <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-6 space-y-4">
         <div className="flex items-start gap-3">
           <Globe className="w-5 h-5 text-sky-600 dark:text-sky-400 mt-0.5 shrink-0" />
