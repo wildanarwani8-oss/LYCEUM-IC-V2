@@ -1,6 +1,6 @@
 # LYCEUM Character Asset Classification Register
 
-Status: INITIAL CLASSIFICATION — NO PRODUCTION MASTER APPROVED BY THIS REGISTER
+Status: INITIAL INVENTORY WITH CP-06 FOUNDER-APPROVED FINAL MASTER ADDENDUM
 
 Repository: `wildanarwani8-oss/LYCEUM-IC-V2`
 Branch: `feature/lyceum-character-library-consolidation`
@@ -163,3 +163,34 @@ Scope note: this is a verified finding within the 45 branches and the archive li
 ## Next safe step
 
 Keep the central library as the single intake location. The next practical action is to search the user's approved master asset store and any external collaborator delivery/archive locations for the missing Founder, AINUN CORE, and 15 Living Agent portraits. Any newly found file must be visually identified and linked to its source before copying; do not generate substitute portraits for locked identities or label a generic image as an approved master.
+
+
+---
+
+## CP-06 — Founder approval and final master lock (2026-12-27)
+
+**Decision: FINAL MASTER / LOCKED — APPROVED BY FOUNDER & SUPREME CHAIRMAN**
+
+The Founder has explicitly confirmed that the visual assets personally uploaded and verified in `99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/` are final. This approval supersedes earlier provisional/draft labels and earlier statements in this register that these newly delivered portraits were awaiting owner approval.
+
+Approved inventory in the production folder:
+- Founder portrait: 1.
+- AINUN CORE character portrait: 1.
+- Living Agent portraits: 16 unique portraits. The AINUN CORE image duplicated inside the Living Agents folder is a mirror copy and is not an additional specialist.
+- Group poster: 1.
+- **Total: 19 unique approved visual assets.**
+
+The exact uploaded files remain in their existing paths to preserve Git history and avoid unnecessary binary movement. The legacy parent directory name `99-UNVERIFIED-AND-DRAFTS` is not the approval status; the Founder approval and the production-folder README control the status of these assets.
+
+### Binding master protection rule
+
+1. All assets in the above approved set are `FINAL_MASTER_LOCKED`.
+2. Do not edit, replace, overwrite, delete, rename, or downgrade them.
+3. A revision or replacement is permitted only when the Founder explicitly requests it.
+4. Any requested revision must be saved as a new version; preserve the previously approved master and its history.
+5. Anabel must not request duplicate upload or repeat approval for assets already explicitly approved by the Founder.
+
+**Approval authority:** Founder & Supreme Chairman  
+**Status:** `FINAL`  
+**Lock:** `LOCKED`  
+**Scope:** The four folders `00-FOUNDER`, `01-AINUN-CORE`, `02-LIVING-AGENTS`, and `03-GROUP-POSTER` under `06-GEMINI-CHARACTER-PRODUCTION`.
