@@ -1,3 +1,7 @@
-# Founder — DRAFT
+# Founder — FINAL MASTER
 
-Unggah potret Founder di folder ini. Jangan mengganti atau mengklaim sebagai master resmi sebelum ditinjau dan disetujui Founder.
+Status: **FOUNDER-APPROVED / FINAL / LOCKED**
+
+The Founder portrait uploaded in this folder is approved as the official master by the Founder & Supreme Chairman.
+
+Do not edit, replace, overwrite, delete, or rename this master. Any change requires an explicit revision request from the Founder.
