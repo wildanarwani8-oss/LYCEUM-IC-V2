@@ -37,9 +37,9 @@ These four sheets are retained as reference candidates only. The Trio sheets sho
 
 ## Gaps and cautions
 
-- Founder portrait master: `NOT_FOUND_IN_THIS_69-FILE_INVENTORY`.
-- AINUN CORE character portrait: `NOT_FOUND_IN_THIS_69-FILE_INVENTORY`. The separate official emblem is not a portrait.
-- Other Living Agent portraits: `NOT_FOUND_IN_THIS_69-FILE_INVENTORY`.
+- Founder portrait master: `NOT_FOUND_IN_THE_45-BRANCH_SCAN_AND_REVIEWED_ARCHIVES`.
+- AINUN CORE character portrait: `NOT_FOUND_IN_THE_45-BRANCH_SCAN_AND_REVIEWED_ARCHIVES`. The separate official emblem is not a portrait.
+- Other Living Agent portraits: `NOT_FOUND_IN_THE_45-BRANCH_SCAN_AND_REVIEWED_ARCHIVES`.
 - Trio: identity reference sheets are present, but editable layered source and a verified production export set are not established.
 - Pak Guru Aidan: a separate production branch contains a provisional 24-layer PSD, 24 RGBA part PNGs, a composite preview, and provisional technical evidence. These have now been copied into `99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/`; they are not owner-approved final masters. The source reports a provisional technical pass, but the PSD SHA-256 conflict, native-editor round-trip, independent visual review, and owner visual approval remain open.
 - `Lambang_Aquila...Legio_IX_Hispana...` is classified as a legacy emblem reference only. It is not the approved LYCEUM eagle logo and must not imply institutional/historical succession.
@@ -125,6 +125,41 @@ A broader inspection of `ainun/trio-final-psd-production` found a provisional Ai
 
 Additional branch scan covered `main`, `ainun/trio-final-psd-production`, `ainun/trio-parallel-production-2026-12-04`, `ainun/kristoper-asset-production`, `integration/pr17-kristoper-docs`, and `feat/trio-character-animation`. No Founder or AINUN CORE character portrait, and no complete Living Agent portrait set, was found in these inspected branches. This is a scoped repository-branch finding, not a claim about every Library or external source.
 
+## CP-04 — full branch and archive search (2026-12-27)
+
+- Enumerated all 45 branches returned by the repository branches endpoint and inspected each branch's recursive Git tree. All 45 tree responses completed with `truncated=false`.
+- The search covered image/design formats (`png`, `jpg/jpeg`, `webp`, `gif`, `svg`, `psd`, `kra`, `xcf`) and filenames/directories associated with the Founder, AINUN CORE, the 15 other Living Agents, and character/portrait/avatar assets.
+- No image asset attributable to the Founder, AINUN CORE portrait, or the other 15 Living Agents was found in the inspected branch trees. The separate AINUN CORE emblem remains an emblem, not a portrait.
+- Character-named assets found in branch scans remained the already-known Pak Guru Aidan files and the Kristoper/Asep SVG prototypes. No new accepted character master was found. Some branches include additional Aidan provisional rig parts and evidence; these are already represented in the supplemental provisional archive and remain unapproved.
+- Root archive `LYCEUM-IX-gambar-terbaru-under-200KB.zip` was inspected at ZIP-directory level: 11 entries. Its names include a generic `Lembar Karakter Pria Profesional Berkacamata.webp`, but no Founder/AINUN/agent name. A corresponding Aidan-labeled professional character-sheet image already exists in the repository inventory; the archive entry's binary identity was not independently extracted/verified, so it is not assigned to Founder.
+- Other root archive `PAK-GURU-AIDAN-LIBRARY-ASSETS-7PNG-2026-12-01.zip` and `pak-guru-aidan-visual-assets-2026-12-01.zip` are Aidan-named archives and do not provide evidence of missing Founder/Agent portraits. They were not copied as standalone masters.
+- No new target portrait was copied in CP-04 because no target identity asset met the evidence threshold. This avoids misclassifying generic/Aidan artwork as the Founder or an agent.
+
+### CP-04 status by target
+
+| Target | Result | Status |
+|---|---|---|
+| Founder — Dr. Anak Kiri Demograzy, S.Pd., M.Phil. | No attributable portrait found in 45 branch trees or reviewed archive listing | `NOT_FOUND` |
+| AINUN CORE | Official emblem exists separately; no character portrait found | `PORTRAIT_NOT_FOUND` |
+| ANGEL | No attributable portrait found | `NOT_FOUND` |
+| ODYSSEUS | No attributable portrait found | `NOT_FOUND` |
+| ROBERT | No attributable portrait found | `NOT_FOUND` |
+| ACHILLES | No attributable portrait found | `NOT_FOUND` |
+| PLATO | No attributable portrait found | `NOT_FOUND` |
+| IBN SINA | No attributable portrait found | `NOT_FOUND` |
+| IBN RUSHD | No attributable portrait found | `NOT_FOUND` |
+| LUBNA OF CORDOBA | No attributable portrait found | `NOT_FOUND` |
+| ANTONIO CASSANO | No attributable portrait found | `NOT_FOUND` |
+| SENECA | No attributable portrait found | `NOT_FOUND` |
+| SOCRATES | No attributable portrait found | `NOT_FOUND` |
+| AL-FARABI | No attributable portrait found | `NOT_FOUND` |
+| FATIMAH AL-FIHRI | No attributable portrait found | `NOT_FOUND` |
+| ROCKY GERUNG | No attributable portrait found | `NOT_FOUND` |
+| IBN KHALDUN | No attributable portrait found | `NOT_FOUND` |
+| NAGITA | No attributable portrait found | `NOT_FOUND` |
+
+Scope note: this is a verified finding within the 45 branches and the archive listings inspected in this repository, not proof that no such assets exist in external drives, unlisted repositories, GitHub Releases, or private Library stores.
+
 ## Next safe step
 
-Confirm the canonical Aidan and Trio reference sheets, then locate/create the missing Founder, AINUN CORE portrait, and 15 remaining Living Agent portraits. Keep all assets in unverified status until explicit approval and production-source checks are recorded.
+Keep the central library as the single intake location. The next practical action is to search the user's approved master asset store and any external collaborator delivery/archive locations for the missing Founder, AINUN CORE, and 15 Living Agent portraits. Any newly found file must be visually identified and linked to its source before copying; do not generate substitute portraits for locked identities or label a generic image as an approved master.
