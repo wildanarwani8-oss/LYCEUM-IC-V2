@@ -5,11 +5,11 @@
     "style": "2D cartoon vector / flat design with soft 3D-gradient accents",
     "outline": "bold dark outlines",
     "palette": [
-      "sky-blue",
-      "navy",
+      "midnight-blue",
+      "imperial-gold",
       "white",
-      "gold",
-      "warm-accent"
+      "charcoal",
+      "sky-blue-secondary"
     ],
     "lighting": "soft studio lighting with restrained shadows",
     "safeArea": {
@@ -20,7 +20,13 @@
       "16:9",
       "9:16"
     ],
-    "frameRate": 24
+    "frameRate": 24,
+    "brandIdentity": {
+      "masterLogo": "/assets/lyceum-brand/official/lyceum-official-logo.jpeg",
+      "masterLogoStatus": "MASTER_LOCKED",
+      "palettePolicy": "Midnight Blue + Imperial Gold are primary; white and charcoal are supporting neutrals; sky blue/cyan is secondary educational accent only.",
+      "logoPolicy": "Use the registered master logo without redraw, recolor, crop, stretch, or substitution."
+    }
   },
   "scenePresets": [
     {
@@ -188,7 +194,7 @@
     "chapter-divider",
     "lower-third",
     "subtitle-panel",
-    "Aquila-emblem"
+    "official-lyceum-logo"
   ],
   "motionPresets": [
     "fade-in",

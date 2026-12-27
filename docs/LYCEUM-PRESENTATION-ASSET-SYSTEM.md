@@ -8,7 +8,10 @@ A reusable scene and prop system for the KELAS SANTAI PAK GURU AIDAN production 
 
 - 2D cartoon vector / flat design with restrained soft 3D gradients.
 - Bold dark outlines, clean silhouettes, bright harmonious solid fills, soft shadows.
-- Brand palette: sky blue, navy, white and gold accents.
+- Primary brand palette: Midnight Blue and Imperial Gold.
+- Supporting neutrals: white and restrained charcoal; sky blue/cyan may appear only as a secondary educational accent, never as the primary brand identity.
+- Use the registered LYCEUM master logo at `public/assets/lyceum-brand/official/lyceum-official-logo.jpeg` for LYCEUM identity. Do not redraw, recolor, crop, stretch, or replace it with legacy project emblems.
+- Legacy Aquila/Legio IX artwork may remain in historical/source materials, but must not be presented as the current official LYCEUM master logo.
 - Educational Digital UI: transparent panels, books, stars, diagrams, timelines and interactive cards.
 - Keep LYCEUM | IX spelling exact. Keep the official Aquila/Legio IX emblem intact.
 - Keep faces, hands and subtitle areas clear; no decorative object may obscure essential information.
@@ -35,7 +38,7 @@ Three additional original vector scene backgrounds have been created: science la
 2. Science: microscope, atom, molecule, telescope, gauges and lab accessories.
 3. Research: magnifier, citation card, quotation panel, map and timeline.
 4. Interaction: quiz panel, progress orbit, speech bubble, lightbulb, check and warning markers.
-5. Brand: Aquila emblem, gold title plaque, restrained academic ornaments.
+5. Brand: official LYCEUM master logo, gold title plaque, restrained academic ornaments.
 
 Every prop should have a transparent SVG/PNG source, a manifest entry, safe-area metadata, light/dark contrast variants where needed, and a QC thumbnail. Never use unlicensed stock assets as final brand artwork.
 

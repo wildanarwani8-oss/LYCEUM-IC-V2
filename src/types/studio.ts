@@ -275,7 +275,7 @@ export const OFFICIAL_PERSONA = {
 } as const;
 
 export const OFFICIAL_ASSETS = {
-  aquilaLogo: '/assets/aistudio/Lambang_Aquila_Emas_Legio_IX_Hispana_48502a6d.png',
+  aquilaLogo: '/assets/lyceum-brand/official/lyceum-official-logo.jpeg',
   portrait: '/assets/aistudio/Gemini_Generated_Image_xgo2xvxgo2xvxgo2_97d4fcfd.jpeg',
   portraitFallback: '/src/assets/images/pak_guru_aidan_portrait_1795771325045.jpg',
   backdrops: {
