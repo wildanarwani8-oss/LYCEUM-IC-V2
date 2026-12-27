@@ -2,7 +2,6 @@ import React from 'react';
 import type { CharacterAsset } from '../assets/characterAssetRegistry';
 import {
   CHARACTER_ASSET_COUNTS,
-  CHARACTER_ASSET_REGISTRY,
   getCharacterAssetsByKind,
 } from '../assets/characterAssetRegistry';
 
