@@ -1,3 +1,7 @@
-# Group Poster — DRAFT
+# LYCEUM Group Poster — FINAL MASTER
 
-Unggah poster grup atau komposisi bersama di folder ini. Jangan campurkan dengan potret individual.
+Status: **FOUNDER-APPROVED / FINAL / LOCKED**
+
+The group poster uploaded in this folder is approved as the official master by the Founder & Supreme Chairman.
+
+Do not edit, replace, overwrite, delete, or rename this master. Any change requires an explicit revision request from the Founder.
