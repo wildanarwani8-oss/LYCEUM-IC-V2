@@ -30,6 +30,14 @@ Initial copy: 69 image files from the four source locations above, placed under 
 
 See [`00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md`](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md) for the 69-file register. The initial `main` inventory contains 69 image files, 40 unique Git blob objects, and 24 exact duplicate/mirror groups. A later supplemental copy adds the provisional Aidan rig package (one PSD, 24 part PNGs, a composite PNG, and a contour-review PNG) plus its evidence. Four Aidan/Trio character sheets are retained as identity-reference candidates only; none is certified as the final production master. Founder, AINUN CORE portrait, and other Living Agent portraits were not found in this 69-file inventory. The AINUN emblem is a separate identity asset, not a portrait. A provisional Aidan 24-layer package from `ainun/trio-final-psd-production` is archived under `99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/`; see its README and source manifest. It is not owner-approved.
 
+## CP-04 branch and archive search
+
+On 2026-12-27, all 45 repository branches were enumerated and their recursive Git trees inspected (all responses complete, not truncated). No attributable Founder portrait, AINUN CORE portrait, or portrait for the other 15 Living Agents was identified. Existing Aidan references/provisional rig and Kristoper/Asep SVG prototypes remain the only character-specific visual material found in this scope.
+
+The root archive `LYCEUM-IX-gambar-terbaru-under-200KB.zip` contains 11 entries. A generic male-professional-with-glasses sheet appears by filename, but it is not evidence of Founder identity; a corresponding Aidan-labeled sheet already exists in the repository, and the archive entry was not independently extracted for binary comparison. Aidan-named ZIP archives were not promoted to character masters.
+
+No new target portraits were copied during CP-04 because none met the identity-evidence threshold. Full branch/archive scope and per-agent results are recorded in the [classification register](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md). This finding is limited to the inspected repository branches and archive listings.
+
 ## Acceptance criteria
 
 1. All approved character photo masters are discoverable under this parent directory.
