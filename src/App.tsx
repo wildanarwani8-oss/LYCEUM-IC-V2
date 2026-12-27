@@ -816,6 +816,7 @@ function StudioApp() {
             { id: 'qc', label: t.navQc },
             { id: 'ainun', label: t.navAinun },
             { id: 'profile', label: t.navProfile },
+            { id: 'gallery', label: 'Characters' },
             { id: 'settings', label: t.navSettings },
             { id: 'voice', label: 'Voice Lab' },
             { id: 'meshy', label: 'Meshy 3D' },
