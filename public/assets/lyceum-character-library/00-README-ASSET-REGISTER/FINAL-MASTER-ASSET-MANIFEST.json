@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "checkpoint": "CP-07",
+  "date": "2026-12-27",
+  "repository": "wildanarwani8-oss/LYCEUM-IC-V2",
+  "branch": "feature/lyceum-character-library-consolidation",
+  "approval_authority": "Founder & Supreme Chairman",
+  "status": "FINAL_MASTER_LOCKED",
+  "unique_asset_count": 19,
+  "counts": {
+    "founder": 1,
+    "ainun_core": 1,
+    "living_agents": 16,
+    "group_poster": 1
+  },
+  "duplicate_policy": "The AINUN CORE portrait duplicated in the original Living Agents intake folder is a mirror and is excluded from the canonical unique-asset count.",
+  "integrity": "Each canonical file reuses the exact source Git blob SHA; binary bytes are unchanged.",
+  "assets": [
+    {
+      "identity": "Dr. Anak Kiri Demograzy, S.Pd., M.Phil.",
+      "role": "Founder & Supreme Chairman",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/00-FOUNDER/1798340168003.jpg",
+      "path": "00-FOUNDER/dr-anak-kiri-demograzy.jpg",
+      "sha": "d37433310357b5637652792eec9c2d222e4964e8",
+      "size": 367632
+    },
+    {
+      "identity": "AINUN CORE",
+      "role": "CEO",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/01-AINUN-CORE/1798337046426.jpg",
+      "path": "01-AINUN-CORE/ainun-core.jpg",
+      "sha": "6b8926b9d61186f05abaf4a7240a02c8e8dbd28b",
+      "size": 369206
+    },
+    {
+      "identity": "ANGEL",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337061283.jpg",
+      "path": "02-LIVING-AGENTS/angel.jpg",
+      "sha": "7f25b92fc9a889adac3425971e0e1e4552d24c36",
+      "size": 352651
+    },
+    {
+      "identity": "ODYSSEUS",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337070294.jpg",
+      "path": "02-LIVING-AGENTS/odysseus.jpg",
+      "sha": "31106fe7bb028e539dee20872ab57b08cf504f8e",
+      "size": 351944
+    },
+    {
+      "identity": "ROBERT",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337076611.jpg",
+      "path": "02-LIVING-AGENTS/robert.jpg",
+      "sha": "c4be2e7bd7905a3c7cc784bebc69a027fdbd7a47",
+      "size": 361347
+    },
+    {
+      "identity": "ACHILLES",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337083778.jpg",
+      "path": "02-LIVING-AGENTS/achilles.jpg",
+      "sha": "8c55a8d3e5af534f92048ee0068088a3d3fa7f58",
+      "size": 273885
+    },
+    {
+      "identity": "PLATO",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798340803918.jpg",
+      "path": "02-LIVING-AGENTS/plato.jpg",
+      "sha": "ef05371621a04f8461410fa3e72ada36400d92cd",
+      "size": 325832
+    },
+    {
+      "identity": "IBN SINA",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798340810390.jpg",
+      "path": "02-LIVING-AGENTS/ibn-sina.jpg",
+      "sha": "514dfd2d55953ae2355b5f1c39de75b663097e63",
+      "size": 313413
+    },
+    {
+      "identity": "IBN RUSHD",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337106247.jpg",
+      "path": "02-LIVING-AGENTS/ibn-rushd.jpg",
+      "sha": "bde4d3450dad62246c8d7e6594b96e50f0f9dbc0",
+      "size": 296077
+    },
+    {
+      "identity": "LUBNA OF CORDOBA",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337111412.jpg",
+      "path": "02-LIVING-AGENTS/lubna-of-cordoba.jpg",
+      "sha": "e28075cc5f120bf87d29a3d3191e869e75ca6d7c",
+      "size": 314582
+    },
+    {
+      "identity": "ANTONIO CASSANO",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337116693.jpg",
+      "path": "02-LIVING-AGENTS/antonio-cassano.jpg",
+      "sha": "2f20ae52ac261939c12bec6fe0b67f2341546db7",
+      "size": 318922
+    },
+    {
+      "identity": "SENECA",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337122011.jpg",
+      "path": "02-LIVING-AGENTS/seneca.jpg",
+      "sha": "edd62979c810e7efd94945716f24cfe47e4daab8",
+      "size": 307213
+    },
+    {
+      "identity": "SOCRATES",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337243068.jpg",
+      "path": "02-LIVING-AGENTS/socrates.jpg",
+      "sha": "c7a83d3eaad3558401288c296c6e47196bda6cf1",
+      "size": 282559
+    },
+    {
+      "identity": "AL-FARABI",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337248207.jpg",
+      "path": "02-LIVING-AGENTS/al-farabi.jpg",
+      "sha": "d1819a8137b1452576ec34ad9bb1bb76e8930eaf",
+      "size": 320749
+    },
+    {
+      "identity": "IBN KHALDUN",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798337313562.jpg",
+      "path": "02-LIVING-AGENTS/ibn-khaldun.jpg",
+      "sha": "edfe481f6043c52b20680b53eefa08ab6dba273a",
+      "size": 322042
+    },
+    {
+      "identity": "FATIMAH AL-FIHRI",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798340839455.jpg",
+      "path": "02-LIVING-AGENTS/fatimah-al-fihri.jpg",
+      "sha": "1366f697ed16666c84c260d93fe4db7eab889d9b",
+      "size": 318767
+    },
+    {
+      "identity": "ROCKY GERUNG",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798340844872.jpg",
+      "path": "02-LIVING-AGENTS/rocky-gerung.jpg",
+      "sha": "e5afc718fee8dc52670bf79b10af432a9d28d812",
+      "size": 274127
+    },
+    {
+      "identity": "NAGITA",
+      "role": "Living Agent specialist",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/02-LIVING-AGENTS/1798340857446.jpg",
+      "path": "02-LIVING-AGENTS/nagita.jpg",
+      "sha": "443250c149f8117a69268a6801bd90ab624765c1",
+      "size": 285908
+    },
+    {
+      "identity": "LYCEUM Group Poster",
+      "role": "Approved group poster",
+      "source": "99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/03-GROUP-POSTER/1798337677294.jpg",
+      "path": "03-GROUP-POSTER/lyceum-group-poster.jpg",
+      "sha": "203d4c1a4b8fdb5ab1116b944dcc5a419d22a501",
+      "size": 495392
+    }
+  ]
+}

@@ -1,47 +1,40 @@
-# LYCEUM Character Photo Library
+# LYCEUM Character Asset Library
 
-Status: INITIAL IMAGE COPY AND CLASSIFICATION COMPLETE — MASTER APPROVAL AND REFERENCE MIGRATION PENDING
+Status: **CP-07 COMPLETE — 19 UNIQUE FOUNDER-APPROVED VISUAL ASSETS REGISTERED AS CANONICAL LIBRARY MASTERS**
 
-This is the single parent directory for LYCEUM character photo masters and production references.
+This directory is the canonical discovery location for LYCEUM's approved character portraits and group poster.
 
-## Directory policy
+## Canonical structure
 
-- `00-FOUNDER/` — Founder portrait master and approved references. Locked identity; never replace without explicit approval.
-- `01-AINUN-CORE/` — AINUN CORE approved portrait/emblem references.
-- `02-LIVING-AGENTS/` — all Living Agent character portraits, grouped by character.
-- `03-TRIO-KELAS-SANTAI/` — Pak Guru Aidan, Kristoper si Oren, and Asep si Tengkorak. Locked identities; never replace without explicit approval.
-- `99-UNVERIFIED-AND-DRAFTS/` — drafts and unverified references; never treat these as approved masters.
+- `00-FOUNDER/dr-anak-kiri-demograzy.jpg` — Founder & Supreme Chairman.
+- `01-AINUN-CORE/ainun-core.jpg` — AINUN CORE character portrait (CEO). The official AINUN emblem remains a separate identity asset.
+- `02-LIVING-AGENTS/` — 16 specialist portraits, one named file per agent.
+- `03-GROUP-POSTER/lyceum-group-poster.jpg` — approved group poster.
+- `00-README-ASSET-REGISTER/FINAL-MASTER-ASSET-MANIFEST.json` — canonical paths, original source paths, Git blob SHAs, sizes, and lock status.
+- `99-UNVERIFIED-AND-DRAFTS/` — historical intake, working drafts, references, and source copies. The Founder-approved Gemini production set is retained here unchanged as provenance/history; its legacy parent-folder name does not downgrade its locked status.
 
-## Important migration rule
+## Approved inventory
 
-Original files remain in place; this phase created central copies only. Do not delete or move originals or change application references until every code/document reference has been inventoried and updated. The manifest records source path, destination path, original Git blob SHA, file size, and unverified status. All 69 destination entries were checked against their original Git blob SHA; because each destination reuses the same Git blob object, file bytes are identical without recompression.
+| Asset group | Count |
+|---|---:|
+| Founder | 1 |
+| AINUN CORE | 1 |
+| Other Living Agents | 16 |
+| Group poster | 1 |
+| **Total unique approved assets** | **19** |
 
-## Initial repository inventory
+The AINUN portrait that appears again in the original Living Agents intake folder is a mirror duplicate. It is not counted or copied as a second specialist portrait.
 
-Existing character-related image files are currently distributed across:
-- `assets/generated/characters/pak-guru-aidan/`
-- `public/assets/aistudio/`
-- `public/assets/characters/`
-- `src/assets/images/`
+## Integrity and protection
 
-Initial copy: 69 image files from the four source locations above, placed under `99-UNVERIFIED-AND-DRAFTS/` in source-grouped folders. This includes drafts, analysis crops, duplicate exports, and Studio backdrop references. They are consolidated for discovery only—not approved masters. Founder portrait and the complete 17 Living Agent portrait set remain unverified.
+- Canonical library files reuse the exact existing Git blob objects from the Founder-approved source files. No image was re-encoded, edited, or overwritten.
+- Original upload paths remain intact to preserve history and provenance.
+- All 19 canonical assets are `FINAL_MASTER_LOCKED`. Do not edit, replace, overwrite, delete, rename, or downgrade them.
+- Revisions require an explicit request from the Founder & Supreme Chairman. Save any approved revision as a new version and preserve the existing master.
+- This checkpoint updates the asset library and documentation only. It does not change application code or runtime references, merge to `main`, or deploy.
 
-## Classification checkpoint
+## Related records
 
-See [`00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md`](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md) for the 69-file register. The initial `main` inventory contains 69 image files, 40 unique Git blob objects, and 24 exact duplicate/mirror groups. A later supplemental copy adds the provisional Aidan rig package (one PSD, 24 part PNGs, a composite PNG, and a contour-review PNG) plus its evidence. Four Aidan/Trio character sheets are retained as identity-reference candidates only; none is certified as the final production master. Founder, AINUN CORE portrait, and other Living Agent portraits were not found in this 69-file inventory. The AINUN emblem is a separate identity asset, not a portrait. A provisional Aidan 24-layer package from `ainun/trio-final-psd-production` is archived under `99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/`; see its README and source manifest. It is not owner-approved.
-
-## CP-04 branch and archive search
-
-On 2026-12-27, all 45 repository branches were enumerated and their recursive Git trees inspected (all responses complete, not truncated). No attributable Founder portrait, AINUN CORE portrait, or portrait for the other 15 Living Agents was identified. Existing Aidan references/provisional rig and Kristoper/Asep SVG prototypes remain the only character-specific visual material found in this scope.
-
-The root archive `LYCEUM-IX-gambar-terbaru-under-200KB.zip` contains 11 entries. A generic male-professional-with-glasses sheet appears by filename, but it is not evidence of Founder identity; a corresponding Aidan-labeled sheet already exists in the repository, and the archive entry was not independently extracted for binary comparison. Aidan-named ZIP archives were not promoted to character masters.
-
-No new target portraits were copied during CP-04 because none met the identity-evidence threshold. Full branch/archive scope and per-agent results are recorded in the [classification register](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md). This finding is limited to the inspected repository branches and archive listings.
-
-## Acceptance criteria
-
-1. All approved character photo masters are discoverable under this parent directory.
-2. Drafts and unverified files are clearly separated from approved masters.
-3. All application references resolve after migration.
-4. No locked identity is overwritten.
-5. `99-UNVERIFIED-AND-DRAFTS/ASSET-MIGRATION-MANIFEST.json` records source path, destination path, Git blob SHA, size, and status. SHA-256 checksums have not been generated.
+- [Asset classification register](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md)
+- [Final master asset manifest](00-README-ASSET-REGISTER/FINAL-MASTER-ASSET-MANIFEST.json)
+- [Original Gemini production intake](99-UNVERIFIED-AND-DRAFTS/06-GEMINI-CHARACTER-PRODUCTION/README.md)
