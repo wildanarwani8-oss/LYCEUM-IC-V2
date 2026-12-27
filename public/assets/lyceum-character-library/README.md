@@ -28,7 +28,7 @@ Initial copy: 69 image files from the four source locations above, placed under 
 
 ## Classification checkpoint
 
-See [`00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md`](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md) for the 69-file register. The inventory contains 40 unique Git blob objects and 24 exact duplicate/mirror groups. Four Aidan/Trio character sheets are retained as identity-reference candidates only; none is certified as the final production master. Founder, AINUN CORE portrait, and other Living Agent portraits were not found in this 69-file inventory. The AINUN emblem is a separate identity asset, not a portrait.
+See [`00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md`](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md) for the 69-file register. The initial `main` inventory contains 69 image files, 40 unique Git blob objects, and 24 exact duplicate/mirror groups. A later supplemental copy adds the provisional Aidan rig package (one PSD, 24 part PNGs, a composite PNG, and a contour-review PNG) plus its evidence. Four Aidan/Trio character sheets are retained as identity-reference candidates only; none is certified as the final production master. Founder, AINUN CORE portrait, and other Living Agent portraits were not found in this 69-file inventory. The AINUN emblem is a separate identity asset, not a portrait. A provisional Aidan 24-layer package from `ainun/trio-final-psd-production` is archived under `99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/`; see its README and source manifest. It is not owner-approved.
 
 ## Acceptance criteria
 
