@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "repository": "wildanarwani8-oss/LYCEUM-IC-V2",
+  "source_branch": "ainun/trio-final-psd-production",
+  "destination_branch": "feature/lyceum-character-library-consolidation",
+  "classification": "PROVISIONAL TECHNICAL PACKAGE — NOT OWNER-APPROVED MASTER",
+  "policy": "Copy only; source branch remains untouched. No app references changed. The package is provisional and visual approval remains pending.",
+  "files": [
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/arm-left-fore.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/arm-left-fore.png",
+      "blob_sha": "2c8c15470e0a44e33e46230e31aec7185fb046e1",
+      "size_bytes": 431378,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/arm-left-upper.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/arm-left-upper.png",
+      "blob_sha": "53dd4aa7925c73fa7df47abdf52d0f7cf3ccdfa1",
+      "size_bytes": 432060,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/arm-right-fore.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/arm-right-fore.png",
+      "blob_sha": "e4efa030ccb6da14c3315662c6854ccd1b1d0221",
+      "size_bytes": 431196,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/arm-right-upper.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/arm-right-upper.png",
+      "blob_sha": "5c73f810bea697de7aa1dbd7290286d2043ebca6",
+      "size_bytes": 431417,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/eyebrows.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/eyebrows.png",
+      "blob_sha": "d4049862a85290a2525efcd7cedc40319ff0b0da",
+      "size_bytes": 426472,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/eyes.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/eyes.png",
+      "blob_sha": "1753ed78898dfc256cf34feafbfcb41749704afb",
+      "size_bytes": 426640,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/facial-hair.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/facial-hair.png",
+      "blob_sha": "0e62045c56e15b29a015577dba35cbdef7d13e65",
+      "size_bytes": 426657,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/glasses.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/glasses.png",
+      "blob_sha": "23301ea05278d40284747565576e370de0329b76",
+      "size_bytes": 427029,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/hair.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/hair.png",
+      "blob_sha": "f9192abf68e063abbd20edcd39b803719d8fb7c9",
+      "size_bytes": 428482,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/hand-left-open.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/hand-left-open.png",
+      "blob_sha": "08430a1e6aa53291957445c72ce9f82350662f53",
+      "size_bytes": 426701,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/hand-left.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/hand-left.png",
+      "blob_sha": "73be74fc8f5da52bc1f57cb360adb61db1bb5005",
+      "size_bytes": 426493,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/hand-right-open.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/hand-right-open.png",
+      "blob_sha": "0d875f5c5952de926af5f005b675207135c1a4e9",
+      "size_bytes": 426661,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/hand-right-point.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/hand-right-point.png",
+      "blob_sha": "817dbd9b680158b7872f6020d8ac85b61b175b21",
+      "size_bytes": 426625,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/hand-right.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/hand-right.png",
+      "blob_sha": "6cb1ced3bb6474beec8d637f0b7e1f02f6ad3532",
+      "size_bytes": 426439,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/head-base.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/head-base.png",
+      "blob_sha": "ccf7c7d9d1dbdde4ae0c8db30ac71a5672c44558",
+      "size_bytes": 431282,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/head-face-contour-review-v1.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/head-face-contour-review-v1.png",
+      "blob_sha": "735a63919e20fce246a9699e5f1d174cafcaf2a0",
+      "size_bytes": 12454,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/jacket-back.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/jacket-back.png",
+      "blob_sha": "02a0a9ed928ea22cee3863305a848987d52462f9",
+      "size_bytes": 443396,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/leg-left.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/leg-left.png",
+      "blob_sha": "bcc094b89e58c2fd2567e18c3fda935b26372b1e",
+      "size_bytes": 430761,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/leg-right.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/leg-right.png",
+      "blob_sha": "613cfb92dffcb63fd8b6649c4fde474d23c5021a",
+      "size_bytes": 431558,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/mouth.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/mouth.png",
+      "blob_sha": "c34c37f9f78f6f6801dd095d0aaa048051d8a83a",
+      "size_bytes": 426607,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/neck.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/neck.png",
+      "blob_sha": "3555dc52c09033ce244d24d1d8143aec41597613",
+      "size_bytes": 427644,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/nose.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/nose.png",
+      "blob_sha": "87ef12329e99cb02f8f5075763e4c7f97e761e58",
+      "size_bytes": 426505,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-provisional-24-layer-master.psd",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/pak-guru-aidan-provisional-24-layer-master.psd",
+      "blob_sha": "322545f027ac520a0132963c0ff07312a1701ad4",
+      "size_bytes": 69629540,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-provisional-master-1800x2400.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/pak-guru-aidan-provisional-master-1800x2400.png",
+      "blob_sha": "76edc57565907110aaef373ef5f0c132a4298f2a",
+      "size_bytes": 456360,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/shirt.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/shirt.png",
+      "blob_sha": "6e8822a41eb50de5d1aab93ea27598e0e48c8009",
+      "size_bytes": 427032,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/torso.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/torso.png",
+      "blob_sha": "11835745e63810c5ee509ee2c4494bcb1ef53907",
+      "size_bytes": 437107,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    },
+    {
+      "source_branch": "ainun/trio-final-psd-production",
+      "source_path": "public/assets/characters/pak-guru-aidan/vest.png",
+      "destination_path": "public/assets/lyceum-character-library/99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/vest.png",
+      "blob_sha": "414459b87081c659346a952d9cc8ce6453b169d4",
+      "size_bytes": 428758,
+      "status": "PROVISIONAL_COPY_NOT_APPROVED"
+    }
+  ]
+}
