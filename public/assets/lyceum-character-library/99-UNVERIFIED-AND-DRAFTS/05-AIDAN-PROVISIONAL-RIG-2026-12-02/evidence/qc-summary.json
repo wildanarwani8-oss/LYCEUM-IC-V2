@@ -1,0 +1,20 @@
+{
+  "status": "provisional-technical-pass-owner-visual-review-pending",
+  "sourceArtwork": "assets/generated/characters/pak-guru-aidan/pak-guru-aidan-provisional-master-2026-12-02.png",
+  "normalizedMaster": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-provisional-master-1800x2400.png",
+  "psd": "public/assets/characters/pak-guru-aidan/pak-guru-aidan-provisional-24-layer-master.psd",
+  "pngCount": 24,
+  "pngDimensions": [
+    900,
+    1200
+  ],
+  "allRgbaUnique": true,
+  "pivotPasses": 2,
+  "pivotTolerancePx": 0,
+  "manifest": "public/assets/characters/pak-guru-aidan/rig-raster-manifest.json",
+  "evidenceRoot": "public/assets/characters/pak-guru-aidan/evidence/provisional-2026-12-02",
+  "notes": [
+    "Generated artwork is provisional and must not be treated as owner-approved master.",
+    "Visual QC is limited to deterministic preflight and supplied composite evidence; owner/AINUN review remains required."
+  ]
+}
