@@ -11,12 +11,12 @@ Canonical storage for official LYCEUM visual identity assets.
 
 | Asset | File | Status |
 |---|---|---|
-| Official LYCEUM logo | `Gemini_Generated_Image_9b32ca078e451334.jpeg` | FINAL MASTER / LOCKED |
+| Official LYCEUM logo | `official/lyceum-official-logo.jpeg` | FINAL MASTER / LOCKED |
 
 - Founder confirmed authorship and approval on 2026-12-27.
 - SHA-1 (Git blob): `8d0b9069ef8e383f32b1035d2f1485bd2b87340b`
-- Current location: `public/assets/lyceum-brand/Gemini_Generated_Image_9b32ca078e451334.jpeg`
-- The master is registered in place; it has not been moved or altered.
+- Current location: `public/assets/lyceum-brand/official/lyceum-official-logo.jpeg`
+- The master was relocated without changing its bytes; its Git blob SHA is unchanged.
 
 ## Governance
 
