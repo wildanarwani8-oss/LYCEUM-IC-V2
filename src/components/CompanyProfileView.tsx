@@ -81,9 +81,9 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
         </span>
       </div>
 
-      {/* Official Imperial Academy Architectural Facade */}
+      {/* Official LYCEUM | IX Brand Facade */}
       <section
-        aria-label="Imperial Academy Official Facade"
+        aria-label="LYCEUM | IX Official Brand Facade"
         className="relative overflow-hidden rounded-2xl border border-[#c8a24b]/50 bg-[#081121] px-5 py-8 sm:px-8 sm:py-10 text-center text-white"
       >
         <div
@@ -106,20 +106,20 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
             <AquilaEmblem size={116} />
           </div>
 
-          {/* 3. Single Imperial Academy Title directly below Aquila */}
+          {/* 3. Public brand identity */}
           <h3 className="text-2xl sm:text-3xl font-bold tracking-[0.18em] text-white uppercase">
-            IMPERIAL ACADEMY
+            FABER LUDENS
           </h3>
 
-          {/* 4. Official Facade Plaque */}
+          {/* 4. Platform designation */}
           <div className="mt-4 inline-flex items-center justify-center rounded-lg border border-[#c8a24b]/65 bg-[#0d1b31] px-5 py-2">
             <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.26em] text-[#e5c97b]">
-              LEGIO IX HISPANA
+              RENAISSANCE
             </span>
           </div>
 
           {/* 5. Core System & Creative Philosophy Pillars */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-sky-200/90">
+          <div className="mt-5 flex flex-col items-center gap-1 text-xs text-sky-200/90">
             <span>
               Core System: <strong className="text-white font-semibold">AINUN CORE</strong>
             </span>
@@ -127,7 +127,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
               ·
             </span>
             <span>
-              Philosophy: <strong className="text-white font-semibold">FABER LUDENS</strong>
+              Platform: <strong className="text-white font-semibold">LYCEUM | IX</strong>
             </span>
           </div>
 
@@ -185,7 +185,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
           {/* Studio Backdrop Reference Strip (3 Latar Presentasi Resmi) */}
           <section className="rounded-xl border border-[#d6e6f5] dark:border-[#1f3659] bg-white dark:bg-[#0d1b31] p-5 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {t.backdropLabel} (3 Latar Resmi + 8 Aset Presentasi)
+              {t.backdropLabel} (3 Pratinjau Latar Studio)
             </h3>
             <div className="grid grid-cols-3 gap-3">
               {(['science_lab', 'history_gallery', 'knowledge_library'] as const).map((key) => (
@@ -197,7 +197,9 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
                 </div>
               ))}
             </div>
-            <div className="flex flex-wrap gap-1.5 pt-1">
+            <div className="pt-1 space-y-2">
+              <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Katalog properti presentasi</p>
+              <div className="flex flex-wrap gap-1.5">
               {Object.values(PRESENTATION_PROP_CATALOG).map((prop) => (
                 <span
                   key={prop.type}
@@ -206,6 +208,7 @@ export const CompanyProfileView: React.FC<CompanyProfileViewProps> = ({
                   {prop.name}
                 </span>
               ))}
+              </div>
             </div>
           </section>
         </div>
