@@ -1,4 +1,5 @@
 import React from 'react';
+import type { CharacterAsset } from '../assets/characterAssetRegistry';
 import {
   CHARACTER_ASSET_COUNTS,
   CHARACTER_ASSET_REGISTRY,
@@ -11,7 +12,7 @@ const livingAgents = getCharacterAssetsByKind('living-agent');
 const posters = getCharacterAssetsByKind('group-poster');
 
 const CharacterCard: React.FC<{
-  asset: (typeof CHARACTER_ASSET_REGISTRY)[number];
+  asset: CharacterAsset;
   featured?: boolean;
 }> = ({ asset, featured = false }) => (
   <article className="overflow-hidden rounded-xl border border-[#c8a24b]/35 bg-white dark:bg-[#0d1b31] shadow-sm">
