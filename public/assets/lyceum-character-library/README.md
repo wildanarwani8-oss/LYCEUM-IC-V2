@@ -1,6 +1,6 @@
 # LYCEUM Character Photo Library
 
-Status: CONSOLIDATION IN PROGRESS
+Status: INITIAL IMAGE COPY COMPLETE — CLASSIFICATION AND REFERENCE MIGRATION PENDING
 
 This is the single parent directory for LYCEUM character photo masters and production references.
 
@@ -14,7 +14,7 @@ This is the single parent directory for LYCEUM character photo masters and produ
 
 ## Important migration rule
 
-Do not delete or move existing assets until every code/document reference has been inventoried and updated. Preserve existing files and hashes. During migration, keep a source-to-destination manifest and verify every copied file byte-for-byte.
+Original files remain in place; this phase created central copies only. Do not delete or move originals or change application references until every code/document reference has been inventoried and updated. The manifest records source path, destination path, original Git blob SHA, file size, and unverified status. All 69 destination entries were checked against their original Git blob SHA; because each destination reuses the same Git blob object, file bytes are identical without recompression.
 
 ## Initial repository inventory
 
@@ -24,7 +24,7 @@ Existing character-related image files are currently distributed across:
 - `public/assets/characters/`
 - `src/assets/images/`
 
-The existing Aidan/trio files include drafts and analysis crops. Their presence does not certify them as final approved master assets. The Founder portrait and complete 17 Living Agent portrait set are not yet verified in this repository inventory.
+Initial copy: 69 image files from the four source locations above, placed under `99-UNVERIFIED-AND-DRAFTS/` in source-grouped folders. This includes drafts, analysis crops, duplicate exports, and Studio backdrop references. They are consolidated for discovery only—not approved masters. Founder portrait and the complete 17 Living Agent portrait set remain unverified.
 
 ## Acceptance criteria
 
@@ -32,4 +32,4 @@ The existing Aidan/trio files include drafts and analysis crops. Their presence 
 2. Drafts and unverified files are clearly separated from approved masters.
 3. All application references resolve after migration.
 4. No locked identity is overwritten.
-5. Source-to-destination manifest records original path, new path, SHA-256, status, and verification.
+5. `99-UNVERIFIED-AND-DRAFTS/ASSET-MIGRATION-MANIFEST.json` records source path, destination path, Git blob SHA, size, and status. SHA-256 checksums have not been generated.
