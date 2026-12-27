@@ -41,7 +41,7 @@ These four sheets are retained as reference candidates only. The Trio sheets sho
 - AINUN CORE character portrait: `NOT_FOUND_IN_THIS_69-FILE_INVENTORY`. The separate official emblem is not a portrait.
 - Other Living Agent portraits: `NOT_FOUND_IN_THIS_69-FILE_INVENTORY`.
 - Trio: identity reference sheets are present, but editable layered source and a verified production export set are not established.
-- Pak Guru Aidan: portrait candidate and pose/turnaround references exist; layered PSD and 24 independently exported transparent PNG parts are not verified.
+- Pak Guru Aidan: a separate production branch contains a provisional 24-layer PSD, 24 RGBA part PNGs, a composite preview, and provisional technical evidence. These have now been copied into `99-UNVERIFIED-AND-DRAFTS/05-AIDAN-PROVISIONAL-RIG-2026-12-02/`; they are not owner-approved final masters. The source reports a provisional technical pass, but the PSD SHA-256 conflict, native-editor round-trip, independent visual review, and owner visual approval remain open.
 - `Lambang_Aquila...Legio_IX_Hispana...` is classified as a legacy emblem reference only. It is not the approved LYCEUM eagle logo and must not imply institutional/historical succession.
 - Duplicate paths are preserved for now. No duplicate deletion, source deletion, or application-reference update is authorized by this classification.
 
@@ -118,6 +118,10 @@ These four sheets are retained as reference candidates only. The Trio sheets sho
 | `src/assets/images/studio_backdrop_light_1795771327553.jpg` | `STUDIO_BACKGROUND` | `SUPPORTING_ASSET` | `6aa236c0910c2fc4ef4c5d3845ba37fbd4917b03` | — |
 | `src/assets/images/studio_backdrop_navy_1795771326947.jpg` | `STUDIO_BACKGROUND` | `SUPPORTING_ASSET` | `7f3083b36a98284184a2e1676ce6d8bef097c735` | — |
 | `src/assets/images/studio_backdrop_sky_1795771325556.jpg` | `STUDIO_BACKGROUND` | `SUPPORTING_ASSET` | `961d5a852a1bf04d40f54e97295c770e2dbfbea6` | — |
+
+## Supplemental source-branch discovery
+
+A broader inspection of `ainun/trio-final-psd-production` found a provisional Aidan production package not present in `main`: one 24-layer PSD, 24 named part PNGs, a provisional composite, and six evidence/manifest JSON files. The 27 binary files and six evidence files were copied byte-for-byte by reusing their Git blob objects; their source branch was not modified. A README and source manifest are included beside the copy. The source checkpoint `TRIO-CHECKPOINT-2026-12-03.md` explicitly says the trio work is paused at source intake/authoring blockers and that final PSD production/CEO visual acceptance are not complete. Kristoper and Asep have planning references but no accepted PSD/PNG rig package in that branch.
 
 ## Next safe step
 
