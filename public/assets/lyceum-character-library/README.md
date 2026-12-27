@@ -1,6 +1,6 @@
 # LYCEUM Character Photo Library
 
-Status: INITIAL IMAGE COPY COMPLETE — CLASSIFICATION AND REFERENCE MIGRATION PENDING
+Status: INITIAL IMAGE COPY AND CLASSIFICATION COMPLETE — MASTER APPROVAL AND REFERENCE MIGRATION PENDING
 
 This is the single parent directory for LYCEUM character photo masters and production references.
 
@@ -25,6 +25,10 @@ Existing character-related image files are currently distributed across:
 - `src/assets/images/`
 
 Initial copy: 69 image files from the four source locations above, placed under `99-UNVERIFIED-AND-DRAFTS/` in source-grouped folders. This includes drafts, analysis crops, duplicate exports, and Studio backdrop references. They are consolidated for discovery only—not approved masters. Founder portrait and the complete 17 Living Agent portrait set remain unverified.
+
+## Classification checkpoint
+
+See [`00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md`](00-README-ASSET-REGISTER/ASSET-CLASSIFICATION-REGISTER.md) for the 69-file register. The inventory contains 40 unique Git blob objects and 24 exact duplicate/mirror groups. Four Aidan/Trio character sheets are retained as identity-reference candidates only; none is certified as the final production master. Founder, AINUN CORE portrait, and other Living Agent portraits were not found in this 69-file inventory. The AINUN emblem is a separate identity asset, not a portrait.
 
 ## Acceptance criteria
 
