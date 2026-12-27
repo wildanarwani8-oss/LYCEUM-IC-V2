@@ -18,6 +18,7 @@ import { AinunVoicePanel } from './components/AinunVoicePanel';
 import { AinunDesignRiggingPanel } from './components/AinunDesignRiggingPanel';
 import { AquilaEmblem } from './components/AquilaEmblem';
 import { CompanyProfileView } from './components/CompanyProfileView';
+import { CharacterGallery } from './components/CharacterGallery';
 import { NewProjectModal } from './components/NewProjectModal';
 import { QualityControlPanel } from './components/QualityControlPanel';
 import { SegmentEditor } from './components/SegmentEditor';
@@ -40,7 +41,7 @@ import {
   VideoSegment,
 } from './types/studio';
 
-type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'settings' | 'meshy' | 'voice';
+type ActiveTab = 'studio' | 'timeline' | 'qc' | 'ainun' | 'profile' | 'gallery' | 'settings' | 'meshy' | 'voice';
 type SaveState = 'ready' | 'saving' | 'saved' | 'failed';
 
 async function safeParseJsonResponse<T extends object>(
@@ -773,6 +774,7 @@ function StudioApp() {
               { id: 'qc', label: t.navQc },
               { id: 'ainun', label: t.navAinun },
               { id: 'profile', label: t.navProfile },
+              { id: 'gallery', label: 'Characters' },
               { id: 'settings', label: t.navSettings },
               { id: 'voice', label: 'Voice Lab' },
               { id: 'meshy', label: 'Meshy 3D' },
@@ -1386,6 +1388,8 @@ function StudioApp() {
                   <AinunDesignRiggingPanel />
                 </div>
               )}
+
+              {activeTab === 'gallery' && <CharacterGallery />}
 
               {activeTab === 'profile' && (
                 <CompanyProfileView
